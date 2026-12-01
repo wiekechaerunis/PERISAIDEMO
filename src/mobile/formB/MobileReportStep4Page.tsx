@@ -1,5 +1,7 @@
 // Board mobile: M7 / M7s (Ringkasan & Ajukan), MA7 (bar AI), M5 (ganda, ?state=ganda), MS01 (validasi), MS05 (gagal kirim), MS06 (draf bentrok).
 // Perilaku sama dengan ReportStep4Page: ?state=gagal-kirim | bentrok; Ajukan lewat nextNumber/buildIncident/addIncident.
+// INS-08: draf dari Lapor cepat (LC3/LC3b) menampilkan tag AI/Dari foto/Perlu dicek, status unggah dan peringatan lampiran,
+// Ajukan nonaktif selama unggahan belum selesai/gagal (LC3g), draf otomatis bila Ajukan gagal (LC4) atau banner (LC4b).
 import { demoNow } from '@/services/mock/clock';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -18,6 +20,24 @@ import { MobileShell } from '../ui/MobileShell';
 import { DuplicateSheet } from './DuplicateSheet';
 import { AiBar, D, Pi, StepHead, Toast, useDraftMenu } from './parts';
 import { AXIS_LABEL, AXIS_ORDER, HANDLED_LABEL, casualtyText, missingOf, opsText, rupiahShort } from './step4Logic';
+import { LcFileRow, useLcAttachments } from '@/features/insiden/lapor-cepat/attachments';
+import { useLcStore } from '@/features/insiden/lapor-cepat/lcStore';
+import { useChat } from '@/features/insiden/lapor-cepat/chatStore';
+import { PERLU_DICEK_FIELDS } from '@/features/insiden/lapor-cepat/logic/assistant';
+import { saveDraftNow } from '@/features/insiden/logic/draftSave';
+import { LC } from '@/features/insiden/lapor-cepat/pages/LcGate';
+import { CopilotFace } from '@/features/insiden/copilot/parts';
+import { RoleSwitcher } from '@/components/layout/RoleSwitcher';
+
+/** Tag kecil di label isian (board LC3): AI atau Dari foto, lalu Perlu dicek. */
+function LcTags({ ai, photo, check }: { ai?: boolean; photo?: boolean; check?: boolean }) {
+  return (
+    <>
+      {photo ? <span className="p-tag t-info" style={{ height: 18, fontSize: 11, marginLeft: 6 }}>Dari foto</span> : ai ? <span className="p-tag t-info" style={{ height: 18, fontSize: 11, marginLeft: 6 }}>AI</span> : null}
+      {check && <span className="p-tag t-caution" style={{ height: 18, fontSize: 11, marginLeft: 4 }}>Perlu dicek</span>}
+    </>
+  );
+}
 
 const TBTN = { minHeight: 44, display: 'inline-flex', alignItems: 'center' } as const;
 const BANNER = { padding: '10px 12px', fontSize: 12, lineHeight: '17px' } as const;
@@ -36,6 +56,17 @@ export function MobileReportStep4Page() {
   const [conflict, setConflict] = useState(params.get('state') === 'bentrok');
   const [dupOpen, setDupOpen] = useState(false);
   const [tried, setTried] = useState(false);
+  // INS-08 Lapor cepat
+  const lcOrigin = draft.origin === 'lapor-cepat';
+  const flags = useLcStore((s) => s.flags);
+  const lc = useLcAttachments();
+  const [lcFailNo, setLcFailNo] = useState<string | null>(null);
+  const [lcNotSaved, setLcNotSaved] = useState(false);
+  const failedUp = lc.blocking.filter((m) => m.up.status === 'gagal').length;
+  const blocked = lc.blocking.length > 0;
+  const lcList = lcOrigin || lc.media.some((m) => m.up.status !== 'selesai') || lc.warned > 0;
+  const isAi = (f: string) => lcOrigin && draft.aiFilled.includes(f);
+  const fromPhoto = (k: 'time' | 'loc') => lcOrigin && (draft.fromPhoto ?? []).includes(k);
 
   const sev = draft.severity ?? suggestedSeverityOf(draft, config);
   const fast = isHighOrCritical(sev);
@@ -44,7 +75,8 @@ export function MobileReportStep4Page() {
   const category = draft.category === 'Lainnya' && draft.categoryOther ? draft.categoryOther : (draft.category ?? '—');
   const lokasi = draft.patokan || draft.locationName || '—';
   const affected = AXIS_ORDER.filter((a) => draft.axes.includes(a)).map((a) => AXIS_LABEL[a]);
-  const aiCount = draft.aiFilled.length;
+  // Lapor cepat: hanya isian bertanda Perlu dicek yang dihitung (judul dan jenis laporan bertanda AI saja)
+  const aiCount = draft.origin === 'lapor-cepat' ? draft.aiFilled.filter((f) => PERLU_DICEK_FIELDS.includes(f)).length : draft.aiFilled.length;
 
   const removeState = () => {
     const p = new URLSearchParams(params);
@@ -65,6 +97,8 @@ export function MobileReportStep4Page() {
     addIncident(buildIncident(draft, no, DEMO_USERS[role].name, ORG, config));
     navigate(`/insiden/${no}`, { state: { toast: fast ? 'Insiden diajukan. SKK Migas sudah diberi tahu.' : 'Insiden diajukan.' } });
     resetDraft();
+    useLcStore.getState().reset();
+    useChat.getState().reset();
   };
   // Lembar "kemungkinan ganda" (M5) hanya lewat ?state=ganda: desktop belum punya padanan di langkah 4.
   const candidates =
@@ -72,7 +106,18 @@ export function MobileReportStep4Page() {
       ? duplicateCandidates(buildIncident(draft, nextNumber('INS-SEN', incidents.map((i) => i.no)), DEMO_USERS[role].name, ORG, config), incidents)
       : [];
   const submit = () => {
-    if (conflict) return;
+    if (conflict || blocked) return;
+    // FR-INS-189 (khusus Lapor cepat): Ajukan gagal → draf otomatis + toast; penyimpanan draf juga gagal → banner
+    if (lcOrigin && flags.submitFail && missing.length === 0) {
+      if (flags.draftFail) {
+        setLcNotSaved(true);
+        setLcFailNo(null);
+        return;
+      }
+      setLcNotSaved(false);
+      setLcFailNo(saveDraftNow());
+      return;
+    }
     if (missing.length > 0) {
       setTried(true);
       return;
@@ -98,9 +143,14 @@ export function MobileReportStep4Page() {
           <Link to={STEP_ROUTES.lampiran} className="p-btn p-btn-secondary" aria-label="Sebelumnya" style={{ width: 48, padding: 0, justifyContent: 'center' }}>
             <Pi d={D.prev} size={18} />
           </Link>
-          <button type="button" className="p-btn p-btn-primary" style={{ flex: 1, justifyContent: 'center' }} disabled={conflict} onClick={submit}>
-            <Pi d={failed ? D.retry : D.send} />
-            {failed ? 'Ajukan lagi' : 'Ajukan'}
+          {lcOrigin && (
+            <Link to={LC.story} className="p-btn p-btn-secondary ma-foot-ai" aria-label="Buka Asisten PERISAI">
+              <CopilotFace size={18} />AI
+            </Link>
+          )}
+          <button type="button" className="p-btn p-btn-primary" style={{ flex: 1, justifyContent: 'center' }} disabled={conflict || blocked} aria-describedby={blocked ? 'aj-n' : undefined} onClick={submit}>
+            <Pi d={failed || lcFailNo ? D.retry : D.send} />
+            {lcFailNo ? 'Coba ajukan lagi' : failed ? 'Ajukan lagi' : 'Ajukan'}
           </button>
         </>
       }
@@ -108,6 +158,9 @@ export function MobileReportStep4Page() {
         <>
           {overlay}
           {failed && <Toast text="Laporan belum terkirim. Periksa koneksi lalu coba lagi." tone="err" onClose={() => setFailed(false)} bottom={84} />}
+          {/* panel Demo (toggle Ajukan gagal / Simpan draf gagal Lapor cepat), prototype saja */}
+          {lcOrigin && <RoleSwitcher />}
+          {lcFailNo !== null && <Toast text={`Belum terkirim. Laporan disimpan sebagai draf ${lcFailNo}.`} onClose={() => setLcFailNo(null)} bottom={88} />}
           {dupOpen && candidates.length > 0 && (
             <DuplicateSheet
               candidates={candidates}
@@ -129,7 +182,13 @@ export function MobileReportStep4Page() {
         </>
       }
     >
-      <StepHead step={4} name="Ringkasan" next="Langkah terakhir" />
+      <StepHead step={4} name="Ringkasan" next={lcOrigin ? 'Dari Lapor cepat' : 'Langkah terakhir'} />
+      {lcNotSaved && (
+        <div className="in-bn err" role="alert" style={BANNER}>
+          <Pi d={D.warn} />
+          <div className="body">Belum tersimpan. Periksa koneksi lalu coba lagi.</div>
+        </div>
+      )}
       {conflict && (
         <div className="in-bn caution" role="alert" style={BANNER}>
           <Pi d={D.warn} />
@@ -178,13 +237,13 @@ export function MobileReportStep4Page() {
         </div>
         <b style={{ fontSize: 18, lineHeight: '26px' }}>{draft.title || '—'}</b>
         <dl className="kv">
-          <dt>Waktu kejadian</dt><dd>{formatWibFull(occurredIso(draft))}</dd>
-          <dt>Lokasi</dt>
+          <dt>Waktu kejadian<LcTags ai={isAi('time')} photo={fromPhoto('time')} check={isAi('time')} /></dt><dd>{formatWibFull(occurredIso(draft))}</dd>
+          <dt>Lokasi<LcTags ai={isAi('patokan')} photo={fromPhoto('loc')} check={isAi('patokan')} /></dt>
           <dd>
             {lokasi}
             <span className="p-cap" style={{ display: 'block' }}>{[draft.locationName, draft.wk].filter(Boolean).join(' · ')}</span>
           </dd>
-          <dt>Kategori</dt><dd>{category}</dd>
+          <dt>Kategori<LcTags ai={isAi('category')} check={isAi('category')} /></dt><dd>{category}</dd>
         </dl>
         <div className="stats">
           <div><span className="k">Operasi</span><b>{opsText(draft)}</b></div>
@@ -199,8 +258,8 @@ export function MobileReportStep4Page() {
           <Link to={STEP_ROUTES.kejadian} className="p-tbtn" style={TBTN}>Ubah</Link>
         </div>
         <dl className="kv">
-          <dt>Yang terdampak</dt><dd>{affected.length ? affected.join(', ') : '—'}</dd>
-          <dt>Dampak keamanan</dt><dd>{draft.securityImpact || '—'}</dd>
+          <dt>Yang terdampak<LcTags ai={isAi('axes')} check={isAi('axes')} /></dt><dd>{affected.length ? affected.join(', ') : '—'}</dd>
+          <dt>Dampak keamanan<LcTags ai={isAi('securityImpact')} check={isAi('securityImpact')} /></dt><dd>{draft.securityImpact || '—'}</dd>
           <dt>Keparahan</dt><dd>{sevLbl}{draft.severityManual ? '' : ' · sesuai saran sistem'}</dd>
           <dt>Sudah menangani</dt>
           <dd>{draft.handledBy.length ? `${draft.handledBy.map((h) => HANDLED_LABEL[h]).join(', ')} (menurut pelapor)` : '—'}</dd>
@@ -209,10 +268,21 @@ export function MobileReportStep4Page() {
 
       <div className="sec">
         <div className="hd">
-          <h2>Lampiran · {draft.attachments.length} file</h2>
+          <h2>Lampiran · {lcList ? lc.media.length : draft.attachments.length} file</h2>
           <Link to={STEP_ROUTES.lampiran} className="p-tbtn" style={TBTN}>Ubah</Link>
         </div>
-        {draft.attachments.length === 0 ? (
+        {lcList ? (
+          <>
+            {lc.media.length === 0 ? <span className="p-cap">Tidak ada lampiran.</span> : (
+              <div className="p-files">
+                {lc.media.map((m) => <LcFileRow key={m.id} m={m} r={lc.cek.get(m.id)!} caption={false} />)}
+              </div>
+            )}
+            {lc.warned > 0 && (
+              <span className="p-cap" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Pi d={D.info} size={14} />{lc.warned} foto akan ditandai untuk pemeriksa</span>
+            )}
+          </>
+        ) : draft.attachments.length === 0 ? (
           <span className="p-cap">Tidak ada lampiran.</span>
         ) : (
           <div className="p-files">
@@ -236,6 +306,11 @@ export function MobileReportStep4Page() {
 
       <div className="sec"><ReviewerSelect options={reviewerOptions(DEMO_USERS[role].name)} value={draft.reviewers} onChange={(v) => patchDraft({ reviewers: v })} /></div>
 
+      {blocked && (
+        <p id="aj-n" className="p-cap" style={{ margin: 0, textAlign: 'center', color: failedUp ? 'var(--error-ink)' : 'var(--ink-muted)' }}>
+          {failedUp ? `${failedUp} lampiran gagal diunggah. Coba lagi atau hapus untuk bisa mengajukan.` : `Menunggu ${lc.blocking.length} lampiran selesai diunggah.`}
+        </p>
+      )}
       <section className="in-pre" aria-label="Yang terjadi saat Anda menekan Ajukan">
         <h3>Yang terjadi saat Anda menekan Ajukan</h3>
         <div className="rows">

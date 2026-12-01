@@ -14,6 +14,7 @@ import { useTaskCount } from '@/features/tindak-lanjut/logic/useFollowUps';
 import { isDirty, useDraftStore } from '../logic/draft';
 import { useCopilotStore } from '../copilot/copilotStore';
 import { DeleteDraftDialog } from './detail/DeleteDraftDialog';
+import { LcWideBanner } from '../lapor-cepat/WideBanner';
 
 export interface FooterAction {
   label: string;
@@ -191,6 +192,7 @@ export function ReportFormShell({ step, steps, main, aside, back, actions, foote
           </div>
         </header>
         <form className="lk-content" style={{ paddingBottom: 0 }} onSubmit={(e) => e.preventDefault()}>
+          {step === 1 && <LcWideBanner />}
           <ol className="p-stepper" aria-label="Langkah">
             {steps.map((label, i) => {
               const n = i + 1;

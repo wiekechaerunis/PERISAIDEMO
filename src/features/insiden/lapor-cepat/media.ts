@@ -1,0 +1,78 @@
+// Membuat item media dari file sungguhan (Galeri / Pilih file), media contoh, dan rekaman kamera prototype.
+// Metadata foto dibaca dari file asli dengan exifr SEBELUM "kompres" (FR-INS-160); gagal membaca tidak menggagalkan.
+import exifr from 'exifr';
+import { LC_CONFIG } from './logic/config';
+import { kindOf, MSG_PDF_BESAR, pdfTooBig } from './logic/limits';
+import type { SampleMedia } from './logic/samples';
+import type { LcMedia } from './lcStore';
+
+export type NewMedia = Omit<LcMedia, 'id' | 'up' | 'caption'>;
+export interface Rejected {
+  name: string;
+  reason: string;
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+/** Date (zona perangkat) → ISO lokal tanpa zona. [ASUMSI] demo dianggap berjalan di WIB. */
+const localIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
+const TONES: NewMedia['tone'][] = ['a', 'b', 'd', 'c'];
+let toneSeq = 0;
+
+/** [ASUMSI] foto dikompres di perangkat ke sisi 2560 px, kualitas ±80%: ukuran ≈ 50% asli, maks. 4 MB. */
+export const compressedPhotoMb = (rawMb: number) => Math.min(rawMb, Math.max(0.3, Math.min(4, rawMb * 0.5)));
+
+export async function readMeta(file: File): Promise<{ takenAt: string | null; lat: number | null; lng: number | null }> {
+  try {
+    const t = await exifr.parse(file, { pick: ['DateTimeOriginal', 'CreateDate', 'latitude', 'longitude'], gps: true });
+    const when = (t?.DateTimeOriginal ?? t?.CreateDate) as Date | undefined;
+    return {
+      takenAt: when instanceof Date && !isNaN(when.getTime()) ? localIso(when) : null,
+      lat: typeof t?.latitude === 'number' ? t.latitude : null,
+      lng: typeof t?.longitude === 'number' ? t.longitude : null,
+    };
+  } catch {
+    return { takenAt: null, lat: null, lng: null };
+  }
+}
+
+/** objectURL untuk pratinjau; tidak tersedia di semua lingkungan (mis. jsdom). */
+const objectUrl = (f: File) => (typeof URL.createObjectURL === 'function' ? URL.createObjectURL(f) : undefined);
+
+/** File pilihan pengguna → item media (dan yang ditolak: format / PDF > 10 MB). */
+export async function itemsFromFiles(files: File[]): Promise<{ items: NewMedia[]; rejected: Rejected[] }> {
+  const items: NewMedia[] = [];
+  const rejected: Rejected[] = [];
+  for (const f of files) {
+    const kind = kindOf(f.name, f.type);
+    const rawMb = f.size / (1024 * 1024);
+    if (!kind) {
+      rejected.push({ name: f.name, reason: 'Format tidak didukung. Pakai JPG, PNG, HEIC, PDF, MP4, MOV, atau WebM.' });
+      continue;
+    }
+    if (kind === 'pdf' && pdfTooBig(rawMb)) {
+      rejected.push({ name: f.name, reason: MSG_PDF_BESAR });
+      continue;
+    }
+    const meta = kind === 'foto' ? await readMeta(f) : { takenAt: null, lat: null, lng: null };
+    items.push({
+      kind, name: f.name, ...meta, url: objectUrl(f), mime: f.type, tone: kind === 'video' ? 'c' : TONES[toneSeq++ % 3],
+      sizeMb: kind === 'video' ? rawMb * LC_CONFIG.videoCompressRatio : kind === 'foto' ? compressedPhotoMb(rawMb) : rawMb,
+    });
+  }
+  return { items, rejected };
+}
+
+export const itemFromSample = (s: SampleMedia): NewMedia => ({
+  kind: s.kind, name: s.name, takenAt: s.takenAt ?? null, lat: s.lat ?? null, lng: s.lng ?? null, durationSec: s.durationSec, tone: s.tone,
+  sizeMb: s.finalMb ?? s.rawMb * LC_CONFIG.videoCompressRatio,
+});
+
+let vidSeq = 2052;
+let imgSeq = 2060;
+/** Rekaman kamera prototype: ukuran dari durasi (bitrate rendah), dikompres singkat lalu diunggah. */
+export const itemFromRecording = (durationSec: number): NewMedia => ({
+  kind: 'video', name: `VID_${vidSeq++}.mp4`, takenAt: null, lat: null, lng: null, durationSec, tone: 'c', sizeMb: durationSec * LC_CONFIG.recordMbPerSec,
+});
+/** Nama berikutnya untuk foto contoh yang dipotret ulang (nama file tidak boleh kembar). */
+export const nextImgName = () => `IMG_${imgSeq++}.jpg`;

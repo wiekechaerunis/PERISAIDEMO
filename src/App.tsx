@@ -26,6 +26,10 @@ import { ReportStep4Page } from '@/features/insiden/pages/ReportStep4Page';
 import { ReportKerawananDetailPage } from '@/features/insiden/pages/ReportKerawananDetailPage';
 import { ReportStep2Page } from '@/features/insiden/pages/ReportStep2Page';
 import { DraftEditRoute, NewReportRoute } from '@/features/insiden/pages/DraftEditRoute';
+import { LcEntryRoute } from '@/features/insiden/lapor-cepat/pages/LcGate';
+import { LcGuidePage } from '@/features/insiden/lapor-cepat/pages/LcGuidePage';
+import { LcCameraPage } from '@/features/insiden/lapor-cepat/pages/LcCameraPage';
+import { LcStoryPage } from '@/features/insiden/lapor-cepat/pages/LcStoryPage';
 import { JejakAuditPage } from '@/features/insiden/pages/JejakAuditPage';
 import { KonfigurasiDaftarPage } from '@/features/konfigurasi/pages/KonfigurasiDaftarPage';
 import { MatriksKeparahanPage } from '@/features/konfigurasi/pages/MatriksKeparahanPage';
@@ -75,6 +79,11 @@ const router = createBrowserRouter([
   { path: '/', element: <Navigate to="/insiden" replace /> },
   { path: '/insiden', element: <Responsive routeKey="/insiden" desktop={<IncidentListPage />} /> },
   { path: '/insiden/baru', element: <NewReportRoute /> },
+  // INS-08 Lapor cepat (mobile saja; layar ≥ 768 px dialihkan ke form langkah 1)
+  { path: '/insiden/lapor-cepat', element: <LcEntryRoute /> },
+  { path: '/insiden/lapor-cepat/panduan/:n', element: <LcGuidePage /> },
+  { path: '/insiden/lapor-cepat/kamera', element: <LcCameraPage /> },
+  { path: '/insiden/lapor-cepat/cerita', element: <LcStoryPage /> },
   { path: '/insiden/baru/temuan', element: <Responsive routeKey="/insiden/baru/temuan" desktop={<ReportStep1Page />} /> },
   { path: '/insiden/baru/kejadian', element: <Responsive routeKey="/insiden/baru/kejadian" desktop={<ReportStep2Page />} /> },
   { path: '/insiden/baru/lampiran', element: <Responsive routeKey="/insiden/baru/lampiran" desktop={<ReportStep3Page />} /> },

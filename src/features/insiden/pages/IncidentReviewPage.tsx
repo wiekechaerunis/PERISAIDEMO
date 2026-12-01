@@ -240,7 +240,11 @@ function ReviewBody({ incident, onNote }: { incident: Incident; onNote: (n: Note
       <div className="lk-grid">
         <div className="c7 lk-stack">
           <IncidentContentCard incident={incident} />
-          <AttachmentsCard files={incident.detail?.attachments ?? []} />
+          {/* INS-08 FR-INS-166: penanda metadata hanya untuk Pejabat Berwenang yang memeriksa (halaman ini hanya untuk peran itu) */}
+          <AttachmentsCard
+            files={incident.detail?.attachments ?? []}
+            cek={{ waktu: incident.occurredAt, titik: incident.detail?.lat != null && incident.detail?.lng != null ? { lat: incident.detail.lat, lng: incident.detail.lng } : null }}
+          />
           <SimilarPanel
             result={similar} target={incident} steps={form.steps} onToggleStep={toggleStep} pic={picName(form)} newCase={newCase}
             onSetSteps={(steps) => patch({ steps })}

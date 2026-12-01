@@ -2,7 +2,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { MobileShell } from '../ui/MobileShell';
-import { Fab } from '../ui/Fab';
+import { Icon } from '@/components/ui/Icon';
+import { BuatLaporanSheet } from '@/features/insiden/lapor-cepat/BuatLaporanSheet';
 import { formatDateShort } from '@/lib/format';
 import { SEV_LABEL, SEV_TAG_CLS } from '@/lib/severity';
 import { STATUS_TAG, type Incident } from '@/services/types';
@@ -10,7 +11,8 @@ import type { Role } from '@/lib/rbac';
 import { statusText } from '@/features/insiden/logic/list';
 
 export const REPORT_PATH = '/insiden/baru/temuan';
-export const incidentHref = (i: Incident) => (i.status === 'draf' ? '/insiden/baru/kejadian' : `/insiden/${i.no}`);
+export const incidentHref = (i: Incident) =>
+  i.status === 'draf' ? (i.detail?.origin === 'lapor-cepat' ? `/insiden/${i.no}/ubah` : '/insiden/baru/kejadian') : `/insiden/${i.no}`;
 /** "Sumur ADR-07 · Musi Banyuasin" menjadi "Sumur ADR-07" */
 export const firstSeg = (s: string) => s.split(' · ')[0];
 /** "28 Okt, 01:00" */
@@ -59,8 +61,18 @@ export function ListShell({ children, fab, overlay }: { children: ReactNode; fab
   );
 }
 
+/** FAB Buat laporan (board M1). Di daftar mobile membuka sheet Buat laporan: Lapor cepat atau Isi form (INS-08 LC0, FR-INS-180). */
 export function ReportFab({ mini }: { mini?: boolean }) {
-  return <Fab to={REPORT_PATH} mini={mini} />;
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className={'p-btn p-btn-primary p-fab' + (mini ? ' mini' : '')} aria-label="Buat laporan" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <Icon name="plus" size={20} />
+        <span className="lbl">Buat laporan</span>
+      </button>
+      {open && <BuatLaporanSheet onClose={() => setOpen(false)} />}
+    </>
+  );
 }
 
 /** Tab Insiden | Kerawanan (`.p-qf`); tab tidak aktif berupa tautan. */

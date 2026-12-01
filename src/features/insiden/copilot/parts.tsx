@@ -15,13 +15,13 @@ export function CopilotFace({ size = 19 }: { size?: number }) {
 
 /** Kartu Copilot: header (wajah, judul, status, tombol mulai ulang) + isi + footer. */
 export function CopilotFrame({
-  status, onRestart, showRestart, children,
-}: { status: string; onRestart?: () => void; showRestart?: boolean; children: ReactNode }) {
+  status, onRestart, showRestart, children, name = 'AI Copilot', note,
+}: { status: string; onRestart?: () => void; showRestart?: boolean; children: ReactNode; /** INS-08: "Asisten PERISAI" di langkah Lampiran */ name?: string; /** baris kecil di bawah status */ note?: string }) {
   return (
-    <section className="p-card cp" aria-label="AI Copilot">
+    <section className="p-card cp" aria-label={name}>
       <div className="cp-hd">
         <span className="av"><CopilotFace size={24} /></span>
-        <div className="t"><b>AI Copilot</b><span>{status}</span></div>
+        <div className="t"><b>{name}</b><span>{status}</span>{note && <span style={{ display: 'block', fontSize: 11 }}>{note}</span>}</div>
         {showRestart && (
           <button type="button" className="p-ibtn ghost" style={{ width: 30, height: 30 }} aria-label="Mulai ulang percakapan" title="Mulai ulang percakapan" onClick={onRestart}>
             <Icon name="restart" size={15} />

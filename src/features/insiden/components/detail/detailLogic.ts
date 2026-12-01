@@ -168,7 +168,8 @@ export function draftFromIncident(i: Incident): ReportDraft {
     handledBy: d.handledBy, handledOther: d.handledOther ?? null, initialAction: d.initialAction ?? '',
     infoSource: d.infoSource ?? null, lossUnknown: !!d.lossUnknown, opsUnknown: !!d.opsUnknown, envNote: d.envNote ?? '', dataNote: d.dataNote ?? '',
     locationName: d.locationName ?? i.location,
-    attachments: d.attachments.map((a, n) => ({ id: `att-${i.no}-${n}`, name: a.name, sizeKb: a.sizeKb, caption: a.caption })),
+    attachments: d.attachments.map((a, n) => ({ id: `att-${i.no}-${n}`, name: a.name, sizeKb: a.sizeKb, caption: a.caption, kind: a.kind, takenAt: a.takenAt, lat: a.lat, lng: a.lng, durationSec: a.durationSec })),
+    origin: d.origin,
   };
 }
 

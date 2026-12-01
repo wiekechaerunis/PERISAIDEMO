@@ -1,5 +1,15 @@
 # Changelog
 
+## 1 Des 2026 · INS-08 Lapor cepat (prototype UI)
+
+- Rute baru `/insiden/lapor-cepat` (panduan 3 layar, Kamera, Cerita bersama Asisten PERISAI), hanya mobile; layar ≥ 768 px dialihkan ke form langkah 1 dengan banner (LC7). Sheet Buat laporan di daftar mobile: Lapor cepat atau Isi form (LC0).
+- Media hanya di memori sampai terunggah: kompres video dengan progres, unggah, Menunggu sinyal (diulang otomatis dari awal), Gagal + Coba lagi, video > 10 MB tidak diunggah. Batas 10 file dan 3 video di kamera.
+- Cek waktu/lokasi foto dari metadata (exifr untuk file sungguhan): Tag caution di Lampiran dan Ringkasan, "{n} foto akan ditandai untuk pemeriksa", "{n} lampiran perlu dicek" + pembanding di Periksa laporan (Pejabat Berwenang).
+- Lampiran form (mobile dan desktop) menerima video; teks batas 10 MB per file setelah dikompres; panel AI Lampiran desktop menjadi Asisten PERISAI yang tidak membaca isi gambar.
+- Ringkasan draf Lapor cepat: tag AI / Dari foto / Perlu dicek, tombol AI, Ajukan nonaktif selama unggahan belum selesai/gagal, draf otomatis bila Ajukan gagal. Draf Lapor cepat dibuka di Ringkasan.
+- Panel Demo: Offline, AI tidak tersedia, Ajukan gagal, Simpan draf gagal, Unggahan gagal, Reset panduan, Isi media contoh.
+- Tes: 22 unit (`src/features/insiden/lapor-cepat/logic/logic.test.ts`), e2e `node e2e/lapor-cepat.e2e.mjs` (SK-150..158). Lihat TRACEABILITY dan ASSUMPTIONS A94–A110.
+
 ## 27 Nov 2026 · Pembanding Semua waktu ikut periode
 
 - Periode bawaan **Semua waktu** (1 Jan – 30 Jun 2026) kini dibandingkan dengan "vs 1 Jan–30 Jun 2025", bukan "vs Sem. I 2025", di kartu angka, kalimat Temuan AI, dan catatan Jenis terbanyak. Laporan PDF Semester I 2026 tetap membandingkan dengan Semester I 2025.

@@ -19,7 +19,8 @@ export function DraftEditRoute() {
     if (!editable || !inc) return;
     useDraftStore.getState().load(draftFromIncident(inc));
     useCopilotStore.getState().reset(false);
-    navigate(STEP_ROUTES.temuan, { replace: true });
+    // INS-08 FR-INS-190/194: draf dari Lapor cepat selalu terbuka di langkah 4 Ringkasan
+    navigate(inc.detail?.origin === 'lapor-cepat' ? STEP_ROUTES.ringkasan : STEP_ROUTES.temuan, { replace: true });
   }, [editable, inc, navigate]);
   if (!editable) return <Navigate to={`/insiden/${no}`} replace />;
   return null;

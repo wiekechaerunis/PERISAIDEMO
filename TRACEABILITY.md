@@ -31,3 +31,40 @@ Daftar lengkap seluruh board ada di `/dev/boards` (dibaca dari `src/dev/canvas.j
 | `/insiden/wa`, `/insiden/wa/{temuan,kejadian,lampiran,ringkasan}`, `/insiden/wa/pesan/:id`, `/insiden/wa/tautan/:no`, `/insiden/wa/:no` | I20, I21, I21b, I22, I22b, I23, I24, I25, IF2 | FR-INS-11, 12, 13, W-2 | Alur WA jalan: draf dari pesan, ganda, tautkan/lepas; kotak masuk `/insiden/wa` tanpa board |
 | Mobile WA | M9, M10, M11, MS04 | FR-INS-12 | `src/mobile/whatsapp` (langkah 3–4 memakai desktop) |
 - 2026-11-19: istilah Pemeriksaan/Disetujui, tenggat hari kerja (workdays.ts), persona Koordinator Security, Diperiksa sendiri (lihat ASSUMPTIONS A69–A73).
+
+
+## INS-08 Lapor cepat (1 Des 2026)
+
+Cara memunculkan state: panel **Demo** (tombol kiri bawah di layar Lapor cepat dan Ringkasan draf Lapor cepat) berisi toggle Offline, AI tidak tersedia, Ajukan gagal, Simpan draf gagal, Unggahan gagal, Reset panduan, Isi media contoh. Screenshot di `screenshots/lapor-cepat/` (`node e2e/lapor-cepat.e2e.mjs`).
+
+| Board | Rute | Cara memunculkan state | FR |
+|---|---|---|---|
+| LC0 | `/insiden` (mobile) | FAB Buat laporan → sheet; Lapor cepat terpilih bawaan | FR-INS-180 |
+| LC0a, LC0b, LC0c | `/insiden/lapor-cepat/panduan/1..3` | Lanjut di sheet saat panduan belum dilihat akun ini (Reset panduan di Demo) atau "?" di kamera | FR-INS-193 |
+| LC1 | `/insiden/lapor-cepat/kamera` | Ketuk tombol potret 2×, tahan ≥ 0,5 dtk untuk video | FR-INS-180, 181, 183 |
+| LC1b | `/insiden/lapor-cepat/kamera?izin=ditolak` | Query | FR-INS-181 |
+| LC1c | kamera | Rekam atau pilih video dari Galeri: pil "Video dikompres sebelum diunggah · n%" | FR-INS-170 |
+| LC1g | kamera | Demo › Unggahan gagal, lalu potret; ketuk thumbnail = Coba lagi | FR-INS-183 |
+| LC1k | kamera | Tutup (×) saat ada media atau cerita | FR-INS-191 |
+| LC1m | kamera | 10 file (Demo › Isi media contoh + potret) | FR-INS-181 |
+| LC1p | kamera | Ketuk thumbnail foto; geser atau ketuk thumbnail bawah | FR-INS-181 |
+| LC1q | kamera | Galeri memilih lebih dari sisa kuota | FR-INS-181 |
+| LC1r | kamera | Tahan tombol potret (penghitung durasi) | FR-INS-171 |
+| LC1u | kamera | Ketuk thumbnail video contoh | FR-INS-172 |
+| LC1v | kamera | 3 video, lalu tahan lagi | FR-INS-170, 181 |
+| LC1w | kamera | Demo › Offline, lalu potret; matikan Offline = diulang otomatis | FR-INS-183 |
+| LC1x | kamera | Demo › Isi media contoh (VID_2047.mp4 12,4 MB setelah kompres) | FR-INS-170 |
+| LC2 | `/insiden/lapor-cepat/cerita` | Kirim cerita; waktu/lokasi dari foto bertanda "dari foto"; pertanyaan dengan chip | FR-INS-184, 185, 186 |
+| LC2b | cerita | Demo › AI tidak tersedia, lalu kirim cerita | FR-INS-192 |
+| LC2c | cerita | Setelah isian wajib terjawab, bila ada media tanpa keterangan | FR-INS-195 |
+| LC2m | cerita | Tombol ⋯ | FR-INS-188, 190, 193 |
+| LC3, LC3b | `/insiden/baru/ringkasan` | Ke ringkasan dari Cerita (draf Lapor cepat); LC3b = semua unggahan selesai | FR-INS-164, 187 |
+| LC3g | ringkasan | Lampiran gagal (Demo › Unggahan gagal) | FR-INS-183 |
+| LC4 | ringkasan | Demo › Ajukan gagal, lalu Ajukan | FR-INS-189 |
+| LC4b | ringkasan | Demo › Ajukan gagal + Simpan draf gagal | FR-INS-189 |
+| LC5 | `/insiden/baru/lampiran` (mobile) | Lampiran berisi media contoh | FR-INS-161..164, 170, 175 |
+| LC6 | `/insiden/:no/review` (Pejabat Berwenang) | Insiden dari Lapor cepat dengan foto berperingatan | FR-INS-165, 166 |
+| LC7 | `/insiden/lapor-cepat/*` di ≥ 768 px | Dialihkan ke `/insiden/baru/temuan?asal=lapor-cepat`; banner bisa ditutup (sesi) | FR-INS-194 |
+| LC8 | `/insiden/baru/lampiran` (desktop) | Pilih file video/foto/PDF; panel Asisten PERISAI | FR-INS-164, 170, 174, 175, 196 |
+
+Skenario SK-150..158 diperagakan di `e2e/lapor-cepat.e2e.mjs` (SK-155 dengan rekaman pendek; video 2 menit ≈ 9,6 MB tetap ≤ 10 MB, lihat A99).

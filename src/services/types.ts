@@ -44,6 +44,19 @@ export interface TimelineEntry {
 }
 
 /** Isi laporan yang dipakai layar detail/review (salinan field draf Pelapor). */
+/** Lampiran tersimpan. Metadata foto (INS-08 FR-INS-160) hanya untuk cek waktu/lokasi; koordinat tidak ditampilkan mentah. */
+export interface AttachmentMeta {
+  name: string;
+  sizeKb: number;
+  caption: string;
+  kind?: 'foto' | 'video' | 'pdf';
+  /** waktu ambil foto (ISO lokal WIB) */
+  takenAt?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  durationSec?: number;
+}
+
 export interface IncidentDetail {
   story: string;
   securityImpact: string;
@@ -59,7 +72,9 @@ export interface IncidentDetail {
   patokan: string;
   lat: number | null;
   lng: number | null;
-  attachments: { name: string; sizeKb: number; caption: string }[];
+  attachments: AttachmentMeta[];
+  /** laporan dibuat lewat Lapor cepat (INS-08): draf dibuka di Ringkasan */
+  origin?: 'lapor-cepat';
   /** keparahan menurut pelapor dan alasan bila beda dari saran */
   reporterSeverity: Severity | null;
   severityReason: string;

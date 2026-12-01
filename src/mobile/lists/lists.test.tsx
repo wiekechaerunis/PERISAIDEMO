@@ -24,7 +24,13 @@ describe('daftar insiden mobile per peran', () => {
     renderList();
     expect(screen.getByRole('radio', { name: /^Insiden/ })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByRole('link', { name: /Pencurian kabel listrik sumur ADR-07/ })).toHaveAttribute('href', '/insiden/INS-SEN-2026-0007');
-    expect(screen.getByRole('link', { name: 'Buat laporan' })).toHaveAttribute('href', '/insiden/baru/temuan');
+    // INS-08 LC0: FAB membuka sheet Buat laporan (Lapor cepat terpilih bawaan, atau Isi form)
+    fireEvent.click(screen.getByRole('button', { name: 'Buat laporan' }));
+    const sheet = screen.getByRole('dialog', { name: 'Buat laporan' });
+    expect(within(sheet).getByRole('radio', { name: /Lapor cepat/ })).toHaveAttribute('aria-checked', 'true');
+    expect(within(sheet).getByRole('radio', { name: /Isi form/ })).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Batal' }));
+    expect(screen.queryByRole('dialog', { name: 'Buat laporan' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Muat lebih banyak' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /Kerawanan/ })).toHaveAttribute('href', '/insiden?tab=kerawanan');
   });
@@ -68,7 +74,7 @@ describe('daftar insiden mobile per peran', () => {
     expect(screen.getAllByText('Tinggi · awal')).toHaveLength(2);
     expect(screen.getByText('Batas 29 Okt, 08:34 · sisa 20 jam')).toBeInTheDocument();
     expect(screen.getByText('Lewat batas · 5 jam')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Buat laporan' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Buat laporan' })).toBeInTheDocument();
   });
 
   it('PIC melihat varian MP1 tanpa FAB, dengan pintasan dan indikator tenggat', () => {

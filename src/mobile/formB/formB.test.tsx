@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useLcStore } from '@/features/insiden/lapor-cepat/lcStore';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { useDemoStore } from '@/services/mock/store';
 import { markRestricted } from '@/services/mock/workflow';
@@ -29,25 +30,27 @@ const renderAt = (path: string) =>
 
 beforeEach(() => {
   localStorage.clear();
+  useLcStore.getState().reset();
   useDraftStore.getState().resetDraft();
   useDemoStore.getState().resetDemo();
 });
 
 describe('Mobile langkah 3 · Lampiran', () => {
-  it('menambah lampiran ke draf dan menolak format tak didukung', () => {
+  it('menambah foto dan video, mengunggah ke draf, menolak format tak didukung (INS-08 LC5)', async () => {
     renderAt('/insiden/baru/lampiran');
     expect(screen.getByRole('group', { name: 'Langkah 3 dari 4: Lampiran' })).toBeInTheDocument();
+    expect(screen.getByText('Maks. 10 file, 10 MB per file setelah dikompres. Foto dikompres otomatis. Maks. 3 video.')).toBeInTheDocument();
     const input = screen.getByTestId('file-input');
     const ok = new File(['x'.repeat(2048)], 'panel.jpg', { type: 'image/jpeg' });
-    const bad = new File(['x'], 'VID_0099.mp4', { type: 'video/mp4' });
-    fireEvent.change(input, { target: { files: [ok, bad] } });
-    const att = useDraftStore.getState().draft.attachments;
-    expect(att).toHaveLength(1);
-    expect(att[0].name).toBe('panel.jpg');
-    expect(screen.getByText('panel.jpg')).toBeInTheDocument();
-    expect(screen.getByText('Format tidak didukung. Pakai JPG, PNG, atau PDF.')).toBeInTheDocument();
+    const vid = new File(['x'.repeat(4096)], 'VID_0099.mp4', { type: 'video/mp4' });
+    const bad = new File(['x'], 'catatan.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    fireEvent.change(input, { target: { files: [ok, vid, bad] } });
+    expect(await screen.findByText('panel.jpg')).toBeInTheDocument();
+    expect(screen.getByText('VID_0099.mp4')).toBeInTheDocument();
+    expect(screen.getByText(/Format tidak didukung/)).toBeInTheDocument();
+    await waitFor(() => expect(useDraftStore.getState().draft.attachments.map((a) => a.name).sort()).toEqual(['VID_0099.mp4', 'panel.jpg']), { timeout: 6000 });
     fireEvent.change(screen.getByLabelText('Keterangan panel.jpg'), { target: { value: 'Panel terbuka' } });
-    expect(useDraftStore.getState().draft.attachments[0].caption).toBe('Panel terbuka');
+    expect(useDraftStore.getState().draft.attachments.find((a) => a.name === 'panel.jpg')!.caption).toBe('Panel terbuka');
   });
 });
 

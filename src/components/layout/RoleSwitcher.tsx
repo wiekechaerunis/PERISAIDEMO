@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { DEMO_USERS, type Role } from '@/lib/rbac';
 import { useDemoStore } from '@/services/mock/store';
 import { useIsMobile } from '@/mobile/useIsMobile';
+import { LcDemoToggles } from '@/features/insiden/lapor-cepat/LcDemoToggles';
 
 /** Hanya demo: ganti peran dan reset data. Di desktop pemilih peran ada di menu profil Sidebar; di mobile berupa tombol kecil yang membuka panel. */
 export function RoleSwitcher() {
@@ -31,6 +32,7 @@ export function RoleSwitcher() {
         ))}
       </select>
       <button type="button" onClick={resetDemo}>Reset data</button>
+      <LcDemoToggles />
       {mobile && (
         <button type="button" aria-label="Tutup panel demo" onClick={() => setOpen(false)}>
           Tutup

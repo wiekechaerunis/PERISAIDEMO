@@ -5,6 +5,7 @@ import type { Incident } from '@/services/types';
 import { SEV_LABEL } from '@/lib/severity';
 import { formatNumber, formatRupiah, formatWibFull } from '@/lib/format';
 import { KB } from '../step2Data';
+import { adaPeringatan, cekFoto, pembanding, tagOf } from '../../lapor-cepat/logic/cekFoto';
 
 /** Ikon dengan path langsung dari board (viewBox 24). */
 export function Ic({ d, size = 16 }: { d: string; size?: number }) {
@@ -187,20 +188,33 @@ export function IncidentContentCard({ incident: i }: { incident: Incident }) {
   );
 }
 
+
 const mb = (kb: number) => `${(kb / 1024).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
 
-export function AttachmentsCard({ files }: { files: NonNullable<Incident['detail']>['attachments'] }) {
+/**
+ * Lampiran di Periksa laporan. INS-08 LC6 (FR-INS-165, 166): bila `cek` diisi (hanya untuk Pejabat Berwenang yang memeriksa dan
+ * pembuat laporan), foto yang waktu/lokasinya melewati ambang diberi Tag caution + pembanding; koordinat mentah tidak ditampilkan.
+ */
+export function AttachmentsCard({ files, cek }: { files: NonNullable<Incident['detail']>['attachments']; cek?: { waktu: string | null; titik: { lat: number; lng: number } | null } }) {
+  const results = files.map((f) => (cek ? cekFoto({ kind: f.kind ?? 'foto', takenAt: f.takenAt, lat: f.lat, lng: f.lng }, cek.waktu, cek.titik) : null));
+  const flagged = results.filter((r) => r && adaPeringatan(r)).length;
   return (
     <section className="p-card">
       <div className="lk-card-head" style={{ marginBottom: 12 }}>
         <h2 className="p-h2">Lampiran · {files.length} file</h2>
         <span className="lk-lock" style={{ fontSize: 12 }}><Ic d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z" size={14} />Terkunci sampai diverifikasi</span>
       </div>
+      {flagged > 0 && (
+        <div className="in-bn caution" role="status" style={{ marginBottom: 12 }}>
+          <Ic d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" size={16} />
+          <span><b>{flagged} lampiran perlu dicek.</b> Waktu atau lokasi di metadata foto berbeda dari laporan. Ini hanya penanda; keputusan tetap pada Anda.</span>
+        </div>
+      )}
       {files.length === 0 ? (
         <span className="p-cap">Tidak ada lampiran.</span>
       ) : (
         <div className="p-files">
-          {files.map((f) => (
+          {files.map((f, i) => (
             <div className="p-file" key={f.name}>
               <span className="fi">{(f.name.split('.').pop() ?? '').toUpperCase()}</span>
               <div className="grow">
@@ -209,6 +223,16 @@ export function AttachmentsCard({ files }: { files: NonNullable<Incident['detail
                 {f.caption && (
                   <span className="p-cap" style={{ color: 'var(--ink-subtle)' }}>
                     <span style={{ color: 'var(--ink-muted)', fontWeight: 600 }}>Keterangan:</span> {f.caption}
+                  </span>
+                )}
+                {results[i] && adaPeringatan(results[i]!) && (
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 2 }}>
+                    {tagOf(results[i]!).map((t, k) => (
+                      <span key={t} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                        <span className="p-tag t-caution" style={{ height: 22, fontSize: 12 }}>{t}</span>
+                        <span className="p-cap" style={{ color: 'var(--caution-ink)' }}>{pembanding(results[i]!, f.takenAt ? formatWibFull(f.takenAt) : '')[k]}</span>
+                      </span>
+                    ))}
                   </span>
                 )}
               </div>

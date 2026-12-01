@@ -17,6 +17,14 @@ export interface Attachment {
   sizeKb: number;
   /** keterangan singkat (opsional) */
   caption: string;
+  /** INS-08: jenis media dan metadata foto dari file asli (FR-INS-160) */
+  kind?: 'foto' | 'video' | 'pdf';
+  takenAt?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  durationSec?: number;
+  /** gradien thumbnail contoh (.th a|b|c|d) */
+  tone?: 'a' | 'b' | 'c' | 'd';
 }
 
 /** Draf laporan Pelapor (langkah 1–4). Satu draf aktif; disimpan di localStorage. */
@@ -74,6 +82,10 @@ export interface ReportDraft {
   attachments: Attachment[];
   /** field yang diisi dari saran AI Copilot (menampilkan tag "AI") */
   aiFilled: string[];
+  /** INS-08: draf dibuat lewat Lapor cepat (Ringkasan menampilkan bilah perlu dicek; draf dibuka di Ringkasan) */
+  origin?: 'lapor-cepat';
+  /** INS-08 FR-INS-186: isian yang disarankan dari metadata foto (tag "Dari foto") */
+  fromPhoto?: ('time' | 'loc')[];
 }
 
 export const emptyDraft = (): ReportDraft => ({
