@@ -81,10 +81,13 @@ const sizeText = (mb: number) => `${mb.toFixed(1).replace('.', ',')} MB`;
 /** Penampil media (LC1p; video yang tidak bisa diputar = LC1u). Geser kiri/kanan atau ketuk thumbnail untuk berpindah. */
 export function MediaViewer({ media, start, onClose, onDelete }: { media: LcMedia[]; start: number; onClose: () => void; onDelete: (id: string) => void }) {
   const [i, setI] = useState(Math.min(start, media.length - 1));
+  // video yang gagal diputar browser ini (onError) → pesan LC1u
+  const [bad, setBad] = useState<Record<string, boolean>>({});
   const x0 = useRef<number | null>(null);
   const m = media[i];
   if (!m) return null;
-  const playable = m.kind === 'video' && !!m.url && !!m.mime && typeof document !== 'undefined' && document.createElement('video').canPlayType(m.mime) !== '';
+  // video contoh prototype tidak punya file; file sungguhan dicoba diputar dan baru dianggap gagal bila browser menolak
+  const playable = m.kind === 'video' && !!m.url && !bad[m.id];
   const meta =
     m.kind === 'video'
       ? `${sizeText(m.sizeMb)} · ${durText(m.durationSec ?? 0)}`
@@ -131,7 +134,7 @@ export function MediaViewer({ media, start, onClose, onDelete }: { media: LcMedi
         </div>
       ) : (
         <div className="viewer-img" role="img" aria-label={`${m.kind === 'video' ? 'Video' : 'Foto'} ${m.name.replace(/\.\w+$/, '')}`}>
-          {m.kind === 'video' ? <video src={m.url} controls playsInline /> : m.url ? <img src={m.url} alt="" /> : <span className={`th ${m.tone}`} style={{ width: '100%', height: '100%', borderRadius: 0, boxShadow: 'none' }}></span>}
+          {m.kind === 'video' ? <video key={m.id} src={m.url} controls playsInline onError={() => setBad((x) => ({ ...x, [m.id]: true }))} /> : m.url ? <img src={m.url} alt="" /> : <span className={`th ${m.tone}`} style={{ width: '100%', height: '100%', borderRadius: 0, boxShadow: 'none' }}></span>}
         </div>
       )}
       <div className="cbot" style={{ gap: 12 }}>

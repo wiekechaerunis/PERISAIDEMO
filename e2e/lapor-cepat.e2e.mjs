@@ -45,7 +45,8 @@ const chip = async (t) => { await page.locator('.cp-qr button', { hasText: t }).
 const STORY = 'Jam 1 malam tadi kabel listrik pompa sumur ADR-07 dipotong orang, pompa mati. Kabelnya hilang sekitar 15 meter.';
 
 await page.goto(BASE + '/insiden'); await wait(400);
-await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+// kamera contoh (foto/video bermetadata) supaya cek waktu/lokasi bisa diperagakan; kamera sungguhan: lapor-cepat-kamera.e2e.mjs
+await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('perisai-insiden-demo/lc-kamera-contoh', '1'); });
 await asRole('Pelapor KKKS');
 
 // ===== LC0 + panduan (LC0a–c) + SK-150 =====

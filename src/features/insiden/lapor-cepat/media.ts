@@ -5,6 +5,8 @@ import { LC_CONFIG } from './logic/config';
 import { kindOf, MSG_PDF_BESAR, pdfTooBig } from './logic/limits';
 import type { SampleMedia } from './logic/samples';
 import type { LcMedia } from './lcStore';
+import { demoNow } from '@/services/mock/clock';
+import { TITIK_SAYA } from './logic/assistant';
 
 export type NewMedia = Omit<LcMedia, 'id' | 'up' | 'caption'>;
 export interface Rejected {
@@ -73,6 +75,19 @@ let imgSeq = 2060;
 /** Rekaman kamera prototype: ukuran dari durasi (bitrate rendah), dikompres singkat lalu diunggah. */
 export const itemFromRecording = (durationSec: number): NewMedia => ({
   kind: 'video', name: `VID_${vidSeq++}.mp4`, takenAt: null, lat: null, lng: null, durationSec, tone: 'c', sizeMb: durationSec * LC_CONFIG.recordMbPerSec,
+});
+/**
+ * Foto dari kamera sungguhan. [ASUMSI] waktu ambil = jam demo dan titik = lokasi contoh dekat Sumur ADR-07, karena data
+ * demo hanya punya WK contoh; di produksi waktu dan GPS dibaca dari perangkat (FR-INS-160).
+ */
+export const itemFromCapture = (blob: Blob): NewMedia => ({
+  kind: 'foto', name: nextImgName(), takenAt: demoNow(), lat: TITIK_SAYA.lat, lng: TITIK_SAYA.lng, tone: 'a',
+  url: typeof URL.createObjectURL === 'function' ? URL.createObjectURL(blob) : undefined, mime: 'image/jpeg', sizeMb: blob.size / (1024 * 1024),
+});
+/** Video dari kamera sungguhan (MediaRecorder, bitrate rendah). */
+export const itemFromLiveVideo = (blob: Blob, mime: string, durationSec: number): NewMedia => ({
+  kind: 'video', name: `VID_${vidSeq++}.${mime.includes('mp4') ? 'mp4' : 'webm'}`, takenAt: null, lat: null, lng: null, durationSec, tone: 'c',
+  url: typeof URL.createObjectURL === 'function' ? URL.createObjectURL(blob) : undefined, mime, sizeMb: blob.size / (1024 * 1024),
 });
 /** Nama berikutnya untuk foto contoh yang dipotret ulang (nama file tidak boleh kembar). */
 export const nextImgName = () => `IMG_${imgSeq++}.jpg`;

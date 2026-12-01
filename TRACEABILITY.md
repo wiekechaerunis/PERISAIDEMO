@@ -41,7 +41,7 @@ Cara memunculkan state: panel **Demo** (tombol kiri bawah di layar Lapor cepat d
 |---|---|---|---|
 | LC0 | `/insiden` (mobile) | FAB Buat laporan → sheet; Lapor cepat terpilih bawaan | FR-INS-180 |
 | LC0a, LC0b, LC0c | `/insiden/lapor-cepat/panduan/1..3` | Lanjut di sheet saat panduan belum dilihat akun ini (Reset panduan di Demo) atau "?" di kamera | FR-INS-193 |
-| LC1 | `/insiden/lapor-cepat/kamera` | Ketuk tombol potret 2×, tahan ≥ 0,5 dtk untuk video | FR-INS-180, 181, 183 |
+| LC1 | `/insiden/lapor-cepat/kamera` | Kamera sungguhan (izinkan kamera); ketuk = foto, tahan ≥ 0,5 dtk = video. Demo › Kamera contoh untuk media contoh bermetadata | FR-INS-180, 181, 183 |
 | LC1b | `/insiden/lapor-cepat/kamera?izin=ditolak` | Query | FR-INS-181 |
 | LC1c | kamera | Rekam atau pilih video dari Galeri: pil "Video dikompres sebelum diunggah · n%" | FR-INS-170 |
 | LC1g | kamera | Demo › Unggahan gagal, lalu potret; ketuk thumbnail = Coba lagi | FR-INS-183 |

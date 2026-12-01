@@ -37,6 +37,8 @@ export interface DemoFlags {
   submitFail: boolean;
   draftFail: boolean;
   uploadFail: boolean;
+  /** kamera memakai foto/video contoh, bukan kamera sungguhan (demo metadata, laptop tanpa kamera); diingat di browser */
+  sampleCam: boolean;
 }
 
 interface LcState {
@@ -59,6 +61,22 @@ interface LcState {
 }
 
 const revoke = (u: string) => (typeof URL.revokeObjectURL === 'function' ? URL.revokeObjectURL(u) : undefined);
+const SAMPLE_CAM_KEY = 'perisai-insiden-demo/lc-kamera-contoh';
+function readSampleCam(): boolean {
+  try {
+    return localStorage.getItem(SAMPLE_CAM_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function writeSampleCam(v: boolean) {
+  try {
+    if (v) localStorage.setItem(SAMPLE_CAM_KEY, '1');
+    else localStorage.removeItem(SAMPLE_CAM_KEY);
+  } catch {
+    /* abaikan */
+  }
+}
 let seq = 0;
 const newId = () => `lc-${Date.now().toString(36)}-${++seq}`;
 let toastSeq = 0;
@@ -74,7 +92,7 @@ const patchDraft = (attachments: Attachment[]) => useDraftStore.getState().patch
 export const useLcStore = create<LcState>()((set, get) => ({
   media: [],
   toast: null,
-  flags: { offline: false, aiDown: false, submitFail: false, draftFail: false, uploadFail: false },
+  flags: { offline: false, aiDown: false, submitFail: false, draftFail: false, uploadFail: false, sampleCam: readSampleCam() },
   captionAsked: [],
   add: (items) => {
     const added = items.map((it) => ({ ...it, id: newId(), caption: '', up: startUpload(it.kind, it.sizeMb) }));
@@ -100,6 +118,7 @@ export const useLcStore = create<LcState>()((set, get) => ({
   clearToast: () => set({ toast: null }),
   setFlag: (k, v) => {
     set((s) => ({ flags: { ...s.flags, [k]: v } }));
+    if (k === 'sampleCam') writeSampleCam(v);
     ensureRunner();
   },
   markCaptionAsked: (ids) => set((s) => ({ captionAsked: Array.from(new Set([...s.captionAsked, ...ids])) })),

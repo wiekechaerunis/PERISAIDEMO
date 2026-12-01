@@ -11,6 +11,7 @@ const TOGGLES: [keyof DemoFlags, string][] = [
   ['submitFail', 'Ajukan gagal'],
   ['draftFail', 'Simpan draf gagal'],
   ['uploadFail', 'Unggahan gagal'],
+  ['sampleCam', 'Kamera contoh'],
 ];
 
 export function LcDemoToggles() {

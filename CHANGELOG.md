@@ -7,7 +7,8 @@
 - Cek waktu/lokasi foto dari metadata (exifr untuk file sungguhan): Tag caution di Lampiran dan Ringkasan, "{n} foto akan ditandai untuk pemeriksa", "{n} lampiran perlu dicek" + pembanding di Periksa laporan (Pejabat Berwenang).
 - Lampiran form (mobile dan desktop) menerima video; teks batas 10 MB per file setelah dikompres; panel AI Lampiran desktop menjadi Asisten PERISAI yang tidak membaca isi gambar.
 - Ringkasan draf Lapor cepat: tag AI / Dari foto / Perlu dicek, tombol AI, Ajukan nonaktif selama unggahan belum selesai/gagal, draf otomatis bila Ajukan gagal. Draf Lapor cepat dibuka di Ringkasan.
-- Panel Demo: Offline, AI tidak tersedia, Ajukan gagal, Simpan draf gagal, Unggahan gagal, Reset panduan, Isi media contoh.
+- Kamera sungguhan: pratinjau kamera HP/laptop, potret dan rekam video asli, ganti kamera, flash (torch). Izin ditolak → layar LC1b. Demo › Kamera contoh memakai media contoh bermetadata.
+- Panel Demo: Offline, AI tidak tersedia, Ajukan gagal, Simpan draf gagal, Unggahan gagal, Kamera contoh, Reset panduan, Isi media contoh.
 - Tes: 22 unit (`src/features/insiden/lapor-cepat/logic/logic.test.ts`), e2e `node e2e/lapor-cepat.e2e.mjs` (SK-150..158). Lihat TRACEABILITY dan ASSUMPTIONS A94–A110.
 
 ## 27 Nov 2026 · Pembanding Semua waktu ikut periode

@@ -1,6 +1,7 @@
 // LC1 · Kamera Lapor cepat (FR-INS-181..183) dan state-nya: LC1b izin ditolak (?izin=ditolak), LC1c kompres, LC1g gagal,
 // LC1k tinggalkan, LC1m batas 10 file, LC1p/LC1u penampil, LC1q galeri melebihi kuota, LC1r merekam, LC1v batas 3 video,
-// LC1w menunggu sinyal, LC1x video > 10 MB. Prototype: viewfinder statis; ketuk = foto contoh berikutnya, tahan ≥ 0,5 dtk = video.
+// LC1w menunggu sinyal, LC1x video > 10 MB. Kamera sungguhan (getUserMedia): ketuk = potret, tahan ≥ 0,5 dtk = rekam video.
+// Tanpa kamera / browser tidak mendukung: viewfinder statis board dan foto contoh (prototype).
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { demoNow } from '@/services/mock/clock';
@@ -12,7 +13,8 @@ import { LC_CONFIG } from '../logic/config';
 import { acceptFromGallery, cameraHint, canRecord, canShoot, counterText, MSG_MAKS_VIDEO } from '../logic/limits';
 import { SHOT_ORDER, durText, sampleSet } from '../logic/samples';
 import { useLcStore } from '../lcStore';
-import { itemFromRecording, itemFromSample, itemsFromFiles, nextImgName } from '../media';
+import { itemFromCapture, itemFromLiveVideo, itemFromRecording, itemFromSample, itemsFromFiles, nextImgName } from '../media';
+import { useLiveCamera } from '../liveCamera';
 import { LI, LeaveSheet, MediaViewer, Thumb } from '../components';
 import { LC, LcGuard } from './LcGate';
 
@@ -73,6 +75,17 @@ export function LcCameraPage() {
   const pickRef = useRef<HTMLInputElement>(null);
   const press = useRef<{ t: ReturnType<typeof setTimeout> | null; recording: boolean; blocked: boolean; start: number }>({ t: null, recording: false, blocked: false, start: 0 });
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Demo › Kamera contoh atau ?kamera=contoh: foto/video contoh bermetadata (tanpa kamera sungguhan)
+  const sampleCam = useLcStore((s) => s.flags.sampleCam) || params.get('kamera') === 'contoh';
+  const cam = useLiveCamera(front, !denied && !sampleCam);
+  const live = !sampleCam && cam.state === 'live';
+  useEffect(() => {
+    if (cam.state === 'denied') setDenied(true);
+  }, [cam.state]);
+  const { setTorch } = cam;
+  useEffect(() => {
+    setTorch(flash === 'nyala');
+  }, [flash, setTorch]);
 
   useEffect(() => {
     useLcStore.getState().hydrateFromDraft();
@@ -85,8 +98,13 @@ export function LcCameraPage() {
   const counter = counterText(media);
   const compressing = media.find((m) => m.up.status === 'mengompres');
 
-  const shoot = () => {
-    if (!canShoot(media)) return;
+  const shoot = async () => {
+    if (!canShoot(useLcStore.getState().media)) return;
+    if (live) {
+      const blob = await cam.capture();
+      if (blob) add([itemFromCapture(blob)]);
+      return;
+    }
     const set = sampleSet(demoNow());
     const k = SHOT_ORDER[shotSeq % SHOT_ORDER.length];
     const s = set[k];
@@ -98,6 +116,7 @@ export function LcCameraPage() {
     press.current.recording = true;
     press.current.start = Date.now();
     setRecSec(0);
+    if (live) cam.startRecording();
     tick.current = setInterval(() => setRecSec(Math.floor((Date.now() - press.current.start) / 1000)), 250);
   };
   const stopRec = () => {
@@ -106,7 +125,8 @@ export function LcCameraPage() {
     const sec = Math.max(1, Math.round((Date.now() - press.current.start) / 1000));
     press.current.recording = false;
     setRecSec(null);
-    add([itemFromRecording(sec)]);
+    if (!live) return add([itemFromRecording(sec)]);
+    void cam.stopRecording().then((r) => (r ? add([itemFromLiveVideo(r.blob, r.mime, sec)]) : add([itemFromRecording(sec)])));
   };
   const onDown = () => {
     if (full) return;
@@ -126,7 +146,7 @@ export function LcCameraPage() {
     if (press.current.t) {
       clearTimeout(press.current.t);
       press.current.t = null;
-      shoot();
+      void shoot();
     }
   };
   const onCancel = () => {
@@ -192,8 +212,12 @@ export function LcCameraPage() {
     <LcGuard>
       <div className="lc">
         <div className="cam" role="main" aria-label="Kamera Lapor cepat">
-          <div className="vf" aria-hidden="true" style={front ? { transform: 'scaleX(-1)' } : undefined}>
-            <span className="pole"></span><span className="box"></span><span className="cable"></span><span className="cut"></span>
+          <div className="vf" aria-hidden="true" style={front && !live ? { transform: 'scaleX(-1)' } : undefined}>
+            {!live && <><span className="pole"></span><span className="box"></span><span className="cable"></span><span className="cut"></span></>}
+            <video
+              ref={cam.videoRef} autoPlay playsInline muted
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: live ? 'block' : 'none', transform: front ? 'scaleX(-1)' : undefined }}
+            />
           </div>
           <div className="ctop">
             <button type="button" className="cib" aria-label="Tutup" onClick={request}><Pi d={D.close} size={20} /></button>
@@ -248,7 +272,7 @@ export function LcCameraPage() {
                 disabled={full}
                 onPointerDown={onDown} onPointerUp={onUp} onPointerLeave={onCancel} onPointerCancel={onCancel}
                 onContextMenu={(e) => e.preventDefault()}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); shoot(); } }}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void shoot(); } }}
               >
                 {recSec !== null && <span className="ring" aria-hidden="true" style={{ background: '#E5534B' }}></span>}
                 <i></i>
