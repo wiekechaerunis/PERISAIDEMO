@@ -108,3 +108,13 @@
 /* Tombol panel Demo (prototype) di layar Lapor cepat: di kiri atas supaya tidak menutupi tombol bawah */
 .lc ~ .demo-roles.demo-roles-fab{top:72px;bottom:auto}
 .lc ~ .demo-roles:not(.demo-roles-fab){top:72px;bottom:auto}
+/* Panduan Lapor cepat: konten bergeser antar layar, titik penanda memanjang dengan halus */
+.lc .lc-slide{animation-duration:320ms;animation-timing-function:cubic-bezier(.22,.61,.36,1);animation-fill-mode:both}
+.lc .lc-slide.next{animation-name:lcSlideNext}
+.lc .lc-slide.prev{animation-name:lcSlidePrev}
+@keyframes lcSlideNext{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
+@keyframes lcSlidePrev{from{opacity:0;transform:translateX(-56px)}to{opacity:1;transform:none}}
+.lc .lc-dots{display:flex;gap:6px;margin-top:8px}
+.lc .lc-dots span{width:8px;height:8px;border-radius:4px;background:var(--border);transition:width 320ms cubic-bezier(.22,.61,.36,1),background-color 320ms}
+.lc .lc-dots span.on{width:20px;background:var(--action)}
+@media (prefers-reduced-motion:reduce){.lc .lc-slide{animation:none}.lc .lc-dots span{transition:none}}
