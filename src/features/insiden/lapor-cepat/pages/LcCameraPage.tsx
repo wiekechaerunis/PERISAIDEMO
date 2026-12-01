@@ -182,7 +182,7 @@ export function LcCameraPage() {
     return (
       <LcGuard>
         <div className="lc">
-          <div className="in-m">
+          <div className="in-m app">
             <div className="top">
               <button type="button" className="ib44" aria-label="Tutup" onClick={request}><Pi d={D.close} size={20} /></button>
               <span className="ttl">Lapor cepat</span>

@@ -22,7 +22,7 @@ export function LcGuidePage() {
   return (
     <LcGuard>
       <div className="lc">
-        <div className="in-m">
+        <div className="in-m app">
           <div className="top">
             <span className="ttl" style={{ paddingLeft: 12 }}>Cara pakai Lapor cepat</span>
             <button type="button" className="p-tbtn" style={{ minHeight: 44, padding: '0 12px', fontWeight: 700 }} onClick={done}>Lewati</button>
