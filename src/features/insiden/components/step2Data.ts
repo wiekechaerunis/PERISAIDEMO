@@ -2,40 +2,18 @@
 import type { CasualtyKind, OpsImpact, Severity } from '@/lib/severity';
 import { UNKNOWN, type Axis, type ReportDraft } from '../logic/draft';
 import type { HandledBy } from '@/services/ai/types';
+import { KATEGORI } from '../logic/kategori';
 
-/** [kunci, label, deskripsi, daftar jenis] — 19 kategori (S14). Label dipakai sebagai nilai `draft.category`. */
-export const KAT: [string, string, string, string[]][] = [
-  ['pr', 'Pencurian/Perampokan', 'Aset, material, atau barang diambil tanpa hak, termasuk dengan kekerasan', []],
-  ['pm', 'Pencurian minyak', 'Minyak mentah, kondensat, atau BBM diambil tanpa hak', ['Drilling', 'Tapping', 'Penggesekan', 'Dari tangki/fasilitas (usulan)']],
-  ['pe', 'Pemerasan', 'Meminta uang atau barang dengan ancaman', []],
-  ['bl', 'Blokade area', 'Akses jalan atau lokasi ditutup pihak lain', []],
-  ['ps', 'Penyanderaan aset', 'Aset atau peralatan ditahan pihak lain', []],
-  ['ph', 'Penghentian kegiatan/operasi', 'Kegiatan dihentikan paksa oleh pihak lain', []],
-  ['ur', 'Unjuk rasa', 'Aksi massa menyampaikan tuntutan', []],
-  ['sb', 'Sabotase', 'Aset sengaja dirusak untuk mengganggu operasi', []],
-  ['pk', 'Perusakan material', 'Material atau fasilitas dirusak', []],
-  ['kt', 'Kasus tanah', 'Sengketa atau klaim lahan yang mengganggu kegiatan', []],
-  ['an', 'Ancaman', 'Ancaman atau intimidasi terhadap pekerja atau fasilitas', []],
-  ['pc', 'Penculikan', 'Pekerja atau orang diculik', []],
-  ['dt', 'DTT', 'Pelanggaran Daerah Terbatas/Terlarang · arti menunggu konfirmasi SKK', []],
-  ['kb', 'Kebakaran', 'K3 · masuk cakupan atau tidak menunggu Q-048', []],
-  ['kk', 'Kecelakaan kerja', 'K3 · menunggu Q-048', []],
-  ['kl', 'Kecelakaan lalu lintas', 'K3 · menunggu Q-048', []],
-  ['sf', 'Serangan fisik', 'Penganiayaan atau perkelahian terhadap pekerja atau petugas · usulan, belum ada di daftar SKK', []],
-  ['sd', 'Serangan data', 'Pencurian atau kebocoran data/informasi perusahaan · usulan, belum ada di daftar SKK', []],
-  ['ln', 'Lainnya', 'Tidak cocok dengan kategori di atas; jelaskan singkat', []],
-];
+/** [kunci, label, deskripsi, daftar jenis] — 11 kategori ADJ2-01 (abjad, Lainnya terakhir). Label dipakai sebagai nilai `draft.category`. */
+export const KAT: [string, string, string, string[]][] = KATEGORI;
 export const KAT_LAIN = 'Lainnya';
 export const JENIS_LAIN = 'Lainnya';
 export const MAX_LAIN = 100;
 export const MAX_DAMPAK = 500;
 export const MAX_ALASAN = 300;
 
-/** Daftar jenis turunan kategori; bila ada, ditambah "Lainnya" (S17). */
-export const jenisOf = (category: string | null): string[] => {
-  const j = KAT.find((k) => k[1] === category)?.[3] ?? [];
-  return j.length ? [...j, JENIS_LAIN] : [];
-};
+/** Daftar jenis turunan kategori (ADJ2-01: Pencurian Minyak, Penyanderaan, Trespassing), urut abjad. */
+export const jenisOf = (category: string | null): string[] => KAT.find((k) => k[1] === category)?.[3] ?? [];
 
 export const AXES: [Axis, string][] = [
   ['prop', 'Properti atau operasi'],

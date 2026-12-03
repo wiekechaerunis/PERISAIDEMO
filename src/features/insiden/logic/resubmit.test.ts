@@ -13,7 +13,7 @@ describe('ajukan ulang (ADJ-11)', () => {
     expect(changedFields(prev, d)).toEqual([]);
   });
   it('mengubah lokasi/waktu/kategori memicu cek ulang; kecocokan yang sudah diputus tidak ditanyakan lagi', () => {
-    const d = { ...draftFromIncident(prev), category: 'Pencurian/Perampokan', date: '2026-10-28', time: '01:30', wk: 'WK Andalas Darat' };
+    const d = { ...draftFromIncident(prev), category: 'Pencurian', date: '2026-10-28', time: '01:30', wk: 'WK Andalas Darat' };
     expect(changedFields(prev, d)).toEqual(expect.arrayContaining(['waktu kejadian', 'kategori']));
     const all = similarOnResubmit(prev.no, d, s.incidents);
     expect(all.map((x) => x.no)).toContain('INS-SEN-2026-0007');

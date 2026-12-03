@@ -48,22 +48,26 @@ export function extractStory(story: string, now: string = demoNow()): Extraction
     time = found({ date: base.toISOString().slice(0, 10), time: `${String(h).padStart(2, '0')}:${mm}` }, tm[0], 'md');
   }
 
-  // kategori (urutan: unsur keamanan lebih dulu, K3 terakhir)
+  // kategori ADJ2-01 (DL-267): sasaran orang → Perampokan; aset hilang → Pencurian; rusak tanpa yang hilang → Perusakan Material.
+  // K3 (Kebakaran, Kecelakaan kerja/lalu lintas) tidak lagi kategori PERISAI.
   const cats: [RegExp, string][] = [
-    [/solar|minyak|bbm/, 'Pencurian minyak'],
-    [/kabel|hilang|dicuri|dipotong|pencuri/, 'Pencurian/Perampokan'],
-    [/pagar|cctv|dirusak|rusak|dibakar/, 'Perusakan material'],
-    [/hadang|blokade|warga menutup/, 'Blokade area'],
-    [/dipukul|dikeroyok|diserang|penyerangan/, 'Serangan fisik'],
-    [/kebakar|\bapi\b/, 'Kebakaran'],
-    [/ancam|bom/, 'Ancaman'],
-    [/drone/, 'Lainnya'],
-    [/tabrakan|kecelakaan lalu lintas|laka lantas|menabrak/, 'Kecelakaan lalu lintas'],
-    [/terjepit|kecelakaan kerja|tertimpa|terjatuh|terpeleset|tersengat|jatuh dari ketinggian/, 'Kecelakaan kerja'],
+    [/solar|minyak|bbm|kondensat/, 'Pencurian Minyak'],
+    [/rampok|ditodong|menodong|todong|dirampas|merampas/, 'Perampokan'],
+    [/disandera|menyandera|sandera/, 'Penyanderaan'],
+    [/memeras|diperas|pemerasan|pungli|minta uang/, 'Pemerasan'],
+    [/sabotase/, 'Sabotase'],
+    [/kabel|hilang|dicuri|pencuri|dibawa kabur|diambil/, 'Pencurian'],
+    [/pagar|cctv|dirusak|rusak|dibakar/, 'Perusakan Material'],
+    [/unjuk rasa|\bdemo\b|massa|aksi warga/, 'Unjuk Rasa'],
+    [/hadang|blokade|warga menutup|menutup akses|portal/, 'Blokade'],
+    [/masuk tanpa izin|menyusup|menerobos|trespass/, 'Trespassing'],
+    [/dipukul|dikeroyok|diserang|penyerangan|ancam|bom|drone/, 'Lainnya'],
   ];
-  const catHit = cats.find(([re]) => re.test(low));
+  // K3 (kecelakaan kerja/lalu lintas, kebakaran) bukan kategori PERISAI lagi (ADJ2-01): peringatan K3 tetap muncul, kategori Lainnya
+  const k3Re = /tabrakan|kecelakaan|laka lantas|menabrak|terjepit|tertimpa|terjatuh|terpeleset|tersengat|jatuh dari ketinggian|kebakar|\bapi\b/;
+  const catHit = cats.find(([re]) => re.test(low)) ?? (k3Re.test(low) ? ([k3Re, 'Lainnya'] as [RegExp, string]) : undefined);
   const catSrc = catHit ? (s.match(new RegExp(catHit[0].source, 'i'))?.[0] ?? '') : '';
-  const k3 = !!catHit && ['Kecelakaan kerja', 'Kecelakaan lalu lintas', 'Kebakaran'].includes(catHit[1]);
+  const k3 = !!catHit && catHit[0] === k3Re;
   const kabelSrc = s.match(/kabel[^.]*?(dipotong|dicuri|hilang)[^.,]*/i)?.[0] ?? catSrc;
 
   // judul dan patokan
@@ -71,9 +75,9 @@ export function extractStory(story: string, now: string = demoNow()): Extraction
   if (catHit && locM) {
     const noun = /kabel/.test(low) ? 'kabel listrik' : /pagar/.test(low) ? 'pagar' : /cctv/.test(low) ? 'CCTV' : /solar/.test(low) ? 'solar' : '';
     const verb: Record<string, string> = {
-      'Pencurian/Perampokan': 'Pencurian', 'Pencurian minyak': 'Pencurian', 'Perusakan material': 'Perusakan',
-      'Blokade area': 'Penghadangan di', Kebakaran: 'Kebakaran di', Ancaman: 'Ancaman di', 'Serangan fisik': 'Penyerangan di',
-      'Kecelakaan kerja': 'Kecelakaan kerja di', 'Kecelakaan lalu lintas': 'Kecelakaan lalu lintas di', Lainnya: 'Kejadian di',
+      Pencurian: 'Pencurian', 'Pencurian Minyak': 'Pencurian', Perampokan: 'Perampokan', 'Perusakan Material': 'Perusakan',
+      Blokade: 'Penghadangan di', 'Unjuk Rasa': 'Unjuk rasa di', Penyanderaan: 'Penyanderaan di', Pemerasan: 'Pemerasan di',
+      Sabotase: 'Sabotase', Trespassing: 'Masuk tanpa izin di', Lainnya: 'Kejadian di',
     };
     title = found([verb[catHit[1]], noun, locM[0].replace(/\s+/g, ' ')].filter(Boolean).join(' '), kabelSrc, 'hi');
   }

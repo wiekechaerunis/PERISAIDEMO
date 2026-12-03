@@ -10,7 +10,7 @@ export const CLOSURE_DEMO_NO = 'INS-SEN-2026-0012';
 /** Insiden Pencurian kabel ADR-07, status Minta ditutup, data penutupan lengkap (board P22). */
 export function closureDemoIncident(over: Partial<Incident> = {}): Incident {
   return {
-    no: CLOSURE_DEMO_NO, title: 'Pencurian kabel listrik sumur ADR-07', category: 'Pencurian/Perampokan',
+    no: CLOSURE_DEMO_NO, title: 'Pencurian kabel listrik sumur ADR-07', category: 'Pencurian',
     location: 'Sumur ADR-07 · Musi Banyuasin', area: 'Musi Banyuasin · WK Andalas Darat', wk: 'WK Andalas Darat', org: ORG,
     severity: 'tinggi', occurredAt: '2026-10-28T01:00:00', status: 'minta-ditutup', pic: 'Andi Pratama', picKind: 'perorangan',
     reporter: 'Budi Santoso', handleDueAt: '2026-11-02T07:00:00', priority: 'tinggi',

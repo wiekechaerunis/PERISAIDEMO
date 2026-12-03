@@ -170,11 +170,14 @@ describe('Asisten PERISAI (mock)', () => {
   const story = 'Jam 1 malam tadi kabel listrik pompa sumur ADR-07 dipotong orang, pompa mati. Kabelnya hilang sekitar 15 meter.';
   it('urai cerita: kategori dari kata kunci, jenis Insiden bila ada kerugian/korban/operasi berhenti', () => {
     const p = parseStory(story);
-    expect(p).toMatchObject({ category: 'Pencurian/Perampokan', kind: 'insiden', title: 'Pencurian kabel listrik pompa sumur ADR-07', timeHint: '01:00' });
+    expect(p).toMatchObject({ category: 'Pencurian', kind: 'insiden', title: 'Pencurian kabel listrik pompa sumur ADR-07', timeHint: '01:00' });
     expect(p.axes).toContain('prop');
-    expect(parseStory('Ada api di dekat pagar').category).toBe('Kebakaran');
-    expect(parseStory('Massa demo di gerbang 2').category).toBe('Unjuk rasa');
-    expect(parseStory('Orang tak dikenal mengancam satpam').category).toBe('Ancaman');
+    // ADJ2-01: Kebakaran dan Ancaman bukan kategori lagi
+    expect(parseStory('Pagar sisi barat dirusak orang').category).toBe('Perusakan Material');
+    expect(parseStory('Massa demo di gerbang 2').category).toBe('Unjuk Rasa');
+    expect(parseStory('Pekerja kontraktor ditodong dan dirampok').category).toBe('Perampokan');
+    expect(parseStory('Kabel listrik sumur dipotong dan dibawa kabur').category).toBe('Pencurian');
+    expect(parseStory('Orang tak dikenal mengancam satpam').category).toBe('Lainnya');
     expect(parseStory('Orang asing mondar-mandir di dekat gerbang').kind).toBe('kerawanan');
   });
   it('waktu dan lokasi dari foto diisi "Dari foto"; pertanyaan berikutnya urut Tabel Q-1, maks. 5', () => {

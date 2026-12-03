@@ -1,4 +1,4 @@
-// Mesin wawancara AI Copilot (murni, tanpa React): menentukan isian wajib yang belum terisi, pertanyaan berikutnya
+// Mesin wawancara Asisten PERISAI (murni, tanpa React): menentukan isian wajib yang belum terisi, pertanyaan berikutnya
 // (satu per pesan, dengan chip bila pilihannya tertutup), progres "Terisi X dari Y", dan dua pengecekan khusus (K3, WK).
 // Pertanyaan selalu dihitung dari draf saat ini, jadi isian yang diubah langsung di form ikut menggugurkan pertanyaannya.
 // Urutan: jenis laporan → kategori (+jenis) → waktu → lokasi → yang terdampak → kondisi per sumbu → kronologi → tindakan awal.
@@ -128,7 +128,7 @@ export const localIso = (d?: Date): string => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`;
 };
 
-const CATEGORY_CHIPS = ['Pencurian/Perampokan', 'Perusakan material', 'Ancaman', 'Blokade area', 'Kebakaran', 'Kecelakaan kerja'];
+const CATEGORY_CHIPS = ['Blokade', 'Pencurian', 'Pencurian Minyak', 'Perampokan', 'Perusakan Material', 'Unjuk Rasa', 'Lainnya'];
 
 /** Pertanyaan berikutnya, atau null bila semua isian wajib terisi atau ditolak. */
 export function nextQuestion(c: Ctx): Question | null {
@@ -169,13 +169,13 @@ export function nextQuestion(c: Ctx): Question | null {
       return {
         slot, typed: false,
         text: 'Kategori mana yang paling sesuai dengan kejadian ini?',
-        chips: [...CATEGORY_CHIPS.filter((x) => !(flags.k3 && x === 'Kecelakaan kerja')).map((x) => ({ id: x, label: x })), SKIP],
+        chips: [...CATEGORY_CHIPS.filter((x) => !(flags.k3 && x === 'Lainnya')).map((x) => ({ id: x, label: x })), SKIP],
       };
     case 'jenis':
       return {
         slot, typed: false,
         text: `Jenis ${d.category?.toLowerCase()} yang mana?`,
-        chips: [...jenisOf(d.category).filter((j) => j !== 'Lainnya').map((j) => ({ id: j, label: j })), SKIP],
+        chips: [...jenisOf(d.category).map((j) => ({ id: j, label: j })), SKIP],
       };
     case 'time':
       return {
@@ -279,7 +279,7 @@ export function answerChip(q: Question, id: string, c: Ctx): Answer {
       return id === 'insiden' ? { patch: { kind: 'insiden', hasImpact: 'ya' } } : { patch: { kind: 'kerawanan', hasImpact: 'tidak' } };
     case 'k3':
       return id === 'yes'
-        ? { patch: { category: c.ex?.category?.value ?? 'Kecelakaan kerja', jenis: null }, flag: 'k3', reply: 'Baik, saya catat. Pejabat Berwenang yang memastikan masuk cakupan PERISAI atau tidak.' }
+        ? { patch: { category: c.ex?.category?.value ?? 'Lainnya', jenis: null }, flag: 'k3', reply: 'Baik, saya catat. Pejabat Berwenang yang memastikan masuk cakupan PERISAI atau tidak.' }
         : { patch: {}, flag: 'k3', reply: 'Baik, kita pilih kategori lain.' };
     case 'category':
       return KAT.some((k) => k[1] === id) ? { patch: { category: id, jenis: null } } : { patch: {} };

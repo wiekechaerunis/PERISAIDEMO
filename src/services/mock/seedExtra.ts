@@ -8,12 +8,12 @@ import type { Incident, Kerawanan } from '../types';
 /** Insiden KKKS lain yang tampil di daftar SKK (board I31-DaftarSKK). Hanya terlihat oleh peran SKK. */
 export const EXTRA_INCIDENTS: Incident[] = [
   {
-    no: 'INS-RMB-2026-0012', title: 'Penembakan pos jaga oleh OTK', category: 'Serangan fisik',
+    no: 'INS-RMB-2026-0012', title: 'Penembakan pos jaga oleh OTK', category: 'Lainnya',
     location: 'Pos jaga WK Lembah Timur', area: 'Mimika · WK Lembah Timur', wk: 'WK Lembah Timur', org: 'PT Rimba Bumi Energi',
     severity: 'kritis', occurredAt: '2026-10-22T23:10:00', status: 'dalam-penanganan', pic: null, reporter: 'Petugas KKKS',
   },
   {
-    no: 'INS-PRA-2026-0031', title: 'Pencurian pipa bekas di gudang', category: 'Pencurian/Perampokan',
+    no: 'INS-PRA-2026-0031', title: 'Pencurian pipa bekas di gudang', category: 'Pencurian',
     location: 'Gudang material', area: 'Kutai Kartanegara · WK Delta', wk: 'WK Delta', org: 'PT Pesisir Raya Energi',
     severity: 'sedang', occurredAt: '2026-10-20T04:00:00', status: 'ditutup', pic: null, reporter: 'Petugas KKKS',
   },

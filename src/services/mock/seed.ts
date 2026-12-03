@@ -46,7 +46,7 @@ function enrich(i: Incident): Incident {
     { at: day + '06:41:00', by, text: 'Draf dibuat' },
     { at: day + '07:00:00', by, text: 'Mengajukan laporan.' },
   ];
-  const base = D({ patokan: i.location, reporterSeverity: i.severity, suggestedSeverity: i.severity, securityImpact: i.title });
+  const base = D({ patokan: i.location, reporterSeverity: i.severity, suggestedSeverity: i.severity, securityImpact: i.title, jenis: i.no === 'INS-SEN-2026-0004' ? 'Dari tangki/fasilitas' : null });
   const specific: Record<string, Partial<IncidentDetail>> = {
     'INS-SEN-2026-0007': {
       story: STORY_ADR07, securityImpact: 'Sekitar 40 m kabel hilang. Panel listrik pompa terbuka.', axes: ['prop'], ops: 'berhenti',
@@ -70,30 +70,30 @@ export function seedState(): DemoState {
     role: 'pelapor',
     incidents: ([
       {
-        no: 'INS-SEN-2026-0008', title: 'Kebakaran lahan dekat flowline', category: 'Kebakaran',
+        no: 'INS-SEN-2026-0008', title: 'Perusakan pagar flowline ADR-03', category: 'Perusakan Material',
         location: 'Flowline ADR-03', area: 'Musi Banyuasin · Flowline ADR-03', wk: WK, org: ORG,
         severity: null, occurredAt: '2026-10-28T06:10:00', status: 'draf', pic: null, reporter: 'Budi Santoso',
       },
       {
-        no: 'INS-SEN-2026-0006', title: 'Perusakan pagar perimeter terminal', category: 'Perusakan material',
+        no: 'INS-SEN-2026-0006', title: 'Perusakan pagar perimeter terminal', category: 'Perusakan Material',
         location: 'Terminal Arunika · pagar utara', area: 'Musi Banyuasin · Terminal Arunika', wk: WK, org: ORG,
         severity: 'sedang', occurredAt: '2026-10-26T22:15:00', status: 'perlu-perbaikan', pic: null,
         reporter: 'Budi Santoso',
       },
       {
-        no: 'INS-SEN-2026-0002', title: 'Ancaman bom lewat telepon ke pos jaga', category: 'Ancaman',
+        no: 'INS-SEN-2026-0002', title: 'Ancaman bom lewat telepon ke pos jaga', category: 'Lainnya',
         location: 'Pos jaga gerbang utama', area: 'Musi Banyuasin · Pos jaga gerbang utama', wk: WK, org: ORG,
         severity: 'rendah', occurredAt: '2026-10-27T14:05:00', status: 'dalam-penanganan', pic: 'Budi Santoso',
         reporter: 'Rina Lestari', handleDueAt: '2026-11-03T14:05:00',
       },
       {
-        no: 'INS-SEN-2026-0007', title: 'Pencurian kabel listrik sumur ADR-07', category: 'Pencurian/Perampokan',
+        no: 'INS-SEN-2026-0007', title: 'Pencurian kabel listrik sumur ADR-07', category: 'Pencurian',
         location: 'Sumur ADR-07 · Musi Banyuasin', area: 'Musi Banyuasin · WK Andalas Darat', wk: WK, org: ORG,
         severity: 'tinggi', occurredAt: '2026-10-28T01:00:00', status: 'review-internal', pic: null,
         reporter: 'Budi Santoso', verifyDueAt: '2026-10-28T08:00:00', late: true,
       },
       {
-        no: 'INS-SEN-2026-0009', title: 'Kabel pompa ADR-07 dipotong', category: 'Pencurian/Perampokan',
+        no: 'INS-SEN-2026-0009', title: 'Kabel pompa ADR-07 dipotong', category: 'Pencurian',
         location: 'Sumur ADR-07 · Musi Banyuasin', area: 'Musi Banyuasin · WK Andalas Darat', wk: WK, org: ORG,
         severity: 'tinggi', occurredAt: '2026-10-28T02:10:00', status: 'review-internal', pic: null,
         reporter: 'Pesan WhatsApp', verifyDueAt: '2026-10-29T08:34:00', possibleDuplicate: true, source: 'wa', hiddenFor: ['pelapor'],
@@ -103,19 +103,19 @@ export function seedState(): DemoState {
         ],
       },
       {
-        no: 'INS-SEN-2026-0005', title: 'Penghadangan truk logistik oleh warga', category: 'Blokade area',
+        no: 'INS-SEN-2026-0005', title: 'Penghadangan truk logistik oleh warga', category: 'Blokade',
         location: 'Jalan akses SP Batu Ampar', area: 'Banyuasin · WK Batu Ampar', wk: 'WK Batu Ampar', org: ORG,
         severity: 'kritis', occurredAt: '2026-10-25T07:40:00', status: 'dalam-penanganan', pic: 'Andi Pratama',
         reporter: 'Andi Pratama', late: true, escalated: true, handleDueAt: '2026-10-26T07:40:00',
       },
       {
-        no: 'INS-SEN-2026-0004', title: 'Pencurian solar di tangki T-02', category: 'Pencurian minyak',
+        no: 'INS-SEN-2026-0004', title: 'Pencurian solar di tangki T-02', category: 'Pencurian Minyak',
         location: 'Terminal Arunika · tangki T-02', area: 'Musi Banyuasin · Terminal Arunika', wk: WK, org: ORG,
         severity: 'sedang', occurredAt: '2026-10-19T03:30:00', status: 'ditutup', pic: 'Andi Pratama',
         reporter: 'Budi Santoso',
       },
       {
-        no: 'INS-SEN-2026-0003', title: 'Perusakan CCTV gerbang 2', category: 'Perusakan material',
+        no: 'INS-SEN-2026-0003', title: 'Perusakan CCTV gerbang 2', category: 'Perusakan Material',
         location: 'Gerbang 2', area: 'Musi Banyuasin · Gerbang 2', wk: WK, org: ORG,
         severity: 'sedang', occurredAt: '2026-09-20T20:20:00', status: 'ditutup', pic: 'Andi Pratama',
         reporter: 'Rina Lestari',
@@ -150,14 +150,14 @@ export function seedState(): DemoState {
       },
     ] as Incident[]).map(enrich).map((i) => withDemoDetail(withHandlingSeed([i])[0])),
     kerawanan: [
-      ['0040', 'Pagar perimeter berlubang di sisi timur', 'Perusakan material', 'Terminal Arunika'],
+      ['0040', 'Pagar perimeter berlubang di sisi timur', 'Perusakan Material', 'Terminal Arunika'],
       ['0041', 'Orang tak dikenal sering mengamati gerbang 2', 'Lainnya', 'Gerbang 2'],
       ['0042', 'Lampu sorot sumur ADR-05 mati', 'Lainnya', 'Sumur ADR-05'],
       ['0043', 'Kendaraan tanpa izin parkir dekat flowline', 'Lainnya', 'Flowline ADR-03'],
-      ['0044', 'Gembok pintu pompa ADR-07 rusak', 'Perusakan material', 'Sumur ADR-07'],
+      ['0044', 'Gembok pintu pompa ADR-07 rusak', 'Perusakan Material', 'Sumur ADR-07'],
       ['0045', 'Drone melintas di atas sumur ADR-07', 'Lainnya', 'Sumur ADR-07'],
-      ['0046', 'Warga meminta akses jalan tanpa koordinasi', 'Blokade area', 'Jalan akses SP Batu Ampar'],
-      ['0047', 'Pagar sisi barat ADR-07 miring dan kabel panel terbuka', 'Pencurian/Perampokan', 'Sumur ADR-07'],
+      ['0046', 'Warga meminta akses jalan tanpa koordinasi', 'Blokade', 'Jalan akses SP Batu Ampar'],
+      ['0047', 'Pagar sisi barat ADR-07 miring dan kabel panel terbuka', 'Pencurian', 'Sumur ADR-07'],
     ].map(([n, title, category, location], i) => ({
       no: `KRW-SEN-2026-${n}`, title, category, location, wk: WK, org: ORG,
       // ASSUMPTION: judul/lokasi KRW-0040..0046 dikarang untuk demo; disesuaikan dengan board Kerawanan di fase 5.

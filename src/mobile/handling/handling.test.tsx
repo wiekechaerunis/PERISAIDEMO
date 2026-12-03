@@ -28,7 +28,7 @@ describe('Mobile · PIC (MP2, MP3, MP4)', () => {
   beforeEach(() => {
     useDemoStore.getState().setRole('pic');
     useDemoStore.getState().decide((s) =>
-      approve(s, NO, { by: 'Sari Wulandari', category: 'Pencurian/Perampokan', severity: 'tinggi', priority: 'tinggi', picKind: 'perorangan', pic: 'Andi Pratama', steps: [] }),
+      approve(s, NO, { by: 'Sari Wulandari', category: 'Pencurian', severity: 'tinggi', priority: 'tinggi', picKind: 'perorangan', pic: 'Andi Pratama', steps: [] }),
     );
   });
 

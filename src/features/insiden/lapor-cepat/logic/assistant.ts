@@ -19,11 +19,14 @@ export interface ParsedStory {
 }
 
 const KW: [RegExp, string, string][] = [
-  [/\b(curi|dicuri|mencuri|pencurian|hilang|maling|rampok)/i, 'Pencurian/Perampokan', 'Pencurian'],
-  [/\b(bakar|dibakar|terbakar|kebakaran|api)\b/i, 'Kebakaran', 'Kebakaran'],
-  [/\b(rusak|dirusak|merusak|perusakan|pagar)/i, 'Perusakan material', 'Perusakan'],
-  [/\b(ancam|diancam|mengancam|ancaman|intimidasi)/i, 'Ancaman', 'Ancaman terhadap'],
-  [/\b(demo|unjuk rasa|massa|warga berkumpul)/i, 'Unjuk rasa', 'Unjuk rasa di'],
+  // ADJ2-01: sasaran orang → Perampokan; aset hilang → Pencurian; rusak tanpa yang hilang → Perusakan Material
+  [/\b(rampok|dirampok|ditodong|menodong|dirampas)/i, 'Perampokan', 'Perampokan'],
+  [/\b(solar|minyak|bbm|kondensat)\b/i, 'Pencurian Minyak', 'Pencurian'],
+  [/\b(curi|dicuri|mencuri|pencurian|hilang|maling|dibawa kabur)/i, 'Pencurian', 'Pencurian'],
+  [/\b(rusak|dirusak|merusak|perusakan|pagar|bakar|dibakar|terbakar)/i, 'Perusakan Material', 'Perusakan'],
+  [/\b(hadang|dihadang|blokade|menutup akses|portal)/i, 'Blokade', 'Penghadangan di'],
+  [/\b(demo|unjuk rasa|massa|warga berkumpul)/i, 'Unjuk Rasa', 'Unjuk rasa di'],
+  [/\b(ancam|diancam|mengancam|ancaman|intimidasi)/i, 'Lainnya', 'Ancaman terhadap'],
 ];
 /** kata yang membuat saran jenis laporan = Insiden (kerugian, korban, operasi berhenti) */
 const INSIDEN_KW = /\b(kerugian|rugi|hilang|dicuri|dipotong|korban|luka|meninggal|tewas|mati|berhenti|terhenti|padam|rusak)/i;

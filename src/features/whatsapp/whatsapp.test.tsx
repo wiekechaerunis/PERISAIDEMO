@@ -30,7 +30,7 @@ function makeDraft(messageId: string, patch: Partial<ReportDraft> = {}) {
   const s = buildSuggestion(msg(messageId), extractStory(msg(messageId).text));
   const form: ReportDraft = {
     ...s.form, locationName: 'Sumur ADR-07', lat: -2.98512, lng: 104.04213, wk: 'WK Andalas Darat', patokan: 'Pompa sumur ADR-07',
-    title: s.form.title || 'Kabel pompa ADR-07 dipotong', category: s.form.category ?? 'Pencurian/Perampokan',
+    title: s.form.title || 'Kabel pompa ADR-07 dipotong', category: s.form.category ?? 'Pencurian',
     securityImpact: s.form.securityImpact || 'Kabel listrik pompa ADR-07 dipotong.', axes: ['prop'], ops: 'berhenti', opsHours: 3,
     handledBy: ['bujp'], ...patch,
   };

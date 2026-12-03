@@ -4,7 +4,7 @@ import { ExtractionSchema } from './schema';
 import { IN_SCOPE_MESSAGES, OUT_OF_SCOPE_MESSAGES, STORY_FIXTURES } from './fixtures';
 import { literalQuote } from '@/features/insiden/copilot/interview';
 
-describe('AI Copilot · cerita dummy (mock)', () => {
+describe('Asisten PERISAI · cerita dummy (mock)', () => {
   for (const fx of STORY_FIXTURES) {
     describe(`${fx.id}: ${fx.intent}`, () => {
       const x = extractStory(fx.story);
@@ -45,7 +45,7 @@ describe('AI Copilot · cerita dummy (mock)', () => {
   }
 });
 
-describe('AI Copilot · pesan di luar cakupan', () => {
+describe('Asisten PERISAI · pesan di luar cakupan', () => {
   it.each(OUT_OF_SCOPE_MESSAGES)('ditolak: %s', (m) => expect(mockAi.isOutOfScope(m)).toBe(true));
   it.each(IN_SCOPE_MESSAGES)('diproses sebagai tambahan cerita: %s', (m) => expect(mockAi.isOutOfScope(m)).toBe(false));
 });

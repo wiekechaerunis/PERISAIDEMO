@@ -73,15 +73,16 @@ export const MANUAL_WILAYAH: Record<string, string> = {
 };
 /** Sinonim kategori → nama CAT. */
 export const MANUAL_KATEGORI: Record<string, string> = {
-  'pencurian': 'Pencurian/Perampokan', 'perampokan': 'Pencurian/Perampokan', 'maling': 'Pencurian/Perampokan',
-  'pengeboran ilegal': 'Illegal drilling', 'pengeboran liar': 'Illegal drilling', 'sumur ilegal': 'Illegal drilling',
-  'sambungan ilegal': 'Illegal tapping', 'tapping': 'Illegal tapping',
-  'penghentian': 'Penghentian kegiatan/operasi', 'penghadangan': 'Penghentian kegiatan/operasi',
-  'demo': 'Unjuk rasa', 'demonstrasi': 'Unjuk rasa', 'unras': 'Unjuk rasa',
-  'kebakaran': 'Kebakaran', 'perusakan': 'Perusakan material', 'vandalisme': 'Perusakan material',
+  'pencurian': 'Pencurian', 'maling': 'Pencurian', 'perampokan': 'Perampokan', 'rampok': 'Perampokan',
+  'pencurian minyak': 'Pencurian Minyak', 'pengeboran ilegal': 'Pencurian Minyak', 'pengeboran liar': 'Pencurian Minyak',
+  'sumur ilegal': 'Pencurian Minyak', 'sambungan ilegal': 'Pencurian Minyak', 'tapping': 'Pencurian Minyak', 'drilling': 'Pencurian Minyak',
+  'blokade': 'Blokade', 'penghadangan': 'Blokade', 'penghentian': 'Blokade',
+  'demo': 'Unjuk Rasa', 'demonstrasi': 'Unjuk Rasa', 'unras': 'Unjuk Rasa', 'unjuk rasa': 'Unjuk Rasa',
+  'perusakan': 'Perusakan Material', 'vandalisme': 'Perusakan Material', 'sandera': 'Penyanderaan', 'penyanderaan': 'Penyanderaan',
+  'dtt': 'Trespassing', 'trespassing': 'Trespassing', 'masuk tanpa izin': 'Trespassing', 'pemerasan': 'Pemerasan', 'sabotase': 'Sabotase',
 };
 /** Nama bulan lengkap (MO hanya singkatan). */
-export const MANUAL_BULAN: Record<string, number> = { januari: 0, februari: 1, maret: 2, april: 3, mei: 4, juni: 5 };
+export const MANUAL_BULAN: Record<string, number> = { januari: 0, februari: 1, maret: 2, april: 3, mei: 4, juni: 5, juli: 6, agustus: 7, september: 8, oktober: 9, november: 10, desember: 11 };
 /** Kata intent dan kata pengisi. */
 export const MANUAL_INTENT = {
   peringkat: ['terbanyak', 'terbesar', 'tertinggi', 'top', 'paling', 'teratas', 'ranking', 'peringkat'],

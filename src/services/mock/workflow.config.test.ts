@@ -7,7 +7,7 @@ import { suggestedSeverityOf } from '@/features/insiden/logic/submit';
 
 const ADMIN: ConfigActor = { name: 'Rina Hapsari', role: 'admin', roleLabel: 'Admin SKK' };
 const PELAPOR: ConfigActor = { name: 'Budi Santoso', role: 'pelapor', roleLabel: 'Pelapor KKKS' };
-const A = { by: 'Sari Wulandari', category: 'Pencurian/Perampokan', severity: 'tinggi' as const, priority: 'tinggi' as const, pic: 'Andi Pratama', picKind: 'perorangan' as const, steps: [] };
+const A = { by: 'Sari Wulandari', category: 'Pencurian', severity: 'tinggi' as const, priority: 'tinggi' as const, pic: 'Andi Pratama', picKind: 'perorangan' as const, steps: [] };
 
 const dl = (over: Partial<DeadlineInput> = {}): DeadlineInput => ({ kritis: 1, tinggi: 3, sedang: 7, rendah: 14, 'sangat-rendah': 14, ...over });
 const loss = (over: Partial<LossInput> = {}): LossInput => ({

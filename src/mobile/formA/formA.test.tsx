@@ -99,7 +99,7 @@ describe('form lapor mobile · langkah 2', () => {
     renderPage(<MobileReportStep2Page />);
     fireEvent.click(screen.getByRole('button', { name: 'Kategori' }));
     const dlg = screen.getByRole('dialog', { name: 'Kategori' });
-    expect(within(dlg).getAllByRole('option')).toHaveLength(19);
+    expect(within(dlg).getAllByRole('option')).toHaveLength(11);
     fireEvent.change(within(dlg).getByLabelText('Cari kategori'), { target: { value: 'sabot' } });
     fireEvent.click(within(dlg).getByRole('option', { name: /Sabotase/ }));
     fireEvent.click(within(dlg).getByRole('button', { name: 'Terapkan' }));
@@ -109,7 +109,7 @@ describe('form lapor mobile · langkah 2', () => {
   });
 
   it('Pencurian minyak membuka sheet Jenis', () => {
-    useDraftStore.getState().patch({ category: 'Pencurian minyak' });
+    useDraftStore.getState().patch({ category: 'Pencurian Minyak' });
     renderPage(<MobileReportStep2Page />);
     fireEvent.click(screen.getByRole('button', { name: 'Jenis' }));
     const dlg = screen.getByRole('dialog', { name: 'Jenis' });

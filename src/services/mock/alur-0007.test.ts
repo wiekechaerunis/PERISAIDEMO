@@ -25,7 +25,7 @@ describe('Alur 0007 (skenario 2–7)', () => {
     s = seedState();
 
     // 2. Sari menyetujui dengan 3 hari kerja (bawaan Tinggi)
-    run(approve(s, NO, { by: 'Sari Wulandari', category: 'Pencurian/Perampokan', severity: 'tinggi', priority: 'tinggi', pic: 'Andi Pratama', picKind: 'perorangan', steps: ['Ganti kabel dan pastikan pengamanan panel.', 'Lakukan patroli tambahan.'], dueDays: 3 }));
+    run(approve(s, NO, { by: 'Sari Wulandari', category: 'Pencurian', severity: 'tinggi', priority: 'tinggi', pic: 'Andi Pratama', picKind: 'perorangan', steps: ['Ganti kabel dan pastikan pengamanan panel.', 'Lakukan patroli tambahan.'], dueDays: 3 }));
     expect(inc().status).toBe('dalam-penanganan');
     expect(inc().handleDays).toBe(3);
     expect(inc().handleDueAt).toBe('2026-11-02T07:00:00');

@@ -21,9 +21,9 @@ describe('parseQuery', () => {
   it('alias wilayah: "sumatera bagian utara" = Sumbagut', () => {
     expect(parseQuery('insiden di sumatera bagian utara', 'skk').filters.w).toBe('sbu');
   });
-  it('sinonim kategori: pencurian → Pencurian/Perampokan', () => {
+  it('sinonim kategori: pencurian → Pencurian', () => {
     const p = parseQuery('pencurian di Pusat', 'skk');
-    expect(p.filters).toMatchObject({ cat: 0, w: 'pst' });
+    expect(p.filters).toMatchObject({ cat: 2, w: 'pst' });
   });
   it('"Sangat rendah" tidak terbaca sebagai "Rendah"', () => {
     expect(parseQuery('insiden sangat rendah', 'skk').filters.lv).toEqual([0]);
@@ -40,10 +40,10 @@ describe('parseQuery', () => {
   });
   it('banding: pencurian Maret vs Juni', () => {
     const p = parseQuery('pencurian Maret vs Juni', 'skk');
-    expect(p).toMatchObject({ intent: 'banding', filters: { cat: 0, months: [2, 5] } });
+    expect(p).toMatchObject({ intent: 'banding', filters: { cat: 2, months: [2, 5] } });
   });
   it('banding: kata "tren" tanpa bulan', () => {
-    expect(parseQuery('tren illegal tapping', 'skk')).toMatchObject({ intent: 'banding', filters: { cat: 2 } });
+    expect(parseQuery('tren illegal tapping', 'skk')).toMatchObject({ intent: 'banding', filters: { cat: 3 } });
   });
   it('lokasi: hanya nama area', () => {
     const p = parseQuery('Aceh Timur', 'skk');

@@ -62,7 +62,7 @@ describe('daftar insiden dan Tugas saya per peran', () => {
     expect(screen.getAllByText('Belum diperiksa').length).toBeGreaterThan(0);
   });
 
-  it('SKK: filter terbuka memuat 19 kategori di dropdown Kategori (Main-Filter, B-16)', () => {
+  it('SKK: filter terbuka memuat 11 kategori ADJ2-01 di dropdown Kategori (Main-Filter, B-16)', () => {
     asRole('pengawas');
     renderList();
     fireEvent.click(screen.getByRole('button', { name: /Filter/ }));
@@ -70,10 +70,10 @@ describe('daftar insiden dan Tugas saya per peran', () => {
     expect(within(dlg).getByText('Kategori')).toBeInTheDocument();
     // B-16: Kategori kini dropdown pilih-banyak, bukan 19 chip
     fireEvent.click(within(dlg).getByRole('button', { name: 'Kategori: Semua kategori' }));
-    expect(within(dlg).getAllByRole('checkbox').filter((c) => /Serangan data/.test(c.textContent ?? ''))).toHaveLength(1);
+    expect(within(dlg).getAllByRole('checkbox').filter((c) => /Trespassing/.test(c.textContent ?? ''))).toHaveLength(1);
     expect(within(dlg).getByText('Periode kejadian')).toBeInTheDocument();
-    fireEvent.click(within(dlg).getByRole('checkbox', { name: 'Blokade area' }));
-    expect(screen.getByText('Kategori: Blokade area')).toBeInTheDocument();
+    fireEvent.click(within(dlg).getByRole('checkbox', { name: 'Blokade' }));
+    expect(screen.getByText('Kategori: Blokade')).toBeInTheDocument();
     expect(within(dlg).getByRole('button', { name: /Tampilkan 1 insiden/ })).toBeInTheDocument();
   });
 

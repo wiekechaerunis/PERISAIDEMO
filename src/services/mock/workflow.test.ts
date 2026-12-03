@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { seedState } from './seed';
 import { approve, cancelIncident, makeKerawanan, mergeInto, requestRevision, withdraw } from './workflow';
 
-const A = { by: 'Sari Wulandari', category: 'Pencurian/Perampokan', severity: 'tinggi' as const, priority: 'tinggi' as const, pic: 'Andi Pratama', picKind: 'perorangan' as const, steps: [] };
+const A = { by: 'Sari Wulandari', category: 'Pencurian', severity: 'tinggi' as const, priority: 'tinggi' as const, pic: 'Andi Pratama', picKind: 'perorangan' as const, steps: [] };
 
 describe('workflow insiden', () => {
   it('Setujui: status, PIC, dan tenggat dari konfigurasi', () => {

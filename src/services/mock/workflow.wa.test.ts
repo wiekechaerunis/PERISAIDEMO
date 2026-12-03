@@ -20,7 +20,7 @@ const msgOf = (s: Slice, id: string) => s.waMessages!.find((m) => m.id === id)!;
 const FORM = {
   ...emptyDraft(), hasImpact: 'ya' as const, title: 'Kabel pompa ADR-07 dipotong lagi', date: '2026-10-28', time: '02:00',
   locationName: 'Sumur ADR-07', lat: -2.98512, lng: 104.04213, wk: 'WK Andalas Darat', patokan: 'Pompa sumur ADR-07',
-  category: 'Pencurian/Perampokan', securityImpact: 'Kabel listrik pompa ADR-07 dipotong.', axes: ['prop' as const],
+  category: 'Pencurian', securityImpact: 'Kabel listrik pompa ADR-07 dipotong.', axes: ['prop' as const],
   ops: 'berhenti' as const, opsHours: 3, handledBy: ['bujp' as const],
 };
 const draftOf = (s: Slice, messageId = 'WAM-003') =>

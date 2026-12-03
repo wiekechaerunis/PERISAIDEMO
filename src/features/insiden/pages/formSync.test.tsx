@@ -55,7 +55,7 @@ describe('langkah 1 (B-1..B-4)', () => {
 });
 
 describe('Dampak belum diketahui (B-11, ADJ-07)', () => {
-  const base = { title: 'x', axes: ['prop' as const, 'man' as const], securityImpact: 'Kabel hilang.', category: 'Pencurian/Perampokan' };
+  const base = { title: 'x', axes: ['prop' as const, 'man' as const], securityImpact: 'Kabel hilang.', category: 'Pencurian' };
 
   it('semua dampak belum diketahui: "Belum bisa disarankan", "Wajib dipilih", Berikutnya menahan dengan galat', () => {
     useDraftStore.getState().patch({ ...base, opsUnknown: true, lossUnknown: true, casualties: { belum: 0 } });

@@ -13,7 +13,7 @@ describe('extractStory (cerita demo I12/I13)', () => {
     expect(x.patokan?.value).toBe('Sumur ADR-07, sisi panel listrik');
   });
   it('mengisi kategori, dampak, operasi, korban, kerugian, penanganan', () => {
-    expect(x.category?.value).toBe('Pencurian/Perampokan');
+    expect(x.category?.value).toBe('Pencurian');
     expect(x.securityImpact?.value).toBe('Sekitar 40 m kabel hilang. Panel listrik pompa terbuka.');
     expect(x.ops?.value).toEqual({ state: 'berhenti', hours: 6 });
     expect(x.casualty?.value.kind).toBe('none');

@@ -51,7 +51,7 @@ export function historyIncidents(): Incident[] {
       severityReason: '', suggestedSeverity: 'sedang', jenis: null,
     };
     return {
-      no: r.no, title: r.title, category: 'Pencurian/Perampokan', location: r.location, area: r.area, wk: r.wk, org: ORG,
+      no: r.no, title: r.title, category: 'Pencurian', location: r.location, area: r.area, wk: r.wk, org: ORG,
       severity: 'sedang', occurredAt: r.at, status: 'ditutup', pic: 'Andi Pratama', reporter: 'Budi Santoso',
       forwardedSteps: r.steps.map((i) => STEP_CATALOG[i].text), detail,
       timeline: [

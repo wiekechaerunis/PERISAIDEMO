@@ -4,7 +4,7 @@ import { approve } from './workflow';
 import { closureDone, escalate, requestClosure, respondStep, saveClosure, saveNote, takeOver } from './workflow.handling';
 
 const NO = 'INS-SEN-2026-0007';
-const A = { by: 'Sari Wulandari', category: 'Pencurian/Perampokan', severity: 'tinggi' as const, priority: 'tinggi' as const, pic: 'Andi Pratama', picKind: 'perorangan' as const, steps: ['Ganti kabel dan pastikan pengamanan panel.'] };
+const A = { by: 'Sari Wulandari', category: 'Pencurian', severity: 'tinggi' as const, priority: 'tinggi' as const, pic: 'Andi Pratama', picKind: 'perorangan' as const, steps: ['Ganti kabel dan pastikan pengamanan panel.'] };
 
 function handling(kind: 'perorangan' | 'grup' = 'perorangan') {
   const r = approve(seedState(), NO, { ...A, picKind: kind, pic: kind === 'grup' ? 'Tim Pengamanan ADR Area 2' : 'Andi Pratama' });

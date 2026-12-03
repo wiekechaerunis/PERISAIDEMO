@@ -27,7 +27,7 @@ const renderAt = (path: string) =>
 function approveAs(kind: 'perorangan' | 'grup' = 'perorangan') {
   useDemoStore.getState().decide((s) =>
     approve(s, NO, {
-      by: 'Sari Wulandari', category: 'Pencurian/Perampokan', severity: 'tinggi', priority: 'tinggi', picKind: kind, steps: [],
+      by: 'Sari Wulandari', category: 'Pencurian', severity: 'tinggi', priority: 'tinggi', picKind: kind, steps: [],
       pic: kind === 'grup' ? 'Tim Pengamanan ADR Area 2' : 'Andi Pratama',
     }),
   );

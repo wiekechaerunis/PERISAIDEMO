@@ -25,7 +25,7 @@ describe('wawancara Copilot · isian wajib', () => {
     expect(slotsFor(d({ axes: ['prop', 'man', 'ling', 'data'] }))).toEqual(
       ['kind', 'category', 'time', 'location', 'axes', 'ops', 'rug', 'casualty', 'env', 'data', 'chronology'],
     );
-    expect(slotsFor(d({ category: 'Pencurian minyak' }))).toContain('jenis');
+    expect(slotsFor(d({ category: 'Pencurian Minyak' }))).toContain('jenis');
   });
 
   it('progres menghitung isian terisi dan menyisakan yang belum terisi atau ditolak', () => {
@@ -102,12 +102,12 @@ describe('wawancara Copilot · peringatan K3 dan WK', () => {
 
   it('Ya mencatat Kecelakaan kerja; Ubah kategori menawarkan kategori lain', () => {
     const q = nextQuestion(ctx(base, { ex }))!;
-    expect(answerChip(q, 'yes', ctx(base, { ex })).patch.category).toBe('Kecelakaan kerja');
+    expect(answerChip(q, 'yes', ctx(base, { ex })).patch.category).toBe('Lainnya');
     const ubah = answerChip(q, 'change', ctx(base, { ex }));
     expect(ubah.patch.category).toBeUndefined();
     const next = nextQuestion(ctx(base, { ex, flags: { k3: true } }))!;
     expect(next.slot).toBe('category');
-    expect(next.chips.map((c) => c.id)).not.toContain('Kecelakaan kerja');
+    expect(next.chips.map((c) => c.id)).not.toContain('Lainnya');
   });
 
   it('cerita keamanan (pencurian) tidak memicu peringatan K3', () => {
@@ -117,7 +117,7 @@ describe('wawancara Copilot · peringatan K3 dan WK', () => {
   });
 
   it('blok di cerita beda dengan WK titik peta: peringatan dengan dua chip', () => {
-    const draft = d({ hasImpact: 'ya', category: 'Kecelakaan kerja', date: '2026-11-18', time: '09:00', lat: -2.98512, lng: 104.04213, wk: 'WK Andalas Darat' });
+    const draft = d({ hasImpact: 'ya', category: 'Lainnya', date: '2026-11-18', time: '09:00', lat: -2.98512, lng: 104.04213, wk: 'WK Andalas Darat' });
     const q = nextQuestion(ctx(draft, { ex, flags: { k3: true } }))!;
     expect(q.slot).toBe('wk');
     expect(q.text).toBe('Cerita menyebut Blok Rokan, titik di peta masuk WK Andalas Darat. Mana yang benar?');

@@ -1,11 +1,10 @@
 // Skema hasil ekstraksi Copilot (dipakai server `api/copilot.ts` dan klien). Tanpa impor alias "@/" agar bisa dimuat fungsi serverless.
 import { z } from 'zod/v4';
 
+// ADJ2-01 (DL-267): salinan KATEGORI_NAMES di src/features/insiden/logic/kategori.ts
 export const SKK_CATEGORIES = [
-  'Pencurian/Perampokan', 'Pencurian minyak', 'Pemerasan', 'Blokade area', 'Penyanderaan aset',
-  'Penghentian kegiatan/operasi', 'Unjuk rasa', 'Sabotase', 'Perusakan material', 'Kasus tanah', 'Ancaman',
-  'Penculikan', 'DTT', 'Kebakaran', 'Kecelakaan kerja', 'Kecelakaan lalu lintas', 'Serangan fisik', 'Serangan data',
-  'Lainnya',
+  'Blokade', 'Pemerasan', 'Pencurian', 'Pencurian Minyak', 'Penyanderaan', 'Perampokan', 'Perusakan Material', 'Sabotase',
+  'Trespassing', 'Unjuk Rasa', 'Lainnya',
 ] as const;
 
 const found = <T extends z.ZodTypeAny>(value: T) =>

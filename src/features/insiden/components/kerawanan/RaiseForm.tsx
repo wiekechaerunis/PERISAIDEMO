@@ -25,7 +25,7 @@ interface Props {
   mode: RaiseMode;
   cfg: ModuleConfig;
   initial: RaiseForm;
-  /** nomor insiden berikutnya, mis. INS-SEN-2026-0011 */
+  /** nomor insiden berikutnya, mis. INS-SEN-2026-0042 */
   nextNo: string;
   onCancel: () => void;
   /** mengembalikan pesan galat dari workflow bila gagal */

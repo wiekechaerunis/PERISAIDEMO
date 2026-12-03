@@ -1,4 +1,5 @@
 import { ORG } from '@/services/mock/seed';
+import { KATEGORI_NAMES } from './kategori';
 import { remainingLabel } from '@/lib/deadline';
 import { demoNow } from '@/services/mock/clock';
 import { CLOSED_AT, EXTRA_INCIDENTS } from '@/services/mock/seedExtra';
@@ -308,9 +309,5 @@ export const STATUS_OPTIONS = ['draf', 'review-internal', 'perlu-perbaikan', 'da
 export const statusLabel = (s: Incident['status']) => STATUS_LABEL[s];
 export const sevLabel = (s: Incident['severity']) => (s ? SEV_LABEL[s] : '');
 
-/** 19 kategori filter (Main-Filter). */
-export const KATEGORI_OPTIONS = [
-  'Pencurian/Perampokan', 'Pencurian minyak', 'Pemerasan', 'Blokade area', 'Penyanderaan aset', 'Penghentian kegiatan/operasi',
-  'Unjuk rasa', 'Sabotase', 'Perusakan material', 'Kasus tanah', 'Ancaman', 'Penculikan', 'DTT', 'Kebakaran', 'Kecelakaan kerja',
-  'Kecelakaan lalu lintas', 'Serangan fisik', 'Serangan data', 'Lainnya',
-] as const;
+/** Kategori filter (ADJ2-01, urut abjad, Lainnya terakhir). */
+export const KATEGORI_OPTIONS = KATEGORI_NAMES;
