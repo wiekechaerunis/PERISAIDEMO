@@ -22,8 +22,33 @@ export const isImage = (n: string) => ['jpg', 'jpeg', 'png', 'heic', 'webp', 'gi
 const isPdf = (n: string) => ext(n) === 'pdf';
 const ZOOMS = [100, 150, 200, 300, 400];
 
-/** Gambar contoh untuk berkas seed (tanpa file asli): bidang abu dengan nama berkas. */
-export function sampleImage(name: string): string {
+/**
+ * Foto contoh untuk berkas seed/simulasi (tanpa file asli), dipilih dari kata di nama berkas (public/dummy-foto, dibuat AI,
+ * ASSUMPTIONS A166). Nama yang tidak cocok tema mana pun mendapat salah satu foto umum lokasi, tetap sama untuk nama yang sama.
+ */
+// tiap tema bergilir di antara foto yang berkaitan (foto pertama = tema utama), supaya lampiran satu insiden tidak kembar
+const PHOTO_RULES: [RegExp, string[]][] = [
+  [/gembok/, ['gembok', 'panel']], [/panel/, ['panel', 'gembok', 'kabel']], [/kabel/, ['kabel', 'panel', 'pompa']],
+  [/pagar|tambal/, ['pagar', 'patroli', 'jalan']], [/lampu|sorot/, ['lampu', 'gerbang']], [/cctv|rekaman|kamera/, ['cctv', 'gerbang']],
+  [/gerbang|papan|tamu|kontak|pos-jaga/, ['gerbang', 'cctv', 'lampu', 'patroli']], [/patroli/, ['patroli', 'jalan']], [/genset/, ['genset', 'panel']],
+  [/jalan|marka|jalur|akses/, ['jalan', 'pompa']], [/pompa|sumur/, ['pompa', 'umum', 'genset']],
+];
+const PHOTO_ROTATE = ['umum', 'pompa', 'panel', 'kabel', 'jalan', 'gerbang'];
+export function demoPhoto(name: string): string {
+  const n = name.toLowerCase();
+  const set = PHOTO_RULES.find(([re]) => re.test(n))?.[1] ?? PHOTO_ROTATE;
+  const h = [...n].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
+  // nomor urut di nama ("-1", "-2", "_0412") menentukan giliran; tanpa nomor memakai hash nama
+  const k = Number(n.match(/(\d+)\.[a-z0-9]+$/)?.[1] ?? NaN);
+  const i = Number.isFinite(k) ? (k - 1 + set.length) % set.length : h % set.length;
+  return `/dummy-foto/${set[i]}.webp`;
+}
+
+/** Gambar contoh untuk berkas seed (tanpa file asli): foto contoh lokasi migas. */
+export const sampleImage = (name: string): string => demoPhoto(name);
+
+/** Cadangan bila foto contoh gagal dimuat: bidang abu dengan nama berkas. */
+export function placeholderImage(name: string): string {
   const h = [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},18%,78%)"/><stop offset="1" stop-color="hsl(${(h + 40) % 360},14%,58%)"/></linearGradient></defs><rect width="640" height="420" fill="url(#g)"/><path d="M0 330 L170 220 L290 300 L420 190 L640 330 L640 420 L0 420Z" fill="rgba(0,0,0,.18)"/><circle cx="500" cy="110" r="38" fill="rgba(255,255,255,.55)"/><text x="24" y="398" font-family="sans-serif" font-size="18" fill="#fff">${name.replace(/[<&>]/g, '')} · contoh berkas demo</text></svg>`;
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);

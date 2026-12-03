@@ -1,5 +1,6 @@
 // Potongan bersama layar Lapor cepat: thumbnail media dengan status unggah, penampil media (LC1p/LC1u), sheet Tinggalkan (LC1k).
 import { useRef, useState, type CSSProperties } from 'react';
+import { demoPhoto } from '@/components/ui/FileViewer';
 import { D, Pi } from '@/mobile/formB/parts';
 import { formatWibFull } from '@/lib/format';
 import { durText } from './logic/samples';
@@ -38,7 +39,7 @@ export function Thumb({ m, idx, onTap, size, style, plain }: { m: LcMedia; idx: 
   const s: CSSProperties = { ...(size ? { width: size, height: size } : {}), ...(bad && !plain ? { boxShadow: '0 0 0 2px var(--action-danger)' } : {}), ...style };
   return (
     <button type="button" className={`th ${m.tone}`} style={s} aria-label={thumbAria(m, idx)} onClick={onTap}>
-      {m.url && m.kind === 'foto' && <img src={m.url} alt="" />}
+      {m.kind === 'foto' && <img src={m.url ?? demoPhoto(m.name)} alt="" />}
       {!plain && busy && (
         <span className="rg">
           <i style={{ background: `conic-gradient(var(--action) 0 ${Math.round(m.up.progress)}%,rgba(255,255,255,.3) 0)` }}></i>
@@ -134,7 +135,7 @@ export function MediaViewer({ media, start, onClose, onDelete }: { media: LcMedi
         </div>
       ) : (
         <div className="viewer-img" role="img" aria-label={`${m.kind === 'video' ? 'Video' : 'Foto'} ${m.name.replace(/\.\w+$/, '')}`}>
-          {m.kind === 'video' ? <video key={m.id} src={m.url} controls playsInline onError={() => setBad((x) => ({ ...x, [m.id]: true }))} /> : m.url ? <img src={m.url} alt="" /> : <span className={`th ${m.tone}`} style={{ width: '100%', height: '100%', borderRadius: 0, boxShadow: 'none' }}></span>}
+          {m.kind === 'video' ? <video key={m.id} src={m.url} controls playsInline onError={() => setBad((x) => ({ ...x, [m.id]: true }))} /> : m.url || m.kind === 'foto' ? <img src={m.url ?? demoPhoto(m.name)} alt="" /> : <span className={`th ${m.tone}`} style={{ width: '100%', height: '100%', borderRadius: 0, boxShadow: 'none' }}></span>}
         </div>
       )}
       <div className="cbot" style={{ gap: 12 }}>
