@@ -24,7 +24,7 @@ export function AiFindings({ v }: { v: any }) {
 <path d="M19 12H5M12 19l-7-7 7-7" />
 </svg>Temuan AI</button>
 </>)}</div>{(v.askOff) && (<>
-<div className="db-ins db-fade" key={v.fk}>{(v.ins ?? []).map((g: any, k5: number) => (<Fragment key={k5}>
+<div className="db-ins db-fade" key={v.fk}>{(v.ins ?? []).map((g: any, k6: number) => (<Fragment key={k6}>
 <button type="button" className="row" onClick={g.go}>
 <span className={`m ${g.tone}`}>
 <AnimNum text={g.m} />
@@ -41,7 +41,7 @@ export function AiFindings({ v }: { v: any }) {
 </>)}{(v.askOn) && (<>
 <div className="db-ans" role="region" aria-label={v.aiHd}>{(v.aSaran) && (<>
 <span className="p-cap">Coba tanyakan</span>
-<div className="sug">{(v.sugs ?? []).map((q: any, k6: number) => (<Fragment key={k6}>
+<div className="sug">{(v.sugs ?? []).map((q: any, k7: number) => (<Fragment key={k7}>
 <button type="button" className="sq" onClick={q.go}>
 <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: "14px", height: "14px", color: "var(--ink-muted)", flex: "none" }}>
 <path d="M21 21l-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z" />
@@ -54,17 +54,17 @@ export function AiFindings({ v }: { v: any }) {
 <div className="nope">
 <b>Belum bisa menjawab pertanyaan ini.</b>
 <span>Saya baru mengerti pertanyaan tentang jumlah, kerugian, level, wilayah, KKKS, kategori, bulan, dan tenggat insiden. Coba salah satu:</span>
-<div className="chips">{(v.sugs ?? []).map((q: any, k7: number) => (<Fragment key={k7}>
+<div className="chips">{(v.sugs ?? []).map((q: any, k8: number) => (<Fragment key={k8}>
 <button type="button" className="chip" onClick={q.go}>{q.l}</button>
 </Fragment>))}</div>
 </div>
 </>)}{(v.aRes) && (<>
 <div className="und">
-<span className="p-cap">Dipahami sebagai</span>{(v.askChips ?? []).map((c: any, k8: number) => (<Fragment key={k8}>
+<span className="p-cap">Dipahami sebagai</span>{(v.askChips ?? []).map((c: any, k9: number) => (<Fragment key={k9}>
 <span className="chip">{c.l}</span>
 </Fragment>))}</div>
 </>)}{(v.aRank) && (<>
-<div className="lst">{(v.ansRows ?? []).map((r: any, k9: number) => (<Fragment key={k9}>
+<div className="lst">{(v.ansRows ?? []).map((r: any, k10: number) => (<Fragment key={k10}>
 <button type="button" className="ar" onClick={r.go} title="Lihat di peta">
 <span className="no">{r.no}</span>
 <span className="nm">
@@ -87,7 +87,7 @@ export function AiFindings({ v }: { v: any }) {
 <b>{v.lN}</b>
 <span>{v.lS}</span>
 </div>
-<div className="lst">{(v.lRows ?? []).map((r: any, k10: number) => (<Fragment key={k10}>
+<div className="lst">{(v.lRows ?? []).map((r: any, k11: number) => (<Fragment key={k11}>
 <a className="ir" href={routeHref(r.href, r.id)}>
 <span className="dot" style={{ background: r.sc }} title={r.sn} />
 <span className="nm">
@@ -116,14 +116,14 @@ export function AiFindings({ v }: { v: any }) {
 <span className="p-cap">insiden</span>
 </div>
 </div>
-<div className="mbar" aria-label={v.cAria}>{(v.cMon ?? []).map((m: any, k11: number) => (<Fragment key={k11}>
+<div className="mbar" aria-label={v.cAria}>{(v.cMon ?? []).map((m: any, k12: number) => (<Fragment key={k12}>
 <span className={`mc ${m.cls}`}>
 <i style={{ height: m.h }} />
 <em>{m.v}</em>
 <span>{m.l}</span>
 </span>
 </Fragment>))}</div>
-<div className="lst">{(v.cRows ?? []).map((r: any, k12: number) => (<Fragment key={k12}>
+<div className="lst">{(v.cRows ?? []).map((r: any, k13: number) => (<Fragment key={k13}>
 <div className="cr">
 <span>{r.n}</span>
 <span className="p-mono">{r.a} → {r.b}</span>

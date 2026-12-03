@@ -12,11 +12,11 @@ export function TopCategories({ v }: { v: any }) {
     <><section className="p-card c6">
 <div className="lk-card-head">
 <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-<h2 className="p-h2">Jenis insiden terbanyak</h2>
+<h2 className="p-h2">Kategori insiden terbanyak</h2>
 <span className="p-cap">{v.catCap}</span>
 </div>
 </div>
-<div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>{(v.topCat ?? []).map((c: any, k29: number) => (<Fragment key={k29}>
+<div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>{(v.topCat ?? []).map((c: any, k32: number) => (<Fragment key={k32}>
 <button type="button" className={`db-tc ${c.cls}`} data-tip={c.tip} onClick={c.go} aria-label={c.aria}>
 <span className="nm">{c.n}</span>
 <span className="t">
@@ -27,7 +27,7 @@ export function TopCategories({ v }: { v: any }) {
 <span className={`d ${c.dc}`}>{c.d}</span>
 </button>
 </Fragment>))}</div>
-<p className="p-cap db-push" style={{ margin: "10px 0 0 0", paddingTop: "10px" }}>Klik jenis untuk menyaring seluruh halaman. Pembanding: {v.tcCmp}.</p>
+<p className="p-cap db-push" style={{ margin: "10px 0 0 0", paddingTop: "10px" }}>Klik kategori untuk menyaring seluruh halaman. Pembanding: {v.tcCmp}.</p>
 </section></>
   );
 }

@@ -47,7 +47,7 @@ export function MapPanel({ v, hl, setHl, onHide }: { v: any; hl: Hl; setHl: (h: 
       </div>
       {v.zArea && (
         <div className="wide">
-          <span className="p-cap">Jenis terbanyak</span>
+          <span className="p-cap">Kategori terbanyak</span>
           <b className="sm">{v.aCat}</b>
           <span className="p-cap">{v.aCatS}</span>
         </div>

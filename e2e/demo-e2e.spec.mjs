@@ -38,7 +38,8 @@ const dash = async () => {
   const t = await text();
   const num = (re) => Number((t.match(re) ?? [])[1] ?? NaN);
   return {
-    verif: num(/Insiden terverifikasi\n(\d+)/), tk: num(/Tinggi & Kritis\n(\d+)/), pending: num(/(\d+) laporan belum diperiksa/) || 0,
+    // 3 Des: KPI ringkas 5 angka; angka pertama berlabel "Insiden" (dulu "Insiden terverifikasi")
+    verif: num(/\nInsiden\n(\d+)/), tk: num(/Tinggi & Kritis\n(\d+)/), pending: num(/(\d+) laporan belum diperiksa/) || 0,
     dp: num(/Dalam penanganan\n(\d+)/), mp: num(/Menunggu penutupan\n(\d+)/), dt: num(/\nDitutup\n(\d+)/), t,
   };
 };
@@ -205,7 +206,7 @@ log('setelah ditutup', JSON.stringify({ ...d3, t: undefined }));
 assert.equal(d3.verif, d0.verif + 1);
 assert.equal(d3.dt, d0.dt + 1, 'pindah ke Ditutup');
 assert.equal(d3.dp, d0.dp, 'keluar dari Dalam penanganan');
-assert.match(d3.t, /Jenis insiden terbanyak[\s\S]*Pencurian/);
+assert.match(d3.t, /Kategori insiden terbanyak[\s\S]*Pencurian/); // 3 Des ADJ2-01: judul kartu "Kategori"
 assert.match(d3.t, /Median lama penanganan\n\d+/);
 await page.getByRole('button', { name: /^Ditutup/ }).first().click(); await wait(400);
 assert.match(await text(), new RegExp(`${NO}Baru`), 'badge Baru di Ditutup');

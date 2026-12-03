@@ -10,6 +10,7 @@ import { decodeHTML } from 'entities';
 import { SOURCE_PATCHES, TABLE_LOGIC_PATCHES } from './dashboard-tabel.mjs';
 import { AGG_PATCHES } from './dashboard-agg.mjs';
 import { ADJ2_PATCHES } from './dashboard-adj2.mjs';
+import { DES3_SOURCE_PATCHES, DES3_LOGIC_PATCHES, DES3_COMPONENT_PATCHES } from './dashboard-des3.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DESIGN = path.join(ROOT, 'design/dashboard');
@@ -360,6 +361,8 @@ const LOGIC_PATCHES = [
   ...AGG_PATCHES,
   // Demo 4 Des 2026 (INS-ADJ2): data gabungan store, 12 bulan, kategori ADJ2-01: scripts/dashboard-adj2.mjs
   ...ADJ2_PATCHES,
+  // Board Dashboard 3 Des 2026 (KPI ringkas, Prestasi pengamanan, Peta | Grafik, tanpa DTT): scripts/dashboard-des3.mjs
+  ...DES3_LOGIC_PATCHES,
 ];
 
 // Peta komponen ke ID bagian PRD §6a (S1..S19)
@@ -367,19 +370,19 @@ const HAND = new Set(['IncidentMap', 'MapStage', 'MapStrip', 'IncidentDrillTable
 const S_TAG = {
   AppBar: 'S1', KkksBanner: 'S2', FilterBar: 'S3', ActiveFilters: 'S4', KpiRow: 'S5', AiFindings: 'S6', ActionList: 'S7',
   IncidentMap: 'S8', MapStage: 'S8 (peta, zoom, lapisan)', MapStrip: 'S9-S11 (legenda, tabel wilayah)', TopCategories: 'S12',
-  IncidentVsRisk: 'S13', TrendChart: 'S14', HandlingStatus: 'S15', IncidentDrillTable: 'S16 (Tabel insiden)', Footnote: 'S17',
+  IncidentVsRisk: 'S13', TrendChart: 'S14', HandlingStatus: 'S15', IncidentDrillTable: 'S16 (Tabel insiden)', Footnote: 'S17', Prestasi: 'S19 (Prestasi pengamanan, usulan 3 Des)',
 };
 
 const patches = {
   // Iterasi 2b: dropdown filter bisa dibuka
   FilterBar: [
-    [/<button type="button" className="db-sel">[\s\S]*?<\/button>\s*<\/Fragment>\)\)\}/, '<FilterSelect f={f} opts={v.fOpts?.[k0] ?? []} /></Fragment>))}'],
+    [/<button type="button" className="db-sel">[\s\S]*?<\/button>\s*<\/Fragment>\)\)\}/, '<FilterSelect f={f} opts={v.fOpts?.[v.filters.indexOf(f)] ?? []} /></Fragment>))}'],
   ],
   Footnote: [],
   // Iterasi 2 (disetujui PM 25 Nov)
   KpiRow: [
-    [/<div className="p-kpi">/, '<div className="p-kpi db-kpi-link" data-flash="" role="link" tabIndex={0} onClick={(e) => { if (!(e.target as HTMLElement).closest("a")) v.ui?.go?.(k.to); }} onKeyDown={(e) => { if (e.key === "Enter") v.ui?.go?.(k.to); }}>'],
-    [/<span className="k-val">\{k\.val\}<\/span>/, '<span className="k-val"><AnimNum text={k.val} /></span>'],
+    // 3 Des: kartu KPI ringkas 5 angka (board); angka tetap beranimasi
+    [/<b>\{k\.v\}<\/b>/, '<b><AnimNum text={k.v} /></b>'],
   ],
   AiFindings: [
     // Tanya data (board Dashboard-Tanya*): kolom bisa diketik, jawaban tampil di dalam kartu (bukan dropdown)
@@ -423,7 +426,7 @@ const patches = {
 
 function applyPatches(name, code) {
   let out = code;
-  for (const [re, rep] of patches[name] ?? []) {
+  for (const [re, rep] of [...(patches[name] ?? []), ...(DES3_COMPONENT_PATCHES[name] ?? [])]) {
     if (!re.test(out)) console.warn(`PATCH tidak cocok: ${name} ${re}`);
     out = out.replace(re, rep);
   }
@@ -446,7 +449,7 @@ function main() {
   /* Dashboard: dipecah per bagian (PRD §3: komponen per section) */
   {
     let html = read('Dashboard.dc.html');
-    for (const [re, to] of SOURCE_PATCHES) {
+    for (const [re, to] of [...SOURCE_PATCHES, ...DES3_SOURCE_PATCHES]) {
       if (!re.test(html)) console.warn(`PATCH sumber tidak cocok: ${re}`);
       html = html.replace(re, to);
     }
@@ -479,7 +482,7 @@ function main() {
     const imports = Object.keys(comps).filter((n) => topLevel.has(n)).map((n) => `import { ${n} } from './components/${n}';`).join('\n');
     write(
       path.join(ROOT, 'src/features/dashboard/DashboardView.tsx'),
-      `${HEADER}import { Fragment } from 'react';\nimport { routeHref } from '@/dc/route';\nimport { Sidebar } from './DashSidebar';\n${imports}\n\n/** Kerangka halaman Dashboard; isi tiap bagian ada di ./components. \`v\` = hasil renderVals(). */\nexport function DashboardView({ v }: { v: any }) {\n  void routeHref; void Fragment;\n  return (\n    <>${pretty(jsx).replace('className="lk-app p-app"', 'className="lk-app p-app db-page"')}</>\n  );\n}\n`,
+      `${HEADER}import { Fragment } from 'react';\nimport { routeHref } from '@/dc/route';\nimport { Sidebar } from './DashSidebar';\nimport { SHOW_AI_FINDINGS } from './flags';\n${imports}\n\n/** Kerangka halaman Dashboard; isi tiap bagian ada di ./components. \`v\` = hasil renderVals(). */\nexport function DashboardView({ v }: { v: any }) {\n  void routeHref; void Fragment;\n  return (\n    <>${pretty(jsx).replace('className="lk-app p-app"', 'className="lk-app p-app db-page"').replace('<AiFindings v={v} />', '{SHOW_AI_FINDINGS && <AiFindings v={v} />}')}</>\n  );\n}\n`,
     );
   }
 

@@ -5,7 +5,7 @@
 // Menunggu pemeriksaan hanya masuk "Perlu tindakan"; Draf, Perlu perbaikan, Dibatalkan, Digabung tidak dihitung.
 // Insiden store yang nomornya sama dengan baris data dasar menggantikan baris itu (store menang).
 // PRODUKSI: dashboard membaca agregat dari API yang sama dengan Daftar insiden.
-import type { Incident } from '@/services/types';
+import type { Incident, Kerawanan } from '@/services/types';
 import { A0, CAT, INC, SEN } from './dashboard';
 
 type Row = unknown[];
@@ -33,6 +33,8 @@ export const DASH_LIVE = {
   prev: { nat: 0, own: 0, rNat: 0, rOwn: 0 },
   /** nomor insiden yang dibuat/diubah saat demo (badge "Baru") */
   baru: new Set<string>(),
+  /** Prestasi pengamanan (board 3 Des): selisih store demo terhadap seed, [upaya digagalkan, pelaku tertangkap, proses hukum] */
+  pres: { w: {} as Record<string, number[]>, own: [0, 0, 0] },
   version: 0,
 };
 
@@ -132,3 +134,51 @@ export function initDashPrev(seedIncidents: () => Incident[]) {
 // angka awal (tanpa store) supaya pemakai di luar Dashboard (Tanya data, uji) tetap konsisten
 syncDashboard([]);
 setPrev();
+
+// ===== Prestasi pengamanan (board Dashboard 3 Des, usulan) =====
+// Angka board (data dasar) ditambah selisih data store terhadap seed, supaya tampilan awal sama dengan board dan aksi demo
+// (menutup insiden dengan Hasil pengamanan, mengisi Proses hukum, mencatat kerawanan Upaya digagalkan) menambah angkanya.
+// Aturan: upaya digagalkan = kerawanan berjenis "Upaya digagalkan" + insiden ditutup dengan Hasil pengamanan "Aksi digagalkan"
+// atau "Keduanya"; pelaku tertangkap = Hasil pengamanan "Pelaku tertangkap" atau "Keduanya"; proses hukum = insiden dengan
+// status Proses hukum selain "Tidak diproses".
+type PresCount = { w: Record<string, number[]>; own: number[] };
+const NOT_COUNTED = new Set(['draf', 'review-internal', 'perlu-perbaikan', 'dibatalkan', 'digabung']);
+function areaOf(wk: string, org: string): Row | undefined {
+  const areas = A0 as unknown as Row[];
+  return areas.find((a) => a[8] === wk && a[7] === org) ?? areas.find((a) => a[8] === wk);
+}
+export function countPrestasi(incidents: Incident[], kerawanan: Kerawanan[]): PresCount {
+  const out: PresCount = { w: {}, own: [0, 0, 0] };
+  const add = (wk: string, org: string, i: number) => {
+    const a = areaOf(wk, org);
+    if (a) (out.w[a[1] as string] ??= [0, 0, 0])[i]++;
+    if (org === SEN) out.own[i]++;
+  };
+  incidents.forEach((x) => {
+    if (NOT_COUNTED.has(x.status)) return;
+    const r = x.handling?.closure?.result;
+    if (x.status === 'ditutup' && (r === 'digagalkan' || r === 'keduanya')) add(x.wk, x.org, 0);
+    if (x.status === 'ditutup' && (r === 'tertangkap' || r === 'keduanya')) add(x.wk, x.org, 1);
+    const lg = x.handling?.closure?.legal?.status;
+    if (lg && lg !== 'tidak-diproses') add(x.wk, x.org, 2);
+  });
+  kerawanan.forEach((k) => { if (k.kind === 'Upaya digagalkan') add(k.wk, k.org, 0); });
+  return out;
+}
+let presBase: PresCount | null = null;
+let presKey = '';
+/** Hitung selisih Prestasi pengamanan; `seed` dipanggil sekali untuk dasar pembanding. */
+export function syncPrestasi(incidents: Incident[], kerawanan: Kerawanan[], seed: () => { incidents: Incident[]; kerawanan: Kerawanan[] }) {
+  if (!presBase) { const sd = seed(); presBase = countPrestasi(sd.incidents, sd.kerawanan); }
+  const key = incidents.map((i) => `${i.no}:${i.status}:${i.handling?.closure?.result ?? ''}:${i.handling?.closure?.legal?.status ?? ''}`).join('|') + '#' + kerawanan.map((k) => `${k.no}:${k.kind ?? ''}`).join('|');
+  if (key === presKey) return;
+  presKey = key;
+  const cur = countPrestasi(incidents, kerawanan);
+  const base = presBase;
+  const w: Record<string, number[]> = {};
+  new Set([...Object.keys(cur.w), ...Object.keys(base.w)]).forEach((id) => {
+    w[id] = [0, 1, 2].map((i) => (cur.w[id]?.[i] ?? 0) - (base.w[id]?.[i] ?? 0));
+  });
+  DASH_LIVE.pres = { w, own: [0, 1, 2].map((i) => cur.own[i] - base.own[i]) };
+  DASH_LIVE.version++;
+}

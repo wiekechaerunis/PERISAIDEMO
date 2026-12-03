@@ -16,10 +16,10 @@ export function HandlingStatus({ v }: { v: any }) {
 <span className="p-cap">{v.stCap}</span>
 </div>
 </div>
-<div className="db-stack" style={{ height: "14px" }} role="img" aria-label={v.stAria}>{(v.stBar ?? []).map((v: any, k35: number) => (<Fragment key={k35}>
+<div className="db-stack" style={{ height: "14px" }} role="img" aria-label={v.stAria}>{(v.stBar ?? []).map((v: any, k38: number) => (<Fragment key={k38}>
 <i style={{ width: v.w, background: v.c }} />
 </Fragment>))}</div>
-<div className="db-fade" key={v.fk} style={{ display: "flex", flexDirection: "column", marginTop: "10px" }}>{(v.st ?? []).map((v: any, k36: number) => (<Fragment key={k36}>
+<div className="db-fade" key={v.fk} style={{ display: "flex", flexDirection: "column", marginTop: "10px" }}>{(v.st ?? []).map((v: any, k39: number) => (<Fragment key={k39}>
 <div className="db-stw">
 <button type="button" className="db-str" aria-expanded={v.openStr} onClick={v.go}>
 <i style={{ background: v.c }} />
@@ -32,7 +32,7 @@ export function HandlingStatus({ v }: { v: any }) {
 <path d="m9 6 6 6-6 6" />
 </svg>
 </button>{(v.open) && (<>
-<div className="db-stl">{(v.items ?? []).map((i: any, k37: number) => (<Fragment key={k37}>
+<div className="db-stl">{(v.items ?? []).map((i: any, k40: number) => (<Fragment key={k40}>
 <a className={i.hl ? "db-sti db-hl" : "db-sti"} href={routeHref(i.href, i.id)}>
 <span className="db-id">{i.id}{i.baru && <span className="db-baru">Baru</span>}</span>
 <span className="tt">

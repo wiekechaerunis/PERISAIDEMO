@@ -7,7 +7,7 @@ import { TipLayer } from './TipLayer';
 import { incidentFromDashboard, type IncInfo } from './openIncident';
 import { useDashPeriod } from './dashPeriod';
 import { useBreakpoint } from '@/components/layout/sidebarState';
-import { initDashPrev, syncDashboard } from '@/data/dashboardLive';
+import { DASH_LIVE, initDashPrev, syncDashboard, syncPrestasi } from '@/data/dashboardLive';
 import { seedState } from '@/services/mock/seed';
 
 export type { DashboardProps };
@@ -17,7 +17,9 @@ export type { DashboardProps };
  * Iterasi 2: state tampilan peta (panel ringkasan terbuka, lebar peta) ikut ke rumus zoom.
  */
 export function Dashboard(props: DashboardProps) {
-  const [panelOpen, setPanelOpen] = useState(true);
+  // 3 Des (board): panel Ringkasan tertutup saat halaman dibuka; dibuka lewat tombol Ringkasan, ditutup dengan ›
+  // dari "Lihat di dashboard" (Detail insiden, ?sorot=) panel langsung terbuka supaya insiden yang disorot terlihat
+  const [panelOpen, setPanelOpen] = useState(!!props.sorot);
   const [mapW, setMapW] = useState(1078);
   // Periode dari tombol Periode (URL); rentang penuh Jan–Jun 2026 = angka semester apa adanya
   const { info: periode } = useDashPeriod();
@@ -25,19 +27,17 @@ export function Dashboard(props: DashboardProps) {
   const incidents = useDemoStore((s) => s.incidents);
   const baru = useDemoStore((s) => s.demoBaru);
   initDashPrev(() => seedState().incidents);
-  const dataV = syncDashboard(incidents, baru ?? []);
+  const kerawanan = useDemoStore((s) => s.kerawanan);
+  syncDashboard(incidents, baru ?? []);
+  // 3 Des: Prestasi pengamanan ikut data store (selisih terhadap seed)
+  syncPrestasi(incidents, kerawanan, () => { const sd = seedState(); return { incidents: sd.incidents, kerawanan: sd.kerawanan }; });
+  const dataV = DASH_LIVE.version;
   const navigate = useNavigate();
   // Mobile: panel ringkasan ada di bawah peta (responsive.css), jadi tidak mengurangi lebar area peta di rumus zoom.
   const bp = useBreakpoint();
   const panelCovers = panelOpen && bp !== 'mobile';
   const v = useDashboard({ ...props, panelOpen: panelCovers, mapW, periode, dataV, nav: (to: string) => navigate(to) });
-  // Iterasi 3: di tingkat nasional panel ringkasan tersembunyi (bidang wilayah + chip sudah membawa informasinya);
-  // panel muncul otomatis saat zoom ke wilayah atau WK. Tombol "Ringkasan" tetap bisa membukanya.
-  const [lastLvl, setLastLvl] = useState<string | null>(null);
-  if (v.lvl !== lastLvl) {
-    setLastLvl(v.lvl);
-    setPanelOpen(v.lvl !== 'nat');
-  }
+  // Iterasi 3 membuka panel otomatis saat zoom; sejak board 3 Des panel hanya dibuka pengguna (tidak ikut berubah saat zoom).
 
   // Klik titik insiden atau baris insiden di panel: buka halaman Detail insiden aplikasi.
   // Insiden yang belum ada di data aplikasi dibuat dulu dari data dashboard (lihat openIncident.ts).

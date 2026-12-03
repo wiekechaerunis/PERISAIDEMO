@@ -3,6 +3,7 @@
 import { Fragment } from 'react';
 import { routeHref } from '@/dc/route';
 import { Sidebar } from './DashSidebar';
+import { SHOW_AI_FINDINGS } from './flags';
 import { AppBar } from './components/AppBar';
 import { KkksBanner } from './components/KkksBanner';
 import { FilterBar } from './components/FilterBar';
@@ -11,6 +12,7 @@ import { KpiRow } from './components/KpiRow';
 import { AiFindings } from './components/AiFindings';
 import { ActionList } from './components/ActionList';
 import { IncidentMap } from './components/IncidentMap';
+import { Prestasi } from './components/Prestasi';
 import { TopCategories } from './components/TopCategories';
 import { IncidentVsRisk } from './components/IncidentVsRisk';
 import { TrendChart } from './components/TrendChart';
@@ -32,9 +34,10 @@ export function DashboardView({ v }: { v: any }) {
 <ActiveFilters v={v} />
 <div className="lk-grid">
 <KpiRow v={v} />
-<AiFindings v={v} />
+{SHOW_AI_FINDINGS && <AiFindings v={v} />}
 <ActionList v={v} />
 <IncidentMap v={v} />
+<Prestasi v={v} />
 <TopCategories v={v} />
 <IncidentVsRisk v={v} />
 <TrendChart v={v} />

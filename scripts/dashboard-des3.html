@@ -1,0 +1,17 @@
+<!-- Markup board Dashboard 3 Des (Desain v2, versi 1796289980-33f5), apa adanya. Dipakai scripts/dashboard-des3.mjs. -->
+<!-- @K5 -->
+        <section class="p-card c12 db-k5" style="order: -2" aria-label="Ringkasan angka"><sc-for list="{{kpi5}}" as="k" hint-placeholder-count="5"><div class="it">
+          <span class="l">{{k.l}}</span>
+          <span class="v"><b>{{k.v}}</b><span class="tr {{k.tc}}">{{k.tr}}</span></span>
+          <span class="s {{k.sc}}">{{k.s}}</span>
+        </div></sc-for></section>
+
+<!-- @PRES -->
+        <section class="p-card c7" aria-label="Prestasi pengamanan" style="align-self: stretch">
+          <div class="lk-card-head" style="margin-bottom: 12px"><div style="display: flex; flex-direction: column; gap: 2px"><h2 class="p-h2">Prestasi pengamanan</h2><span class="p-cap">{{prCap}}</span></div><span class="db-prus">Usulan 3 Des</span></div>
+          <div class="db-pr">
+            <div class="db-prk"><sc-for list="{{prK}}" as="k" hint-placeholder-count="3"><div class="it"><span class="ic" aria-hidden="true"><svg class="p-ic" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{k.ic}}"></path></svg></span><div><b>{{k.v}}</b><span class="l">{{k.l}}</span><span class="p-cap">{{k.s}}</span></div></div></sc-for></div>
+            <sc-if value="{{prHasRows}}" hint-placeholder-val="{{true}}"><div class="db-prl"><span class="p-cap" style="font-weight: 600; color: var(--ink); margin-bottom: 4px">Upaya digagalkan per wilayah</span><sc-for list="{{prRows}}" as="r" hint-placeholder-count="5"><button type="button" class="db-prr" onClick="{{r.go}}"><span class="nm">{{r.n}}</span><span class="bw"><i style="width: {{r.w}}"></i></span><span class="t">{{r.t}}</span></button></sc-for></div></sc-if>
+          </div>
+        </section>
+

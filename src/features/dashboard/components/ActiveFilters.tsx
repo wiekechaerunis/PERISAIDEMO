@@ -11,7 +11,7 @@ export function ActiveFilters({ v }: { v: any }) {
   return (
     <>{(v.hasAf) && (<>
 <div className="db-af" style={{ marginTop: "-8px" }}>
-<span className="p-cap">Filter aktif:</span>{(v.af ?? []).map((a: any, k3: number) => (<Fragment key={k3}>
+<span className="p-cap">Filter aktif:</span>{(v.af ?? []).map((a: any, k4: number) => (<Fragment key={k4}>
 <button type="button" className="x" onClick={a.clear} aria-label={`Hapus filter ${a.l}`}>{a.l}<svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: "14px", height: "14px" }}>
 <path d="M18 6 6 18M6 6l12 12" />
 </svg>

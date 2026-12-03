@@ -38,7 +38,8 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
   useLayoutEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const set = () => ui.setMapW(Math.round(el.clientWidth));
+    // lebar 0 = peta disembunyikan (tampilan Grafik): lebar terakhir dipertahankan
+    const set = () => { const w = Math.round(el.clientWidth); if (w) ui.setMapW(w); };
     const ro = new ResizeObserver(set);
     ro.observe(el);
     set();
@@ -280,7 +281,8 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
             {v.showWkLine && <img src={v.wkLineSrc} alt="" aria-hidden="true" draggable={false} style={{ inset: 0, width: '100%', height: '100%' }} />}
             {v.showAreas && <img src={v.areasSrc} alt="" aria-hidden="true" draggable={false} style={{ inset: 0, width: '100%', height: '100%' }} />}
             <Fragment key={v.zKey}>
-              {(v.heat ?? []).map((h: any, i: number) => (
+              {/* 3 Des: tingkat nasional tanpa area panas; kartu wilayah menggantikannya */}
+              {(v.lvl === 'nat' ? [] : v.heat ?? []).map((h: any, i: number) => (
                 <button
                   key={h.area.id}
                   type="button"
@@ -327,24 +329,24 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
               }}
             />
           ))}
-          {(v.pills ?? []).map((p: any, i: number) => (p.hid !== hovW ? null :
+          {/* 3 Des (board): kartu wilayah SKK selalu tampil di tingkat nasional; klik = zoom ke wilayah */}
+          {(v.pills ?? []).map((p: any, i: number) => (
             <button
               key={p.hid}
               type="button"
               data-gi={i}
               data-gk="p"
-              className={`db-pill peek ${p.cls}`}
-              tabIndex={-1}
-              style={{ left: p.x, top: p.y }}
+              className={`db-pill db-wcard ${p.cls}`}
+              style={{ left: p.px ?? p.x, top: p.py ?? p.y }}
               onClick={p.go}
               aria-label={p.aria}
-              onMouseEnter={showCard('pill', p, p.hid)}
-              onMouseMove={moveCard}
-              onMouseLeave={hideCard}
             >
-              <i style={{ background: p.c }} />
-              {p.n}
-              <span className="m">{p.m}</span>
+              <span className="wt"><span className="wn">{p.n}</span><b>{p.num}</b></span>
+              <span className="wb" aria-hidden="true">
+                {(p.stk ?? []).map((st: any, j: number) => <i key={j} style={{ width: st.w, background: st.c }} />)}
+              </span>
+              <span className="ws">{p.wm ?? p.m}</span>
+              {p.kb && <span className="wk"><i />{p.kbT}</span>}
             </button>
           ))}
         </div>

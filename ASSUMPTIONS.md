@@ -145,3 +145,25 @@
 | A128 | Bug lama yang ikut diperbaiki | (1) Setelah Ajukan di form web, dialog "Tinggalkan halaman ini?" menahan navigasi dan form tampak kosong. (2) Ajukan penutupan dari `?state=belum-lengkap` gagal karena data contoh belum tersimpan; isi form kini disimpan sebelum diajukan dan saat Simpan draf. (3) Total Kerugian di Tabel insiden bisa berbeda Rp10 jt dari kartu karena pembulatan floating point. (4) Kartu Review menulis "Temuan langsung" tetap; kini dari isian. |
 | A129 | Di luar lingkup | ADJ2-03/04 halaman konfigurasi (tombol hapus, tab Riwayat), ADJ2-08 Tautkan WA, mobile M10, kartu "% lapor ≤ 24 jam". Laporan PDF (/laporan) masih memakai kategori lama karena dihasilkan dari board PDF. |
 
+
+## Dashboard insiden · penyesuaian ke board Dashboard 3 Des 2026
+
+Acuan: board `project/Dashboard.dc.html` versi 1796289980-33f5 di artifact Desain v2 dan prompt "Penyesuaian Dashboard insiden di
+perisaidemo (3 Des 2026)". Bila board dan prompt berbeda, prompt yang dipakai. Implementasi: `scripts/dashboard-des3.mjs`
+(+ `dashboard-des3.css`, `dashboard-des3.html`), komponen tulis tangan `IncidentMap`/`MapStage`, `src/data/dashboardLive.ts`.
+
+| ID | Topik | Asumsi / keputusan |
+|---|---|---|
+| D3-01 | Cara memasang board | Sumber desain di repo (`design/dashboard/Dashboard.dc.html`) **tidak diganti** dengan board 3 Des: uji coba penggantian membuat 29 patch lama tidak cocok (periode, data store, Tabel insiden). Bagian baru board dibawa apa adanya lewat patch sumber, patch logika, dan CSS board yang disalin utuh. |
+| D3-02 | Temuan AI | Disembunyikan lewat `SHOW_AI_FINDINGS = false` (`src/features/dashboard/flags.ts`); komponen dan logikanya tetap. Akibatnya kolom Tanya data (di dalam kartu itu) tidak terlihat; e2e `tanya-data` dan bagian Tanya data di `dashboard-periode` tidak berlaku selama bendera mati. Tombol Tanya AI di bar atas tetap. |
+| D3-03 | Data contoh | Angka dashboard tetap dari data gabungan yang sudah ada (data dasar Jan–Des + store, 243 insiden nasional), bukan angka contoh board/prompt (106 insiden, Pencurian 66, dst.). Nama kategori ADJ2-01 sudah dipakai sejak P0-5. |
+| D3-04 | Trespassing | [ASUMSI, belum dikonfirmasi SKK] DTT (Trespassing · Offshore (DTT)) tanpa kerugian/korban/gangguan operasi dicatat sebagai Kerawanan (ADJ2-05), jadi tidak ada insiden Offshore (DTT) di dashboard. Angka contoh prompt (Trespassing 0) memakai data board 106 insiden; data dashboard saat ini memuat 4 insiden Trespassing onshore ("Warga masuk area sumur tanpa izin", data dasar Jul–Nov) dan itu tetap dihitung. |
+| D3-05 | Prestasi pengamanan | Angka board (nasional 78/29/69, per wilayah, KKKS 15/6/18) dipakai sebagai data dasar, lalu ditambah **selisih** store terhadap seed (`syncPrestasi`): kerawanan berjenis "Upaya digagalkan", insiden ditutup dengan Hasil pengamanan, insiden dengan Proses hukum selain "Tidak diproses". Jadi tampilan awal sama dengan board dan aksi demo menambah angka. Prestasi tidak ikut periode, filter level, atau kategori (sama dengan board). |
+| D3-06 | Panel Ringkasan | Tertutup saat halaman dibuka dan tidak lagi terbuka otomatis saat zoom (perilaku Iterasi 3 dihapus). Pengecualian: datang dari "Lihat di dashboard" (`?sorot=`) panel langsung terbuka supaya insiden yang disorot terlihat. |
+| D3-07 | Keterangan peta nasional | Board masih menulis "Bidang = wilayah SKK… Area panas di lokasi insiden". Karena area panas nasional dihapus, keterangannya diganti: "Kartu = wilayah SKK: jumlah insiden, sebaran level, dan kerugian. Klik kartu untuk melihat area insidennya." |
+| D3-08 | Grafik | Keterangan baris wilayah memakai "KKKS melapor (Nov)" sesuai kartu KPI data saat ini (board: "(Jun)"). Klik baris WK di tingkat nasional/KKKS langsung zoom ke titik WK itu. |
+| D3-09 | Filter Jenis laporan | Segmen Insiden & kerawanan / Insiden / Kerawanan hanya mengganti isi KPI ringkas (§3), sama dengan board; kartu lain tetap menghitung insiden. |
+| D3-10 | Tren & Insiden vs kerawanan | Jumlah kolom grafik mengikuti jumlah bulan (12). Sebelumnya markup desain 6 kolom membuat batang Jul–Des meluber ke luar kartu (bug sejak data 12 bulan). |
+| D3-11 | KPI ringkas | Kartu KPI lama (4 kartu dengan tautan) diganti satu kartu 5 angka tanpa tautan, sesuai board. Klik kartu angka ke Daftar insiden (E1) tidak ada lagi. |
+| D3-12 | Perlu tindakan SKK | Item "n laporan belum diperiksa · belum masuk angka" tampil di peran KKKS (Pejabat yang memeriksa). Daftar SKK tetap seperti sebelumnya. |
+| D3-13 | e2e lama | `e2e/tabel-drill.e2e.mjs` masih mencari kategori lama "Pencurian/Perampokan" (sudah usang sejak P0-5, di luar perubahan ini); `e2e/dashboard-periode.e2e.mjs` masih mengharapkan 147 insiden dan 6 bulan. Selektor KPI di `tabel-drill` dan `demo-e2e` sudah disesuaikan ke KPI ringkas. |

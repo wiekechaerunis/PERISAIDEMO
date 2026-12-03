@@ -9,10 +9,11 @@
   "0/1/1/3/3": "IncidentMap",
   "0/1/1/3/3/1": "MapStage",
   "0/1/1/3/3/2": "MapStrip",
-  "0/1/1/3/4": "TopCategories",
-  "0/1/1/3/5": "IncidentVsRisk",
-  "0/1/1/3/6": "TrendChart",
-  "0/1/1/3/7": "HandlingStatus",
-  "0/1/1/3/8": "IncidentDrillTable",
-  "0/1/1/3/9": "Footnote"
+  "0/1/1/3/4": "Prestasi",
+  "0/1/1/3/5": "TopCategories",
+  "0/1/1/3/6": "IncidentVsRisk",
+  "0/1/1/3/7": "TrendChart",
+  "0/1/1/3/8": "HandlingStatus",
+  "0/1/1/3/9": "IncidentDrillTable",
+  "0/1/1/3/10": "Footnote"
 }

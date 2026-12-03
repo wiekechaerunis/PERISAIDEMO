@@ -26,7 +26,9 @@ const cell = (name, i) => row(name).locator('td').nth(i).locator('button.cv');
 const chip = async (label, opt) => { await card().getByRole('button', { name: new RegExp('^' + label + ':') }).click(); await card().getByRole('menuitemradio', { name: opt, exact: true }).click(); await page.waitForTimeout(150); };
 const add = async (grp, opt) => { await card().getByRole('button', { name: 'Tambah dimensi ke ' + grp }).click(); await card().getByRole('menuitem', { name: opt, exact: true }).click(); await page.waitForTimeout(200); };
 const foot = () => card().locator('tfoot td').allInnerTexts();
-const kpi = (i) => page.locator('.k-val').nth(i).innerText();
+// 3 Des: KPI ringkas 5 angka (Insiden, Kerawanan, Tinggi & Kritis, Kerugian, Upaya digagalkan); 0 = Insiden, 1 = Kerugian, 2 = Tinggi & Kritis
+const KPI_AT = [0, 3, 2];
+const kpi = (i) => page.locator('.db-k5 .it .v b').nth(KPI_AT[i]).innerText();
 const qs = () => decodeURIComponent(page.url().split('?')[1] ?? '');
 /** subtotal baris induk = jumlah anak langsung di semua kolom angka (kedalaman dari padding 28 px per tingkat) */
 const subtotalOk = () => card().locator('table.td-t tbody').evaluate((tb) => {
