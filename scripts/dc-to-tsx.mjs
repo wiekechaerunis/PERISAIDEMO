@@ -11,6 +11,7 @@ import { SOURCE_PATCHES, TABLE_LOGIC_PATCHES } from './dashboard-tabel.mjs';
 import { AGG_PATCHES } from './dashboard-agg.mjs';
 import { ADJ2_PATCHES } from './dashboard-adj2.mjs';
 import { DES3_SOURCE_PATCHES, DES3_LOGIC_PATCHES, DES3_COMPONENT_PATCHES } from './dashboard-des3.mjs';
+import { PK_LOGIC_PATCHES, PK_COMPONENT_PATCHES } from './dashboard-prestasi-kosong.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DESIGN = path.join(ROOT, 'design/dashboard');
@@ -363,6 +364,8 @@ const LOGIC_PATCHES = [
   ...ADJ2_PATCHES,
   // Board Dashboard 3 Des 2026 (KPI ringkas, Prestasi pengamanan, Peta | Grafik, tanpa DTT): scripts/dashboard-des3.mjs
   ...DES3_LOGIC_PATCHES,
+  // Lanjutan 3 Des: rincian Prestasi + Data demo Mulai kosong: scripts/dashboard-prestasi-kosong.mjs
+  ...PK_LOGIC_PATCHES,
 ];
 
 // Peta komponen ke ID bagian PRD §6a (S1..S19)
@@ -426,7 +429,7 @@ const patches = {
 
 function applyPatches(name, code) {
   let out = code;
-  for (const [re, rep] of [...(patches[name] ?? []), ...(DES3_COMPONENT_PATCHES[name] ?? [])]) {
+  for (const [re, rep] of [...(patches[name] ?? []), ...(DES3_COMPONENT_PATCHES[name] ?? []), ...(PK_COMPONENT_PATCHES[name] ?? [])]) {
     if (!re.test(out)) console.warn(`PATCH tidak cocok: ${name} ${re}`);
     out = out.replace(re, rep);
   }

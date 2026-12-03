@@ -1,4 +1,5 @@
-import type { Incident, IncidentStatus } from '@/services/types';
+import type { Incident, IncidentStatus, Kerawanan, LegalStatus, SecurityOutcome } from '@/services/types';
+import { A0 } from '@/data/dashboard';
 import type { Severity } from '@/lib/severity';
 import { DASH_CASUALTIES, jamKejadian } from '@/data/dashboardIncidentMeta';
 
@@ -95,5 +96,47 @@ export function incidentFromDashboard(info: IncInfo & { id: string }, all: Incid
       { at: addMinutes(at, 40), by: tpl.reporter, text: 'Draf dibuat' },
       { at: addMinutes(at, 60), by: tpl.reporter, text: 'Mengajukan laporan.' },
     ],
+  };
+}
+
+/** Baris rincian Prestasi pengamanan (format PRL board / PresItem store). */
+export interface PresRow { no: string; jenis: 'K' | 'I'; t: string; d: string; w: string; kk: string; h: string; hk?: string; lp?: string }
+
+const OUTCOME: Record<string, SecurityOutcome> = { 'Aksi digagalkan': 'digagalkan', 'Pelaku tertangkap': 'tertangkap', Keduanya: 'keduanya', 'Tidak ada': 'tidak-ada' };
+const LEGAL: Record<string, LegalStatus> = { 'Dilaporkan ke polisi': 'dilaporkan', Penyidikan: 'penyidikan', 'Penuntutan atau sidang': 'penuntutan', Putusan: 'putusan', Dihentikan: 'dihentikan' };
+/** "Sumur ADR-11 · WK Andalas Darat · 1 Des" → lokasi, WK, tanggal */
+const partsOf = (d: string) => {
+  const p = d.split(' · ');
+  const tgl = p[p.length - 1];
+  const wk = p.find((x) => x.startsWith('WK ')) ?? '';
+  const loc = p[0].startsWith('WK ') ? wk : p[0];
+  return { loc, wk, tgl };
+};
+const orgOf = (wk: string, kk: string) =>
+  kk !== 'x' ? kk : ((A0 as unknown as unknown[][]).find((a) => a[8] === wk)?.[7] as string | undefined) ?? 'KKKS lain';
+const catOf = (t: string) => (/tapping|solar|minyak|kondensat/i.test(t) ? 'Pencurian Minyak' : /rampok/i.test(t) ? 'Perampokan' : /perusakan|rusak/i.test(t) ? 'Perusakan Material' : /penyusup|masuk/i.test(t) ? 'Trespassing' : 'Pencurian');
+
+/** Insiden Ditutup dari baris rincian Prestasi; Hasil pengamanan dan Proses hukum mengikuti baris. */
+export function incidentFromPres(r: PresRow, all: Incident[]): Incident | null {
+  const { loc, wk, tgl } = partsOf(r.d);
+  const inc = incidentFromDashboard({ id: r.no, t: r.t, lv: 'Sedang', st: 'Ditutup', cat: catOf(r.t), tgl, area: loc, site: loc, wk, kk: orgOf(wk, r.kk) }, all);
+  if (!inc || !inc.handling?.closure) return inc;
+  const lg = r.hk ? LEGAL[r.hk] : undefined;
+  return {
+    ...inc,
+    handling: {
+      ...inc.handling,
+      closure: { ...inc.handling.closure, result: OUTCOME[r.h] ?? inc.handling.closure.result, legal: lg ? { status: lg, lpNo: r.lp } : { status: 'tidak-diproses' } },
+    },
+  };
+}
+
+/** Kerawanan "Upaya digagalkan" dari baris rincian Prestasi. */
+export function kerawananFromPres(r: PresRow): Kerawanan {
+  const { loc, wk, tgl } = partsOf(r.d);
+  const at = (dateOf(tgl, '02:00') ?? '2026-11-01T02:00:00');
+  return {
+    no: r.no, title: r.t, category: catOf(r.t), location: loc, wk, org: orgOf(wk, r.kk), reporter: 'Petugas KKKS', observedAt: at,
+    kind: 'Upaya digagalkan', story: r.t + '.', patokan: loc, source: 'Patroli', fromDash: true,
   };
 }

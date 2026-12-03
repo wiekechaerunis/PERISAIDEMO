@@ -315,6 +315,8 @@ export interface Incident {
 
 export interface Kerawanan {
   no: string;
+  /** dibuat dari baris contoh dashboard (rincian Prestasi); tidak dihitung ulang di Prestasi */
+  fromDash?: boolean;
   title: string;
   category: string;
   location: string;

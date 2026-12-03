@@ -4,7 +4,7 @@ import { useDemoStore } from '@/services/mock/store';
 import { useDashboard, type DashboardProps } from './useDashboard';
 import { DashboardView } from './DashboardView';
 import { TipLayer } from './TipLayer';
-import { incidentFromDashboard, type IncInfo } from './openIncident';
+import { incidentFromDashboard, incidentFromPres, kerawananFromPres, type IncInfo, type PresRow } from './openIncident';
 import { useDashPeriod } from './dashPeriod';
 import { useBreakpoint } from '@/components/layout/sidebarState';
 import { DASH_LIVE, initDashPrev, syncDashboard, syncPrestasi } from '@/data/dashboardLive';
@@ -52,7 +52,23 @@ export function Dashboard(props: DashboardProps) {
     navigate(`/insiden/${info.id}`);
   };
 
+  // Rincian Prestasi pengamanan: baris contoh board (PRL) belum ada di store; dibuat sekali lalu Detail dibuka (pola openInc)
+  const openPres = (r: PresRow) => {
+    const st = useDemoStore.getState();
+    if (r.jenis === 'K') {
+      if (!st.kerawanan.some((k) => k.no === r.no)) st.addKerawanan(kerawananFromPres(r));
+      navigate(`/kerawanan/${r.no}`);
+      return;
+    }
+    if (!st.incidents.some((i) => i.no === r.no)) {
+      const inc = incidentFromPres(r, st.incidents);
+      if (inc) addIncident(inc);
+    }
+    navigate(`/insiden/${r.no}`);
+  };
+
   const ui = {
+    openPres,
     panelOpen,
     panelCovers,
     setPanelOpen,

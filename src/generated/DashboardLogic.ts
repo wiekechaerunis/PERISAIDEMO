@@ -227,6 +227,7 @@ export class DashboardLogic extends DCLogic {
           : { label: 'Median lama penanganan', val: String(med).replace('.', ','), unit: 'hari', tr: '▼ 1 hari', trCls: 'tr-good', cmp: PCMP + ' (' + String(med + 1).replace('.', ',') + ' hari)', link: 'Lihat yang lewat tenggat', href: listHref }
     ];
 
+    if (DASH_LIVE.empty) [0, 1, 3].forEach((i) => { kpis[i].tr = ''; kpis[i].trCls = 'tr-flat'; kpis[i].cmp = 'Belum ada pembanding'; });
     { const wq = skk && lvl !== 'nat' ? '&wilayah=' + z : ''; const TO = ['/insiden?status=terverifikasi' + wq, '/insiden?urut=kerugian' + wq, '/insiden?level=tinggi,kritis&status=terbuka' + wq, skk ? '/insiden?kkks=belum-melapor' + wq : '/insiden?status=lewat-tenggat']; kpis.forEach((kp, i) => { kp.to = TO[i]; }); }
     // ===== AI ringkasan =====
     const chgTo = (a, b) => a === b ? 'sama dengan' : (a > b ? 'naik ' : 'turun ') + Math.abs(Math.round((a - b) / Math.max(1, b) * 100)) + '% dari';
@@ -269,7 +270,7 @@ export class DashboardLogic extends DCLogic {
     const attn = (skk ? [
       (() => { const kr = INC.filter((r) => r[3] === 4 && r[4] < 2); if (!kr.length) return null; const by = {}; kr.forEach((r) => { by[r[1]] = (by[r[1]] || 0) + 1; }); const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0]; const lt = kr.filter((r) => r[5]).length; return { k: 'c', t: kr.length + ' insiden Kritis belum selesai', d: AREA[top[0]][2] + (lt ? ' · ' + lt + ' lewat tenggat' : ''), go: go(AREA[top[0]][1], top[0]) }; })(),
       (() => { const hl = INC.filter((r) => r[3] === 3 && r[5] && r[4] < 2); if (!hl.length) return null; const by = {}; hl.forEach((r) => { const w = W[AREA[r[1]][1]].n; by[w] = (by[w] || 0) + 1; }); return { k: 'w', t: hl.length + ' insiden Tinggi lewat tenggat', d: Object.entries(by).map(([w, n]) => w + ' ' + n).join(' · '), go: () => this.setState({ stOpen: 3 }) }; })(),
-      { k: 'w', t: 'Pamalu belum melapor', d: '0 dari 12 KKKS sejak Jan 2026', go: () => {} },
+      DASH_LIVE.empty ? null : { k: 'w', t: 'Pamalu belum melapor', d: '0 dari 12 KKKS sejak Jan 2026', go: () => {} },
       (() => { const r = rec90(() => true); return r ? { k: 'a', t: 'Lokasi berulang di ' + r.a[2], d: r.n + ' insiden dalam 90 hari', go: go(r.a[1], r.a[0]) } : null; })()
     ] : [
       (() => { const own = INC.filter((r) => AREA[r[1]][7] === SEN && r[4] < 2 && r[5]); const k = own.filter((r) => r[3] === 4); const l = k.length ? k : own.filter((r) => r[3] === 3); if (!l.length) return null; return { k: 'c', t: l.length + ' insiden ' + (k.length ? 'Kritis' : 'Tinggi') + ' lewat tenggat', d: l[0][0] + ' · ' + AREA[l[0][1]][8], go: go('own', l[0][1]) }; })(),
@@ -362,7 +363,7 @@ export class DashboardLogic extends DCLogic {
     const topA = SC.slice().sort((x, y) => y.n - x.n)[0];
     const ins = [
       (!pFull && (lvl === 'nat' || !skk)) ? { m: String(ALL.n), tone: 'neu', t: 'Insiden pada periode ini', d: 'Kerugian ' + rp(ALL.r) + ' (perkiraan) · ' + PD.cap, go: nop }
-        : (skk && lvl === 'nat') ? (() => { const wr = wRowsRaw.filter((r) => r.n > 0).sort((a, b) => b.r - a.r)[0]; const pR = NAT.r ? Math.round(wr.r / NAT.r * 100) : 0, pN = NAT.n ? Math.round(wr.n / NAT.n * 100) : 0; return { m: pR + '%', tone: pR > pN * 1.5 ? 'bad' : 'warn', t: 'Kerugian terbesar di ' + W[wr.w].n, d: rp(wr.r) + ' · ' + pR + '% kerugian nasional dari ' + pN + '% insiden', go: go(wr.w) }; })()
+        : (skk && lvl === 'nat') ? (() => { const wr = wRowsRaw.filter((r) => r.n > 0).sort((a, b) => b.r - a.r)[0]; if (!wr) return null; const pR = NAT.r ? Math.round(wr.r / NAT.r * 100) : 0, pN = NAT.n ? Math.round(wr.n / NAT.n * 100) : 0; return { m: pR + '%', tone: pR > pN * 1.5 ? 'bad' : 'warn', t: 'Kerugian terbesar di ' + W[wr.w].n, d: rp(wr.r) + ' · ' + pR + '% kerugian nasional dari ' + pN + '% insiden', go: go(wr.w) }; })()
         : (skk ? { m: pctR + '%', tone: 'warn', t: 'Porsi dari kerugian nasional', d: 'Dari ' + pctN + '% jumlah insiden nasional', go: nop }
         : (() => { const ta = A.slice().sort((a, b) => b.n - a.n)[0]; const p = NAT.n ? Math.round(ta.n / NAT.n * 100) : 0; return { m: p + '%', tone: p >= 50 ? 'warn' : 'neu', t: 'Insiden terpusat di ' + ta.wk, d: ta.n + ' dari ' + NAT.n + ' insiden' + (ta.lv[4] ? ', termasuk ' + ta.lv[4] + ' Kritis' : ''), go: go('own', ta.id) }; })()),
       (skk && lvl === 'nat' && pFull) ? (() => { const wn = wRowsRaw.slice().sort((a, b) => b.n - a.n)[0]; const ids = A.filter((a) => a.w === wn.w).map((a) => a.id); const bc = {}; incS.filter((r) => ids.includes(r[1])).forEach((r) => { bc[r[2]] = (bc[r[2]] || 0) + 1; }); const tc = Object.entries(bc).sort((a, b) => b[1] - a[1])[0]; return { m: (NAT.n ? Math.round(wn.n / NAT.n * 100) : 0) + '%', tone: 'warn', t: W[wn.w].n + ' paling sering terjadi insiden', d: wn.n + ' insiden' + (tc ? ', terbanyak ' + CAT[tc[0]][0] : ''), go: go(wn.w) }; })()
@@ -377,10 +378,10 @@ export class DashboardLogic extends DCLogic {
     // ===== prestasi pengamanan (usulan 3 Des): [upaya digagalkan, pelaku tertangkap, masuk proses hukum] =====
     // Angka board = data dasar; ditambah selisih store demo terhadap seed (kerawanan Upaya digagalkan, Hasil pengamanan dan
     // Proses hukum insiden ditutup), lihat syncPrestasi di src/data/dashboardLive.ts. Tidak ikut periode/filter (sama dengan board).
-    const PRW0 = { sbu: [31, 12, 28], sbs: [27, 9, 24], pst: [4, 2, 4], jbn: [10, 4, 13], kls: [6, 2, 0], pml: [0, 0, 0] };
+    const PRW0 = DASH_LIVE.empty ? { sbu: [0, 0, 0], sbs: [0, 0, 0], pst: [0, 0, 0], jbn: [0, 0, 0], kls: [0, 0, 0], pml: [0, 0, 0] } : { sbu: [31, 12, 28], sbs: [27, 9, 24], pst: [4, 2, 4], jbn: [10, 4, 13], kls: [6, 2, 0], pml: [0, 0, 0] };
     const prD = DASH_LIVE.pres || { w: {}, own: [0, 0, 0] };
     const PRW = {}; WO.forEach((w) => { const d = prD.w[w] || [0, 0, 0]; PRW[w] = PRW0[w].map((v, i) => v + d[i]); });
-    const prT = !skk ? [15, 6, 18].map((v, i) => v + prD.own[i]) : (lvl === 'nat' ? [0, 1, 2].map((i) => sum(WO.map((w) => PRW[w][i]))) : PRW[z]);
+    const prT = !skk ? (DASH_LIVE.empty ? [0, 0, 0] : [15, 6, 18]).map((v, i) => v + prD.own[i]) : (lvl === 'nat' ? [0, 1, 2].map((i) => sum(WO.map((w) => PRW[w][i]))) : PRW[z]);
     const prMax = Math.max(...WO.map((w) => PRW[w][0])) || 1;
     const view = s.view || this.props.tampilan || 'peta';
     const gSrc = (skk && lvl === 'nat') ? WO.filter((w) => !W[w].nr).map((w) => { const list = A.filter((a) => a.w === w); return { n: W[w].n, sub: W[w].rep + ' dari ' + W[w].kk + ' KKKS melapor (Nov)', lv: addLv(list), r: sum(list.map((a) => a.rp)), go: () => this.setState({ z: w, loc: null, view: 'peta' }) }; })
@@ -388,6 +389,38 @@ export class DashboardLogic extends DCLogic {
     gSrc.forEach((g) => { g.c = sum(g.lv); });
     gSrc.sort((a, b) => b.c - a.c);
     const gMax = Math.max(1, ...gSrc.map((g) => g.c));
+    const prOpen = s.prOpen == null ? null : s.prOpen;
+    // Contoh rincian (board): jenis K = kerawanan, I = insiden; h = hasil pengamanan; hk = proses hukum. Mode kosong: tanpa contoh.
+    // Laporan store yang dibuat/diubah saat demo (DASH_LIVE.presItems) tampil paling atas bila memenuhi filter.
+    const PRL0 = DASH_LIVE.empty ? [] : [
+      { no: 'KRW-SEN-2026-0031', jenis: 'K', t: 'Upaya pencurian kabel digagalkan patroli BUJP', d: 'Sumur ADR-11 · WK Andalas Darat · 1 Des', w: 'sbs', kk: SEN, h: 'Keduanya' },
+      { no: 'KRW-LAP-2026-0044', jenis: 'K', t: 'Percobaan tapping pipa dihentikan', d: 'Jalur pipa RMB km 4 · WK Rimau · 28 Nov', w: 'sbs', kk: 'x', h: 'Aksi digagalkan' },
+      { no: 'INS-SEN-2026-0039', jenis: 'I', t: 'Pencurian solar di tangki T-02', d: 'Tangki T-02 · WK Batu Ampar · 26 Nov', w: 'sbs', kk: SEN, h: 'Pelaku tertangkap', hk: 'Penyidikan', lp: 'LP/B/388/XI/2026' },
+      { no: 'KRW-DRH-2026-0057', jenis: 'K', t: 'Penyusup di area sumur diamankan satpam', d: 'Sumur LGK-03 · WK Deli Hilir · 24 Nov', w: 'sbu', kk: 'x', h: 'Keduanya' },
+      { no: 'INS-SUE-2026-0021', jenis: 'I', t: 'Perampokan peralatan kerja kontraktor', d: 'Jalan akses · WK Serambi Timur · 20 Nov', w: 'sbu', kk: 'x', h: 'Pelaku tertangkap', hk: 'Penuntutan atau sidang', lp: 'LP/B/301/X/2026' },
+      { no: 'INS-SEN-2026-0035', jenis: 'I', t: 'Pencurian kabel instrumen, sebagian digagalkan', d: 'Sumur ADR-07 · WK Andalas Darat · 18 Nov', w: 'sbs', kk: SEN, h: 'Keduanya', hk: 'Dilaporkan ke polisi', lp: 'LP/B/412/X/2026' },
+      { no: 'KRW-CTE-2026-0019', jenis: 'K', t: 'Pencurian besi grating digagalkan', d: 'Jalur pipa · WK Pantura Tengah · 15 Nov', w: 'pst', kk: 'x', h: 'Aksi digagalkan' },
+      { no: 'INS-TMH-2026-0004', jenis: 'I', t: 'Perusakan pagar area sumur', d: 'WK Bengawan Utara · 12 Nov', w: 'jbn', kk: 'x', h: 'Pelaku tertangkap', hk: 'Putusan', lp: 'LP/B/250/IX/2026' },
+      { no: 'KRW-MDE-2026-0008', jenis: 'K', t: 'Penyusup di anjungan lepas pantai diusir', d: 'Anjungan MDE-2 · WK Mahakam Delta · 10 Nov', w: 'kls', kk: 'x', h: 'Aksi digagalkan' },
+      { no: 'KRW-SEN-2026-0026', jenis: 'K', t: 'Pencurian baterai di stasiun pengumpul digagalkan', d: 'Stasiun pengumpul ADR · WK Andalas Darat · 7 Nov', w: 'sbs', kk: SEN, h: 'Keduanya' },
+      { no: 'INS-LAP-2026-0030', jenis: 'I', t: 'Pencurian pipa bekas di laydown area', d: 'Laydown area · WK Lintas Utara · 3 Nov', w: 'sbu', kk: 'x', h: 'Tidak ada', hk: 'Dilaporkan ke polisi', lp: 'LP/B/297/XI/2026' }
+    ];
+    const PRL = [...(DASH_LIVE.presItems || []), ...PRL0];
+    const prIn = (r) => !skk ? r.kk === SEN : (lvl === 'nat' ? true : r.w === z);
+    const prOk = [(r) => r.h === 'Aksi digagalkan' || r.h === 'Keduanya', (r) => r.h === 'Pelaku tertangkap' || r.h === 'Keduanya', (r) => !!r.hk];
+    const prSel = prOpen == null ? [] : PRL.filter((r) => prIn(r) && prOk[prOpen](r)).map((r) => ({ no: r.no, t: r.t, d: r.d, jenis: r.jenis === 'K' ? 'Kerawanan' : 'Insiden', tc: r.jenis === 'K' ? 'k' : 'i', st: prOpen === 2 ? r.hk + ' · ' + r.lp : (r.h === 'Keduanya' ? 'Digagalkan · pelaku tertangkap' : r.h), href: r.jenis === 'K' ? '/kerawanan/' + r.no : '/insiden/' + r.no, raw: r }));
+    const PRK = {
+      prOpenAny: prOpen != null,
+      prClose: () => this.setState({ prOpen: null }),
+      prDHd: prOpen == null ? '' : ['Upaya digagalkan', 'Pelaku tertangkap', 'Masuk proses hukum'][prOpen] + ' · ' + prT[prOpen] + (prOpen === 2 ? ' insiden' : ' laporan'),
+      prHasHk: prOpen === 2 && skk && lvl === 'nat',
+      prHk: [['Dilaporkan ke polisi', 36], ['Penyidikan', 17], ['Penuntutan atau sidang', 7], ['Putusan', 6], ['Dihentikan', 3]].map(([n, v]) => ({ n, v: String(DASH_LIVE.empty ? 0 : v) })),
+      prItems: prSel.slice(0, 5),
+      prDEmpty: prOpen != null && prSel.length === 0,
+      prDFoot: prOpen == null ? '' : 'Menampilkan ' + Math.min(5, prSel.length) + ' terbaru dari ' + prT[prOpen] + '. Insiden bertanda terbatas ikut dihitung, tidak ditampilkan di daftar [usulan].',
+      prDMore: prOpen === 2 ? 'Lihat semua di Daftar insiden' : 'Lihat semua di Daftar insiden & kerawanan',
+      prRowsEmpty: skk && lvl === 'nat' && !WO.some((w) => PRW[w][0] > 0 || PRW[w][1] > 0)
+    };
     const DES3 = {
       isGrafik: view === 'grafik', isPetaStr: String(view !== 'grafik'), isGrafikStr: String(view === 'grafik'),
       toPeta: () => this.setState({ view: 'peta' }), toGrafik: () => this.setState({ view: 'grafik' }),
@@ -399,7 +432,7 @@ export class DashboardLogic extends DCLogic {
         { v: String(prT[0]), l: 'Upaya digagalkan', s: 'aksi dihentikan petugas', ic: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4' },
         { v: String(prT[1]), l: 'Pelaku tertangkap', s: 'diamankan petugas atau aparat', ic: 'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10' },
         { v: String(prT[2]), l: 'Masuk proses hukum', s: 'dilaporkan ke polisi sampai putusan', ic: 'M12 3v18M5 7h14M5 7l-3 6h6zM19 7l-3 6h6zM8 21h8' }
-      ],
+      ].map((x, i) => Object.assign(x, { openStr: String(prOpen === i), rot: prOpen === i ? 'rotate(180deg)' : 'none', go: () => this.setState({ prOpen: prOpen === i ? null : i }) })),
       prHasRows: skk && lvl === 'nat',
       prRows: WO.filter((w) => PRW[w][0] > 0).sort((a, b) => PRW[b][0] - PRW[a][0]).map((w) => ({ n: W[w].n, w: Math.round(PRW[w][0] * 100 / prMax) + '%', t: PRW[w][0] + ' digagalkan · ' + PRW[w][1] + ' tertangkap', go: go(w) })),
       jenisOpts: [['semua', 'Insiden & kerawanan'], ['insiden', 'Insiden'], ['kerawanan', 'Kerawanan']].map(([v, t]) => ({ t, on: String((s.jenis || 'semua') === v), pick: () => this.setState({ jenis: v }) })),
@@ -426,7 +459,7 @@ export class DashboardLogic extends DCLogic {
     if (skk && lvl !== 'nat') af.push({ l: 'Wilayah: ' + W[z].n + (loc ? ' · ' + loc.name : ''), clear: () => this.setState({ z: 'nat', loc: null }) });
 
     return {
-      ...DES3, isSkk: skk, isKkks: !skk,
+      ...DES3, ...PRK, isSkk: skk, isKkks: !skk,
       user: skk ? 'Hendra Wijaya' : 'Sari Wulandari', role: skk ? 'Pengawas SKK' : 'Pejabat Berwenang KKKS', tasks: skk ? '2' : '4',
       subtitle: PL + ' · data per 3 Des 2026, 08.00 WIB · hanya insiden terverifikasi',
       filters: skk ? [{ k: 'Wilayah', v: lvl === 'nat' ? 'Semua' : W[z].n }, { k: 'KKKS', v: s.kk ? s.kk.replace('PT ', '') : 'Semua' }, { k: 'Kategori', v: s.kat == null ? 'Semua' : (s.kat === CAT.length ? 'DTT' : CAT[s.kat][0]) }] : [{ k: 'Wilayah kerja', v: loc ? loc.wk : 'Semua' }, { k: 'Kategori', v: s.kat == null ? 'Semua' : CAT[s.kat][0] }],

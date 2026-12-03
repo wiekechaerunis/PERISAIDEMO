@@ -5,8 +5,10 @@
 // Menunggu pemeriksaan hanya masuk "Perlu tindakan"; Draf, Perlu perbaikan, Dibatalkan, Digabung tidak dihitung.
 // Insiden store yang nomornya sama dengan baris data dasar menggantikan baris itu (store menang).
 // PRODUKSI: dashboard membaca agregat dari API yang sama dengan Daftar insiden.
+import { LEGAL_STATUS_LABEL, SECURITY_OUTCOME_LABEL } from '@/services/types';
 import type { Incident, Kerawanan } from '@/services/types';
 import { A0, CAT, INC, SEN } from './dashboard';
+import { demoMode, isEmptyMode } from '@/services/mock/demoMode';
 
 type Row = unknown[];
 
@@ -35,11 +37,18 @@ export const DASH_LIVE = {
   baru: new Set<string>(),
   /** Prestasi pengamanan (board 3 Des): selisih store demo terhadap seed, [upaya digagalkan, pelaku tertangkap, proses hukum] */
   pres: { w: {} as Record<string, number[]>, own: [0, 0, 0] },
+  /** rincian Prestasi (klik angka): laporan store yang memenuhi filter dan tidak ada di seed (dibuat/diubah saat demo) */
+  presItems: [] as PresItem[],
+  /** Data demo "Mulai kosong": tanpa data dasar dashboard, angka board (Prestasi) dan teks kurasi dinolkan */
+  empty: false,
   version: 0,
 };
 
-/** Nomor yang sudah dipakai data dasar dashboard; nomor insiden baru di aplikasi melewati nomor ini. */
-export const DASH_RESERVED_NOS: string[] = BASE.map((r) => String(r[0]));
+/** Nomor yang sudah dipakai data dasar dashboard; nomor insiden baru di aplikasi melewati nomor ini (mode kosong: tidak ada). */
+const RESERVED: string[] = BASE.map((r) => String(r[0]));
+export const reservedNos = (): string[] => (isEmptyMode() ? [] : RESERVED);
+/** Data dasar sesuai Data demo: Mulai kosong = tanpa data dasar. */
+const baseRows = () => (isEmptyMode() ? [] : BASE);
 
 const daysBetween = (a: string, b: string) => Math.max(1, Math.round((new Date(b).getTime() - new Date(a).getTime()) / 86_400_000));
 
@@ -80,7 +89,7 @@ let prevSet = false;
  * daftar insiden atau tanda "Baru" berubah.
  */
 export function syncDashboard(incidents: Incident[], baru: string[] = []) {
-  const key = incidents.map((i) => `${i.no}:${i.status}:${i.severity}:${i.category}:${i.late ? 1 : 0}:${i.detail?.lossIdr ?? ''}:${i.timeline?.length ?? 0}`).join('|') + '#' + baru.join(',');
+  const key = demoMode() + '@' + incidents.map((i) => `${i.no}:${i.status}:${i.severity}:${i.category}:${i.late ? 1 : 0}:${i.detail?.lossIdr ?? ''}:${i.timeline?.length ?? 0}`).join('|') + '#' + baru.join(',');
   if (key === lastKey) return DASH_LIVE.version;
   lastKey = key;
   const baruSet = new Set(baru);
@@ -88,7 +97,8 @@ export function syncDashboard(incidents: Incident[], baru: string[] = []) {
   // insiden yang dibuat dari data dashboard (klik titik) dan belum diubah = baris dasar yang sama; baris dasar dipakai
   const store = incidents.filter((i) => !(i.fromDash && !baruSet.has(i.no)));
   const storeNos = new Set(store.map((i) => i.no));
-  const rows: Row[] = BASE.filter((r) => !storeNos.has(String(r[0]))).map((r) => [...r]);
+  DASH_LIVE.empty = isEmptyMode();
+  const rows: Row[] = baseRows().filter((r) => !storeNos.has(String(r[0]))).map((r) => [...r]);
   store.forEach((i) => {
     const r = rowOfIncident(i, baruSet.has(i.no));
     if (r) rows.push(r);
@@ -105,7 +115,7 @@ export function syncDashboard(incidents: Incident[], baru: string[] = []) {
     const own = rows.filter((r) => r[1] === id);
     a[5] = [0, 1, 2, 3, 4].map((l) => own.filter((r) => r[3] === l).length);
     // kerugian insiden store (data dasar tidak punya kerugian per baris)
-    a[6] = BASE_LOSS[id] + own.reduce((s, r) => s + (typeof r[12] === 'number' ? r[12] : 0), 0);
+    a[6] = (isEmptyMode() ? 0 : BASE_LOSS[id]) + own.reduce((s, r) => s + (typeof r[12] === 'number' ? r[12] : 0), 0);
   });
   (CAT as unknown as [string, Record<string, number>, Record<string, number>][]).forEach((c, ci) => {
     const byW: Record<string, number> = {};
@@ -123,9 +133,11 @@ export function syncDashboard(incidents: Incident[], baru: string[] = []) {
 }
 
 /** Hitung pembanding dari seed (dipanggil sekali oleh Dashboard sebelum sinkron pertama). */
+let prevMode = '';
 export function initDashPrev(seedIncidents: () => Incident[]) {
-  if (prevSet) return;
+  if (prevSet && prevMode === demoMode()) return;
   prevSet = true;
+  prevMode = demoMode();
   syncDashboard(seedIncidents(), []);
   setPrev();
   lastKey = '';
@@ -142,6 +154,33 @@ setPrev();
 // atau "Keduanya"; pelaku tertangkap = Hasil pengamanan "Pelaku tertangkap" atau "Keduanya"; proses hukum = insiden dengan
 // status Proses hukum selain "Tidak diproses".
 type PresCount = { w: Record<string, number[]>; own: number[] };
+/** Baris rincian Prestasi (format PRL board Dashboard 3 Des): jenis K = kerawanan, I = insiden; h = hasil; hk/lp = proses hukum */
+export interface PresItem { no: string; jenis: 'K' | 'I'; t: string; d: string; w: string; kk: string; h: string; hk?: string; lp?: string; at: string }
+const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const dm = (iso: string) => `${Number(iso.slice(8, 10))} ${MON3[Number(iso.slice(5, 7)) - 1]}`;
+/** Laporan store yang masuk rincian Prestasi (kerawanan Upaya digagalkan; insiden ditutup dengan Hasil pengamanan; Proses hukum). */
+export function presItemsOf(incidents: Incident[], kerawanan: Kerawanan[]): PresItem[] {
+  const out: PresItem[] = [];
+  incidents.forEach((x) => {
+    if (NOT_COUNTED.has(x.status) || x.restricted || x.fromDash) return;
+    const c = x.handling?.closure;
+    const r = x.status === 'ditutup' ? c?.result : undefined;
+    const lg = c?.legal?.status;
+    const legal = lg && lg !== 'tidak-diproses';
+    if (!(r && r !== 'tidak-ada') && !legal) return;
+    const a = areaOf(x.wk, x.org);
+    out.push({
+      no: x.no, jenis: 'I', t: x.title, d: `${x.detail?.patokan || x.location} · ${x.wk} · ${dm(x.occurredAt)}`, w: String(a?.[1] ?? ''), kk: x.org === SEN ? SEN : 'x',
+      h: r ? SECURITY_OUTCOME_LABEL[r] : 'Tidak ada', hk: legal ? LEGAL_STATUS_LABEL[lg!] : undefined, lp: legal ? (c?.legal?.lpNo ?? '–') : undefined, at: x.occurredAt,
+    });
+  });
+  kerawanan.forEach((k) => {
+    if (k.kind !== 'Upaya digagalkan' || k.fromDash) return;
+    const a = areaOf(k.wk, k.org);
+    out.push({ no: k.no, jenis: 'K', t: k.title, d: `${k.patokan || k.location} · ${k.wk} · ${dm(k.observedAt)}`, w: String(a?.[1] ?? ''), kk: k.org === SEN ? SEN : 'x', h: 'Aksi digagalkan', at: k.observedAt });
+  });
+  return out.sort((p, q) => q.at.localeCompare(p.at));
+}
 const NOT_COUNTED = new Set(['draf', 'review-internal', 'perlu-perbaikan', 'dibatalkan', 'digabung']);
 function areaOf(wk: string, org: string): Row | undefined {
   const areas = A0 as unknown as Row[];
@@ -155,22 +194,30 @@ export function countPrestasi(incidents: Incident[], kerawanan: Kerawanan[]): Pr
     if (org === SEN) out.own[i]++;
   };
   incidents.forEach((x) => {
-    if (NOT_COUNTED.has(x.status)) return;
+    if (NOT_COUNTED.has(x.status) || x.fromDash) return;
     const r = x.handling?.closure?.result;
     if (x.status === 'ditutup' && (r === 'digagalkan' || r === 'keduanya')) add(x.wk, x.org, 0);
     if (x.status === 'ditutup' && (r === 'tertangkap' || r === 'keduanya')) add(x.wk, x.org, 1);
     const lg = x.handling?.closure?.legal?.status;
     if (lg && lg !== 'tidak-diproses') add(x.wk, x.org, 2);
   });
-  kerawanan.forEach((k) => { if (k.kind === 'Upaya digagalkan') add(k.wk, k.org, 0); });
+  kerawanan.forEach((k) => { if (k.kind === 'Upaya digagalkan' && !k.fromDash) add(k.wk, k.org, 0); });
   return out;
 }
 let presBase: PresCount | null = null;
+let presSeedNos = new Set<string>();
+let presMode = '';
 let presKey = '';
 /** Hitung selisih Prestasi pengamanan; `seed` dipanggil sekali untuk dasar pembanding. */
 export function syncPrestasi(incidents: Incident[], kerawanan: Kerawanan[], seed: () => { incidents: Incident[]; kerawanan: Kerawanan[] }) {
-  if (!presBase) { const sd = seed(); presBase = countPrestasi(sd.incidents, sd.kerawanan); }
-  const key = incidents.map((i) => `${i.no}:${i.status}:${i.handling?.closure?.result ?? ''}:${i.handling?.closure?.legal?.status ?? ''}`).join('|') + '#' + kerawanan.map((k) => `${k.no}:${k.kind ?? ''}`).join('|');
+  if (!presBase || presMode !== demoMode()) {
+    const sd = seed();
+    presBase = countPrestasi(sd.incidents, sd.kerawanan);
+    presSeedNos = new Set(presItemsOf(sd.incidents, sd.kerawanan).map((x) => x.no));
+    presMode = demoMode();
+    presKey = '';
+  }
+  const key = demoMode() + '@' + incidents.map((i) => `${i.no}:${i.status}:${i.handling?.closure?.result ?? ''}:${i.handling?.closure?.legal?.status ?? ''}:${i.handling?.closure?.legal?.lpNo ?? ''}`).join('|') + '#' + kerawanan.map((k) => `${k.no}:${k.kind ?? ''}`).join('|');
   if (key === presKey) return;
   presKey = key;
   const cur = countPrestasi(incidents, kerawanan);
@@ -180,5 +227,7 @@ export function syncPrestasi(incidents: Incident[], kerawanan: Kerawanan[], seed
     w[id] = [0, 1, 2].map((i) => (cur.w[id]?.[i] ?? 0) - (base.w[id]?.[i] ?? 0));
   });
   DASH_LIVE.pres = { w, own: [0, 1, 2].map((i) => cur.own[i] - base.own[i]) };
+  // laporan seed sudah diwakili baris contoh board (PRL); yang baru dari demo tampil paling atas
+  DASH_LIVE.presItems = presItemsOf(incidents, kerawanan).filter((x) => !presSeedNos.has(x.no));
   DASH_LIVE.version++;
 }

@@ -32,7 +32,6 @@ export function ActionList({ v }: { v: any }) {
 <path d="m9 6 6 6-6 6" />
 </svg>
 </button>
-</Fragment>))}</div>
-</section></>
+</Fragment>))}</div>{(v.attn ?? []).length === 0 && <p className="p-cap" style={{ margin: "8px 0 0" }}>Tidak ada yang perlu ditindak.</p>}</section></>
   );
 }

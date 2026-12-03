@@ -1,4 +1,6 @@
 import { withHandlingSeed } from './seedHandling';
+import { isEmptyMode } from './demoMode';
+import { alignFollowUpDates, withClosedStory } from './seedClosedStory';
 import { withDemoDetail } from './seedDemoDetail';
 import { seedFollowUps } from './seedFollowUps';
 import { seedWaMessages } from './seedWa';
@@ -65,8 +67,18 @@ function enrich(i: Incident): Incident {
   return { ...i, detail: { ...base, ...specific[i.no] }, timeline: i.timeline ?? reg(i.reporter) };
 }
 
+/** Isi awal demo sesuai pilihan Data demo (menu peran): Data contoh atau Mulai kosong. */
 export function seedState(): DemoState {
-  return {
+  const s = seedContoh();
+  if (!isEmptyMode()) return s;
+  // Mulai kosong: tanpa insiden, kerawanan, draf, tindak lanjut, notifikasi, dan pesan WhatsApp.
+  // Pengguna/peran, organisasi & WK, nomor/grup/aturan pemantauan, dan konfigurasi tetap.
+  return { ...s, incidents: [], kerawanan: [], followUps: [], waMessages: [], waDrafts: [], waTerms: [] };
+}
+
+/** Data contoh (seed lengkap). */
+export function seedContoh(): DemoState {
+  const s: DemoState = {
     role: 'pelapor',
     incidents: ([
       {
@@ -148,7 +160,7 @@ export function seedState(): DemoState {
           { at: '2026-10-27T09:10:00', by: 'Sari Wulandari', text: 'Menyetujui insiden. PIC penanganan: Andi Pratama.' },
         ],
       },
-    ] as Incident[]).map(enrich).map((i) => withDemoDetail(withHandlingSeed([i])[0])),
+    ] as Incident[]).map(enrich).map((i) => withClosedStory(withDemoDetail(withHandlingSeed([i])[0]))),
     kerawanan: [
       ['0040', 'Pagar perimeter berlubang di sisi timur', 'Perusakan Material', 'Terminal Arunika'],
       ['0041', 'Orang tak dikenal sering mengamati gerbang 2', 'Lainnya', 'Gerbang 2'],
@@ -180,4 +192,6 @@ export function seedState(): DemoState {
       history: seedConfigHistory(),
     },
   };
+  // T4: tanggal tindak lanjut tidak sebelum insiden disetujui
+  return { ...s, followUps: alignFollowUpDates(s.followUps, s.incidents) };
 }
