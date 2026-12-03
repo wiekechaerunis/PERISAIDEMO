@@ -270,7 +270,7 @@ function ReviewBody({ incident, onNote }: { incident: Incident; onNote: (n: Note
           </div>
         </div>
       )}
-      {dialog === 'approve' && <ApproveDialog form={form} defaultDays={deadlines[form.severity]} startIso={demoNow()} onClose={() => setDialog(null)} onConfirm={confirmApprove} />}
+      {dialog === 'approve' && <ApproveDialog form={form} suggested={incident.detail?.suggestedSeverity ?? null} defaultDays={deadlines[form.severity]} startIso={demoNow()} onClose={() => setDialog(null)} onConfirm={confirmApprove} />}
       {dialog === 'merge' && mergeParent && <MergeDialog incident={incident} parent={mergeParent} onClose={() => setDialog(null)} onConfirm={confirmMerge} onOther={() => setDialog(null)} />}
       {dialog === 'revisi' && <RevisionDialog incident={incident} onClose={() => setDialog(null)} onConfirm={revisi} />}
       {dialog === 'batal' && <CancelDialog incident={incident} onClose={() => setDialog(null)} onConfirm={batal} />}

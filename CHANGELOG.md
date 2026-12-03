@@ -1,5 +1,13 @@
 # Changelog
 
+## 3 Des 2026 · Keparahan bisa diubah pelapor
+
+- Kartu "Seberapa parah?" (desktop dan mobile): tombol "Pilih level lain" membuka 5 level, chip saran bertanda "· saran". Bila level berbeda dari saran: tag "Dipilih pelapor", "Saran sistem: {x}", alasan wajib minimal 10 karakter. Perbaikan: tombol pemilih sebelumnya tersembunyi oleh CSS lama, dan titik "·" nyasar sebelum "Otomatis" dihapus.
+- Notifikasi SKK memakai level tertinggi di antara saran dan pilihan pelapor (usulan PM).
+- Ringkasan, modal Ajukan, Detail, Periksa Pejabat, dialog Setujui, dan Riwayat menampilkan pilihan pelapor, saran sistem, dan alasan. Simpan draf menyimpan pilihan dan alasan.
+- Asisten menjawab pertanyaan pelapor sebagai bantuan pengisian (dampak, keparahan, kerugian, lokasi), tidak lagi menjawab "Saya belum menemukan isian baru".
+- E2E: `node e2e/keparahan-pelapor.spec.ts`. Lihat ASSUMPTIONS A142–A147.
+
 ## 3 Des 2026 · SKK melihat tindak lanjut insiden yang belum final (revisi D16 Insiden)
 
 - SKK bisa membuka tindak lanjut insiden yang sudah disetujui walau belum final, hanya baca, tanpa halaman buntu "belum tersedia". Draf bukti tidak tampil; bukti yang diajukan bertag "Belum diperiksa PIC insiden". Tindak lanjut kerawanan tetap aturan lama. Lihat ASSUMPTIONS A141.

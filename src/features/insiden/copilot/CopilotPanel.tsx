@@ -12,6 +12,7 @@ import type { Extraction } from '@/services/ai/types';
 import { LocationPicker } from '../components/LocationPicker';
 import { useDraftStore } from '../logic/draft';
 import { STEP_ROUTES } from '../logic/steps';
+import { helpAnswer, isQuestion } from './assistantHelp';
 import { useCopilotStore, type ThreadItem } from './copilotStore';
 import {
   answerChip, answerLabel, answerText, literalQuote, localIso, nextQuestion, progress, summaryOf,
@@ -142,6 +143,16 @@ export function CopilotPanel({ step }: Props) {
           commit(question, a, msg, voice);
           return;
         }
+      }
+      // prompt 3 Des §4: pertanyaan dijawab sebagai bantuan pengisian, tidak ditambahkan ke cerita
+      if (isQuestion(msg)) {
+        const h = helpAnswer(msg, st.story, st.extraction, alreadyFilled('dmp', useDraftStore.getState().draft));
+        const reply: ThreadItem = h.card ? { from: 'ai', text: h.text, cards: [h.card.s], ex: h.card.ex } : { from: 'ai', text: h.text };
+        st.set({
+          messages: [...st.messages, { from: 'me', text: msg, voice }, reply], oos: false,
+          ...(h.card ? { status: { ...st.status, [h.card.s.key]: undefined } } : {}),
+        });
+        return;
       }
     }
     const story = st.story ? `${st.story} ${msg}` : msg;

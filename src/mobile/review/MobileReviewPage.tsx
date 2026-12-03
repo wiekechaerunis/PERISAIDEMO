@@ -243,7 +243,7 @@ function ReviewBody({ incident, onNote, note, onCloseNote }: { incident: Inciden
       }
       overlay={
         <>
-          {sheet === 'approve' && <ApproveSheet form={form} dueIso={handleDue} onClose={() => setSheet(null)} onConfirm={confirmApprove} />}
+          {sheet === 'approve' && <ApproveSheet form={form} suggested={incident.detail?.suggestedSeverity ?? null} dueIso={handleDue} onClose={() => setSheet(null)} onConfirm={confirmApprove} />}
           {sheet === 'aksi' && (
             <ActionsSheet
               onClose={() => setSheet(null)}

@@ -2,7 +2,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { Incident } from '@/services/types';
 import { PIC_GROUPS } from '@/services/mock/workflow';
-import { SEV_LABEL, SEV_TAG_CLS, isHighOrCritical } from '@/lib/severity';
+import { SEV_LABEL, SEV_TAG_CLS, isHighOrCritical, type Severity } from '@/lib/severity';
 import { formatDate } from '@/lib/format';
 import { addWorkingDays } from '@/lib/workdays';
 import { Icon } from '@/components/ui/Icon';
@@ -71,7 +71,7 @@ const PRI: Record<string, string> = { tinggi: 'Tinggi', normal: 'Normal', rendah
 
 export interface DueInput { days: number; reason: string }
 
-export function ApproveDialog({ form, defaultDays, startIso, onClose, onConfirm }: { form: ReviewForm; defaultDays: number; startIso: string; onClose: () => void; onConfirm: (due: DueInput) => void }) {
+export function ApproveDialog({ form, defaultDays, startIso, suggested, onClose, onConfirm }: { form: ReviewForm; defaultDays: number; startIso: string; suggested?: Severity | null; onClose: () => void; onConfirm: (due: DueInput) => void }) {
   const [daysText, setDaysText] = useState(String(defaultDays));
   const [reason, setReason] = useState('');
   const [tried, setTried] = useState(false);
@@ -97,6 +97,7 @@ export function ApproveDialog({ form, defaultDays, startIso, onClose, onConfirm 
         <Cell term="Klasifikasi" caption={form.jenis ?? undefined}>{officialCategory(form)}</Cell>
         <Cell term="Keparahan" caption={`Prioritas ${PRI[form.priority]}`}>
           <span className={'p-tag ' + SEV_TAG_CLS[form.severity]} style={{ height: 20 }}><span className="dot"></span>{SEV_LABEL[form.severity]}</span>
+          {suggested && <span className="p-cap" style={{ marginLeft: 6 }}>Saran sistem: {SEV_LABEL[suggested]}</span>}
         </Cell>
         <Cell term="PIC penanganan" caption={grup ? `${g?.caption ?? ''} · ${tenggat}` : tenggat.charAt(0).toUpperCase() + tenggat.slice(1)}>{picName(form)}</Cell>
         <Cell

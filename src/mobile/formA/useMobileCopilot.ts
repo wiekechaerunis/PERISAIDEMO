@@ -8,6 +8,7 @@ import type { Extraction } from '@/services/ai/types';
 import { useDraftStore } from '@/features/insiden/logic/draft';
 import { useCopilotStore, type ThreadItem } from '@/features/insiden/copilot/copilotStore';
 import { CARD_SLOT, alreadyFilled, parseTime } from '@/features/insiden/copilot/cardRules';
+import { helpAnswer, isQuestion } from '@/features/insiden/copilot/assistantHelp';
 import {
   answerChip, answerLabel, answerText, localIso, nextQuestion, progress, summaryOf,
   type Answer, type Ctx, type Question, type SlotKey,
@@ -174,6 +175,16 @@ export function useMobileCopilot(step: CopilotStep) {
           commit(question, a, msg, voice);
           return;
         }
+      }
+      // prompt 3 Des §4: pertanyaan dijawab sebagai bantuan pengisian, tidak ditambahkan ke cerita
+      if (isQuestion(msg)) {
+        const h = helpAnswer(msg, st.story, st.extraction, alreadyFilled('dmp', useDraftStore.getState().draft));
+        const reply: ThreadItem = h.card ? { from: 'ai', text: h.text, cards: [h.card.s], ex: h.card.ex } : { from: 'ai', text: h.text };
+        st.set({
+          messages: [...st.messages, { from: 'me', text: msg, voice }, reply], oos: false,
+          ...(h.card ? { status: { ...st.status, [h.card.s.key]: undefined } } : {}),
+        });
+        return;
       }
     }
     const story = st.story ? `${st.story} ${msg}` : msg;

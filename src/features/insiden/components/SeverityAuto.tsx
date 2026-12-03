@@ -1,11 +1,15 @@
-// Kartu "Seberapa parah?" (board I13, I13u, I13ue): saran otomatis, pemilih 5 level, alasan bila beda, banner SKK.
+// Kartu "Seberapa parah?" (board I13, I13u, I13ue, M2): saran otomatis, "Pilih level lain" membuka 5 level, alasan bila beda, banner SKK.
 // B-10: tanpa label "setara …". B-11 (ADJ-07): sebagian dampak belum diketahui → saran sementara; tidak ada yang diketahui →
-// "Belum bisa disarankan", pelapor wajib memilih sendiri.
+// "Belum bisa disarankan", pelapor wajib memilih sendiri. Prompt 3 Des 2026: pelapor boleh memilih level lain dengan alasan
+// ≥ 10 karakter; notifikasi SKK memakai level tertinggi di antara saran dan pilihan pelapor.
 import { useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { SEVERITIES, SEV_DOT, SEV_LABEL, SEV_TAG_CLS, isHighOrCritical, type Severity } from '@/lib/severity';
 import { FieldError } from './AiTag';
 import { MAX_ALASAN } from './step2Data';
+import { cannotSuggest, notifiesSkk } from './useSeverityChoice';
+
+export { cannotSuggest } from './useSeverityChoice';
 
 interface Props {
   /** saran sistem dari dampak yang diketahui; null = belum ada dasar saran */
@@ -22,16 +26,16 @@ interface Props {
   levelError?: boolean;
   onPick: (level: Severity) => void;
   onReason: (text: string) => void;
+  /** tampilan mobile (M2): sasaran sentuh 44 px, chip 2 kolom */
+  mobile?: boolean;
 }
 
-/** Belum bisa disarankan: tidak ada saran dan ada dampak yang belum diketahui (B-11). */
-export const cannotSuggest = (suggested: Severity | null, unknown: boolean) => suggested === null && unknown;
-
-export function SeverityAuto({ suggested, level, parts, unknown = false, reason, reasonError, levelError, onPick, onReason }: Props) {
+export function SeverityAuto({ suggested, level, parts, unknown = false, reason, reasonError, levelError, onPick, onReason, mobile }: Props) {
   const noSug = cannotSuggest(suggested, unknown);
   const [editing, setEditing] = useState(false);
-  const open = editing || noSug;
   const differs = !noSug && level !== null && level !== suggested;
+  // pilihan tetap terbuka selama level pelapor berbeda dari saran (supaya bisa kembali ke saran)
+  const open = editing || noSug || differs;
   const why = noSug
     ? 'Dampak belum diketahui, jadi sistem belum bisa menyarankan level. Pilih level sesuai perkiraan Anda; Pejabat Berwenang menetapkan level resmi saat memeriksa.'
     : (parts.length ? `Dari dampak: ${parts.join(', ')}.` : 'Pilih apa saja yang terdampak dulu.') +
@@ -41,9 +45,12 @@ export function SeverityAuto({ suggested, level, parts, unknown = false, reason,
       ? { cls: 'p-tag t-info', t: 'Dipilih pelapor' }
       : { cls: 'p-tag t-caution', t: 'Wajib dipilih' }
     : differs
-      ? { cls: 'p-tag t-caution', t: 'Diubah pelapor' }
+      ? { cls: 'p-tag t-caution', t: 'Dipilih pelapor' }
       : { cls: 'p-tag t-info', t: unknown ? 'Otomatis · sementara' : 'Otomatis' };
   const showErr = !!levelError && !level;
+  const touch = mobile ? { minHeight: 44 } : undefined;
+  const skk = notifiesSkk(suggested, level);
+  const bySug = skk && !isHighOrCritical(level) && suggested !== null;
   return (
     <>
       <div className="in-sevauto" style={showErr ? { boxShadow: 'inset 0 0 0 1.5px var(--error-ink)' } : undefined}>
@@ -54,13 +61,13 @@ export function SeverityAuto({ suggested, level, parts, unknown = false, reason,
             <b style={{ fontSize: 14 }}>Belum bisa disarankan</b>
           )}
           <span className={tag.cls} style={{ height: 20, fontSize: 11 }}>{tag.t}</span>
-          <span style={{ flex: 1 }}></span>
-          {!noSug && (
-            <button type="button" className="p-btn p-btn-secondary p-btn-sm" onClick={() => setEditing(!editing)}>
-              {editing ? 'Selesai' : 'Ubah'}
+          {!noSug && !differs && (
+            <button type="button" className="p-btn p-btn-ghost p-btn-sm" style={touch} aria-expanded={open} onClick={() => setEditing(!editing)}>
+              {editing ? 'Tutup pilihan' : 'Pilih level lain'}
             </button>
           )}
         </div>
+        {differs && suggested && <span className="p-cap" style={{ color: 'var(--ink)' }}>Saran sistem: {SEV_LABEL[suggested]}</span>}
         <span className="p-cap">{why}</span>
       </div>
       {showErr && (
@@ -70,10 +77,10 @@ export function SeverityAuto({ suggested, level, parts, unknown = false, reason,
         </span>
       )}
       {open && (
-        <div className="in-seg5" role="radiogroup" aria-label="Keparahan awal" style={{ marginTop: 10 }}>
+        <div className="in-seg5" role="radiogroup" aria-label="Keparahan awal" style={{ marginTop: 10, ...(mobile ? { gridTemplateColumns: '1fr 1fr' } : {}) }}>
           {SEVERITIES.map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={level === k} onClick={() => onPick(k)}>
-              <i style={{ background: SEV_DOT[k] }}></i>{SEV_LABEL[k]}<span className="s">{k === suggested ? '· saran' : ''}</span>
+            <button key={k} type="button" role="radio" aria-checked={level === k} style={touch} onClick={() => onPick(k)}>
+              <i style={{ background: SEV_DOT[k] }}></i>{SEV_LABEL[k]}<span className="s">{!noSug && k === suggested ? '· saran' : ''}</span>
             </button>
           ))}
         </div>
@@ -83,18 +90,22 @@ export function SeverityAuto({ suggested, level, parts, unknown = false, reason,
           <span className="p-lbl" style={{ color: 'var(--ink)' }}>Kenapa berbeda dari saran?<span className="p-req">*</span></span>
           <textarea
             className={'p-input p-area' + (reasonError ? ' err' : '')} aria-label="Kenapa berbeda dari saran?" maxLength={MAX_ALASAN}
-            style={{ minHeight: 64, border: 0, font: 'inherit', resize: 'vertical', width: '100%', boxSizing: 'border-box' }}
-            placeholder="mis. Kerugian sebenarnya jauh lebih besar dari perkiraan awal." value={reason}
+            aria-invalid={!!reasonError}
+            style={{ minHeight: 64, font: 'inherit', resize: 'vertical', width: '100%', boxSizing: 'border-box' }}
+            placeholder="Mis. kabel yang dipotong memasok dua sumur, dampaknya lebih luas dari yang tercatat." value={reason}
             onChange={(e) => onReason(e.target.value)}
           />
           <span className="p-help row"><span>Saran dan pilihan Anda tampil berdampingan di Detail.</span><span>{reason.length}/{MAX_ALASAN}</span></span>
           <FieldError text={reasonError} />
         </div>
       )}
-      {isHighOrCritical(level) && (
+      {skk && (
         <div className="in-bn caution" style={{ marginTop: 12 }}>
           <Icon name="bell" size={18} />
-          <div className="body"><b>SKK Migas langsung diberi tahu</b> saat diajukan.</div>
+          <div className="body">
+            <b>SKK Migas langsung diberi tahu</b> saat diajukan.
+            {bySug && <><br /><span className="p-cap">Karena saran sistem {SEV_LABEL[suggested!]}.</span></>}
+          </div>
         </div>
       )}
     </>

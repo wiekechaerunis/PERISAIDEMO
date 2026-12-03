@@ -18,18 +18,15 @@
 .in-seg5 button[aria-checked="true"]{background:var(--action-subtle-bg);box-shadow:inset 0 0 0 1.5px var(--action-line)}
 .p-tag.s-vlow{background:var(--surface-subtle);color:var(--ink-muted)}
 .p-tag.s-vlow .dot{background:var(--ink-subtle)}
-/* [G] Komposisi hasil keparahan: level besar di baris 1, "setara · status" kecil di baris 2, Ubah di kanan */
-.in-sevauto .r1{display:grid!important;grid-template-columns:auto auto 1fr auto;align-items:center;column-gap:6px;row-gap:2px}
-.in-sevauto .r1>:nth-child(1){grid-column:1/4;grid-row:1}
-.in-sevauto .r1>:nth-child(2){grid-column:1;grid-row:2}
-.in-sevauto .r1>:nth-child(3){grid-column:2;grid-row:2}
-.in-sevauto .r1>:nth-child(4){display:none}
-.in-sevauto .r1>:nth-child(5){grid-column:4;grid-row:1/3}
+/* [G] Komposisi hasil keparahan: level besar di baris 1, status kecil di baris 2, "Pilih level lain" di kanan atas (3 Des: B-10 menghapus "setara", jadi 3 anak) */
+.in-sevauto .r1{display:grid!important;grid-template-columns:1fr auto;align-items:center;column-gap:6px;row-gap:2px}
+.in-sevauto .r1>:nth-child(1){grid-column:1;grid-row:1}
+.in-sevauto .r1>:nth-child(2){grid-column:1;grid-row:2;justify-self:start}
+.in-sevauto .r1>:nth-child(3){grid-column:2;grid-row:1;align-self:start}
 .in-sevauto .r1 .p-tag[class*=" s-"]{background:none!important;box-shadow:none!important;padding:0!important;height:auto!important;font-size:20px!important;line-height:26px!important;font-weight:700!important;color:var(--ink)!important;gap:8px!important;justify-self:start}
 .in-sevauto .r1 .p-tag[class*=" s-"] .dot{width:10px;height:10px}
 .in-sevauto .r1 .p-tag[class*=" t-"]{background:none!important;box-shadow:none!important;padding:0!important;height:auto!important;font-size:12px!important;font-weight:500!important;color:var(--ink-muted)!important}
 .in-sevauto .r1 .p-tag.t-caution{color:var(--caution-ink)!important;font-weight:600!important}
-.in-sevauto .r1 .p-tag[class*=" t-"]::before{content:"· "}
 /* [G] Copilot desktop: panel setinggi layar, menempel saat scroll; percakapan scroll di dalam, kolom ketik selalu di bawah */
 .lk-grid aside .p-card.cp{position:sticky!important;top:16px;height:min(720px, calc(100vh - 32px))!important;max-height:720px;display:flex!important;flex-direction:column!important;overflow:hidden!important}
 .lk-grid aside .p-card.cp .cp-th{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}

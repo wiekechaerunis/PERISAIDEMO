@@ -11,6 +11,8 @@ export const JENIS_LAIN = 'Lainnya';
 export const MAX_LAIN = 100;
 export const MAX_DAMPAK = 500;
 export const MAX_ALASAN = 300;
+/** alasan level berbeda dari saran: minimal 10 karakter (prompt 3 Des 2026) */
+export const MIN_ALASAN = 10;
 
 /** Daftar jenis turunan kategori (ADJ2-01: Pencurian Minyak, Penyanderaan, Trespassing), urut abjad. */
 export const jenisOf = (category: string | null): string[] => KAT.find((k) => k[1] === category)?.[3] ?? [];
@@ -105,7 +107,7 @@ export function validateStep2(d: ReportDraft, differs: boolean, noLevel = false)
     }
   }
   if (d.axes.includes('man') && Object.keys(d.casualties).length === 0) e.casualties = 'Pilih kondisi korban.';
-  if (differs && !d.severityReason.trim()) e.severityReason = 'Jelaskan kenapa berbeda dari saran.';
+  if (differs && d.severityReason.trim().length < MIN_ALASAN) e.severityReason = 'Tulis alasan minimal 10 karakter.';
   if (d.handledOther !== null && !d.handledOther.trim()) e.handledOther = 'Sebutkan siapa yang menangani.';
   return e;
 }

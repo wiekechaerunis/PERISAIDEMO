@@ -49,6 +49,7 @@ export function IncidentSummaryCard({ incident: i, withLocation = false, onUpdat
         <h3 className="p-lbl" style={{ margin: 0 }}>Dampak keamanan</h3>
         <p style={{ margin: 0, fontSize: 14, lineHeight: '22px' }}>{d.securityImpact || i.title}</p>
       </div>
+      <ReporterSeverityNote d={d} />
       <dl style={{ margin: '16px 24px 20px 24px', paddingTop: 16, borderTop: '1px solid var(--border-subtle)', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '16px 28px' }}>
         {withLocation && <div style={field}>
           <dt className="p-lbl">Lokasi</dt>
@@ -137,5 +138,18 @@ export function IncidentSummaryCard({ incident: i, withLocation = false, onUpdat
         </div>
       </div>
     </article>
+  );
+}
+
+/** ADJ-19 + prompt 3 Des 2026: "Keparahan dipilih pelapor: Sedang · saran sistem Tinggi" + Alasan (Detail dan Periksa Pejabat). */
+export function ReporterSeverityNote({ d }: { d?: Incident['detail'] }) {
+  if (!d?.reporterSeverity || !d.suggestedSeverity || d.reporterSeverity === d.suggestedSeverity) return null;
+  return (
+    <div style={{ ...box, margin: '16px 24px 0 24px', flexDirection: 'column', gap: 4 }} role="note" aria-label="Keparahan dipilih pelapor">
+      <span style={{ fontWeight: 600 }}>
+        Keparahan dipilih pelapor: {SEV_LABEL[d.reporterSeverity]} · saran sistem {SEV_LABEL[d.suggestedSeverity]}
+      </span>
+      {d.severityReason && <span className="p-cap">Alasan: {d.severityReason}</span>}
+    </div>
   );
 }

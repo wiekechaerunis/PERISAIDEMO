@@ -6,16 +6,15 @@ import { ReportFormShell } from '../components/ReportFormShell';
 import { CopilotPanel } from '../copilot/CopilotPanel';
 import { CategoryFields } from '../components/CategoryFields';
 import { ImpactAxes } from '../components/ImpactAxes';
-import { SeverityAuto, cannotSuggest } from '../components/SeverityAuto';
+import { SeverityAuto } from '../components/SeverityAuto';
+import { useSeverityChoice } from '../components/useSeverityChoice';
 import { AiTag, FieldError } from '../components/AiTag';
 import { MAX_DAMPAK, MAX_LAIN_TIM, MAX_TINDAKAN, TIMS, bareInput, severityParts, toggleExclusive, validateStep2 } from '../components/step2Data';
 import { Icon } from '@/components/ui/Icon';
-import { unknownImpacts, useDraftStore } from '../logic/draft';
+import { useDraftStore } from '../logic/draft';
 import { saveDraftNow } from '../logic/draftSave';
 import { useDemoStore } from '@/services/mock/store';
-import { suggestedSeverityOf } from '../logic/submit';
 import { STEP_ROUTES, stepsOf } from '../logic/steps';
-import type { Severity } from '@/lib/severity';
 import { STATUS_AWAL_LABEL, type StatusAwal } from '../logic/draft';
 
 export function ReportStep2Page() {
@@ -27,13 +26,7 @@ export function ReportStep2Page() {
   const timer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const unknown = unknownImpacts(draft).length > 0;
-  const raw = suggestedSeverityOf(draft, config);
-  // tanpa dampak sama sekali (belum memilih sumbu) tetap memakai saran terendah seperti sebelumnya
-  const suggested: Severity | null = raw ?? (unknown ? null : 'sangat-rendah');
-  const noSug = cannotSuggest(suggested, unknown);
-  const level: Severity | null = draft.severityManual && draft.severity ? draft.severity : suggested;
-  const differs = !noSug && level !== null && level !== suggested;
+  const { suggested, level, unknown, noSug, differs, pick: pickLevel } = useSeverityChoice(draft, config, patch);
   const all = validateStep2(draft, differs, noSug && !level);
   const errors = tried ? all : {};
   // ADJ2-07 (usulan): Status saat melapor wajib (form web)
@@ -41,8 +34,6 @@ export function ReportStep2Page() {
   const nErr = Object.keys(all).length + (statusErr ? 1 : 0);
   const ai = (f: string) => draft.aiFilled.includes(f);
 
-  const pickLevel = (k: Severity) =>
-    patch(!noSug && k === suggested ? { severity: null, severityManual: false } : { severity: k, severityManual: true });
   const next = () => {
     setTried(true);
     if (nErr > 0) return;

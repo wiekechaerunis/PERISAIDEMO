@@ -1,5 +1,6 @@
 // Bagian kecil layar Review (board V12): ikon bebas, kolom pilih (combobox), kartu isi, lampiran, toast.
 import { LATE_TAG, reportedLate } from '../../logic/late';
+import { ReporterSeverityNote } from '../detail/IncidentSummaryCard';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import type { Incident } from '@/services/types';
@@ -144,6 +145,7 @@ export function IncidentContentCard({ incident: i }: { incident: Incident }) {
         <h3 className="p-lbl" style={{ margin: 0 }}>Dampak keamanan</h3>
         <p style={{ margin: 0, fontSize: 14, lineHeight: '22px' }}>{d?.securityImpact || i.title}</p>
       </div>
+      <ReporterSeverityNote d={d} />
       <dl style={{ margin: '16px 24px 20px 24px', paddingTop: 16, borderTop: '1px solid var(--border-subtle)', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '16px 28px' }}>
         <div style={cell}>
           <dt className="p-lbl">Lokasi</dt>

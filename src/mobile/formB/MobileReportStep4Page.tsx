@@ -8,13 +8,14 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { formatWibFull } from '@/lib/format';
 import { DEMO_USERS, reviewerOptions } from '@/lib/rbac';
 import { ReviewerSelect } from '@/components/ui/ReviewerSelect';
-import { SEV_LABEL, SEV_TAG_CLS, isHighOrCritical } from '@/lib/severity';
+import { SEV_LABEL, SEV_TAG_CLS } from '@/lib/severity';
 import { ORG } from '@/services/mock/seed';
 import { useDemoStore } from '@/services/mock/store';
 import { extLabel, formatSize } from '@/features/insiden/logic/attachments';
 import { useDraftStore } from '@/features/insiden/logic/draft';
 import { duplicateCandidates } from '@/features/insiden/logic/review';
 import { STEP_ROUTES } from '@/features/insiden/logic/steps';
+import { maxSeverity, notifiesSkk, pickedByReporter, severityLine } from '@/features/insiden/components/useSeverityChoice';
 import { buildIncident, nextNumber, occurredIso, suggestedSeverityOf } from '@/features/insiden/logic/submit';
 import { MobileShell } from '../ui/MobileShell';
 import { DuplicateSheet } from './DuplicateSheet';
@@ -69,7 +70,8 @@ export function MobileReportStep4Page() {
   const fromPhoto = (k: 'time' | 'loc') => lcOrigin && (draft.fromPhoto ?? []).includes(k);
 
   const sev = draft.severity ?? suggestedSeverityOf(draft, config);
-  const fast = isHighOrCritical(sev);
+  const sevSug = suggestedSeverityOf(draft, config);
+  const fast = notifiesSkk(sevSug, sev);
   const sevLbl = sev ? SEV_LABEL[sev] : 'Belum ditentukan';
   const missing = missingOf(draft);
   const category = draft.category === 'Lainnya' && draft.categoryOther ? draft.categoryOther : (draft.category ?? '—');
@@ -260,7 +262,11 @@ export function MobileReportStep4Page() {
         <dl className="kv">
           <dt>Yang terdampak<LcTags ai={isAi('axes')} check={isAi('axes')} /></dt><dd>{affected.length ? affected.join(', ') : '—'}</dd>
           <dt>Dampak keamanan<LcTags ai={isAi('securityImpact')} check={isAi('securityImpact')} /></dt><dd>{draft.securityImpact || '—'}</dd>
-          <dt>Keparahan</dt><dd>{sevLbl}{draft.severityManual ? '' : ' · sesuai saran sistem'}</dd>
+          <dt>Keparahan</dt>
+          <dd>
+            {severityLine(sev, sevSug, draft.severityManual)}
+            {pickedByReporter(sev, sevSug, draft.severityManual) && draft.severityReason && <span className="p-cap" style={{ display: 'block' }}>Alasan: {draft.severityReason}</span>}
+          </dd>
           <dt>Sudah menangani</dt>
           <dd>{draft.handledBy.length ? `${draft.handledBy.map((h) => HANDLED_LABEL[h]).join(', ')} (menurut pelapor)` : '—'}</dd>
         </dl>
@@ -324,7 +330,7 @@ export function MobileReportStep4Page() {
             <div className="r">
               <span className="ic"><Pi d={D.bell} size={15} /></span>
               <span>
-                <b>SKK Migas langsung diberi tahu</b>Keparahan <b style={{ display: 'inline', margin: 0 }}>{sevLbl}</b> langsung dikirim ke semua Pengawas SKK, sebelum diperiksa. Pastikan keparahannya sudah sesuai.
+                <b>SKK Migas langsung diberi tahu</b>{sev && sevSug && sev !== maxSeverity(sev, sevSug) ? 'Saran sistem ' : 'Keparahan '}<b style={{ display: 'inline', margin: 0 }}>{sev && sevSug && sev !== maxSeverity(sev, sevSug) ? SEV_LABEL[sevSug] : sevLbl}</b> langsung dikirim ke semua Pengawas SKK, sebelum diperiksa. Pastikan keparahannya sudah sesuai.
               </span>
             </div>
           ) : (

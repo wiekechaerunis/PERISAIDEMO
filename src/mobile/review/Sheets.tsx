@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { Icon } from '@/components/ui/Icon';
 import type { Incident } from '@/services/types';
 import { PIC_GROUPS } from '@/services/mock/workflow';
-import { SEV_LABEL, SEV_TAG_CLS, isHighOrCritical } from '@/lib/severity';
+import { SEV_LABEL, SEV_TAG_CLS, isHighOrCritical, type Severity } from '@/lib/severity';
 import { formatDate } from '@/lib/format';
 import { MAX_REASON, officialCategory, picName, type DupCandidate, type ReviewForm } from '@/features/insiden/logic/review';
 import { Ic } from '@/features/insiden/components/review/parts';
@@ -69,7 +69,7 @@ const Cell = ({ term, children, caption, wide }: { term: string; children: React
 );
 
 // ---- MV3 Setujui ----
-export function ApproveSheet({ form, dueIso, onClose, onConfirm }: { form: ReviewForm; dueIso: string; onClose: () => void; onConfirm: () => void }) {
+export function ApproveSheet({ form, dueIso, suggested, onClose, onConfirm }: { form: ReviewForm; dueIso: string; suggested?: Severity | null; onClose: () => void; onConfirm: () => void }) {
   const id = useId();
   const grup = form.picKind === 'grup';
   const g = PIC_GROUPS.find((x) => x.name === form.group);
@@ -82,6 +82,7 @@ export function ApproveSheet({ form, dueIso, onClose, onConfirm }: { form: Revie
         <Cell term="Klasifikasi" caption={form.jenis ?? 'Tanpa jenis'}>{officialCategory(form)}</Cell>
         <Cell term="Keparahan" caption={`Prioritas ${PRI[form.priority]}`}>
           <span className={'p-tag ' + SEV_TAG_CLS[form.severity]}><span className="dot"></span>{SEV_LABEL[form.severity]}</span>
+          {suggested && <span className="p-cap" style={{ marginLeft: 6 }}>Saran sistem: {SEV_LABEL[suggested]}</span>}
         </Cell>
         <Cell term="PIC penanganan" caption={grup ? `${g?.caption ?? ''} · ${tenggat}` : tenggat}>{picName(form)}</Cell>
         <Cell term="Saran langkah ke PIC" wide caption={n ? 'Tidak wajib bagi PIC.' : 'Tidak ada saran. Bisa dipilih dari bahan pertimbangan insiden serupa.'}>

@@ -12,7 +12,7 @@ import { AjukanModal } from '../components/AjukanModal';
 import { changedFields, similarOnResubmit } from '../logic/resubmit';
 import { registeredAt } from '../components/detail/detailLogic';
 import { SEV_LABEL as SEVL } from '@/lib/severity';
-import { SEV_LABEL, SEV_TAG_CLS, isHighOrCritical, type CasualtyKind } from '@/lib/severity';
+import { SEV_LABEL, SEV_TAG_CLS, type CasualtyKind } from '@/lib/severity';
 import { ORG } from '@/services/mock/seed';
 import { useDemoStore } from '@/services/mock/store';
 import { ReportFormShell, allowLeaveOnce } from '../components/ReportFormShell';
@@ -21,6 +21,7 @@ import { extLabel, formatSize } from '../logic/attachments';
 import { STATUS_AWAL_LABEL, UNKNOWN, sourceText, useDraftStore, type Axis, type ReportDraft } from '../logic/draft';
 import { saveDraftNow } from '../logic/draftSave';
 import { stepsOf, STEP_ROUTES } from '../logic/steps';
+import { maxSeverity, notifiesSkk, pickedByReporter, severityLine } from '@/features/insiden/components/useSeverityChoice';
 import { buildIncident, nextNumber, occurredIso, siteArea, suggestedSeverityOf } from '../logic/submit';
 import { needsLateReason } from '../logic/late';
 
@@ -108,7 +109,10 @@ export function ReportStep4Page() {
   const time = useMemo(hhmm, []);
 
   const sev = draft.severity ?? suggestedSeverityOf(draft, config);
-  const fast = isHighOrCritical(sev);
+  const sevSug = suggestedSeverityOf(draft, config);
+  // jalur cepat SKK memakai level tertinggi di antara saran dan pilihan pelapor (usulan PM 3 Des)
+  const fast = notifiesSkk(sevSug, sev);
+  const sevPicked = pickedByReporter(sev, sevSug, draft.severityManual);
   const sevLbl = sev ? SEV_LABEL[sev] : 'Belum ditentukan';
   const missing = missingOf(draft);
   const nomor = draft.no ?? nextNumber('INS-SEN', incidents.map((i) => i.no));
@@ -118,8 +122,8 @@ export function ReportStep4Page() {
   const affected = AXIS_ORDER.filter((a) => draft.axes.includes(a)).map((a) => AXIS_LABEL[a]);
   const withCaption = draft.attachments.filter((a) => a.caption.trim()).length;
   const sevWhy =
-    draft.severityManual && draft.severityReason
-      ? draft.severityReason
+    sevPicked && draft.severityReason
+      ? 'Alasan: ' + draft.severityReason
       : [
           opsText(draft) === 'Tidak terdampak' ? null : 'Operasi ' + lowerFirst(opsText(draft)),
           casualtyText(draft) === 'Tidak terdampak' ? 'tanpa korban' : lowerFirst(casualtyText(draft)),
@@ -281,7 +285,7 @@ export function ReportStep4Page() {
           </dd>
           <dt>Keparahan</dt>
           <dd>
-            {sevLbl}{draft.severityManual ? '' : ' · sesuai saran sistem'}
+            {severityLine(sev, sevSug, draft.severityManual)}
             <span className="p-cap" style={{ display: 'block' }}>{sevWhy}</span>
           </dd>
           {draft.axes.includes('ling') && (<><dt>Sebaran dampak</dt><dd>{draft.envNote || '—'}</dd></>)}
@@ -325,7 +329,9 @@ export function ReportStep4Page() {
   );
 
   const cpTxt = fast
-    ? `Keparahan ${sevLbl}, jadi SKK Migas langsung diberi tahu setelah Anda mengajukan.`
+    ? sevPicked && sevSug && sev !== maxSeverity(sev, sevSug)
+      ? `Saran sistem ${SEV_LABEL[sevSug]}, jadi SKK Migas tetap langsung diberi tahu setelah Anda mengajukan, meski Anda memilih ${sevLbl}.`
+      : `Keparahan ${sevLbl}, jadi SKK Migas langsung diberi tahu setelah Anda mengajukan.`
     : `Keparahan ${sevLbl}, jadi laporan masuk ke Pejabat Berwenang dulu; SKK Migas tidak langsung diberi tahu.`;
 
   const aside = (
@@ -411,7 +417,7 @@ export function ReportStep4Page() {
     <>
     {confirm && (
       <AjukanModal
-        no={nomor} title={draft.title} severity={sev} options={options} reviewers={draft.reviewers} confirmLabel={resubmit ? 'Ajukan ulang' : undefined}
+        no={nomor} title={draft.title} severity={sev} suggested={sevSug} manual={draft.severityManual} reason={draft.severityReason} options={options} reviewers={draft.reviewers} confirmLabel={resubmit ? 'Ajukan ulang' : undefined}
         onReviewers={(v) => patchDraft({ reviewers: v })} me={me} onCancel={() => setConfirm(false)} onConfirm={doSubmit}
       />
     )}

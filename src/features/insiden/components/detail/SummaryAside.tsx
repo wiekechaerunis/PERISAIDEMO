@@ -149,7 +149,7 @@ export function SummaryAside({ incident: i, variant, openTip }: { incident: Inci
     const cap =
       i.status === 'review-internal'
         ? diff && d.suggestedSeverity
-          ? `menurut pelapor · saran sistem ${SEV_LABEL[d.suggestedSeverity]} · belum diperiksa`
+          ? 'dipilih pelapor · belum diperiksa'
           : 'saran dari dampak · belum diperiksa'
         : 'menurut pelapor';
     rows = (
@@ -163,7 +163,7 @@ export function SummaryAside({ incident: i, variant, openTip }: { incident: Inci
           ) : (
             <span className="v">Belum ditentukan</span>
           )}
-          {d.severityReason && <span className="c">Alasan pelapor: {d.severityReason}</span>}
+          {diff && d.suggestedSeverity && <span className="c">Saran sistem: {SEV_LABEL[d.suggestedSeverity]}</span>}
         </Row>
         {kejadian}
         {registrasi(sinceEvent, openTip)}

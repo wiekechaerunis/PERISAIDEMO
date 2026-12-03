@@ -43,10 +43,10 @@ describe('langkah 2', () => {
   it('level beda dari saran mewajibkan alasan', () => {
     render(<Sev />);
     expect(screen.queryByText('Kenapa berbeda dari saran?')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Ubah' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pilih level lain' }));
     fireEvent.click(screen.getByRole('radio', { name: /Kritis/ }));
     expect(screen.getByText('Kenapa berbeda dari saran?')).toBeInTheDocument();
-    expect(screen.getByText('Diubah pelapor')).toBeInTheDocument();
+    expect(screen.getByText('Dipilih pelapor')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: /Tinggi/ }));
     expect(screen.queryByText('Kenapa berbeda dari saran?')).toBeNull();
   });

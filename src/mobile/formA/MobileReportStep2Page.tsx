@@ -6,15 +6,15 @@ import { MobileShell } from '../ui/MobileShell';
 import { useDraftStore } from '@/features/insiden/logic/draft';
 import { useCopilotStore } from '@/features/insiden/copilot/copilotStore';
 import { CopilotFace } from '@/features/insiden/copilot/parts';
-import { suggestedSeverityOf } from '@/features/insiden/logic/submit';
+import { SeverityAuto } from '@/features/insiden/components/SeverityAuto';
+import { useSeverityChoice } from '@/features/insiden/components/useSeverityChoice';
 import { STEP_ROUTES, stepsOf } from '@/features/insiden/logic/steps';
 import { FieldError } from '@/features/insiden/components/AiTag';
 import {
-  AXES, DATA_OPTS, JENIS_LAIN, KAT, KAT_LAIN, KB, MAX_ALASAN, MAX_DAMPAK, MAX_LAIN, OPS, SEBARAN, TIMS,
+  AXES, DATA_OPTS, JENIS_LAIN, KAT, KAT_LAIN, KB, MAX_DAMPAK, MAX_LAIN, OPS, SEBARAN, TIMS,
   jenisOf, severityParts, toggleCasualty, toggleExclusive, validateStep2,
 } from '@/features/insiden/components/step2Data';
 import { useDemoStore } from '@/services/mock/store';
-import { SEVERITIES, SEV_DOT, SEV_LABEL, SEV_TAG_CLS, isHighOrCritical, type Severity } from '@/lib/severity';
 import { AiTagM, StepBar, StepFoot, bare, useDraftActions } from './parts';
 import { AiSheet } from './AiSheet';
 import { PickerSheet } from './sheets';
@@ -35,13 +35,10 @@ export function MobileReportStep2Page() {
   const [tried, setTried] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [sheet, setSheet] = useState<null | 'kat' | 'jenis'>(null);
-  const [editing, setEditing] = useState(false);
   const menu = useDraftActions();
 
-  const suggested: Severity = suggestedSeverityOf(draft, config) ?? 'sangat-rendah';
-  const level: Severity = draft.severityManual && draft.severity ? draft.severity : suggested;
-  const differs = level !== suggested;
-  const all = validateStep2(draft, differs);
+  const { suggested, level, unknown, noSug, differs, pick: pickLevel } = useSeverityChoice(draft, config, patch);
+  const all = validateStep2(draft, differs, noSug && !level);
   const errors = tried ? all : {};
   const nErr = Object.keys(all).length;
   const ai = (f: string) => draft.aiFilled.includes(f);
@@ -49,12 +46,10 @@ export function MobileReportStep2Page() {
   const jl = jenisOf(draft.category);
   const parts = severityParts(draft);
 
-  const pickLevel = (k: Severity) =>
-    patch(k === suggested ? { severity: null, severityManual: false } : { severity: k, severityManual: true });
   const next = () => {
     setTried(true);
     if (nErr > 0) return;
-    patch({ severity: level });
+    if (level) patch({ severity: level });
     navigate(STEP_ROUTES.lampiran);
   };
   const toggleAxis = (a: (typeof AXES)[number][0]) => {
@@ -272,42 +267,10 @@ export function MobileReportStep2Page() {
 
       <div className="sec">
         <h2>Seberapa parah?</h2>
-        <div className="in-sevauto">
-          <div className="r1" style={{ flexWrap: 'wrap' }}>
-            <span className={'p-tag ' + SEV_TAG_CLS[level]}><span className="dot"></span>{SEV_LABEL[level]}</span>
-            <span className={differs ? 'p-tag t-caution' : 'p-tag t-info'} style={{ height: 20, fontSize: 11 }}>{differs ? 'Diubah pelapor' : 'Otomatis'}</span>
-            <span style={{ flex: 1 }}></span>
-            <button type="button" className="p-btn p-btn-secondary p-btn-sm" style={MIN44} onClick={() => setEditing(!editing)}>{editing ? 'Selesai' : 'Ubah'}</button>
-          </div>
-          <span className="p-cap">Dari dampak: {parts.join(', ') || 'belum ada dampak dipilih'}.</span>
-        </div>
-        {editing && (
-          <div className="in-seg5" role="radiogroup" aria-label="Keparahan awal" style={{ gridTemplateColumns: '1fr 1fr' }}>
-            {SEVERITIES.map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={level === k} style={MIN44} onClick={() => pickLevel(k)}>
-                <i style={{ background: SEV_DOT[k] }}></i>{SEV_LABEL[k]}<span className="s">{k === suggested ? '· saran' : ''}</span>
-              </button>
-            ))}
-          </div>
-        )}
-        {differs && (
-          <div className="p-field">
-            <span className="p-lbl" style={{ color: 'var(--ink)' }}>Kenapa berbeda dari saran?<span className="p-req">*</span></span>
-            <textarea
-              className={'p-input p-area' + (errors.severityReason ? ' err' : '')} aria-label="Kenapa berbeda dari saran?" maxLength={MAX_ALASAN}
-              style={{ minHeight: 72, border: 0, font: 'inherit', resize: 'vertical', width: '100%', boxSizing: 'border-box' }}
-              placeholder="mis. Kerugian jauh lebih besar dari perkiraan awal." value={draft.severityReason}
-              onChange={(e) => patch({ severityReason: e.target.value })}
-            />
-            <FieldError text={errors.severityReason} />
-          </div>
-        )}
-        {isHighOrCritical(level) && (
-          <div className="in-bn caution" style={{ padding: '10px 12px', fontSize: 12, lineHeight: '17px' }}>
-            <Icon name="bell" size={16} />
-            <div className="body"><b>SKK Migas langsung diberi tahu</b> saat diajukan.</div>
-          </div>
-        )}
+        <SeverityAuto
+          mobile suggested={suggested} level={level} parts={parts} unknown={unknown} reason={draft.severityReason}
+          reasonError={errors.severityReason} levelError={!!errors.severity} onPick={pickLevel} onReason={(t) => patch({ severityReason: t })}
+        />
       </div>
 
       <div className="sec">

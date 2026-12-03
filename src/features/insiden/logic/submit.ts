@@ -1,7 +1,7 @@
 import { UNKNOWN, type ReportDraft } from './draft';
 import { demoNow } from '@/services/mock/clock';
 import type { Incident, Kerawanan, ModuleConfig } from '@/services/types';
-import { suggestSeverity, type ImpactInput } from '@/lib/severity';
+import { SEV_LABEL, isHighOrCritical, suggestSeverity, type ImpactInput } from '@/lib/severity';
 import { reservedNos } from '@/data/dashboardLive';
 
 
@@ -44,6 +44,12 @@ export const occurredIso = (d: ReportDraft) => `${d.date || demoNow().slice(0, 1
 /** Ajukan draf Insiden: masuk Menunggu pemeriksaan, dikirim ke Pejabat Berwenang. */
 export function buildIncident(d: ReportDraft, no: string, reporter: string, org: string, cfg: ModuleConfig): Incident {
   const severity = d.severity ?? suggestedSeverityOf(d, cfg);
+  const suggested = suggestedSeverityOf(d, cfg);
+  // pelapor memilih level lain (keputusan 18 Nov B, prompt 3 Des): tercatat di Riwayat saat Ajukan
+  const picked = d.severityManual && !!severity && severity !== suggested;
+  const pickedText = picked
+    ? `Keparahan dipilih pelapor: ${SEV_LABEL[severity!]}${suggested ? ` (saran sistem ${SEV_LABEL[suggested]})` : ''}.`
+    : null;
   const category = d.category === 'Lainnya' && d.categoryOther ? d.categoryOther : (d.category ?? 'Lainnya');
   return {
     no, title: d.title, category, location: d.patokan || d.locationName, area: `${d.locationName} · ${d.wk}`,
@@ -59,9 +65,14 @@ export function buildIncident(d: ReportDraft, no: string, reporter: string, org:
       handledOther: d.handledOther ?? undefined, locationName: d.locationName,
       attachments: d.attachments.map((a) => ({ name: a.name, sizeKb: a.sizeKb, caption: a.caption, kind: a.kind, takenAt: a.takenAt, lat: a.lat, lng: a.lng, durationSec: a.durationSec })),
       origin: d.origin,
-      reporterSeverity: severity, severityReason: d.severityReason, suggestedSeverity: suggestedSeverityOf(d, cfg), jenis: d.jenis,
+      reporterSeverity: severity, severityReason: picked ? d.severityReason.trim() : '', suggestedSeverity: suggested, jenis: d.jenis,
     },
-    timeline: [{ at: demoNow(), by: reporter, text: 'Mengajukan laporan.' }],
+    // jalur cepat SKK memakai level tertinggi di antara saran dan pilihan pelapor (usulan PM 3 Des)
+    skkNotified: isHighOrCritical(severity) || isHighOrCritical(suggested) || undefined,
+    timeline: [
+      { at: demoNow(), by: reporter, text: 'Mengajukan laporan.' },
+      ...(pickedText ? [{ at: demoNow(), by: reporter, text: pickedText + (d.severityReason.trim() ? ` Alasan: ${d.severityReason.trim()}` : '') }] : []),
+    ],
   };
 }
 
