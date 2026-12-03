@@ -7,7 +7,7 @@ import { chromium } from 'playwright-core';
 
 const BASE = process.env.E2E_URL ?? 'http://localhost:5200';
 const OUT = 'e2e/out';
-const STORE = 'perisai-insiden-demo/insiden/v2';
+const STORE = 'perisai-insiden-demo/insiden/v3';
 fs.mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
 const page = await b.newPage({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: 1 });

@@ -5,7 +5,7 @@ export type DemoMode = 'contoh' | 'kosong';
 
 export const MODE_KEY = 'perisai-insiden-demo/mode/v1';
 /** kunci store demo (lihat store.ts); dihapus saat mode dipaksa lewat URL supaya store dibangun ulang dari isi awal mode */
-const STORE_KEY = 'perisai-insiden-demo/insiden/v2';
+const STORE_KEY = 'perisai-insiden-demo/insiden/v3';
 const DRAFT_KEY = 'perisai-insiden-demo/draft/v1';
 
 const read = (): DemoMode => {

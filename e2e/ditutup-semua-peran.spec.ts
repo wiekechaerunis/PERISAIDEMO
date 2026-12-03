@@ -8,7 +8,7 @@ import { chromium } from 'playwright-core';
 const BASE = process.env.E2E_URL ?? 'http://localhost:5173';
 const OUT = 'e2e/out';
 fs.mkdirSync(OUT, { recursive: true });
-const STORE = 'perisai-insiden-demo/insiden/v2';
+const STORE = 'perisai-insiden-demo/insiden/v3';
 const CLOSED = ['INS-SEN-2026-0004', 'INS-SEN-2026-0003', 'INS-SEN-2026-0001', 'INS-SEN-2025-0098'];
 const ROLES: [string, string, boolean][] = [['pelapor', 'budi', false], ['pejabat', 'sari', true], ['pic', 'andi', true], ['pengawas', 'hendra', false]];
 
@@ -30,7 +30,7 @@ const incident = (no: string) => page.evaluate(([k, n]) => JSON.parse(localStora
 
 // Data contoh bersih
 await page.goto(BASE + '/insiden?demo=contoh'); await wait(500);
-await page.evaluate(() => { localStorage.removeItem('perisai-insiden-demo/insiden/v2'); localStorage.setItem('perisai-insiden-demo/mode/v1', 'contoh'); });
+await page.evaluate(() => { localStorage.removeItem('perisai-insiden-demo/insiden/v3'); localStorage.setItem('perisai-insiden-demo/mode/v1', 'contoh'); });
 await page.goto(BASE + '/insiden'); await wait(600);
 await page.getByRole('button', { name: /^Menu akun/ }).click();
 await page.getByText('Pelapor KKKS', { exact: true }).first().click(); await wait(300);

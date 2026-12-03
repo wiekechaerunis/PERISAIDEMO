@@ -18,7 +18,7 @@ const wait = (ms) => page.waitForTimeout(ms);
 let n = 0;
 const shot = async (name) => { n++; await page.screenshot({ path: `${OUT}/${String(n).padStart(2, '0')}-${name}.png`, fullPage: false }); };
 const log = (...a) => console.log('·', ...a);
-const STORE = 'perisai-insiden-demo/insiden/v2';
+const STORE = 'perisai-insiden-demo/insiden/v3';
 const NO = 'INS-SEN-2026-0042';
 const STORY = 'Tadi jam 1 malam patroli BUJP menemukan kabel listrik pompa sumur ADR-07 dipotong orang tak dikenal, sekitar 40 meter hilang. Pompa mati kira-kira 6 jam. Danru BUJP yang lapor ke saya. Sudah lapor Polsek.';
 

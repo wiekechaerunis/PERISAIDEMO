@@ -8,7 +8,7 @@ import { chromium } from 'playwright-core';
 const BASE = process.env.E2E_URL ?? 'http://localhost:5173';
 const OUT = 'e2e/out';
 fs.mkdirSync(OUT, { recursive: true });
-const STORE = 'perisai-insiden-demo/insiden/v2';
+const STORE = 'perisai-insiden-demo/insiden/v3';
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
 const page = await (await b.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
 const errs = [];
@@ -30,7 +30,7 @@ const rows = () => panel().locator('a.row');
 
 // ================= §1 Rincian Prestasi (Data contoh) =================
 await page.goto(BASE + '/insiden?demo=contoh'); await wait(500);
-await page.evaluate(() => localStorage.removeItem('perisai-insiden-demo/insiden/v2'));
+await page.evaluate(() => localStorage.removeItem('perisai-insiden-demo/insiden/v3'));
 await page.goto(BASE + '/analitik'); await wait(800);
 await asRole('pengawas');
 await page.goto(BASE + '/analitik'); await wait(1200);

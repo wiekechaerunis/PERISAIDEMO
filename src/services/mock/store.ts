@@ -36,8 +36,8 @@ interface DemoStore extends DemoState {
   mode: DemoMode;
 }
 
-// Demo 4 Des 2026: kunci baru (kategori ADJ2-01, dashboard membaca store ini); state lama tidak dibawa.
-export const STORAGE_KEY = 'perisai-insiden-demo/insiden/v2';
+// v3 (3 Des sore): seed Ditutup dirapikan, data demo kosong/contoh; state lama tidak dibawa. Demo 4 Des 2026: kunci baru (kategori ADJ2-01, dashboard membaca store ini); state lama tidak dibawa.
+export const STORAGE_KEY = 'perisai-insiden-demo/insiden/v3';
 
 const withBaru = (prev: string[] | undefined, nos: string[]) => [...new Set([...(prev ?? []), ...nos])];
 

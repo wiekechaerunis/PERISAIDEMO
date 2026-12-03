@@ -23,7 +23,7 @@
 - Banner kemungkinan ganda: Setujui tetap aktif, hanya Gabung dan Batalkan laporan; hasil gabung di Detail tujuan dan sumber.
 - Draf WhatsApp: Apa yang terjadi? berisi ringkasan kronologi AI, Bandingkan dengan pesan asli.
 - Perbaikan: Ajukan form tidak lagi tertahan dialog Tinggalkan halaman; Ajukan penutupan dari data contoh; total kerugian Tabel insiden.
-- Store demo di `perisai-insiden-demo/insiden/v2` (data lama tidak dibawa). E2E `node e2e/demo-e2e.spec.mjs`. Lihat ASSUMPTIONS A112–A129 dan TRACEABILITY.
+- Store demo di `perisai-insiden-demo/insiden/v3` (data lama tidak dibawa). E2E `node e2e/demo-e2e.spec.mjs`. Lihat ASSUMPTIONS A112–A129 dan TRACEABILITY.
 
 ## 1 Des 2026 · INS-08 Lapor cepat (prototype UI)
 
