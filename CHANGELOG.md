@@ -1,5 +1,13 @@
 # Changelog
 
+## 3 Des 2026 (lanjutan) · Rincian Prestasi, Data demo, Detail Ditutup semua peran
+
+- Prestasi pengamanan: tiga kotak angka bisa diklik; rincian di bawahnya berisi 5 laporan terbaru sesuai cakupan peta (nasional, wilayah, atau WK KKKS), chip status proses hukum di tingkat nasional SKK, klik baris membuka Detail.
+- Data demo di menu peran: Data contoh atau Mulai kosong (dengan konfirmasi), juga lewat `?demo=kosong` / `?demo=contoh`. Semua halaman tampil kosong tanpa NaN/Infinity; laporan pertama yang disetujui langsung jadi angka 1 di dashboard, dan setelah ditutup dengan Hasil pengamanan masuk ke Prestasi.
+- Detail insiden Ditutup sama untuk Pelapor, Pejabat, PIC, SKK, dan pengguna WK lain: Hasil penanganan, Tindak lanjut, Isi laporan; kartu Insiden ditutup. Perbarui proses hukum untuk Pejabat dan PIC (tercatat di Riwayat, status tetap Ditutup).
+- Seed insiden Ditutup dirapikan: riwayat lengkap, tanggal urut, isi laporan awal, kategori ADJ2-01, tanggal tindak lanjut.
+- E2E: `node e2e/prestasi-kosong.e2e.mjs`, `node e2e/ditutup-semua-peran.spec.ts`. Lihat ASSUMPTIONS A130–A140.
+
 ## 3 Des 2026 · Demo end-to-end Insiden (INS-ADJ2, weekly 4 Des)
 
 - Dashboard insiden membaca data yang sama dengan Daftar: laporan yang disetujui langsung menambah angka, peta, jenis terbanyak, tren, status penanganan, dan tabel; Menunggu pemeriksaan hanya masuk "laporan belum diperiksa · belum masuk angka". Periode 1 Jan – 3 Des 2026, tren Jan–Des. Temuan AI dan Perlu tindakan dihitung dari data. Badge Baru dan tombol "Lihat di dashboard" dari Detail.

@@ -88,3 +88,12 @@ Skenario SK-150..158 diperagakan di `e2e/lapor-cepat.e2e.mjs` (SK-155 dengan rek
 
 E2E: `node e2e/demo-e2e.spec.mjs` (dev server di port 5173), screenshot di `e2e/out/`.
 
+## Lanjutan 3 Des 2026 · Prestasi, Data demo, Detail Ditutup
+
+| Butir | Rute / berkas | Board / FR | Bukti |
+|---|---|---|---|
+| §1 Rincian Prestasi pengamanan | `/analitik` · `scripts/dashboard-des3.html` (PRES), `scripts/dashboard-prestasi-kosong.mjs`, `src/data/dashboardLive.ts` (presItems) | Dashboard 3 Des sore (prOpen, PRL, prSel, .db-prd) | `e2e/prestasi-kosong.e2e.mjs`, screenshot `e2e/out/dashboard-prestasi-*.png` |
+| §2 Data demo Data contoh / Mulai kosong | menu peran (Sidebar), `src/services/mock/demoMode.ts`, seed, dashboard | – [USULAN] | `e2e/prestasi-kosong.e2e.mjs`, `e2e/out/demo-kosong-*.png` |
+| §3 Detail Ditutup semua peran | `/insiden/:no` (Ditutup) · `src/features/insiden/pages/ClosedIncidentPage.tsx` | P24, P35 · FR-INS-57a · ADJ-19 · B-22/B-23 | `e2e/ditutup-semua-peran.spec.ts`, `e2e/out/ditutup-*.png` |
+| §3 Seed Ditutup konsisten | `src/services/mock/seedClosedStory.ts` | T3–T8 | `e2e/ditutup-semua-peran.spec.ts` |
+
