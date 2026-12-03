@@ -7,7 +7,8 @@ import { useNavigate } from 'react-router-dom';
 import { ReportFormShell } from '../components/ReportFormShell';
 import { CopilotPanel } from '../copilot/CopilotPanel';
 import { Icon } from '@/components/ui/Icon';
-import { INFO_SOURCE_LABEL, useDraftStore, type InfoSource } from '../logic/draft';
+import { INFO_SOURCE_LABEL, MAX_LATE_REASON, MAX_REPORTED_BY, useDraftStore, type InfoSource } from '../logic/draft';
+import { durText, hoursBetween, needsLateReason } from '../logic/late';
 import { saveDraftNow } from '../logic/draftSave';
 import { STEP_ROUTES, stepsOf } from '../logic/steps';
 import { storyWarning, typeGuard, type HasImpactAnswer, type ReportKind } from '@/lib/reportType';
@@ -21,7 +22,7 @@ const ICON_INS = 'M7 18v-6a5 5 0 0 1 10 0v6M5 21h14v-3H5zM12 2v2M4.2 5.2l1.4 1.4
 const ICON_KRW = 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v4M12 16h.01';
 const TYPES: { k: ReportKind; label: string; desc: string; icon: string }[] = [
   { k: 'insiden', label: 'Insiden', icon: ICON_INS, desc: 'Sudah terjadi dan menimbulkan kerugian, korban, atau gangguan operasi, mis. pencurian, penghadangan.' },
-  { k: 'kerawanan', label: 'Kerawanan', icon: ICON_KRW, desc: 'Kondisi atau kejadian tanpa kerugian, korban, atau gangguan operasi, mis. pagar rusak, lampu padam, orang mencurigakan.' },
+  { k: 'kerawanan', label: 'Kerawanan', icon: ICON_KRW, desc: 'Kondisi atau kejadian tanpa kerugian, korban, atau gangguan operasi, mis. pencurian yang digagalkan, pagar rusak, lampu padam, orang mencurigakan.' },
 ];
 const DMP: [HasImpactAnswer, string][] = [['ya', 'Ya'], ['tidak', 'Tidak'], ['belum', 'Belum tahu']];
 
@@ -58,6 +59,9 @@ export function ReportStep1Page() {
     patokan: !draft.patokan.trim(),
   };
   const invalid = Object.values(missing).some(Boolean);
+  // ADJ2-07 (usulan): kejadian > 24 jam sebelum sekarang → Alasan terlambat lapor wajib (dicek saat Ajukan)
+  const late = isIns && needsLateReason(draft.date, draft.time);
+  const lateText = late ? durText(hoursBetween(`${draft.date}T${draft.time}:00`, demoNow())) : '';
   const err = (b: boolean) => tried && b;
   const errMsg = (t: string) => (
     <span className="p-help err"><Icon name="warn" size={14} />{t}</span>
@@ -164,6 +168,25 @@ export function ReportStep1Page() {
           {err(missing.time) && errMsg('Isi tanggal dan jam.')}
           {missing.future && errMsg(`${dateLbl} tidak boleh setelah waktu sekarang.`)}
         </div>
+        {late && (
+          <>
+            <div className="lk-span2 in-bn caution" role="status" style={{ display: 'flex' }}>
+              <Icon name="warn" size={18} />
+              <div className="body">
+                <b>Dilaporkan lebih dari 24 jam setelah kejadian</b> ({lateText}). Laporan tetap bisa diajukan dan diberi tanda <b>Dilaporkan &gt; 24 jam</b>.
+              </div>
+            </div>
+            <div className="p-field lk-span2">
+              <span className="p-lbl" style={{ color: 'var(--ink)' }}>Alasan terlambat lapor<span className="p-req">*</span></span>
+              <textarea
+                className={'p-input p-area' + (tried && !draft.lateReason.trim() ? ' err' : '')} aria-label="Alasan terlambat lapor" maxLength={MAX_LATE_REASON}
+                value={draft.lateReason} onChange={(e) => patch({ lateReason: e.target.value })} placeholder="mis. Lokasi terpencil tanpa sinyal, kejadian baru diketahui saat patroli pagi." rows={2}
+              />
+              <span className="p-help row"><span>Tampil di Detail di samping tanda Dilaporkan &gt; 24 jam.</span><span>{draft.lateReason.length}/{MAX_LATE_REASON}</span></span>
+              {tried && !draft.lateReason.trim() && errMsg('Isi alasan terlambat lapor.')}
+            </div>
+          </>
+        )}
         {isIns && (
           <div className="p-field lk-span2">
             <span className="p-lbl" style={{ color: 'var(--ink)' }}>Apa yang terjadi?<span className="p-req">*</span><AiTag on={ai('story')} /></span>
@@ -181,12 +204,21 @@ export function ReportStep1Page() {
             <span className="p-lbl" id="src-l" style={{ color: 'var(--ink)' }}>Sumber informasi<span className="p-req">*</span></span>
             <div className="in-chips" role="radiogroup" aria-labelledby="src-l">
               {(Object.keys(INFO_SOURCE_LABEL) as InfoSource[]).map((k) => (
-                <button key={k} type="button" role="radio" className="p-chip" aria-pressed={draft.infoSource === k} aria-checked={draft.infoSource === k} onClick={() => patch({ infoSource: k })}>
+                <button key={k} type="button" role="radio" className="p-chip" aria-pressed={draft.infoSource === k} aria-checked={draft.infoSource === k} onClick={() => patch(k === 'langsung' ? { infoSource: k, reportedBy: '' } : { infoSource: k })}>
                   {INFO_SOURCE_LABEL[k]}
                 </button>
               ))}
             </div>
             {err(missing.infoSource) && errMsg('Pilih sumber informasi.')}
+          </div>
+        )}
+        {isIns && draft.infoSource === 'pihak-lain' && (
+          <div className="p-field lk-span2">
+            <span className="p-lbl" style={{ color: 'var(--ink)' }}>Dilaporkan oleh <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>· opsional</span><AiTag on={ai('reportedBy')} /></span>
+            <label className="p-input">
+              <input aria-label="Dilaporkan oleh" maxLength={MAX_REPORTED_BY} value={draft.reportedBy} onChange={(e) => patch({ reportedBy: e.target.value })} placeholder="Nama atau jabatan, mis. Danru BUJP pos 3" style={bare} />
+            </label>
+            <span className="p-help row"><span>Tampil bila Laporan pihak lain dipilih.</span><span>{draft.reportedBy.length}/{MAX_REPORTED_BY}</span></span>
           </div>
         )}
         </div>
