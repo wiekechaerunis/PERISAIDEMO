@@ -86,7 +86,8 @@ export function useMobileCopilot(step: CopilotStep) {
       setStatus(s.key, null);
       if (s.key === 'trd') setFlag({ axesDone: false });
     } else {
-      applyOne(s);
+      // ADJ2-06: Batalkan membuat saran jadi kartu aktif lagi
+      setStatus(s.key, null);
     }
   };
   const applyAll = () => suggestions.filter((s) => stOf(s.key) === 'p').forEach(applyOne);

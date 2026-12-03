@@ -1,4 +1,5 @@
 // Asisten PERISAI layar penuh mobile: MA1b (mengetik), MA2 (saran isian), MA3 (merekam), MS16 (gagal), MS17 (mikrofon ditolak).
+import { byFormOrder, sentenceLabel } from '@/features/insiden/copilot/suggestions';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { AiMsg, CopilotFace, MeMsg, QuickReplies } from '@/features/insiden/copilot/parts';
@@ -121,34 +122,41 @@ export function AiSheet({ c, onClose }: { c: MobileCopilot; onClose: () => void 
                 <AiMsg key={i} time={i === 1 ? time : undefined}>
                   {m.text}
                   <div className="cp-sg">
-                    {m.cards.map((s) => {
+                    {(() => {
+                      // ADJ2-06 (board MA2): satu kartu aktif "Saran i dari N"; yang dijawab jadi baris ringkas + Batalkan
+                      const cards = [...m.cards].sort(byFormOrder);
+                      const act = cards.find((c0) => stOf(c0.key) === 'p')?.key;
+                      return cards.map((s, idx) => {
                       const x = stOf(s.key);
+                      if (x === 'p' && s.key !== act) return null;
+                      if (x !== 'p') {
+                        return (
+                          <div key={s.key} className="cp-s cp-s-row" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px' }}>
+                            <span className="st" style={{ flex: 1, fontSize: 12, lineHeight: '18px' }}>{x === 'on' ? `✓ ${sentenceLabel(s.label)}: ${s.value}` : `✕ ${sentenceLabel(s.label)}: tidak dipakai`}</span>
+                            <button type="button" className="undo" onClick={() => c.undo(s)}>Batalkan</button>
+                          </div>
+                        );
+                      }
                       const quote = literalQuote(s.src, cp.story);
                       return (
-                        <div key={s.key} className={'cp-s' + (x === 'on' ? ' on' : x === 'off' ? ' off' : '')}>
+                        <div key={s.key} className="cp-s">
                           <div className="hd">
-                            <span className="k">{s.label}</span>
+                            <span className="k">{`SARAN ${idx + 1} DARI ${cards.length} · `}<span>{s.label}</span></span>
                             <span className={'cp-cf ' + s.confidence}>{s.confidence === 'hi' ? 'YAKIN' : 'PERLU DICEK'}</span>
                           </div>
                           <span className="v">
-                            <span className="vl">{x === 'on' ? 'Terisi di form' : x === 'off' ? 'Tidak dipakai' : 'Usulan AI'}</span>
+                            <span className="vl">Usulan AI</span>
                             {s.value}
                           </span>
                           {quote && <span className="cp-src">dari cerita: “{quote}”</span>}
-                          {x === 'p' ? (
-                            <span className="a" style={{ display: 'flex' }}>
-                              <button type="button" className="ok" onClick={() => c.applyOne(s)}><Icon name="check" size={13} />Pakai</button>
-                              <button type="button" className="no" onClick={() => c.skip(s)}><Icon name="close" size={13} />Tidak</button>
-                            </span>
-                          ) : (
-                            <span className="row" style={{ display: 'flex' }}>
-                              <span className="st">{x === 'on' ? '✓ Sudah masuk ke isian ' + s.label.split(' · ')[0].toLowerCase() : '✕ Isian dibiarkan kosong'}</span>
-                              <button type="button" className="undo" onClick={() => c.undo(s)}>{x === 'on' ? 'Batalkan' : 'Pakai lagi'}</button>
-                            </span>
-                          )}
+                          <span className="a" style={{ display: 'flex' }}>
+                            <button type="button" className="ok" onClick={() => c.applyOne(s)}><Icon name="check" size={13} />Pakai</button>
+                            <button type="button" className="no" onClick={() => c.skip(s)}><Icon name="close" size={13} />Tidak</button>
+                          </span>
                         </div>
                       );
-                    })}
+                    });
+                    })()}
                   </div>
                 </AiMsg>
               ) : <AiMsg key={i}>{m.text}</AiMsg>

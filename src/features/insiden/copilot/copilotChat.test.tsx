@@ -23,6 +23,13 @@ import { STORY_FIXTURES, OUT_OF_SCOPE_MESSAGES } from '@/services/ai/fixtures';
 const story = (id: string) => STORY_FIXTURES.find((f) => f.id === id)!.story;
 const draft = () => useDraftStore.getState().draft;
 const renderPanel = (step: 1 | 2 = 1) => render(<MemoryRouter><CopilotPanel step={step} /></MemoryRouter>);
+/** ADJ2-06: hanya satu kartu aktif; kartu yang dijawab jadi baris ringkas. */
+const active = () => document.querySelector('.cp-sg .cp-s:not(.cp-s-row)') as HTMLElement;
+const pakaiSampai = async (label: string) => {
+  await screen.findByText(/SARAN 1 DARI/);
+  for (let i = 0; i < 20 && !within(active()).queryByText(label); i++) fireEvent.click(within(active()).getByRole('button', { name: /Pakai/ }));
+  return active();
+};
 const send = (text: string) => {
   fireEvent.change(screen.getByLabelText('Ceritakan kejadian'), { target: { value: text } });
   fireEvent.click(screen.getByRole('button', { name: 'Kirim' }));
@@ -62,14 +69,18 @@ describe('Asisten PERISAI · percakapan', () => {
   it('Tidak membiarkan isian kosong; Batalkan mengosongkan isian yang tadi dipakai', async () => {
     renderPanel();
     send(story('kabel-adr07'));
-    const judul = (await screen.findByText('JUDUL')).closest('.cp-s') as HTMLElement;
+    const judul = await pakaiSampai('JUDUL');
+    expect(within(judul).getByText(/^SARAN 2 DARI/)).toBeInTheDocument();
     fireEvent.click(within(judul).getByRole('button', { name: /Pakai/ }));
     expect(draft().title).toBe('Pencurian kabel listrik sumur ADR-07');
-    fireEvent.click(within(judul).getByRole('button', { name: 'Batalkan' }));
+    // kartu menyusut jadi baris ringkas + Batalkan; kartu berikutnya aktif di posisi yang sama
+    const row = screen.getByText('✓ Judul: Pencurian kabel listrik sumur ADR-07').closest('.cp-s') as HTMLElement;
+    fireEvent.click(within(row).getByRole('button', { name: 'Batalkan' }));
     expect(draft().title).toBe('');
-    fireEvent.click(within(judul).getByRole('button', { name: /Tidak/ }));
+    expect(within(active()).getByText('JUDUL')).toBeInTheDocument();
+    fireEvent.click(within(active()).getByRole('button', { name: /Tidak/ }));
     expect(draft().title).toBe('');
-    expect(within(judul).getByText(/Isian dibiarkan kosong/)).toBeInTheDocument();
+    expect(screen.getByText('✕ Judul: tidak dipakai')).toBeInTheDocument();
   });
 
   it('cerita terlalu pendek: tidak ada saran dan pelapor diminta menambah cerita (S23)', async () => {
@@ -92,7 +103,7 @@ describe('Asisten PERISAI · percakapan', () => {
   it('Mulai ulang menghapus percakapan tetapi isian yang sudah dipakai tetap ada', async () => {
     renderPanel();
     send(story('kabel-adr07'));
-    const judul = (await screen.findByText('JUDUL')).closest('.cp-s') as HTMLElement;
+    const judul = await pakaiSampai('JUDUL');
     fireEvent.click(within(judul).getByRole('button', { name: /Pakai/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Mulai ulang percakapan' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mulai ulang' }));
@@ -103,7 +114,8 @@ describe('Asisten PERISAI · percakapan', () => {
   it('kirim tanpa mengetik memakai cerita demo kabel ADR-07', async () => {
     renderPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Kirim' }));
-    expect(await screen.findByText(/Pencurian kabel listrik sumur ADR-07/)).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: /Pakai semua yang tersisa/ }));
+    expect(screen.getByText('✓ Judul: Pencurian kabel listrik sumur ADR-07')).toBeInTheDocument();
   });
 });
 
@@ -120,14 +132,17 @@ describe('Asisten PERISAI · wawancara sampai semua isian wajib terisi', () => {
     send(story('k3-wellpad-rokan'));
     // isian yang tersirat di cerita langsung jadi kartu; kategori tidak (ditanya dulu karena K3)
     await screen.findByText('JENIS LAPORAN');
-    for (const k of ['WAKTU KEJADIAN', 'YANG TERDAMPAK', 'KORBAN', 'KRONOLOGI SINGKAT']) expect(screen.getByText(k)).toBeInTheDocument();
-    expect(screen.queryByText(/^KATEGORI/)).not.toBeInTheDocument();
-    expect(within(screen.getByText('KORBAN').closest('.cp-s') as HTMLElement).getByText(/Klinik atau rumah sakit · 1 orang/)).toBeInTheDocument();
-    expect(within(screen.getByText('YANG TERDAMPAK').closest('.cp-s') as HTMLElement).getByText(/Manusia/)).toBeInTheDocument();
-    expect(screen.getByText(/Ini terdengar seperti kecelakaan kerja\. Kategori K3 belum dipastikan masuk PERISAI\. Tetap catat\?/)).toBeInTheDocument();
+    // ADJ2-06: satu kartu aktif; pertanyaan lanjutan (K3) baru muncul setelah semua saran dijawab
+    expect(within(active()).getByText('JENIS LAPORAN')).toBeInTheDocument();
+    expect(screen.queryByText('KORBAN')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ini terdengar seperti kecelakaan kerja/)).not.toBeInTheDocument();
     expect(header()).toBe('Terisi 0 dari 6 isian wajib');
 
     fireEvent.click(screen.getByRole('button', { name: /Pakai semua yang tersisa/ }));
+    expect(screen.queryByText(/^✓ Kategori/)).not.toBeInTheDocument();
+    expect(screen.getByText('✓ Korban: Klinik atau rumah sakit · 1 orang')).toBeInTheDocument();
+    expect(screen.getByText(/^✓ Yang terdampak: Manusia/)).toBeInTheDocument();
+    expect(screen.getByText(/Ini terdengar seperti kecelakaan kerja\. Kategori K3 belum dipastikan masuk PERISAI\. Tetap catat\?/)).toBeInTheDocument();
     expect(draft()).toMatchObject({ kind: 'insiden', hasImpact: 'ya', time: '09:00', axes: ['man'], casualties: { klinik: 1 } });
     expect(draft().date).toBe(localIso().slice(0, 10));
     expect(draft().ongoing).toBe(false);
@@ -153,9 +168,10 @@ describe('Asisten PERISAI · wawancara sampai semua isian wajib terisi', () => {
   it('isian ditolak (Tidak) lalu ditanyakan dengan chip; Lewati menolak isian dan ringkasan menandainya', async () => {
     renderPanel();
     send(story('k3-wellpad-rokan'));
-    const korban = (await screen.findByText('KORBAN')).closest('.cp-s') as HTMLElement;
+    const korban = await pakaiSampai('KORBAN');
     fireEvent.click(within(korban).getByRole('button', { name: /Tidak/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Pakai semua yang tersisa/ }));
+    const rest = screen.queryByRole('button', { name: /Pakai semua yang tersisa/ });
+    if (rest) fireEvent.click(rest);
     chip('Ya'); // K3
     chip('Isi sendiri di form'); // lokasi
     // satu pertanyaan per pesan: kondisi korban dengan lima chip jawaban cepat
@@ -188,10 +204,10 @@ describe('Asisten PERISAI · wawancara sampai semua isian wajib terisi', () => {
     });
     renderPanel();
     send(story('kabel-adr07'));
-    const judul = (await screen.findByText('JUDUL')).closest('.cp-s') as HTMLElement;
-    expect(within(judul).queryByText(/dari cerita/)).not.toBeInTheDocument();
-    const jenis = screen.getByText('JENIS LAPORAN').closest('.cp-s') as HTMLElement;
+    const jenis = (await screen.findByText('JENIS LAPORAN')).closest('.cp-s') as HTMLElement;
     const quote = within(jenis).getByText(/dari cerita:/).textContent!.replace(/^dari cerita: “|”$/g, '');
     expect(story('kabel-adr07')).toContain(quote);
+    const judul = await pakaiSampai('JUDUL');
+    expect(within(judul).queryByText(/dari cerita/)).not.toBeInTheDocument();
   });
 });

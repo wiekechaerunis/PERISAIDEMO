@@ -121,6 +121,15 @@ export function revertSuggestion(key: SuggestionKey): Partial<ReportDraft> {
   }
 }
 
+/** ADJ2-06 (DL-272): urutan kartu = urutan isian di form dari atas (langkah 1 lalu langkah 2). */
+export const SUGGESTION_ORDER: SuggestionKey[] = ['jns', 'jdl', 'wkt', 'krn', 'smb', 'ptk', 'kat', 'dmp', 'trd', 'ops', 'krb', 'rug', 'mtr', 'sta', 'tdk'];
+export const byFormOrder = (a: Suggestion, b: Suggestion) => SUGGESTION_ORDER.indexOf(a.key) - SUGGESTION_ORDER.indexOf(b.key);
+/** "JENIS LAPORAN" / "KATEGORI · JENIS" → "Jenis laporan" / "Kategori" untuk baris ringkas. */
+export const sentenceLabel = (label: string) => {
+  const t = label.split(' · ')[0].toLowerCase();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
 export const SUGGESTION_FIELD: Record<SuggestionKey, string> = {
   jns: 'kind', wkt: 'time', jdl: 'title', smb: 'reportedBy', sta: 'statusAwal', ptk: 'patokan', kat: 'category', dmp: 'securityImpact',
   ops: 'ops', krb: 'casualties', rug: 'lossIdr', mtr: 'handledBy', trd: 'axes', krn: 'story', tdk: 'initialAction',

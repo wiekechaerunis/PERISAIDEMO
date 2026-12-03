@@ -18,7 +18,7 @@ import {
   type Answer, type Ctx, type Question, type SlotKey,
 } from './interview';
 import {
-  DEMO_STORY, SUGGESTION_FIELD, applySuggestion, buildAllSuggestions, revertSuggestion,
+  DEMO_STORY, SUGGESTION_FIELD, applySuggestion, buildAllSuggestions, byFormOrder, revertSuggestion, sentenceLabel,
   type CopilotStep, type Suggestion, type SuggestionKey,
 } from './suggestions';
 import { AiMsg, CopilotFrame, EmptyIllustration, MeMsg, QuickReplies } from './parts';
@@ -53,14 +53,15 @@ export function CopilotPanel({ step }: Props) {
   const held = pending.map(({ c }) => CARD_SLOT[c.key]).filter((s): s is SlotKey => !!s);
   const ctx = (): Ctx => ({ draft: useDraftStore.getState().draft, ex: useCopilotStore.getState().extraction, skipped: useCopilotStore.getState().skipped, flags: useCopilotStore.getState().flags, story: useCopilotStore.getState().story });
   const pr = progress(draft, cp.skipped);
+  // ADJ2-06: pertanyaan lanjutan (mis. titik lokasi) baru muncul setelah semua saran dijawab
   const question: Question | null =
-    cp.phase === 'ready' ? nextQuestion({ draft, ex, skipped: [...cp.skipped, ...held], flags: cp.flags, story: cp.story }) : null;
+    cp.phase === 'ready' && pending.length === 0 ? nextQuestion({ draft, ex, skipped: [...cp.skipped, ...held], flags: cp.flags, story: cp.story }) : null;
   const finished = cp.phase === 'ready' && !question && pending.length === 0 && pr.open.length === 0;
   const pct = pr.total ? Math.round((pr.filled * 100) / pr.total) : 0;
 
   useEffect(() => {
     threadRef.current?.scrollTo?.({ top: threadRef.current.scrollHeight, behavior: 'smooth' });
-  }, [cp.messages.length, cp.phase, question?.slot, pr.filled, cp.oos, finished]);
+  }, [cp.messages.length, cp.phase, question?.slot, cp.oos, finished]);
 
   // timer rekaman, berhenti otomatis di 3 menit (S22)
   useEffect(() => {
@@ -94,7 +95,8 @@ export function CopilotPanel({ step }: Props) {
       setStatus(s.key, null);
       if (s.key === 'trd') setFlag({ axesDone: false });
     } else {
-      applyOne(s, x);
+      setStatus(s.key, null);
+      void x;
     }
   };
   const applyAll = (items: { c: Suggestion; ex: Extraction }[]) => items.forEach(({ c, ex: x }) => applyOne(c, x));
@@ -240,42 +242,47 @@ export function CopilotPanel({ step }: Props) {
     else window.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
 
+  // ADJ2-06 (DL-272): satu kartu aktif "Saran i dari N"; kartu yang sudah dijawab menyusut jadi baris ringkas + Batalkan
   const renderCards = (m: Extract<ThreadItem, { cards: Suggestion[] }>, first: boolean) => {
-    const left = m.cards.filter((s) => stOf(s.key) === 'p');
+    const cards = [...m.cards].sort(byFormOrder);
+    const left = cards.filter((s) => stOf(s.key) === 'p');
+    const active = left[0]?.key;
     return (
       <AiMsg time={first ? time : undefined}>
         {m.text}
         <div className="cp-sg">
-          {m.cards.map((s) => {
+          {cards.map((s, idx) => {
             const x = stOf(s.key);
+            if (x === 'p' && s.key !== active) return null;
+            if (x !== 'p') {
+              return (
+                <div key={s.key} className="cp-s cp-s-row" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px' }}>
+                  <span className="st" style={{ flex: 1, fontSize: 12, lineHeight: '18px' }}>{x === 'on' ? `✓ ${sentenceLabel(s.label)}: ${s.value}` : `✕ ${sentenceLabel(s.label)}: tidak dipakai`}</span>
+                  <button type="button" className="undo" onClick={() => undo(s, m.ex)}>Batalkan</button>
+                </div>
+              );
+            }
             const quote = literalQuote(s.src, cp.story);
             return (
-              <div key={s.key} className={'cp-s' + (x === 'on' ? ' on' : x === 'off' ? ' off' : '')}>
+              <div key={s.key} className="cp-s">
                 <div className="hd">
-                  <span className="k">{s.label}</span>
+                  <span className="k">{`SARAN ${idx + 1} DARI ${cards.length} · `}<span>{s.label}</span></span>
                   <span className={'cp-cf ' + s.confidence}>{s.confidence === 'hi' ? 'YAKIN' : 'PERLU DICEK'}</span>
                 </div>
                 <span className="v">
-                  <span className="vl">{x === 'on' ? 'Terisi di form' : x === 'off' ? 'Tidak dipakai' : 'Usulan AI'}</span>
+                  <span className="vl">Usulan AI</span>
                   {s.value}
                 </span>
                 {quote && <span className="cp-src">dari cerita: “{quote}”</span>}
-                {x === 'p' ? (
-                  <span className="a" style={{ display: 'flex' }}>
-                    <button type="button" className="ok" onClick={() => applyOne(s, m.ex)}><Icon name="check" size={13} />Pakai</button>
-                    <button type="button" className="no" onClick={() => skip(s)}><Icon name="close" size={13} />Tidak</button>
-                  </span>
-                ) : (
-                  <span className="row" style={{ display: 'flex' }}>
-                    <span className="st">{x === 'on' ? '✓ Sudah masuk ke isian ' + s.label.split(' · ')[0].toLowerCase() : '✕ Isian dibiarkan kosong'}</span>
-                    <button type="button" className="undo" onClick={() => undo(s, m.ex)}>{x === 'on' ? 'Batalkan' : 'Pakai lagi'}</button>
-                  </span>
-                )}
+                <span className="a" style={{ display: 'flex' }}>
+                  <button type="button" className="ok" onClick={() => applyOne(s, m.ex)}><Icon name="check" size={13} />Pakai</button>
+                  <button type="button" className="no" onClick={() => skip(s)}><Icon name="close" size={13} />Tidak</button>
+                </span>
               </div>
             );
           })}
         </div>
-        {left.length > 1 && (
+        {left.length > 0 && (
           <button type="button" className="cp-big" style={{ display: 'inline-flex' }} onClick={() => applyAll(left.map((c) => ({ c, ex: m.ex })))}>
             <Icon name="check" size={13} />Pakai semua yang tersisa ({left.length})
           </button>
