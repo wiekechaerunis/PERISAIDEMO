@@ -66,7 +66,7 @@ assert.deepEqual([r.td1.foot[0], r.td1.foot[2], r.td1.foot[3]], r.kpi, 'baris To
 await shot('TD1-Ringkasan');
 
 // TD2 popover aksi
-await cell('Pencurian/Perampokan', 0).click(); await page.waitForTimeout(150);
+await cell('Pencurian', 0).click(); await page.waitForTimeout(150);
 r.td2 = (await card().locator('.td-pop').innerText()).replace(/\n/g, ' | ');
 await shot('TD2-Aksi', 200);
 // TD3 rincikan
@@ -76,7 +76,7 @@ await shot('TD3-Rincikan', 260);
 // TD4 per wilayah
 await card().locator('.td-pop .sub').getByRole('menuitem', { name: 'Wilayah SKK' }).click(); await page.waitForTimeout(200);
 r.td4 = { crumb: await card().locator('.td-crumb').innerText(), url: qs(), rows: await card().locator('tbody th').allInnerTexts() };
-assert.match(r.td4.crumb, /Semua insiden\s*›\s*Kategori: Pencurian\/Perampokan/);
+assert.match(r.td4.crumb, /Semua insiden\s*›\s*Kategori: Pencurian/);
 await shot('TD4-PerWilayah');
 // TD5 daftar insiden
 await cell('Sumbagsel', 0).click(); await page.waitForTimeout(150);
@@ -89,7 +89,7 @@ await page.reload(); await page.waitForTimeout(800);
 assert.equal(await card().locator('.td-crumb').innerText(), r.td5.crumb, 'reload mempertahankan jejak');
 await page.goBack(); await page.waitForTimeout(500);
 r.back = await card().locator('.td-crumb').innerText();
-assert.match(r.back, /Kategori: Pencurian\/Perampokan$|Kategori: Pencurian\/Perampokan\s*× Reset/);
+assert.match(r.back, /Kategori: Pencurian$|Kategori: Pencurian\s*× Reset/);
 await page.goForward(); await page.waitForTimeout(500);
 // klik baris membuka detail
 const firstId = await card().locator('.td-l tbody tr a.id').first().innerText();
@@ -123,10 +123,10 @@ await chip('Baris 1', 'Kategori');
 
 // Saring halaman benar-benar memasang filter
 const before = await kpi(0);
-await cell('Unjuk rasa', 0).click(); await page.waitForTimeout(150);
+await cell('Unjuk Rasa', 0).click(); await page.waitForTimeout(150);
 await card().locator('.td-pop').getByRole('button', { name: /Saring halaman ke/ }).click(); await page.waitForTimeout(500);
 r.filter = { toast: await card().locator('.td-toast').innerText(), chips: (await page.locator('.db-af').innerText()).replace(/\n/g, ' '), kpi: [before, await kpi(0)], foot0: (await foot())[0] };
-assert.match(r.filter.chips, /Kategori: Unjuk rasa/);
+assert.match(r.filter.chips, /Kategori: Unjuk Rasa/);
 assert.equal(r.filter.kpi[1], r.filter.foot0);
 assert.notEqual(r.filter.kpi[0], r.filter.kpi[1]);
 await page.getByRole('button', { name: 'Hapus semua' }).click().catch(() => {}); await page.waitForTimeout(400);
@@ -154,7 +154,7 @@ assert.ok(r.td18.sub.groups > 3 && r.td18.sub.bad.length === 0, 'subtotal = juml
 const chAll = await card().locator('tbody tr.ch').count();
 await card().locator('tbody tr.grp').first().locator('button.tg').click(); await page.waitForTimeout(120);
 r.td18.fold = [chAll, await card().locator('tbody tr.ch').count(), qs()];
-assert.ok(r.td18.fold[1] < chAll && /lipat=Pencurian\/Perampokan/.test(r.td18.fold[2]));
+assert.ok(r.td18.fold[1] < chAll && /lipat=Pencurian/.test(r.td18.fold[2]));
 await card().getByRole('button', { name: 'Buka semua' }).click(); await page.waitForTimeout(120);
 assert.equal(await card().locator('tbody tr.ch').count(), chAll);
 // tampilan board TD18: hanya grup pertama terbuka
@@ -191,8 +191,8 @@ Object.assign(r.td19, {
 });
 assert.equal(r.td19.addH.toLowerCase(), 'pecah kolom menurut');
 assert.equal(r.td19.url, 'kolom=tw,lv');
-assert.deepEqual(r.td19.h1.map((t) => t.replace(/\s+/g, ' ').trim()).slice(1), ['TW I', 'TW II', 'Total']);
-assert.equal(r.td19.h2, 10);
+assert.deepEqual(r.td19.h1.map((t) => t.replace(/\s+/g, ' ').trim()).slice(1), ['TW I', 'TW II', 'TW III', 'TW IV', 'Total']);
+assert.equal(r.td19.h2, 20);
 assert.ok(r.td19.sumOk, 'jumlah sel per baris = Total');
 assert.equal(await card().getByRole('button', { name: 'Tambah dimensi ke Kolom' }).count(), 0, 'maks. 2 kolom');
 await shot('TD19-Kolom2Tingkat');
@@ -208,12 +208,14 @@ assert.ok(r.sticky.overflow && r.sticky.before === r.sticky.after, 'kolom nama t
 await page.setViewportSize({ width: 1366, height: 900 }); await page.waitForTimeout(300);
 // reload mempertahankan susunan
 await page.reload(); await page.waitForTimeout(800);
-assert.equal(await card().locator('.td-pv thead tr.h2 th').count(), 10, 'reload mempertahankan Kolom 2 tingkat');
+assert.equal(await card().locator('.td-pv thead tr.h2 th').count(), 20, 'reload mempertahankan Kolom 2 tingkat');
 
 // TD9: Kategori × Bulan; total per bulan = Tren per bulan
 await page.goto(BASE + '/analitik?kolom=bln'); await page.waitForTimeout(800);
 r.td9 = { foot: (await foot()).slice(0, -1), trend: await page.locator('.db-bars .db-col .v').allInnerTexts() };
-assert.deepEqual(r.td9.foot, r.td9.trend, 'total per bulan di tabel = Tren per bulan');
+// bulan tanpa insiden (Des, data per 3 Des) tidak jadi kolom tabel; batang tren-nya 0
+assert.deepEqual(r.td9.foot, r.td9.trend.slice(0, r.td9.foot.length), 'total per bulan di tabel = Tren per bulan');
+assert.ok(r.td9.trend.slice(r.td9.foot.length).every((x) => x === '0'));
 await shot('TD9-PivotKategoriBulan');
 // TD10: menu chip Kolom
 await card().getByRole('button', { name: /^Kolom 1:/ }).click(); await page.waitForTimeout(100);
@@ -221,9 +223,9 @@ r.td10 = await card().getByRole('menuitemradio').allInnerTexts();
 await shot('TD10-PivotMenuKolom', 200);
 await page.keyboard.press('Escape');
 // TD11: popover sel pivot
-await cell('Pencurian/Perampokan', 3).click(); await page.waitForTimeout(150);
+await cell('Pencurian', 3).click(); await page.waitForTimeout(150);
 r.td11 = (await card().locator('.td-pop .ph b').innerText());
-assert.equal(r.td11, 'Pencurian/Perampokan · Apr 2026');
+assert.equal(r.td11, 'Pencurian · Apr 2026');
 await shot('TD11-PivotAksi', 200);
 await page.keyboard.press('Escape');
 
@@ -269,13 +271,13 @@ r.td7.dims = await card().getByRole('menuitemradio').allInnerTexts();
 assert.deepEqual(r.td7.dims, ['Kategori', 'Wilayah kerja', 'Level', 'Triwulan', 'Bulan', 'Status penanganan']);
 await card().getByRole('button', { name: /^Baris 1:/ }).click();
 await shot('TD7-KKKS');
-// KKKS: total per bulan = Tren per bulan (3, 4, 3, 5, 5, 4)
+// KKKS: total per bulan = Tren per bulan (Jan–Des; bulan tanpa insiden tidak jadi kolom tabel). Seed Daftar menggantikan baris dashboard bernomor sama (A116)
 await page.goto(BASE + '/analitik?kolom=bln'); await page.waitForTimeout(800);
 r.kkBln = { foot: (await foot()).slice(0, -1), trend: await page.locator('.db-bars .db-col .v').allInnerTexts() };
-assert.deepEqual(r.kkBln.foot, r.kkBln.trend);
-assert.deepEqual(r.kkBln.trend, ['3', '4', '3', '5', '5', '4']);
+assert.deepEqual(r.kkBln.foot, r.kkBln.trend.filter((x) => x !== '0'));
+assert.equal(r.kkBln.trend.length, 12);
 // TD8 daftar KKKS per WK
-await page.goto(BASE + '/analitik?tabel=kat:Pencurian%252FPerampokan|wk:WK%2520Andalas%2520Darat&lihat=n'); await page.waitForTimeout(800);
+await page.goto(BASE + '/analitik?tabel=kat:Pencurian|wk:WK%2520Andalas%2520Darat&lihat=n'); await page.waitForTimeout(800);
 r.td8 = { crumb: await card().locator('.td-crumb').innerText(), head: (await card().locator('.td-l thead').innerText()).replace(/\n/g, ' | '), c1: await card().locator('.td-l tbody td:nth-child(3) b').allInnerTexts() };
 assert.ok(r.td8.c1.length > 0 && r.td8.c1.every((x) => x === 'WK Andalas Darat'));
 await shot('TD8-KKKSDaftar');
