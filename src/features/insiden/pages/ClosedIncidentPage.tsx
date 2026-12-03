@@ -20,7 +20,7 @@ import { accessOf } from '../components/detail/detailLogic';
 import { IncidentSummaryCard } from '../components/detail/IncidentSummaryCard';
 import { LocationCard } from '../components/detail/LocationCard';
 import { AuditPanel, RiwayatCard } from '../components/closure/ClosureBlocks';
-import { ClosedCard, DecisionSummaryCard, HandlingResultCard, InitialFilesCard, ReportInfoCard, SkkFollowUpsCard, type P22Hl } from '../components/closure/P22Parts';
+import { ClosedCard, DecisionSummaryCard, HandlingResultCard, InitialFilesCard, ReportInfoCard, type P22Hl } from '../components/closure/P22Parts';
 import { NoReopenDialog, ReopenDialog } from '../components/closure/ClosureDialogs';
 import { UpdateLegalButton } from '../components/closure/ClosureExtraRows';
 import { ActionMenu } from './PejabatHandlingPage';
@@ -77,9 +77,8 @@ export function ClosedIncidentPage() {
             <IncidentSummaryCard incident={i} />
             <InitialFilesCard i={i} />
             <HandlingResultCard i={i} hl={hl} setHl={setHl} closed legalAction={pejabat || pic ? <UpdateLegalButton i={i} /> : undefined} />
-            {/* T5: tindak lanjut yang belum final tidak dirinci, sama untuk semua peran */}
-            {/* Revisi D16 Insiden (3 Des): SKK melihat semua tindak lanjut, hanya baca; peran lain tetap pola T5 */}
-            {isSkk(role) ? <TlCard i={i} hideWhenEmpty note="Tetap berjalan setelah insiden ditutup, sampai diperiksa PIC insiden." /> : <SkkFollowUpsCard i={i} />}
+            {/* Revisi D16 Insiden (3 Des) + keputusan pengguna 3 Des: semua peran melihat daftar tindak lanjut lengkap (menggantikan pola T5) */}
+            <TlCard i={i} hideWhenEmpty note="Tetap berjalan setelah insiden ditutup, sampai diperiksa PIC insiden." />
           </div>
           <aside className="c4 lk-stack">
             <ClosedCard i={i} closedAt={closedAt} reopenUntil={pejabat && closedAt ? formatDate(reopenLimit(closedAt)) : undefined} />

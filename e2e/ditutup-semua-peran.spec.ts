@@ -44,6 +44,8 @@ for (const [role, name, canUpdate] of ROLES) {
     for (const k of ['Hasil penanganan', 'Ringkasan penanganan', 'Hasil pengamanan', 'Proses hukum', 'Ditutup oleh']) assert.ok(t.includes(k), `${name} ${no}: ${k}`);
     assert.equal(await page.getByRole('button', { name: 'Perbarui proses hukum' }).count() > 0, canUpdate, `${name} ${no}: Perbarui proses hukum`);
     if (role === 'pejabat') assert.ok(!t.includes('sebagai pengguna di wilayah kerja'), 'banner wilayah kerja tidak untuk Pejabat');
+    // keputusan 3 Des: semua peran melihat daftar tindak lanjut lengkap (TL belum final ikut dirinci)
+    if (no === 'INS-SEN-2026-0003') assert.ok(t.includes('TL-SEN-2026-0043') && !t.includes('masih berjalan. Rinciannya'), `${name}: daftar TL lengkap`);
     if (no === CLOSED[0]) await page.screenshot({ path: `${OUT}/ditutup-${name}-${no.slice(-4)}.png`, fullPage: true });
   }
   console.log('·', name, 'OK');
