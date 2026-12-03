@@ -333,6 +333,8 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
       setShowErrors(true);
       return;
     }
+    // isi form yang tampil (mis. data contoh ?state=belum-lengkap) disimpan dulu, lalu diajukan
+    decide((s) => saveClosure(s, i.no, me, form));
     const r = decide((s) => requestClosure(s, i.no, me, rev));
     if (r.ok) navigate(`/insiden/${i.no}`, { state: { toast: `Penutupan diajukan ke ${reviewerTarget(rev, reviewerOptions(me))}` } });
     else setToast({ text: r.reason, tone: 'err' });
@@ -467,7 +469,7 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
       <div className="in-wsfoot in-wsfoot-sticky" role="region" aria-label="Aksi halaman">
         <Link to={`/insiden/${i.no}`} className="p-btn p-btn-ghost"><P d="M19 12H5M12 19l-7-7 7-7" size={16} />Kembali ke detail</Link>
         <span style={{ display: 'flex', gap: 8 }}>
-          <button type="button" className="p-btn p-btn-secondary" onClick={() => setToast({ text: 'Draf data penutupan tersimpan.' })}>Simpan draf</button>
+          <button type="button" className="p-btn p-btn-secondary" onClick={() => { decide((s) => saveClosure(s, i.no, me, form)); setToast({ text: 'Draf data penutupan tersimpan.' }); }}>Simpan draf</button>
           <span className="in-tw">
             <button type="button" className="p-btn p-btn-primary" aria-disabled={!complete} aria-describedby={complete ? undefined : 'mt2'} onClick={submit}>
               <P d={D.tick} size={16} />Ajukan penutupan

@@ -1,5 +1,18 @@
 # Changelog
 
+## 3 Des 2026 · Demo end-to-end Insiden (INS-ADJ2, weekly 4 Des)
+
+- Dashboard insiden membaca data yang sama dengan Daftar: laporan yang disetujui langsung menambah angka, peta, jenis terbanyak, tren, status penanganan, dan tabel; Menunggu pemeriksaan hanya masuk "laporan belum diperiksa · belum masuk angka". Periode 1 Jan – 3 Des 2026, tren Jan–Des. Temuan AI dan Perlu tindakan dihitung dari data. Badge Baru dan tombol "Lihat di dashboard" dari Detail.
+- Lonceng notifikasi: Pengawas SKK menerima insiden Tinggi/Kritis yang disetujui; PIC menerima pengingat perkembangan.
+- 11 kategori ADJ2-01 (urut abjad, Lainnya terakhir) dengan jenis Pencurian Minyak, Penyanderaan, Trespassing di semua form, filter, konfigurasi, dashboard, seed, dan Asisten.
+- Teks AI Copilot → Asisten PERISAI.
+- Dilaporkan oleh, Status saat melapor, Alasan terlambat lapor + tag Dilaporkan > 24 jam, Hasil tindakan sebelumnya, email EI19, deskripsi Kerawanan baru.
+- Saran Asisten satu per satu (Saran i dari N, baris ringkas + Batalkan).
+- Banner kemungkinan ganda: Setujui tetap aktif, hanya Gabung dan Batalkan laporan; hasil gabung di Detail tujuan dan sumber.
+- Draf WhatsApp: Apa yang terjadi? berisi ringkasan kronologi AI, Bandingkan dengan pesan asli.
+- Perbaikan: Ajukan form tidak lagi tertahan dialog Tinggalkan halaman; Ajukan penutupan dari data contoh; total kerugian Tabel insiden.
+- Store demo di `perisai-insiden-demo/insiden/v2` (data lama tidak dibawa). E2E `node e2e/demo-e2e.spec.mjs`. Lihat ASSUMPTIONS A112–A129 dan TRACEABILITY.
+
 ## 1 Des 2026 · INS-08 Lapor cepat (prototype UI)
 
 - Rute baru `/insiden/lapor-cepat` (panduan 3 layar, Kamera, Cerita bersama Asisten PERISAI), hanya mobile; layar ≥ 768 px dialihkan ke form langkah 1 dengan banner (LC7). Sheet Buat laporan di daftar mobile: Lapor cepat atau Isi form (LC0).

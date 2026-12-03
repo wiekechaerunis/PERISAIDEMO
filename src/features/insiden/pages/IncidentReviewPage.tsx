@@ -181,7 +181,7 @@ function ReviewBody({ incident, onNote }: { incident: Incident; onNote: (n: Note
       return m.ok ? cancelForMerge(m.state, incident.no, mergeNo) : m;
     });
     if (!r.ok) return fail(r);
-    navigate(`/insiden/${mergeNo}`, { state: { toast: `${incident.no} digabung ke insiden ini. Pelapornya sudah diberi tahu.` } });
+    navigate(`/insiden/${mergeNo}?detail=1`, { state: { toast: `${incident.no} digabung ke insiden ini. Pelapornya sudah diberi tahu.` } });
   };
   const batalGanda = (reason: string) => {
     const r = decide((s) => cancelIncident(s, incident.no, by, reason));

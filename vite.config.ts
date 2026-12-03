@@ -53,6 +53,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), copilotDevApi(env)],
     resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
-    test: { environment: 'jsdom', globals: true, setupFiles: ['src/test-setup.ts'] },
+    // e2e (playwright, termasuk demo-e2e.spec.mjs) dijalankan terpisah dengan node, bukan vitest
+    test: { environment: 'jsdom', globals: true, setupFiles: ['src/test-setup.ts'], exclude: ['**/node_modules/**', 'e2e/**', 'dist/**'] },
   };
 });

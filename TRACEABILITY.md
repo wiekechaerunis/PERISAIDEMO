@@ -68,3 +68,23 @@ Cara memunculkan state: panel **Demo** (tombol kiri bawah di layar Lapor cepat d
 | LC8 | `/insiden/baru/lampiran` (desktop) | Pilih file video/foto/PDF; panel Asisten PERISAI | FR-INS-164, 170, 174, 175, 196 |
 
 Skenario SK-150..158 diperagakan di `e2e/lapor-cepat.e2e.mjs` (SK-155 dengan rekaman pendek; video 2 menit ≈ 9,6 MB tetap ≤ 10 MB, lihat A99).
+
+## Demo end-to-end Insiden · INS-ADJ2 (4 Des 2026)
+
+| Butir | Rute / berkas | ADJ2 / DL | Bukti |
+|---|---|---|---|
+| P0-1 Satu sumber data | `/analitik` · `src/data/dashboardLive.ts`, `scripts/dashboard-adj2.mjs` | PRD Dashboard (hanya terverifikasi) | e2e langkah 3–8; `dashPeriod.test.ts`, `tabelDrill.test.ts` |
+| P0-2 Periode 1 Jan – 3 Des 2026, Jan–Des | `src/features/dashboard/dashPeriod.ts`, `src/data/dashboardExtra.ts` | – | `dashPeriod.test.ts` |
+| P0-3 Jejak insiden demo, badge Baru, Lihat di dashboard | Dashboard (Status penanganan, titik, Insiden di lokasi ini), Detail insiden | [USULAN demo] | e2e langkah 4, 8 |
+| P0-4 Notifikasi SKK Tinggi/Kritis | Lonceng (`src/components/layout/NotifBell.tsx`) | DL-261 | e2e langkah 5 |
+| P0-5 Kategori dan jenis | `src/features/insiden/logic/kategori.ts` (form web/mobile, LC, WA, Review, filter, konfigurasi, dashboard, seed, mock AI) | ADJ2-01, ADJ2-03 · DL-267 | e2e langkah 10; `lists.test.tsx`, `logic.test.ts` |
+| P0-6 Asisten PERISAI | semua teks tampil | DL-245 | e2e: tidak ada "Copilot" |
+| P1-1 Dilaporkan oleh | `/insiden/baru/temuan`, Ringkasan, Review, Detail | ADJ2-02 · DL-268 | e2e langkah 2, 4 |
+| P1-2 Deskripsi Kerawanan | form web, mobile, WA langkah 1 | ADJ2-05 · DL-271 | – |
+| P1-3 Saran satu per satu | panel Asisten web, sheet AI mobile | ADJ2-06 · DL-272 | e2e langkah 2; `copilotChat.test.tsx` |
+| P1-4 Laporan awal 1×24 jam, Status saat melapor, Hasil tindakan sebelumnya, EI19 | langkah 1–2, Ringkasan, Detail (tag + kartu), Daftar, Review, Tangani, `/dev/email/ei19p`, lonceng PIC | ADJ2-07 (usulan) | e2e langkah 2, 6, 9a |
+| P1-5 Banner kemungkinan ganda | `/insiden/:no/review` (web dan mobile), Detail tujuan dan sumber | ADJ2-09 · DL-274 | e2e langkah 4, 9b; `review.test.tsx` |
+| P1-6 Kronologi AI draf WhatsApp | `/insiden/wa/temuan` | ADJ2-10 · DL-275 | e2e langkah 9c; `whatsapp.test.tsx` |
+
+E2E: `node e2e/demo-e2e.spec.mjs` (dev server di port 5173), screenshot di `e2e/out/`.
+

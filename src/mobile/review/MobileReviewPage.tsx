@@ -171,7 +171,7 @@ function ReviewBody({ incident, onNote, note, onCloseNote }: { incident: Inciden
       return m.ok ? cancelForMerge(m.state, incident.no, parent) : m;
     });
     if (!r.ok) return fail(r);
-    navigate(`/insiden/${parent}`, { state: { toast: `${incident.no} digabung ke insiden ini. Pelapornya sudah diberi tahu.` } });
+    navigate(`/insiden/${parent}?detail=1`, { state: { toast: `${incident.no} digabung ke insiden ini. Pelapornya sudah diberi tahu.` } });
   };
 
   const revisi = (reason: string) => {

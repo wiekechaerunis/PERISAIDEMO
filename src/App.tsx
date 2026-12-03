@@ -68,7 +68,8 @@ function IncidentRoute() {
   const location = useLocation();
   const status = inc?.status;
   const running = status === 'dalam-penanganan' || status === 'minta-ditutup' || status === 'ditutup';
-  if (role === 'pejabat' && status === 'review-internal') return <Navigate to={`/insiden/${no}/review`} replace state={location.state} />;
+  // ?detail=1: Detail insiden (mis. tujuan Gabung, ADJ2-09) tanpa dialihkan ke layar pemeriksaan
+  if (role === 'pejabat' && status === 'review-internal' && !new URLSearchParams(location.search).has('detail')) return <Navigate to={`/insiden/${no}/review`} replace state={location.state} />;
   if (inc && isPicOf(inc, role) && running) return <PicHandlingPage />;
   if (role === 'pejabat' && running) return <PejabatHandlingPage />;
   if (isSkk(role) && running) return <SkkIncidentPage />;
