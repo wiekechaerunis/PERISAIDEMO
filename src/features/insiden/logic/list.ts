@@ -1,5 +1,6 @@
 import { ORG } from '@/services/mock/seed';
 import { KATEGORI_NAMES } from './kategori';
+import { isEmptyMode } from '@/services/mock/demoMode';
 import { remainingLabel } from '@/lib/deadline';
 import { demoNow } from '@/services/mock/clock';
 import { CLOSED_AT, EXTRA_INCIDENTS } from '@/services/mock/seedExtra';
@@ -21,7 +22,8 @@ const now = () => new Date(demoNow()).getTime();
  */
 export function scopedIncidents(all: Incident[], role: Role): Incident[] {
   const skk = isSkk(role);
-  const pool = skk ? [...all, ...EXTRA_INCIDENTS.filter((x) => !all.some((a) => a.no === x.no))] : all;
+  // Data demo Mulai kosong: tanpa insiden KKKS lain (EXTRA_INCIDENTS)
+  const pool = skk && !isEmptyMode() ? [...all, ...EXTRA_INCIDENTS.filter((x) => !all.some((a) => a.no === x.no))] : all;
   return pool.filter((i) => {
     if (i.hiddenFor?.includes(role)) return false;
     if (i.status === 'digabung' || i.status === 'dibatalkan') return false;

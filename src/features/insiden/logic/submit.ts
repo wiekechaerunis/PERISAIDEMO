@@ -2,7 +2,7 @@ import { UNKNOWN, type ReportDraft } from './draft';
 import { demoNow } from '@/services/mock/clock';
 import type { Incident, Kerawanan, ModuleConfig } from '@/services/types';
 import { suggestSeverity, type ImpactInput } from '@/lib/severity';
-import { DASH_RESERVED_NOS } from '@/data/dashboardLive';
+import { reservedNos } from '@/data/dashboardLive';
 
 
 const YEAR = '2026';
@@ -16,7 +16,7 @@ export const siteArea = (name: string): string =>
  * data dasar dashboard (Jan–Nov 2026) ikut dihitung supaya insiden baru tidak bentrok dengan baris dashboard.
  */
 export function nextNumber(prefix: 'INS-SEN' | 'KRW-SEN' | 'TL-SEN', existing: string[]): string {
-  const max = (prefix === 'INS-SEN' ? [...existing, ...DASH_RESERVED_NOS] : existing)
+  const max = (prefix === 'INS-SEN' ? [...existing, ...reservedNos()] : existing)
     .filter((n) => n.startsWith(`${prefix}-${YEAR}-`))
     .map((n) => parseInt(n.slice(-4), 10))
     .reduce((a, b) => Math.max(a, b), 0);

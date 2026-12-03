@@ -43,6 +43,7 @@ export function IncidentMap({ v }: { v: any }) {
               ))}
             </span>
           </div>
+          {(v.grRows ?? []).length === 0 && <p className="p-cap" style={{ margin: '12px 0' }}>Belum ada insiden terverifikasi di periode ini.</p>}
           {(v.grRows ?? []).map((r: any) => (
             <button key={r.n} type="button" className="db-grr" onClick={r.go}>
               <span className="i">{r.i}</span>

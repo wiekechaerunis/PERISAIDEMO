@@ -89,7 +89,7 @@ describe('daftar insiden mobile per peran', () => {
   it('?state=kosong menampilkan empty state', () => {
     asRole('pelapor');
     renderList('/insiden?state=kosong');
-    expect(screen.getByText('Belum ada insiden yang dilaporkan.')).toBeInTheDocument();
+    expect(screen.getByText('Belum ada laporan insiden.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Buat laporan' })).toBeInTheDocument();
   });
 

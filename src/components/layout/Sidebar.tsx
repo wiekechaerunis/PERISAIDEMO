@@ -5,13 +5,22 @@ import { useDemoStore } from '@/services/mock/store';
 import { Icon, type IconName } from '../ui/Icon';
 import { useBreakpoint, useSidebar } from './sidebarState';
 import { DEMO_USERS, initials, isSkk, type Role } from '@/lib/rbac';
+import { demoMode, type DemoMode } from '@/services/mock/demoMode';
+import { useDraftStore } from '@/features/insiden/logic/draft';
+import { Modal } from '@/features/insiden/components/review/ReviewDialogs';
+
+const MODE_LABEL: Record<DemoMode, string> = { contoh: 'Data contoh', kosong: 'Mulai kosong' };
 
 /** Menu profil (demo): pilih peran dan reset data. Menggantikan bilah "Peran demo" yang melayang. */
 function ProfileMenu({ role, mini }: { role: Role; mini: boolean }) {
   const user = DEMO_USERS[role];
   const setRole = useDemoStore((s) => s.setRole);
   const resetDemo = useDemoStore((s) => s.resetDemo);
+  const switchMode = useDemoStore((s) => s.switchMode);
   const [open, setOpen] = useState(false);
+  // Data demo (prototype): ganti pilihan lewat dialog konfirmasi, lalu reset ke isi awal pilihan itu
+  const [ask, setAsk] = useState<DemoMode | null>(null);
+  const mode = useDemoStore((s) => s.mode) ?? demoMode();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -21,6 +30,7 @@ function ProfileMenu({ role, mini }: { role: Role; mini: boolean }) {
   }, [open]);
   return (
     <div ref={box} style={{ position: 'relative' }}>
+      {!mini && <span className="demo-mode-lbl">Demo · {MODE_LABEL[mode]}</span>}
       <button type="button" className="p-uc" aria-haspopup="menu" aria-expanded={open} aria-label={`Menu akun ${user.name}`} onClick={() => setOpen(!open)}>
         <span className="p-avatar">{initials(user.name)}</span>
         {mini ? (
@@ -48,9 +58,31 @@ function ProfileMenu({ role, mini }: { role: Role; mini: boolean }) {
               <span className="p-cap">{DEMO_USERS[r].roleLabel}</span>
             </button>
           ))}
+          <span className="p-cap" style={{ padding: '8px 8px 2px', borderTop: '1px solid var(--border-subtle)', marginTop: 4 }}>Data demo</span>
+          <div role="radiogroup" aria-label="Data demo" style={{ display: 'flex', gap: 4, padding: '0 4px' }}>
+            {(['contoh', 'kosong'] as DemoMode[]).map((m) => (
+              <button
+                key={m} type="button" role="radio" aria-checked={m === mode} className="p-chip" aria-pressed={m === mode} style={{ flex: 1, justifyContent: 'center' }}
+                onClick={() => { if (m !== mode) { setAsk(m); setOpen(false); } }}
+              >
+                {MODE_LABEL[m]}
+              </button>
+            ))}
+          </div>
           <button type="button" role="menuitem" className="p-btn p-btn-secondary p-btn-sm" style={{ marginTop: 4 }} onClick={() => { useWaSimUi.getState().toggle(); setOpen(false); }}>Simulasi WhatsApp</button>
-          <button type="button" role="menuitem" className="p-btn p-btn-secondary p-btn-sm" style={{ marginTop: 4 }} onClick={() => { resetDemo(); setOpen(false); }}>Reset data</button>
+          <button type="button" role="menuitem" className="p-btn p-btn-secondary p-btn-sm" style={{ marginTop: 4 }} onClick={() => { resetDemo(); useDraftStore.getState().resetDraft(); setOpen(false); }}>Reset data</button>
         </div>
+      )}
+      {ask && (
+        <Modal
+          title="Ganti data demo?" width={440} onClose={() => setAsk(null)}
+          footer={<>
+            <button type="button" className="p-btn p-btn-secondary" onClick={() => setAsk(null)}>Batal</button>
+            <button type="button" className="p-btn p-btn-primary" onClick={() => { switchMode(ask); useDraftStore.getState().resetDraft(); setAsk(null); }}>Ganti</button>
+          </>}
+        >
+          <span>Semua perubahan di prototype akan dihapus dan diganti {ask === 'contoh' ? 'Data contoh' : 'data kosong'}.</span>
+        </Modal>
       )}
     </div>
   );

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { demoMode, setDemoMode, type DemoMode } from './demoMode';
 import { advanceDemo, resetDemoClock } from './clock';
 import { persist } from 'zustand/middleware';
 import type { DemoState, Incident, Kerawanan, ModuleConfig, WaDraft } from '../types';
@@ -29,6 +30,10 @@ interface DemoStore extends DemoState {
   /** Kembalikan semua data demo ke seed awal. */
   resetDemo: () => void;
   markNotifRead: (id: string) => void;
+  /** Ganti Data demo (Data contoh / Mulai kosong) lalu reset ke isi awal pilihan itu. */
+  switchMode: (m: DemoMode) => void;
+  /** pilihan Data demo yang aktif (cermin demoMode(), supaya tampilan ikut berubah) */
+  mode: DemoMode;
 }
 
 // Demo 4 Des 2026: kunci baru (kategori ADJ2-01, dashboard membaca store ini); state lama tidak dibawa.
@@ -40,6 +45,7 @@ export const useDemoStore = create<DemoStore>()(
   persist(
     (set, get) => ({
       ...seedState(),
+      mode: demoMode(),
       setRole: (role) => set({ role }),
       addIncident: (i) => set((s) => ({ incidents: [i, ...s.incidents.filter((x) => x.no !== i.no)], demoBaru: i.fromDash ? s.demoBaru : withBaru(s.demoBaru, [i.no]) })),
       markNotifRead: (id) => set((s) => ({ notifRead: withBaru(s.notifRead, [id]) })),
@@ -67,6 +73,7 @@ export const useDemoStore = create<DemoStore>()(
         return r;
       },
       resetDemo: () => { resetDemoClock(); set({ ...seedState(), demoBaru: [], notifRead: [] }); },
+      switchMode: (m) => { setDemoMode(m); resetDemoClock(); set({ ...seedState(), role: get().role, demoBaru: [], notifRead: [], mode: m }); },
     }),
     {
       name: STORAGE_KEY,

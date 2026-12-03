@@ -316,7 +316,7 @@ export function drillView(inc: DrillInc[], s: DrillState, kk: boolean) {
       }),
     };
   });
-  const foot = COLS.map((c) => (c.k === 'pct' ? '100%' : c.k === 'rp' ? rp(tot.rp) : String(tot[c.k])));
+  const foot = COLS.map((c) => (c.k === 'pct' ? (tot.n ? '100%' : '0%') : c.k === 'rp' ? rp(tot.rp) : String(tot[c.k])));
 
   // pivot: Baris × Kolom (1–2 tingkat), satu Nilai
   const fm = (x: number) => (m === 'rp' ? rp(x) : String(x));

@@ -87,7 +87,7 @@ export function EmptyCard({ role }: { role: Role }) {
           <rect x="40" y="16" width="52" height="78" rx="7" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2.5" />
           <circle cx="92" cy="86" r="12" fill="var(--action)" stroke="var(--ink)" strokeWidth="2.5" />
         </svg>
-        <b>Belum ada insiden yang dilaporkan.</b>
+        <b>Belum ada laporan insiden.</b>
         <span style={{ color: 'var(--ink-muted)', maxWidth: 360 }}>Bila terjadi, laporkan dari sini atau dari pesan WhatsApp.</span>
         {canCreateReport(role) && (
           <Link to="/insiden/baru" className="p-btn p-btn-secondary" style={{ marginTop: 8 }}>

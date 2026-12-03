@@ -79,7 +79,7 @@ describe('daftar insiden dan Tugas saya per peran', () => {
 
   it('?state=kosong menampilkan empty state', () => {
     renderList('/insiden?state=kosong');
-    expect(screen.getByText('Belum ada insiden yang dilaporkan.')).toBeInTheDocument();
+    expect(screen.getByText('Belum ada laporan insiden.')).toBeInTheDocument();
     // S09/B-17: tombol di header (primer) dan di isi kosong (sekunder)
     expect(screen.getAllByRole('link', { name: /Buat laporan/ })).toHaveLength(2);
   });

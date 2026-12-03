@@ -189,7 +189,7 @@ export function EmptyScreen({ canCreate }: { canCreate: boolean }) {
     <ListShell>
       <div className="lk-es" style={ES}>
         <EsIcon d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        <b>Belum ada insiden yang dilaporkan.</b>
+        <b>Belum ada laporan insiden.</b>
         <span style={ES_TXT}>Semoga tetap begitu. Bila terjadi, laporkan dari sini atau dari pesan WhatsApp.</span>
         {canCreate && (
           <Link to={REPORT_PATH} className="p-btn p-btn-primary" style={{ minHeight: 44 }}>

@@ -21,3 +21,9 @@ a{color:var(--ink)}
 .db-baru{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:9px;background:var(--action);color:var(--on-action);font-size:11px;font-weight:700;line-height:18px;margin-left:6px;vertical-align:1px}
 .db-hl{box-shadow:0 0 0 2px var(--action);border-radius:var(--radius-md)}
 .db-pt.db-pt-baru{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--action);z-index:3}
+
+/* Label Data demo di atas kartu akun (khusus prototype, 3 Des) */
+.demo-mode-lbl{display:block;font-size:11px;font-weight:600;color:var(--ink-muted);padding:0 8px 4px}
+
+/* Label Data demo di atas kartu akun (khusus prototype, 3 Des) */
+.demo-mode-lbl{display:block;font-size:11px;font-weight:600;color:var(--ink-muted);padding:0 8px 4px}
