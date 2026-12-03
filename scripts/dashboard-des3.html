@@ -8,7 +8,7 @@
 
 <!-- @PRES -->
         <section class="p-card c7" aria-label="Prestasi pengamanan" style="align-self: stretch">
-          <div class="lk-card-head" style="margin-bottom: 12px"><div style="display: flex; flex-direction: column; gap: 2px"><h2 class="p-h2">Prestasi pengamanan</h2><span class="p-cap">{{prCap}}</span></div><span class="db-prus">Usulan 3 Des</span></div>
+          <div class="lk-card-head" style="margin-bottom: 12px"><div style="display: flex; flex-direction: column; gap: 2px"><h2 class="p-h2">Prestasi pengamanan</h2><span class="p-cap">{{prCap}}</span></div></div>
           <div class="db-pr">
             <div class="db-prk"><sc-for list="{{prK}}" as="k" hint-placeholder-count="3"><button type="button" class="it" aria-expanded="{{k.openStr}}" onClick="{{k.go}}"><span class="ic" aria-hidden="true"><svg class="p-ic" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{k.ic}}"></path></svg></span><div style="flex: 1; min-width: 0"><b>{{k.v}}</b><span class="l">{{k.l}}</span><span class="p-cap">{{k.s}}</span></div><svg class="p-ic ch" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; transform: {{k.rot}}"><path d="m6 9 6 6 6-6"></path></svg></button></sc-for></div>
             <sc-if value="{{prOpenAny}}" hint-placeholder-val="{{false}}"><div class="db-prd" role="region" aria-label="{{prDHd}}">

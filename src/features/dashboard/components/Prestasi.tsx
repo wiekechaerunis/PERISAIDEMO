@@ -15,7 +15,6 @@ export function Prestasi({ v }: { v: any }) {
 <h2 className="p-h2">Prestasi pengamanan</h2>
 <span className="p-cap">{v.prCap}</span>
 </div>
-<span className="db-prus">Usulan 3 Des</span>
 </div>
 <div className="db-pr">
 <div className="db-prk">{(v.prK ?? []).map((k: any, k30: number) => (<Fragment key={k30}>
