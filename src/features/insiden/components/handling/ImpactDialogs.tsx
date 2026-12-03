@@ -42,18 +42,17 @@ function Frame({ title, sub, onClose, children, footer, labelId }: { title: stri
   );
 }
 
-/** PD1: Perbarui dampak (PIC atau Pejabat Berwenang, selama Dalam penanganan). */
-export function ImpactDialog({ incident: i, byPejabat, onClose, onSave }: { incident: Incident; byPejabat: boolean; onClose: () => void; onSave: (p: ImpactPatch) => string | null }) {
+/**
+ * Isian dampak bersama (gladi 3 Des): dipakai dialog Perbarui dampak (Pejabat) dan kelompok Dampak akhir di Data penutupan (PIC),
+ * supaya isinya sama: kondisi operasi (+ durasi, Masih berlangsung), kondisi korban, perkiraan kerugian, alasan, dan akibat ke level.
+ * `extraOps` = isian tambahan di bawah kondisi operasi (mis. Waktu operasi pulih). `reasonError` = galat alasan.
+ */
+export function ImpactFields({ incident: i, value: p, onChange: set, byPejabat, extraOps, reasonError }: {
+  incident: Incident; value: ImpactPatch; onChange: (x: Partial<ImpactPatch>) => void; byPejabat: boolean; extraOps?: React.ReactNode; reasonError?: string | null;
+}) {
   const d = i.detail!;
   const slice = useDemoStore.getState();
-  const [p, setP] = useState<ImpactPatch>({
-    ops: d.ops, opsHours: d.opsHours, ongoing: d.ongoing, opsUnknown: !!d.opsUnknown, casualties: { ...d.casualties },
-    lossIdr: d.lossIdr, lossUnknown: !!d.lossUnknown, reason: '',
-  });
-  const [err, setErr] = useState<string | null>(null);
-  const set = (x: Partial<ImpactPatch>) => setP((v) => ({ ...v, ...x }));
   const pv = previewImpact(i, p, slice, byPejabat);
-  const tooShort = p.reason.trim().length < MIN_IMPACT_REASON;
   const cas = p.casualties;
   const toggleKb = (k: CasualtyKind) => {
     const next = { ...cas };
@@ -78,6 +77,88 @@ export function ImpactDialog({ incident: i, byPejabat, onClose, onSave }: { inci
           ? ['Anda Pejabat Berwenang, jadi level berubah tanpa konfirmasi.', `Tenggat ${pv.dir === 'up' ? 'dihitung ulang dari waktu kenaikan' : 'tidak diperpanjang'}.`]
           : ['Level tidak berubah.'];
   return (
+    <>
+        <div className="p-field">
+          <span className="p-lbl" style={{ color: 'var(--ink)' }}>Kondisi operasi{changed(opsLine(d), opsLine(p))}</span>
+          <div className="in-chips" role="radiogroup" aria-label="Kondisi operasi">
+            {OPS.map(([k, l]) => (
+              <button key={k} type="button" role="radio" className="p-chip" aria-checked={!p.opsUnknown && p.ops === k} aria-pressed={!p.opsUnknown && p.ops === k} onClick={() => set({ ops: k, opsUnknown: false, ...(k === 'tidak' ? { opsHours: null, ongoing: false } : {}) })}>{l}</button>
+            ))}
+            <button type="button" role="radio" className="p-chip" aria-checked={!!p.opsUnknown} aria-pressed={!!p.opsUnknown} onClick={() => set({ opsUnknown: true, ops: null, opsHours: null })}>Belum diketahui</button>
+          </div>
+          <span className="p-cap">Sebelumnya {opsLine(d)}</span>
+          {!p.opsUnknown && p.ops && p.ops !== 'tidak' && (
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <span className="p-input" style={{ width: 140 }}>
+                <input aria-label="Lama operasi terganggu" inputMode="numeric" style={{ ...bare, textAlign: 'right' }} value={p.opsHours ?? ''} onChange={(e) => set({ opsHours: num(e.target.value) })} />
+                <span className="affix">jam</span>
+              </span>
+              <button type="button" className="in-checked" role="checkbox" aria-checked={p.ongoing} onClick={() => set({ ongoing: !p.ongoing })} style={{ fontSize: 13 }}>
+                <span className={p.ongoing ? 'p-check on' : 'p-check'}><Icon name="check" size={11} /></span>Masih berlangsung
+              </button>
+            </div>
+          )}
+        </div>
+        {extraOps}
+      <div className="p-field">
+          <span className="p-lbl" style={{ color: 'var(--ink)' }}>Kondisi korban</span>
+          <div className="in-chips" role="group" aria-label="Kondisi korban" style={{ flexWrap: 'wrap' }}>
+            <button type="button" className="p-chip" aria-pressed={Object.keys(cas).length === 0} onClick={() => set({ casualties: {} })}>Tidak ada</button>
+            {KB.map(([k, l]) => <button key={k} type="button" className="p-chip" aria-pressed={k in cas} onClick={() => toggleKb(k)}>{l}</button>)}
+            <button type="button" className="p-chip" aria-pressed={'belum' in cas} onClick={() => set({ casualties: { belum: 0 } })}>Belum diketahui</button>
+          </div>
+          {KB.filter(([k]) => k in cas).map(([k, l]) => (
+            <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <span style={{ flex: 1, fontSize: 13 }}>{l}</span>
+              <span className="p-input" style={{ width: 120 }}>
+                <input aria-label={`Jumlah orang · ${l}`} inputMode="numeric" style={{ ...bare, textAlign: 'right' }} value={cas[k] ?? 0} onChange={(e) => set({ casualties: { ...cas, [k]: num(e.target.value) ?? 0 } })} />
+                <span className="affix">orang</span>
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="p-field">
+          <span className="p-lbl" style={{ color: 'var(--ink)' }}>Perkiraan kerugian{changed(lossLine(d), lossLine(p))}</span>
+          <span className="p-input" style={{ maxWidth: 320 }}>
+            <span className="affix">Rp</span>
+            <input aria-label="Perkiraan kerugian" inputMode="numeric" disabled={p.lossUnknown} style={{ ...bare, textAlign: 'right' }}
+              value={p.lossUnknown ? 'Belum diketahui' : p.lossIdr ? p.lossIdr.toLocaleString('id-ID') : ''} onChange={(e) => set({ lossIdr: num(e.target.value) })} />
+          </span>
+          <button type="button" className="in-checked" role="checkbox" aria-checked={!!p.lossUnknown} style={{ fontSize: 13, alignSelf: 'flex-start' }} onClick={() => set({ lossUnknown: !p.lossUnknown, lossIdr: null })}>
+            <span className={p.lossUnknown ? 'p-check on' : 'p-check'}><Icon name="check" size={11} /></span>Belum diketahui
+          </button>
+          <span className="p-cap">Sebelumnya {lossLine(d)}</span>
+        </div>
+        <div className="p-field">
+          <span className="p-lbl" style={{ color: 'var(--ink)' }}>Alasan atau sumber info<span className="p-req">*</span></span>
+          <textarea className={'p-input p-area' + (reasonError ? ' err' : '')} aria-label="Alasan atau sumber info" maxLength={500} style={{ minHeight: 64, border: 0, font: 'inherit', width: '100%', boxSizing: 'border-box' }}
+            placeholder="mis. Pompa pengganti rusak saat dipasang, operasi berhenti lagi. Estimasi bagian teknik 29 Okt." value={p.reason} onChange={(e) => set({ reason: e.target.value })} />
+          <span className="p-help">Minimal {MIN_IMPACT_REASON} karakter · tampil di Riwayat</span>
+        {reasonError && <span className="p-help err" role="alert">{reasonError}</span>}
+        </div>
+        <section className="am-note" aria-label="Akibat pembaruan" style={{ flexDirection: 'column' }}>
+          <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            {lvl && <span className={'p-tag ' + SEV_TAG_CLS[lvl]}><span className="dot"></span>{SEV_LABEL[lvl]}</span>}
+            <b>{pv.dir === 'up' ? 'Level naik' : pv.dir === 'down' ? (byPejabat ? 'Level turun' : 'Saran turun, menunggu Pejabat') : 'Level tetap'}</b>
+          </span>
+          <ul style={{ margin: 0, paddingLeft: 18 }}>{lines.map((l) => <li key={l}>{l}</li>)}</ul>
+          <span className="p-cap">Saran dari matriks keparahan yang tersimpan di insiden ini. Angka contoh (K-2).</span>
+        </section>
+      </>
+  );
+}
+
+/** PD1: Perbarui dampak (PIC atau Pejabat Berwenang, selama Dalam penanganan). */
+export function ImpactDialog({ incident: i, byPejabat, onClose, onSave }: { incident: Incident; byPejabat: boolean; onClose: () => void; onSave: (p: ImpactPatch) => string | null }) {
+  const d = i.detail!;
+  const [p, setP] = useState<ImpactPatch>({
+    ops: d.ops, opsHours: d.opsHours, ongoing: d.ongoing, opsUnknown: !!d.opsUnknown, casualties: { ...d.casualties },
+    lossIdr: d.lossIdr, lossUnknown: !!d.lossUnknown, reason: '',
+  });
+  const [err, setErr] = useState<string | null>(null);
+  const set = (x: Partial<ImpactPatch>) => setP((v) => ({ ...v, ...x }));
+  const tooShort = p.reason.trim().length < MIN_IMPACT_REASON;
+  return (
     <Frame
       labelId="pd-t" title="Perbarui dampak" sub="Isi dengan yang sudah diketahui sekarang. Nilai lama tetap tercatat di Riwayat." onClose={onClose}
       footer={
@@ -87,70 +168,7 @@ export function ImpactDialog({ incident: i, byPejabat, onClose, onSave }: { inci
         </>
       }
     >
-      <div className="p-field">
-        <span className="p-lbl" style={{ color: 'var(--ink)' }}>Kondisi operasi{changed(opsLine(d), opsLine(p))}</span>
-        <div className="in-chips" role="radiogroup" aria-label="Kondisi operasi">
-          {OPS.map(([k, l]) => (
-            <button key={k} type="button" role="radio" className="p-chip" aria-checked={!p.opsUnknown && p.ops === k} aria-pressed={!p.opsUnknown && p.ops === k} onClick={() => set({ ops: k, opsUnknown: false, ...(k === 'tidak' ? { opsHours: null, ongoing: false } : {}) })}>{l}</button>
-          ))}
-          <button type="button" role="radio" className="p-chip" aria-checked={!!p.opsUnknown} aria-pressed={!!p.opsUnknown} onClick={() => set({ opsUnknown: true, ops: null, opsHours: null })}>Belum diketahui</button>
-        </div>
-        <span className="p-cap">Sebelumnya {opsLine(d)}</span>
-        {!p.opsUnknown && p.ops && p.ops !== 'tidak' && (
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-            <span className="p-input" style={{ width: 140 }}>
-              <input aria-label="Lama operasi terganggu" inputMode="numeric" style={{ ...bare, textAlign: 'right' }} value={p.opsHours ?? ''} onChange={(e) => set({ opsHours: num(e.target.value) })} />
-              <span className="affix">jam</span>
-            </span>
-            <button type="button" className="in-checked" role="checkbox" aria-checked={p.ongoing} onClick={() => set({ ongoing: !p.ongoing })} style={{ fontSize: 13 }}>
-              <span className={p.ongoing ? 'p-check on' : 'p-check'}><Icon name="check" size={11} /></span>Masih berlangsung
-            </button>
-          </div>
-        )}
-      </div>
-      <div className="p-field">
-        <span className="p-lbl" style={{ color: 'var(--ink)' }}>Kondisi korban</span>
-        <div className="in-chips" role="group" aria-label="Kondisi korban" style={{ flexWrap: 'wrap' }}>
-          <button type="button" className="p-chip" aria-pressed={Object.keys(cas).length === 0} onClick={() => set({ casualties: {} })}>Tidak ada</button>
-          {KB.map(([k, l]) => <button key={k} type="button" className="p-chip" aria-pressed={k in cas} onClick={() => toggleKb(k)}>{l}</button>)}
-          <button type="button" className="p-chip" aria-pressed={'belum' in cas} onClick={() => set({ casualties: { belum: 0 } })}>Belum diketahui</button>
-        </div>
-        {KB.filter(([k]) => k in cas).map(([k, l]) => (
-          <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ flex: 1, fontSize: 13 }}>{l}</span>
-            <span className="p-input" style={{ width: 120 }}>
-              <input aria-label={`Jumlah orang · ${l}`} inputMode="numeric" style={{ ...bare, textAlign: 'right' }} value={cas[k] ?? 0} onChange={(e) => set({ casualties: { ...cas, [k]: num(e.target.value) ?? 0 } })} />
-              <span className="affix">orang</span>
-            </span>
-          </div>
-        ))}
-      </div>
-      <div className="p-field">
-        <span className="p-lbl" style={{ color: 'var(--ink)' }}>Perkiraan kerugian{changed(lossLine(d), lossLine(p))}</span>
-        <span className="p-input" style={{ maxWidth: 320 }}>
-          <span className="affix">Rp</span>
-          <input aria-label="Perkiraan kerugian" inputMode="numeric" disabled={p.lossUnknown} style={{ ...bare, textAlign: 'right' }}
-            value={p.lossUnknown ? 'Belum diketahui' : p.lossIdr ? p.lossIdr.toLocaleString('id-ID') : ''} onChange={(e) => set({ lossIdr: num(e.target.value) })} />
-        </span>
-        <button type="button" className="in-checked" role="checkbox" aria-checked={!!p.lossUnknown} style={{ fontSize: 13, alignSelf: 'flex-start' }} onClick={() => set({ lossUnknown: !p.lossUnknown, lossIdr: null })}>
-          <span className={p.lossUnknown ? 'p-check on' : 'p-check'}><Icon name="check" size={11} /></span>Belum diketahui
-        </button>
-        <span className="p-cap">Sebelumnya {lossLine(d)}</span>
-      </div>
-      <div className="p-field">
-        <span className="p-lbl" style={{ color: 'var(--ink)' }}>Alasan atau sumber info<span className="p-req">*</span></span>
-        <textarea className="p-input p-area" aria-label="Alasan atau sumber info" maxLength={500} style={{ minHeight: 64, border: 0, font: 'inherit', width: '100%', boxSizing: 'border-box' }}
-          placeholder="mis. Pompa pengganti rusak saat dipasang, operasi berhenti lagi. Estimasi bagian teknik 29 Okt." value={p.reason} onChange={(e) => set({ reason: e.target.value })} />
-        <span className="p-help">Minimal {MIN_IMPACT_REASON} karakter · tampil di Riwayat</span>
-      </div>
-      <section className="am-note" aria-label="Akibat pembaruan" style={{ flexDirection: 'column' }}>
-        <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          {lvl && <span className={'p-tag ' + SEV_TAG_CLS[lvl]}><span className="dot"></span>{SEV_LABEL[lvl]}</span>}
-          <b>{pv.dir === 'up' ? 'Level naik' : pv.dir === 'down' ? (byPejabat ? 'Level turun' : 'Saran turun, menunggu Pejabat') : 'Level tetap'}</b>
-        </span>
-        <ul style={{ margin: 0, paddingLeft: 18 }}>{lines.map((l) => <li key={l}>{l}</li>)}</ul>
-        <span className="p-cap">Saran dari matriks keparahan yang tersimpan di insiden ini. Angka contoh (K-2).</span>
-      </section>
+      <ImpactFields incident={i} value={p} onChange={set} byPejabat={byPejabat} />
       {err && <span className="p-help err" role="alert">{err}</span>}
     </Frame>
   );

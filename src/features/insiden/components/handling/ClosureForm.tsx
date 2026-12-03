@@ -15,7 +15,9 @@ import { KB } from '../step2Data';
 import { D } from './parts';
 import { TidyBar } from './TidyBar';
 import { ClosureExtraFields } from './ClosureExtraFields';
-import { DampakAkhir, type ImpactDraft } from './DampakAkhir';
+import { DampakAkhir } from './DampakAkhir';
+import type { ImpactPatch } from '@/services/mock/workflow.impact';
+import type { Incident } from '@/services/types';
 
 const MAX_ACTIONS = 1000;
 const MAX_CAUSE = 500;
@@ -111,7 +113,7 @@ interface Props {
   stopHours?: number | null;
   kurs?: number;
   /** kelompok Dampak akhir (menggantikan Rincian korban, Kerugian akhir, Waktu operasi pulih) */
-  impact?: { value: ImpactDraft; onChange: (p: Partial<ImpactDraft>) => void; current?: Severity | null; suggested?: Severity | null };
+  impact?: { incident: Incident; value: ImpactPatch; onChange: (p: Partial<ImpactPatch>) => void; changed: boolean; reasonError?: string | null };
 }
 
 export function ClosureForm({ form, onChange, showErrors, hasMan, reportedLoss, reportedHandled, occurredAt, opsReported, severity, stopHours, kurs = 16500, impact }: Props) {
@@ -195,8 +197,8 @@ export function ClosureForm({ form, onChange, showErrors, hasMan, reportedLoss, 
 
       {impact ? (
         <DampakAkhir
-          value={impact.value} onChange={impact.onChange} restoredAt={form.restoredAt} onRestored={(v) => onChange({ restoredAt: v })}
-          hasMan={hasMan} occurredAt={occurredAt} current={impact.current} suggested={impact.suggested} showErrors={showErrors}
+          incident={impact.incident} value={impact.value} onChange={impact.onChange} restoredAt={form.restoredAt} onRestored={(v) => onChange({ restoredAt: v })}
+          changed={impact.changed} reasonError={impact.reasonError} showErrors={showErrors}
         />
       ) : (
         <>

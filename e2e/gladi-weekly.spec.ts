@@ -115,6 +115,14 @@ assert.match(await row.innerText(), /dari Sari Wulandari/, 'G2: Masuk dari Pejab
 // ===== 4. Andi tangani: catatan + Rapikan, Dampak akhir, TL untuk Rudi =====
 await page.goto(BASE + `/insiden/${NO}/tangani`); await wait(900);
 assert.equal(await btn('Perbarui dampak').count(), 0, 'E3: tanpa Perbarui dampak di baris catatan');
+// permintaan pengguna 3 Des: PIC tetap bisa Perbarui dampak dari Detail
+await page.goto(BASE + `/insiden/${NO}`); await wait(700);
+assert.ok(await btn('Perbarui dampak').isVisible(), 'PIC: Perbarui dampak di Detail');
+await btn('Perbarui dampak').click(); await wait(300);
+const pd = await page.getByRole('dialog', { name: 'Perbarui dampak' }).innerText();
+for (const k of ['Kondisi operasi', 'Kondisi korban', 'Perkiraan kerugian', 'Alasan atau sumber info']) assert.ok(pd.includes(k), `dialog: ${k}`);
+await page.keyboard.press('Escape'); await wait(200);
+await page.goto(BASE + `/insiden/${NO}/tangani`); await wait(800);
 assert.match(await text(), /Bisa diisi bertahap; tersimpan sebagai draf sampai diajukan\./);
 assert.ok(!(await text()).includes('Diperiksa oleh'), 'E1: halaman Tangani tanpa Diperiksa oleh');
 // E5 Rapikan dengan AI
@@ -128,14 +136,19 @@ await btn('Simpan catatan').click(); await wait(400); await untoast();
 // E3 Dampak akhir: terisi dari laporan; naik ke Kritis → Riwayat + notifikasi Hendra
 const da = page.getByRole('group', { name: 'Dampak akhir' });
 assert.equal(await da.getByRole('radio', { name: 'Berhenti' }).getAttribute('aria-checked'), 'true', 'Dampak akhir terisi dari laporan');
-await da.getByLabel('Kerugian akhir').fill('20000000000'); await wait(200);
+await da.getByLabel('Perkiraan kerugian').fill('20000000000'); await wait(200);
+// alasan wajib bila dampak berubah (isian sama dengan Perbarui dampak)
+await untoast(); await btn('Simpan draf').click(); await wait(300);
+assert.match(await da.innerText(), /Tulis alasan atau sumber info, minimal 10 karakter/, 'alasan wajib');
+await da.getByLabel('Alasan atau sumber info').fill('Estimasi bagian teknik: kabel dan panel harus diganti seluruhnya.');
 await untoast(); await btn('Simpan draf').click(); await wait(500);
 let x = await inc(NO);
 assert.equal(x.severity, 'kritis', 'keparahan naik langsung berlaku');
 assert.ok(x.timeline.some((e: { text: string }) => /^Dampak diperbarui: .*keparahan Tinggi → Kritis/.test(e.text)), 'Riwayat Dampak diperbarui');
 await shot('dampak-akhir-naik');
 // kembali ke angka sebenarnya: Rp18,5 jt (turun → menunggu konfirmasi)
-await da.getByLabel('Kerugian akhir').fill('18500000'); await wait(200);
+await da.getByLabel('Perkiraan kerugian').fill('18500000'); await wait(200);
+await da.getByLabel('Alasan atau sumber info').fill('Nilai akhir dari berita acara penggantian kabel.');
 await untoast(); await btn('Simpan draf').click(); await wait(500);
 x = await inc(NO);
 assert.equal(x.levelChange?.dir, 'down', 'turun menunggu konfirmasi');

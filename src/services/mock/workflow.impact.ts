@@ -69,12 +69,12 @@ export function previewImpact(i: Incident, p: ImpactPatch, s: Slice, byPejabat: 
 }
 
 /** `source: 'dampak-akhir'`: dari kelompok Dampak akhir di Data penutupan (keputusan Mino 3 Des): alasan tidak diminta, Riwayat satu entri
- *  "Dampak diperbarui: {isian} {lama} → {baru} · keparahan {lama} → {baru}". */
+ *  "Dampak diperbarui: {isian} {lama} → {baru} · keparahan {lama} → {baru}. Alasan: …"; alasan wajib (sama dengan Perbarui dampak). */
 export function updateImpact(s: Slice, no: string, by: string, p: ImpactPatch, byPejabat: boolean, source?: 'dampak-akhir'): DecisionResult & { level?: 'up' | 'down' | 'same' } {
   const i = find(s, no);
   if (!i) return { ok: false, reason: 'Insiden tidak ditemukan.' };
   if (i.status !== 'dalam-penanganan') return { ok: false, reason: 'Dampak hanya bisa diperbarui selama Dalam penanganan. Setelah ditutup, pakai Koreksi data.' };
-  if (source !== 'dampak-akhir' && p.reason.trim().length < MIN_IMPACT_REASON) return { ok: false, reason: `Tulis alasan atau sumber info, minimal ${MIN_IMPACT_REASON} karakter.` };
+  if (p.reason.trim().length < MIN_IMPACT_REASON) return { ok: false, reason: `Tulis alasan atau sumber info, minimal ${MIN_IMPACT_REASON} karakter.` };
   const d = i.detail!;
   const changes: string[] = [];
   const before = { ops: opsLine(d), cas: casLine(d.casualties), loss: lossLine(d) };
@@ -112,7 +112,7 @@ export function updateImpact(s: Slice, no: string, by: string, p: ImpactPatch, b
     const lv = next.severity !== i.severity && i.severity && next.severity
       ? ` · keparahan ${SEV_LABEL[i.severity]} → ${SEV_LABEL[next.severity]}${isHighOrCritical(next.severity) && !isHighOrCritical(i.severity) ? '. SKK Migas diberi tahu' : ''}`
       : next.levelChange?.dir === 'down' ? ` · saran keparahan turun ke ${SEV_LABEL[next.levelChange.to]}, menunggu konfirmasi Pejabat Berwenang` : '';
-    text.splice(0, text.length, `Dampak diperbarui: ${changes.join('; ')}${lv}.`);
+    text.splice(0, text.length, `Dampak diperbarui: ${changes.join('; ')}${lv}. Alasan: ${p.reason.trim()}`);
   }
   next = { ...next, timeline: [...(i.timeline ?? []), ...text.map((t) => ({ at: now, by, text: t }))] };
   return { ok: true, state: put(s, next), level: pv.dir };
