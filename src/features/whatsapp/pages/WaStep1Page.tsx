@@ -14,6 +14,7 @@ import { Step1Copilot } from '../components/WaCopilot';
 import { WaFormShell } from '../components/WaFormShell';
 import { WA_ROUTES, step1Missing, useActiveWaDraft, waPath } from '../logic/draft';
 import { locationHint } from '../logic/extract';
+import { sourceText } from '@/features/insiden/logic/draft';
 import { DateField } from '@/components/ui/DateField';
 import { TimeField } from '@/components/ui/TimeField';
 
@@ -43,7 +44,7 @@ export function WaStep1Page() {
   const nomor = nextNumber('INS-SEN', incidents.map((i) => i.no));
   const next = () => {
     setTried(true);
-    if (Object.values(miss).some(Boolean)) return;
+    if (Object.values(miss).some(Boolean) || !f.story.trim()) return;
     navigate(waPath('kejadian', draft.id));
   };
   const save = () => {
@@ -72,7 +73,7 @@ export function WaStep1Page() {
     <section className="p-card">
       <div className="lk-card-head" style={{ marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <h2 className="p-h2">Temuan</h2>
-        <button type="button" className="p-btn p-btn-secondary p-btn-sm" onClick={() => setOrig(true)}>Lihat pesan asli</button>
+        <button type="button" className="p-btn p-btn-secondary p-btn-sm" onClick={() => setOrig(true)}>Bandingkan dengan pesan asli</button>
       </div>
       <div className="lk-f2">
         <div className="p-field lk-span2">
@@ -106,6 +107,29 @@ export function WaStep1Page() {
           </label>
           <span className="p-help row"><span></span><span>{f.title.length}/120</span></span>
           {err(miss.title) && <FieldError text="Judul wajib diisi." />}
+        </div>
+
+        <div className="p-field lk-span2">
+          <AiHead draft={draft} k="story" label="Apa yang terjadi?" required />
+          {draft.ai.story && <span className="p-cap" title={draft.ai.story.src}>Dirangkum dari {Object.keys(draft.ai).filter((k) => k.startsWith('story:')).length} pesan · keyakinan tinggi</span>}
+          <textarea
+            className={'p-input p-area' + (err(!f.story.trim()) ? ' err' : '')} aria-label="Apa yang terjadi?" maxLength={1000} rows={4}
+            value={f.story} onChange={(e) => patchForm({ story: e.target.value })} placeholder="Kronologi singkat: siapa, apa, bagaimana."
+          />
+          <span className="p-help row">
+            <span>{draft.ai.story ? 'Dirangkum AI dari pesan, bukan salinan chat. Teks asli ada di Bandingkan dengan pesan asli.' : 'Teks asli pesan. Ringkas bila perlu.'}</span>
+            <span>{f.story.length}/1000</span>
+          </span>
+          {err(!f.story.trim()) && <FieldError text="Ceritakan apa yang terjadi." />}
+        </div>
+
+        <div className="p-field lk-span2">
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <span className="p-lbl" style={{ color: 'var(--ink)' }}>Sumber informasi<span className="p-req">*</span></span>
+            <span className="p-tag t-info" style={{ height: 20, fontSize: 11 }}>Otomatis</span>
+          </div>
+          <span>{sourceText(f.infoSource ?? 'pihak-lain', f.reportedBy)}</span>
+          <span className="p-help">Laporan dari pesan WhatsApp. Cocokkan isian dengan pesannya lewat Bandingkan dengan pesan asli.</span>
         </div>
 
         <div className="p-field lk-span2" style={{ position: 'relative' }}>

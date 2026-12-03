@@ -22,9 +22,42 @@ export const fullText = (m: WaMessage): string => [m.text, ...(m.bubbles ?? []).
 export const WA_PREFIX = 'wa:';
 export const photoAttachments = (m: WaMessage): Attachment[] => m.photos.map((p) => ({ id: WA_PREFIX + p.id, name: p.name, sizeKb: p.sizeKb, caption: '' }));
 
-/** Draf kosong bila saran AI tidak tersedia: isian otomatis (waktu pesan) tetap terisi. */
+/** Sumber informasi draf WhatsApp [USULAN, keputusan PM belum final]: Laporan pihak lain, Dilaporkan oleh = pengirim. */
+export const waReporter = (m: WaMessage) => `${m.sender} (${m.senderRole})`;
+
+/** Obrolan tanpa informasi kejadian ("Waduw", "Dimana?", "Siap") tidak ikut dirangkum. */
+const CHATTER = /^(wa+du+[hw]*|waduh|dimana|di mana|siap|ok(e|ey)?|noted|mantap|baik|copy|86|terima kasih|makasih)[\s!?.,]*$/i;
+
+/**
+ * ADJ2-10 (DL-275): ringkasan kronologi dari pesan dan balasannya, bukan salinan chat. Tanpa jam per baris dan nama pengirim;
+ * obrolan kosong dibuang; sapaan dan permintaan petunjuk dihapus. Maks. 1.000 karakter.
+ * PRODUKSI: dirangkum model AI dari utas pesan.
+ */
+export function waChronology(m: WaMessage): { text: string; used: string[] } {
+  const all = [m.text, ...(m.bubbles ?? []).map((b) => b.text)];
+  const used = all.filter((t) => t.trim().length > 0 && !CHATTER.test(t.trim()));
+  const clean = used.map((t) => t
+    .replace(/^(lapor|izin|ijin|selamat (pagi|siang|sore|malam))\s*(ndan|komandan|pak|bu)?[,.!]?\s*/i, '')
+    .replace(/\s*mohon (petunjuk|arahan)[^.]*\.?/gi, '')
+    .replace(/\s*foto[^.]*terlampir\.?/gi, '')
+    .replace(/,?\s*\bndan\b\.?/gi, '')
+    .replace(/\bjam (\d{1,2}[.:]\d{2}) tadi\b/gi, 'sekitar pukul $1')
+    .replace(/\bjam (\d{1,2}[.:]\d{2})\b/gi, 'pukul $1')
+    .replace(/\bsdh\b/gi, 'sudah').replace(/\byg\b/gi, 'yang').replace(/\borg\b/gi, 'orang').replace(/\bdg\b/gi, 'dengan')
+    .replace(/\bsudah kami lapor(kan)? ke\b/gi, 'sudah dilaporkan ke')
+    .trim())
+    .filter(Boolean)
+    .map((t) => t.charAt(0).toUpperCase() + t.slice(1))
+    .map((t) => (/[.!?]$/.test(t) ? t : t + '.'));
+  return { text: clean.join(' ').slice(0, 1000), used };
+}
+
+/** Draf kosong bila saran AI tidak tersedia: isian otomatis (waktu pesan) tetap terisi; "Apa yang terjadi?" berisi teks asli. */
 export function manualSuggestion(m: WaMessage): WaSuggestion {
-  const form: ReportDraft = { ...emptyDraft(), hasImpact: 'ya', kind: 'insiden', date: m.at.slice(0, 10), time: m.at.slice(11, 16), attachments: photoAttachments(m) };
+  const form: ReportDraft = {
+    ...emptyDraft(), hasImpact: 'ya', kind: 'insiden', date: m.at.slice(0, 10), time: m.at.slice(11, 16), attachments: photoAttachments(m),
+    story: fullText(m).slice(0, 1000), infoSource: 'pihak-lain', reportedBy: waReporter(m),
+  };
   return { form, ai: {}, aiState: 'gagal' };
 }
 
@@ -104,10 +137,16 @@ export function buildSuggestion(m: WaMessage, ex: Extraction): WaSuggestion {
     if (!form.axes.includes('man')) form.axes = [...form.axes, 'man'];
     aiMap.casualties = field(ex.casualty.src, 'hi', false);
   }
-  if (ex.chronology) {
-    form.story = ex.chronology.value;
-    aiMap.story = field(ex.chronology.src, 'hi', false);
+  // ADJ2-10: "Apa yang terjadi?" = ringkasan kronologi AI dari pesan + balasan (bukan salinan chat)
+  const kr = waChronology(m);
+  if (kr.text) {
+    form.story = kr.text;
+    aiMap.story = field(`Ringkasan kronologi oleh AI dari ${kr.used.length} pesan · obrolan tanpa informasi kejadian tidak dipakai`, 'hi', false);
+    // bagian pesan yang dipakai AI, untuk sorotan di Bandingkan dengan pesan asli
+    kr.used.forEach((t, i) => { aiMap[`story:${i}`] = field(t, 'hi', false); });
   }
+  form.infoSource = 'pihak-lain';
+  form.reportedBy = waReporter(m);
 
   // Sudah menangani: dari peran pengirim, selalu "Perlu dicek" ("Sdh lapor polsek" belum tentu Polri ikut menangani)
   const role = m.senderRole.toLowerCase();
@@ -122,7 +161,7 @@ export function buildSuggestion(m: WaMessage, ex: Extraction): WaSuggestion {
     aiMap.handledBy = field(ex.handledBy.src, 'md', true);
   }
 
-  form.aiFilled = Object.keys(aiMap);
+  form.aiFilled = Object.keys(aiMap).filter((k) => !k.startsWith('story:'));
   return { form, ai: aiMap, aiState: 'ok' };
 }
 

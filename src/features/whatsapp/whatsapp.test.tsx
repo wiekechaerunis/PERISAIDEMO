@@ -217,8 +217,14 @@ describe('Lihat pesan asli (langkah 1)', () => {
     const id = makeDraft('WAM-009');
     renderAt(`/insiden/wa/temuan?d=${id}`);
     expect(screen.queryByRole('dialog', { name: 'Pesan asli' })).toBeNull();
-    expect(screen.queryByText(/Panel listrik terbuka, pompa mati kira-kira 5 jam/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Lihat pesan asli' }));
+    // ADJ2-10: "Apa yang terjadi?" berisi ringkasan kronologi AI, bukan salinan chat (tanpa sapaan, jam per baris, nama pengirim)
+    const story = (screen.getByLabelText('Apa yang terjadi?') as HTMLTextAreaElement).value;
+    expect(story).toMatch(/^Sekitar pukul 02.30 kabel listrik pompa ADR-05 dipotong/);
+    expect(story).toMatch(/Sudah dilaporkan ke Polsek Sekayu/);
+    expect(story).not.toMatch(/Lapor ndan|Mohon petunjuk|Joko|12:5/);
+    expect(screen.getByText('Dirangkum dari 4 pesan · keyakinan tinggi')).toBeInTheDocument();
+    expect(screen.getByText('Laporan pihak lain · Joko (Danru BUJP)')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Bandingkan dengan pesan asli' }));
     const panel = screen.getByRole('dialog', { name: 'Pesan asli' });
     const para = (re: RegExp) => within(panel).getByText((_, el) => el?.tagName === 'P' && re.test(el.textContent ?? ''));
     expect(para(/Lapor ndan, jam 02.30 tadi/)).toBeInTheDocument();

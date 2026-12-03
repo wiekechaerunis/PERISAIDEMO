@@ -150,7 +150,7 @@ export function OriginalMessagePanel({ message, draft, onClose }: { message: WaM
       <aside className="lk-side" role="dialog" aria-modal="true" aria-label="Pesan asli" style={{ position: 'fixed', zIndex: 61, maxWidth: '100vw' }}>
         <div className="sh">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <b style={{ fontSize: 16 }}>Pesan asli</b>
+            <b style={{ fontSize: 16 }}>Pesan asli dari WhatsApp</b>
             <span className="p-cap">{message.group} · {message.at.slice(11, 16)} WIB</span>
           </div>
           <button type="button" className="p-ibtn ghost" style={{ width: 32, height: 32 }} aria-label="Tutup panel" onClick={onClose}><Icon name="close" size={16} /></button>
