@@ -61,7 +61,7 @@ describe('Layar Pejabat · insiden berjalan', () => {
     expect(inc().handling?.closure?.closedBy).toBe('Sari Wulandari');
     expect(screen.getByText(`Insiden ${NO} ditutup`)).toBeInTheDocument();
     // Board P24: kartu kanan "Ditutup", Ringkasan insiden 4 poin (tanpa Perlu dicek), Koreksi data di Hasil penanganan
-    expect(screen.getByRole('heading', { name: 'Ditutup' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Insiden ditutup' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Ringkasan insiden' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Koreksi data/ })).toBeInTheDocument();
   });

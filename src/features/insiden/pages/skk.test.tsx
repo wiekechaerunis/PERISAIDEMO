@@ -62,7 +62,7 @@ describe('Detail SKK insiden disetujui', () => {
     renderSkk('INS-SEN-2026-0004');
     expect(screen.getAllByText('Ditutup').length).toBeGreaterThan(0);
     // board P35: kartu kanan Ditutup, Ringkasan insiden 4 poin, Hasil penanganan hanya baca (tanpa Koreksi data), Info laporan + KKKS
-    expect(screen.getByRole('heading', { name: 'Ditutup' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Insiden ditutup' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Ringkasan insiden' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Koreksi data/ })).toBeNull();
     expect(screen.getByText('KKKS')).toBeInTheDocument();

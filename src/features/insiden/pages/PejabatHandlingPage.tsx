@@ -311,7 +311,7 @@ function Body({ stored }: { stored: Incident }) {
 interface MenuItem { label?: string; icon?: string; onClick?: () => void; sep?: boolean }
 
 /** Menu "Aksi lain" (in-menuwrap, board P22/P24/P29/P33). */
-function ActionMenu({ items, initialOpen }: { items: MenuItem[]; initialOpen: boolean }) {
+export function ActionMenu({ items, initialOpen }: { items: MenuItem[]; initialOpen: boolean }) {
   const [open, setOpen] = useState(initialOpen);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {

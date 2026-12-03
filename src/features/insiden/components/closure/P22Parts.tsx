@@ -1,6 +1,7 @@
 // Layar Periksa penutupan (Pejabat Berwenang, Menunggu penutupan) 1:1 board P22-ReviewTutup, P22r-RingkasanDibuka, P22c-ReviewTutupCocok.
 // Isi dari data mock insiden; teks contoh board hanya acuan bentuk. ADJ-13: ringkasan dibuka atas permintaan, tanpa panel AI lain;
 // "Perlu dicek" kosong menulis "Tidak ada yang perlu dicek"; temuan AI menempel di Ringkasan penanganan ("AI · Belum cocok").
+import { ClosureExtraRows } from './ClosureExtraRows';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { FollowUp, Incident } from '@/services/types';
@@ -271,7 +272,7 @@ function splitClaim(text: string, claim?: string): [string, string | null, strin
 /** "Hasil penanganan" (P22): KPI, ringkasan penanganan + tanda AI · Belum cocok, Penyebab, Yang menangani, Bukti. */
 /** `onCorrect`: varian Ditutup (P24) dengan tombol Koreksi data (ADJ-07, PD3) dan tanpa tanda klaim. */
 /** `closed`: insiden Ditutup (P24 dengan `onCorrect`, P35 SKK hanya baca tanpa `onCorrect`). */
-export function HandlingResultCard({ i, hl, setHl, grupFrom, onCorrect, closed = !!onCorrect }: { i: Incident; hl: P22Hl; setHl: (h: P22Hl) => void; grupFrom?: string; onCorrect?: () => void; closed?: boolean }) {
+export function HandlingResultCard({ i, hl, setHl, grupFrom, onCorrect, closed = !!onCorrect, legalAction }: { i: Incident; hl: P22Hl; setHl: (h: P22Hl) => void; grupFrom?: string; onCorrect?: () => void; closed?: boolean; /** Perbarui proses hukum (FR-INS-57a) di samping Proses hukum */ legalAction?: ReactNode }) {
   const c = i.handling?.closure;
   const d = detailOf(i);
   if (!c) return null;
@@ -366,7 +367,7 @@ export function HandlingResultCard({ i, hl, setHl, grupFrom, onCorrect, closed =
         <dl className="s2-kv">
           <dt>Tim terlibat</dt><dd>{(c.partnerNames ?? []).map((p) => <span key={p} style={{ display: 'block' }}>{p.replace(' · ', ' (').replace(/\(([^)]*)$/, '($1)')}</span>)}{!(c.partnerNames ?? []).length && '—'}</dd>
           <dt>Operasi pulih</dt><dd className={hlc('op')}>{restored ? `${formatWib(restored.length === 16 ? restored + ':00' : restored)} WIB` : '—'}</dd>
-          {c.legal?.lpNo && (<><dt>Nomor LP</dt><dd><span className="p-mono">{c.legal.lpNo}</span></dd></>)}
+          {closed ? <ClosureExtraRows c={{ ...c, restoredAt: undefined }} action={legalAction} /> : c.legal?.lpNo && (<><dt>Nomor LP</dt><dd><span className="p-mono">{c.legal.lpNo}</span></dd></>)}
         </dl>
       </div>
       <div className={'s2-grp' + (hl === 'bk' ? ' in-hl' : '')}>
@@ -538,7 +539,7 @@ export function ClosedCard({ i, closedAt, reopenUntil }: { i: Incident; closedAt
   const inTime = !due || !asked || asked <= due;
   return (
     <section className="p-card s2-card" style={{ padding: 20, background: 'color-mix(in srgb, var(--status-success-bg) 45%, var(--surface))', boxShadow: 'inset 0 0 0 1px color-mix(in srgb, var(--status-success-ink) 25%, var(--status-success-bg))' }}>
-      <h2 className="in-h" style={{ margin: 0 }}>Ditutup</h2>
+      <h2 className="in-h" style={{ margin: 0 }}>Insiden ditutup</h2>
       <dl className="s2-kv" style={{ gridTemplateColumns: '104px minmax(0, 1fr)' }}>
         <dt>Ditutup oleh</dt><dd>{c?.closedBy ?? '—'}{closedAt && <span className="s">{formatWib(closedAt)} WIB</span>}</dd>
         <dt>Tenggat</dt>

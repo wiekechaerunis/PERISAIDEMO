@@ -9,6 +9,7 @@ import { IncidentDetailPage } from '@/features/insiden/pages/IncidentDetailPage'
 import { IncidentReviewPage } from '@/features/insiden/pages/IncidentReviewPage';
 import { PicHandlingPage } from '@/features/insiden/pages/PicHandlingPage';
 import { PejabatHandlingPage } from '@/features/insiden/pages/PejabatHandlingPage';
+import { ClosedIncidentPage } from '@/features/insiden/pages/ClosedIncidentPage';
 import { SkkIncidentPage } from '@/features/insiden/pages/SkkIncidentPage';
 import { isSkk } from '@/lib/rbac';
 import { isPicOf } from '@/features/insiden/logic/handling';
@@ -70,6 +71,8 @@ function IncidentRoute() {
   const running = status === 'dalam-penanganan' || status === 'minta-ditutup' || status === 'ditutup';
   // ?detail=1: Detail insiden (mis. tujuan Gabung, ADJ2-09) tanpa dialihkan ke layar pemeriksaan
   if (role === 'pejabat' && status === 'review-internal' && !new URLSearchParams(location.search).has('detail')) return <Navigate to={`/insiden/${no}/review`} replace state={location.state} />;
+  // 3 Des §3: insiden Ditutup memakai satu layar untuk semua peran (P24/P35)
+  if (status === 'ditutup') return <ClosedIncidentPage />;
   if (inc && isPicOf(inc, role) && running) return <PicHandlingPage />;
   if (role === 'pejabat' && running) return <PejabatHandlingPage />;
   if (isSkk(role) && running) return <SkkIncidentPage />;

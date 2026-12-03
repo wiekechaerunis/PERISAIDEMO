@@ -1,0 +1,88 @@
+// Detail insiden Ditutup, sama untuk semua peran (lanjutan 3 Des 2026 §3, board P24 KKKS dan P35 SKK, INS-03 FR-INS-57a, ADJ-19,
+// audit 25 Nov B-22/B-23). Kolom utama: Hasil penanganan → Tindak lanjut → Isi laporan; kanan: kartu status "Insiden ditutup" →
+// Info laporan → Lokasi. Semua hanya baca; bedanya di aksi:
+// - Pejabat Berwenang: menu Aksi lain "Buka kembali" + Perbarui proses hukum
+// - PIC insiden: Perbarui proses hukum
+// - Pelapor, pengguna WK lain, SKK: tanpa aksi
+import { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { demoNow } from '@/services/mock/clock';
+import { useDemoStore } from '@/services/mock/store';
+import { DEMO_USERS, isSkk } from '@/lib/rbac';
+import { formatDate } from '@/lib/format';
+import { STATUS_LABEL, STATUS_TAG } from '@/services/types';
+import { canReopen, closedAtOf, reopen, reopenLimit } from '@/services/mock/workflow.closure';
+import { riwayat } from '../logic/closure';
+import { DetailShell, useDetailTab, type ToastMsg } from '../components/detail/DetailShell';
+import { RestrictedView } from '../components/detail/StateViews';
+import { accessOf } from '../components/detail/detailLogic';
+import { IncidentSummaryCard } from '../components/detail/IncidentSummaryCard';
+import { LocationCard } from '../components/detail/LocationCard';
+import { AuditPanel, RiwayatCard } from '../components/closure/ClosureBlocks';
+import { ClosedCard, HandlingResultCard, InitialFilesCard, ReportInfoCard, SkkFollowUpsCard, type P22Hl } from '../components/closure/P22Parts';
+import { NoReopenDialog, ReopenDialog } from '../components/closure/ClosureDialogs';
+import { UpdateLegalButton } from '../components/closure/ClosureExtraRows';
+import { ActionMenu } from './PejabatHandlingPage';
+
+export function ClosedIncidentPage() {
+  const { no = '' } = useParams();
+  const role = useDemoStore((s) => s.role);
+  const i = useDemoStore((s) => s.incidents.find((x) => x.no === no));
+  const kerawanan = useDemoStore((s) => s.kerawanan);
+  const decide = useDemoStore((s) => s.decide);
+  const tab = useDetailTab();
+  const [hl, setHl] = useState<P22Hl>(null);
+  const [toast, setToast] = useState<ToastMsg | null>(null);
+  const [dialog, setDialog] = useState<null | 'buka' | 'nobuka'>(null);
+  const [panel, setPanel] = useState(false);
+  if (!i || accessOf(i, role) === 'terbatas') {
+    return (
+      <DetailShell title="Insiden" crumb={false} bell={false} centered>
+        <RestrictedView />
+      </DetailShell>
+    );
+  }
+  const me = DEMO_USERS[role].name;
+  const pejabat = role === 'pejabat';
+  const pic = role === 'pic' && i.pic === me;
+  const closedAt = closedAtOf(i);
+  const doReopen = (reason: string) => {
+    const r = decide((s) => reopen(s, i.no, me, reason, demoNow()));
+    if (!r.ok && /lebih dari 30 hari/.test(r.reason)) return setDialog('nobuka');
+    setDialog(null);
+    setToast(r.ok ? { text: `Insiden ${i.no} dibuka kembali. Status Dalam penanganan.` } : { text: r.reason, tone: 'err' });
+  };
+  const acts = pejabat ? (
+    <ActionMenu items={[{ label: 'Buka kembali', icon: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5', onClick: () => setDialog(canReopen(i, demoNow()) ? 'buka' : 'nobuka') }]} initialOpen={false} />
+  ) : null;
+  const tags = <span className={`p-tag ${STATUS_TAG[i.status]}`}>{STATUS_LABEL[i.status]}</span>;
+  const overlay = (
+    <div className="cl-over">
+      {dialog === 'buka' && <ReopenDialog incident={i} closedAt={closedAt} onClose={() => setDialog(null)} onConfirm={doReopen} />}
+      {dialog === 'nobuka' && <NoReopenDialog incident={i} closedAt={closedAt ?? ''} onClose={() => setDialog(null)} />}
+      {panel && <AuditPanel i={i} onClose={() => setPanel(false)} />}
+    </div>
+  );
+  return (
+    <DetailShell title="Detail insiden" tags={tags} acts={acts} toast={toast} onToastClose={() => setToast(null)} overlay={overlay} no={i.no} riwayatCount={riwayat(i).length}>
+      {tab === 'riwayat' ? (
+        <div className="lk-stack" style={{ maxWidth: 880 }}><RiwayatCard i={i} onAudit={() => setPanel(true)} all /></div>
+      ) : (
+        <div className="lk-grid">
+          <div className="c8 lk-stack">
+            <HandlingResultCard i={i} hl={hl} setHl={setHl} closed legalAction={pejabat || pic ? <UpdateLegalButton i={i} /> : undefined} />
+            {/* T5: tindak lanjut yang belum final tidak dirinci, sama untuk semua peran */}
+            <SkkFollowUpsCard i={i} />
+            <IncidentSummaryCard incident={i} />
+            <InitialFilesCard i={i} />
+          </div>
+          <aside className="c4 lk-stack">
+            <ClosedCard i={i} closedAt={closedAt} reopenUntil={pejabat && closedAt ? formatDate(reopenLimit(closedAt)) : undefined} />
+            <ReportInfoCard i={i} skk={isSkk(role)} krwTitle={kerawanan.find((k) => k.no === i.fromKrw)?.title} />
+            <LocationCard incident={i} />
+          </aside>
+        </div>
+      )}
+    </DetailShell>
+  );
+}

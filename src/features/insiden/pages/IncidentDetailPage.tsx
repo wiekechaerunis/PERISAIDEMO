@@ -235,7 +235,8 @@ export function IncidentDetailPage() {
                   <ul style={{ margin: 0, paddingLeft: 18 }}>{i.forwardedSteps.map((s) => <li key={s}>{s}</li>)}</ul>
                 </div>
               )}
-              {!owner && !skkRole && role !== 'pejabat' && (
+              {/* T9: hanya untuk pengguna yang bukan pelapor, bukan PIC, dan bukan Pejabat Berwenang */}
+              {!owner && !skkRole && role !== 'pejabat' && i.pic !== DEMO_USERS[role].name && (
                 <span className="p-cap">Anda melihat insiden ini sebagai pengguna di wilayah kerja Anda. Penanganan dilakukan oleh {i.pic ?? 'PIC yang ditunjuk'}.</span>
               )}
             </section>
