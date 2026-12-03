@@ -111,7 +111,11 @@ export function TindakLanjutDetailPage() {
     );
   }
   const skk = isSkk(role);
-  if (skk && !isFinal(f)) {
+  // Revisi D16 khusus Insiden (keputusan PM 3 Des 2026): SKK melihat semua tindak lanjut dari insiden yang sudah disetujui, hanya baca.
+  // Tindak lanjut lain yang belum final (mis. dari kerawanan/Risk) tetap "belum tersedia" (D16 lama).
+  const srcInc = incidents.find((i) => i.no === f.incidentNo);
+  const skkIncidentTl = skk && sourceKindOf(f) !== 'kerawanan' && !!srcInc && ['dalam-penanganan', 'minta-ditutup', 'ditutup'].includes(srcInc.status);
+  if (skk && !isFinal(f) && !skkIncidentTl) {
     return (
       <TlShell title="Detail tindak lanjut">
         <section className="p-card"><div className="lk-es es"><b>Tindak lanjut ini belum tersedia</b><span className="p-cap">Tindak lanjut tampil setelah selesai diperiksa atau dibatalkan.</span><Link to="/tindak-lanjut" className="p-btn p-btn-secondary p-btn-sm">Kembali ke Tindak lanjut</Link></div></section>
@@ -314,7 +318,27 @@ export function TindakLanjutDetailPage() {
             </section>
           )}
 
-          {!isFinal(f) && (
+          {skk && !isFinal(f) && (
+            <section className="p-card in-sec" aria-label="Bukti tindak lanjut">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h2 className="in-h" style={{ flex: 1 }}>Bukti</h2>
+                {f.status === 'menunggu-verifikasi' && <span className="p-tag t-caution">Belum diperiksa PIC insiden</span>}
+                {f.status === 'dikembalikan' && <span className="p-tag t-caution">Dikembalikan PIC insiden</span>}
+              </div>
+              {f.submittedAt ? (
+                <>
+                  <span className="p-cap">Diajukan {f.pic} · {formatWibFull(f.submittedAt)}</span>
+                  <Files f={f} label="Terkunci" />
+                  {f.completionNote && (<><span className="p-lbl">Catatan penyelesaian</span><div className="tl-quote">{f.completionNote}</div></>)}
+                </>
+              ) : (
+                <span className="p-cap">Belum ada bukti yang diajukan.</span>
+              )}
+              <span className="p-cap">Hanya baca. Arahan SKK disampaikan lewat Beri arahan di insiden.</span>
+            </section>
+          )}
+
+          {!isFinal(f) && !skk && (
             <FollowUpWorkCard
               f={f} giver={giver} work={work} pull={pull}
               note={note} onNote={setNote} notePhotos={notePhotos} onAttachPhoto={() => setNotePhotos(notePhotos + 1)}

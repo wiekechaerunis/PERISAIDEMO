@@ -92,6 +92,14 @@ assert.match(th, /Penyidikan/);
 assert.match(th, /LP\/B\/455\/IX\/2026/);
 assert.match(th, /diperbarui .* oleh Sari Wulandari/);
 await page.screenshot({ path: `${OUT}/ditutup-hendra-proses-hukum-baru.png`, fullPage: true });
+// Revisi D16 Insiden (3 Des): Hendra melihat tindak lanjut 0003 yang belum final dan membukanya (hanya baca)
+assert.ok(await page.getByRole('link', { name: /TL-SEN-2026-0043/ }).count() > 0, 'SKK melihat TL belum final di insiden');
+await page.getByRole('link', { name: /TL-SEN-2026-0043/ }).first().click(); await wait(700);
+const tlT = await text();
+assert.ok(!tlT.includes('Tindak lanjut ini belum tersedia'), 'bukan halaman buntu');
+assert.match(tlT, /Belum diperiksa PIC insiden/);
+assert.equal(await page.getByRole('button', { name: /Setujui selesai|Kembalikan|Ajukan selesai/ }).count(), 0, 'tanpa aksi');
+await page.screenshot({ path: `${OUT}/ditutup-hendra-tl-belum-final.png`, fullPage: true });
 
 assert.deepEqual(errs, [], 'console bersih');
 console.log('\nE2E Ditutup semua peran OK');

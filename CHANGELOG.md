@@ -1,5 +1,9 @@
 # Changelog
 
+## 3 Des 2026 · SKK melihat tindak lanjut insiden yang belum final (revisi D16 Insiden)
+
+- SKK bisa membuka tindak lanjut insiden yang sudah disetujui walau belum final, hanya baca, tanpa halaman buntu "belum tersedia". Draf bukti tidak tampil; bukti yang diajukan bertag "Belum diperiksa PIC insiden". Tindak lanjut kerawanan tetap aturan lama. Lihat ASSUMPTIONS A141.
+
 ## 3 Des 2026 (lanjutan) · Rincian Prestasi, Data demo, Detail Ditutup semua peran
 
 - Prestasi pengamanan: tiga kotak angka bisa diklik; rincian di bawahnya berisi 5 laporan terbaru sesuai cakupan peta (nasional, wilayah, atau WK KKKS), chip status proses hukum di tingkat nasional SKK, klik baris membuka Detail.

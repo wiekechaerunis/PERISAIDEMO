@@ -96,4 +96,4 @@ E2E: `node e2e/demo-e2e.spec.mjs` (dev server di port 5173), screenshot di `e2e/
 | §2 Data demo Data contoh / Mulai kosong | menu peran (Sidebar), `src/services/mock/demoMode.ts`, seed, dashboard | – [USULAN] | `e2e/prestasi-kosong.e2e.mjs`, `e2e/out/demo-kosong-*.png` |
 | §3 Detail Ditutup semua peran | `/insiden/:no` (Ditutup) · `src/features/insiden/pages/ClosedIncidentPage.tsx` | P24, P35 · FR-INS-57a · ADJ-19 · B-22/B-23 | `e2e/ditutup-semua-peran.spec.ts`, `e2e/out/ditutup-*.png` |
 | §3 Seed Ditutup konsisten | `src/services/mock/seedClosedStory.ts` | T3–T8 | `e2e/ditutup-semua-peran.spec.ts` |
-
+| Revisi D16 Insiden: SKK lihat TL belum final | `/tindak-lanjut/:no` (SKK), `/insiden/:no` Ditutup (SKK) | Keputusan PM 3 Des · TLJ-01, INS-03 | `followup.test.tsx`, `e2e/ditutup-semua-peran.spec.ts` (ditutup-hendra-tl-belum-final.png) |

@@ -194,8 +194,20 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
     expect(screen.getByText('Tindak lanjut TL-SEN-2026-0041 dibatalkan')).toBeInTheDocument();
   });
 
-  it('SKK hanya membuka yang final; yang belum final menampilkan "belum tersedia"', () => {
-    renderDetail('TL-SEN-2026-0041', 'pengawas');
+  it('Revisi D16 Insiden (3 Des): SKK membuka tindak lanjut insiden disetujui yang belum final, hanya baca', () => {
+    renderDetail('TL-SEN-2026-0043', 'pengawas');
+    expect(screen.queryByText('Tindak lanjut ini belum tersedia')).toBeNull();
+    expect(screen.getByText('Belum diperiksa PIC insiden')).toBeInTheDocument();
+    expect(screen.getByText(/Hanya baca. Arahan SKK/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Setujui selesai|Kembalikan|Ajukan selesai|Mulai kerjakan/ })).toBeNull();
+  });
+  it('SKK: draf bukti yang belum diajukan tidak tampil', () => {
+    renderDetail('TL-SEN-2026-0030', 'pengawas');
+    expect(screen.getByText('Belum ada bukti yang diajukan.')).toBeInTheDocument();
+    expect(screen.queryByText('jadwal-patroli-baru.pdf')).toBeNull();
+  });
+  it('SKK: tindak lanjut dari kerawanan yang belum final tetap "belum tersedia" (D16 lama)', () => {
+    renderDetail('TL-SEN-2026-0033', 'pengawas');
     expect(screen.getByText('Tindak lanjut ini belum tersedia')).toBeInTheDocument();
   });
 });
