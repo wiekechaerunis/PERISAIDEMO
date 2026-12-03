@@ -1,5 +1,6 @@
 // Detail insiden Ditutup, sama untuk semua peran (lanjutan 3 Des 2026 §3, board P24 KKKS dan P35 SKK, INS-03 FR-INS-57a, ADJ-19,
-// audit 25 Nov B-22/B-23). Kolom utama: Hasil penanganan → Tindak lanjut → Isi laporan; kanan: kartu status "Insiden ditutup" →
+// audit 25 Nov B-22/B-23). Kolom utama mengikuti board: Ringkasan insiden → Isi laporan → Lampiran laporan awal → Hasil penanganan →
+// Tindak lanjut; kanan: kartu status "Insiden ditutup" →
 // Info laporan → Lokasi. Semua hanya baca; bedanya di aksi:
 // - Pejabat Berwenang: menu Aksi lain "Buka kembali" + Perbarui proses hukum
 // - PIC insiden: Perbarui proses hukum
@@ -19,7 +20,7 @@ import { accessOf } from '../components/detail/detailLogic';
 import { IncidentSummaryCard } from '../components/detail/IncidentSummaryCard';
 import { LocationCard } from '../components/detail/LocationCard';
 import { AuditPanel, RiwayatCard } from '../components/closure/ClosureBlocks';
-import { ClosedCard, HandlingResultCard, InitialFilesCard, ReportInfoCard, SkkFollowUpsCard, type P22Hl } from '../components/closure/P22Parts';
+import { ClosedCard, DecisionSummaryCard, HandlingResultCard, InitialFilesCard, ReportInfoCard, SkkFollowUpsCard, type P22Hl } from '../components/closure/P22Parts';
 import { NoReopenDialog, ReopenDialog } from '../components/closure/ClosureDialogs';
 import { UpdateLegalButton } from '../components/closure/ClosureExtraRows';
 import { ActionMenu } from './PejabatHandlingPage';
@@ -70,11 +71,13 @@ export function ClosedIncidentPage() {
       ) : (
         <div className="lk-grid">
           <div className="c8 lk-stack">
+            {/* urutan board P24/P35: Ringkasan insiden → Isi laporan → Lampiran laporan awal → Hasil penanganan → Tindak lanjut */}
+            <DecisionSummaryCard i={i} hl={hl} setHl={setHl} closed />
+            <IncidentSummaryCard incident={i} />
+            <InitialFilesCard i={i} />
             <HandlingResultCard i={i} hl={hl} setHl={setHl} closed legalAction={pejabat || pic ? <UpdateLegalButton i={i} /> : undefined} />
             {/* T5: tindak lanjut yang belum final tidak dirinci, sama untuk semua peran */}
             <SkkFollowUpsCard i={i} />
-            <IncidentSummaryCard incident={i} />
-            <InitialFilesCard i={i} />
           </div>
           <aside className="c4 lk-stack">
             <ClosedCard i={i} closedAt={closedAt} reopenUntil={pejabat && closedAt ? formatDate(reopenLimit(closedAt)) : undefined} />
