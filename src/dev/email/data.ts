@@ -169,6 +169,15 @@ export const CATALOG: CatalogRow[] = [
   "dasar": "Keputusan PM 18 Nov"
  },
  {
+  "kode": "EI.19p",
+  "id": "ei19p",
+  "judul": "Perbarui perkembangan insiden",
+  "catatan": "ADJ2-07 (masih usulan): pengingat ke PIC bila 3 hari kerja tanpa catatan baru. Board EI19-PerbaruiPerkembangan; kode EI.19 di katalog sudah dipakai \"Insiden diturunkan jadi kerawanan\".",
+  "penerima": "PIC penanganan insiden",
+  "kategori": "Wajib",
+  "dasar": "INS-ADJ2 ADJ2-07 [USULAN]"
+ },
+ {
   "kode": "EK.1",
   "id": "ek1",
   "judul": "Ringkasan kerawanan · 18 Nov 2026 · WK Andalas Darat",
@@ -752,5 +761,36 @@ export const EMAILS: Record<string, EmailData> = {
   "penerima": "Semua anggota grup PIC (tambahan; EI.8b tidak ada di katalog board)",
   "kategori": "Wajib",
   "dasar": "INS-03 FR-INS-43"
+ },
+ "ei19p": {
+  "id": "ei19p",
+  "kode": "EI.19p",
+  "judul": "Insiden belum ada perkembangan 3 hari kerja",
+  "nama": "Andi Pratama",
+  "konteks": "Insiden yang Anda tangani belum punya catatan penanganan baru sejak 3 hari kerja. Tambahkan perkembangan terbaru, atau minta ditutup bila sudah selesai.",
+  "rows": [
+   {
+    "k": "Insiden",
+    "v": "INS-SEN-2026-0007\nPencurian kabel listrik sumur ADR-07"
+   },
+   {
+    "k": "Status saat melapor",
+    "v": "Belum selesai"
+   },
+   {
+    "k": "Catatan terakhir",
+    "v": "28 Okt 2026, 09:12 WIB\nArea diamankan, menunggu Polsek."
+   },
+   {
+    "k": "Tenggat",
+    "v": "6 Nov 2026, 07:00 WIB"
+   }
+  ],
+  "tombol": "Tambah perkembangan",
+  "tautan": "https://perisai.skkmigas.go.id/insiden/INS-SEN-2026-0007/tangani",
+  "penutup": "Pengingat ini dikirim lagi setiap 3 hari kerja selama belum ada catatan baru. Tidak dikirim saat insiden menunggu pemeriksaan.",
+  "penerima": "PIC penanganan insiden",
+  "kategori": "Wajib",
+  "dasar": "INS-ADJ2 ADJ2-07 [USULAN]"
  }
 };

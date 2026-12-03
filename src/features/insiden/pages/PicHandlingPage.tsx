@@ -293,6 +293,8 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
   const [showErrors, setShowErrors] = useState(st === 'belum-lengkap');
   const [note, setNote] = useState(st === 'catatan-gagal' ? SAMPLE_NOTE : '');
   const [noteErr, setNoteErr] = useState(st === 'catatan-gagal');
+  // ADJ2-07 (usulan, board P14): Hasil tindakan sebelumnya, opsional
+  const [hasil, setHasil] = useState<'Berhasil' | 'Belum berhasil' | null>(null);
   const [toast, setToast] = useState<ToastMsg | null>(st === 'catatan-gagal' ? { text: ERR_NOTE, tone: 'err' } : null);
   const [detail, setDetail] = useState(false);
   const [dlg, setDlg] = useState(false);
@@ -313,9 +315,11 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
   };
   const save = () => {
     if (!note.trim()) return;
-    const r = decide((s) => saveNote(s, i.no, me, note));
+    const text = hasil ? `${note.trim()}\nHasil tindakan sebelumnya: ${hasil}` : note;
+    const r = decide((s) => saveNote(s, i.no, me, text));
     if (r.ok) {
       setNote('');
+      setHasil(null);
       setNoteErr(false);
       if (st === 'catatan-gagal') clearState();
       setToast({ text: 'Catatan ditambahkan ke Riwayat' });
@@ -388,6 +392,15 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
                 placeholder="Tulis langkah penanganan, mis. lapor polisi atau perbaikan" value={note} onChange={(e) => setNote(e.target.value)}
               />
               {noteErr && <span style={{ color: 'var(--error-ink)', fontSize: 12 }}>{ERR_NOTE}</span>}
+              <div className="p-field" style={{ gap: 6 }}>
+                <span className="p-lbl" id="hasil-l" style={{ color: 'var(--ink)' }}>Hasil tindakan sebelumnya <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>· opsional</span></span>
+                <div className="in-chips" role="radiogroup" aria-labelledby="hasil-l">
+                  {(['Berhasil', 'Belum berhasil'] as const).map((h) => (
+                    <button key={h} type="button" role="radio" className="p-chip" aria-checked={hasil === h} aria-pressed={hasil === h} onClick={() => setHasil(hasil === h ? null : h)}>{h}</button>
+                  ))}
+                </div>
+                <span className="p-help">Apakah langkah di catatan sebelumnya berhasil.</span>
+              </div>
               <TidyBar label="Catatan penanganan" value={note} onApply={setNote} />
               <div className="row">
                 <button type="button" className="p-btn p-btn-ghost p-btn-sm"><P d={D.clip} size={16} />Lampirkan</button>
