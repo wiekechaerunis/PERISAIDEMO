@@ -1,4 +1,4 @@
-// AI Copilot (board I12/I13: panel kanan, sticky). Hanya menyarankan; yang masuk ke form hanya saran yang di-Pakai.
+// Asisten PERISAI (board I12/I13: panel kanan, sticky). Hanya menyarankan; yang masuk ke form hanya saran yang di-Pakai.
 // FR-INS-60..65, 71, 75 [USULAN]. Setelah membaca cerita, Copilot terus bertanya (satu pertanyaan per pesan, dengan chip
 // jawaban cepat) sampai semua isian wajib terisi atau ditolak pengguna; aturan ada di interview.ts.
 // Skenario demo: kirim tanpa mengetik memakai cerita kabel ADR-07.
@@ -301,7 +301,7 @@ export function CopilotPanel({ step }: Props) {
       {cp.phase === 'err' && (
         <div className="cp-err" style={{ display: 'flex' }}>
           <span className="ic"><Icon name="warn" size={22} /></span>
-          <b>AI Copilot sedang tidak tersedia</b>
+          <b>Asisten PERISAI sedang tidak tersedia</b>
           <p>Saran otomatis tidak tersedia karena layanan AI sedang gangguan atau kuota AI organisasi Anda bulan ini sudah habis.</p>
           <span className="hint">Lengkapi isian di form secara manual. Draf tetap tersimpan.</span>
           <div className="r" style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>

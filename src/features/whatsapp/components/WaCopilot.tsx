@@ -1,4 +1,4 @@
-// AI Copilot di form WhatsApp (board I20, I21, I21b): membaca pesan, bukan percakapan bebas. Hanya saran yang di-Pakai/dicek yang masuk form.
+// Asisten PERISAI di form WhatsApp (board I20, I21, I21b): membaca pesan, bukan percakapan bebas. Hanya saran yang di-Pakai/dicek yang masuk form.
 import { useState, type ReactNode } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { AiMsg, CopilotFrame, MeMsg, QuickReplies } from '@/features/insiden/copilot/parts';

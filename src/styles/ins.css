@@ -343,7 +343,7 @@
 .in-warn-card .p-chip[aria-pressed="false"]{background:var(--surface);box-shadow:inset 0 0 0 1px var(--border)}
 .in-warn-card .p-chip[aria-pressed="false"]:hover{box-shadow:inset 0 0 0 1px var(--border-control)}
 
-/* AI Copilot percakapan (form lapor) [USULAN · AI di luar BRD v0.2] */
+/* Asisten PERISAI percakapan (form lapor) [USULAN · AI di luar BRD v0.2] */
 .cp{padding:0;overflow:hidden;display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--action-line) 22%,var(--surface))}
 .cp-hd{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--action-subtle-bg) 70%,var(--surface)),var(--surface));border-bottom:1px solid var(--border-subtle)}
 .cp-hd .av{width:32px;height:32px;border-radius:10px;background:var(--action);color:var(--on-action);display:inline-flex;align-items:center;justify-content:center;flex:none}
@@ -383,7 +383,7 @@
 .cp-cm .ib{width:36px;height:36px;border-radius:10px;border:0;display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;background:var(--surface-sunken);color:var(--ink-subtle)}
 .cp-cm .ib.send{background:var(--action);color:var(--on-action)}
 .cp-ft{padding:0 16px 12px 16px;font-size:11px;line-height:15px;color:var(--ink-muted);background:var(--surface)}
-/* AI Copilot v2 · interaktif */
+/* Asisten PERISAI v2 · interaktif */
 @keyframes cp-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .cp-m{animation:cp-in .25s ease both}
 .cp-sum{display:flex;flex-direction:column;gap:8px;padding:10px 12px;margin-top:8px;border-radius:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--action-subtle-bg) 80%,var(--surface)),var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--action-line) 18%,var(--surface))}
@@ -408,7 +408,7 @@
 .cp-ch button span{font-size:11px;line-height:14px;color:var(--ink-muted)}
 .cp-ch button.on{box-shadow:inset 0 0 0 1.5px var(--action-line);background:color-mix(in srgb,var(--action-subtle-bg) 60%,var(--surface))}
 .cp-ch button .sw{width:10px;height:10px;border-radius:5px;display:inline-block;margin-right:4px}
-/* AI Copilot · empty state */
+/* Asisten PERISAI · empty state */
 .cp-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:22px 18px 18px 18px;background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--action-subtle-bg) 85%,var(--surface)),var(--surface-subtle) 70%)}
 .cp-empty .big{width:56px;height:56px;border-radius:18px;background:var(--action);color:var(--on-action);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 8px 20px color-mix(in srgb,var(--action-line) 30%,transparent)}
 .cp-empty h3{margin:4px 0 0 0;font-size:17px;line-height:24px;font-weight:700}
@@ -433,7 +433,7 @@
 .cp-s.off .v{text-decoration:none;border-style:dashed}
 .cp-s.off .v{color:var(--ink-muted)}
 
-/* AI Copilot · empty state ilustrasi animasi (warna DS v2) */
+/* Asisten PERISAI · empty state ilustrasi animasi (warna DS v2) */
 .cp-empty{background:var(--surface);padding:24px 20px 28px 20px;gap:6px}
 .cp-empty h3{margin:8px 0 0 0;font-size:20px;line-height:28px;font-weight:700;color:var(--ink)}
 .cp-empty p{max-width:280px;font-size:14px;line-height:21px;color:var(--ink-subtle)}
@@ -454,18 +454,18 @@
 @keyframes cpSig{0%,100%{opacity:.3}50%{opacity:1}}
 @media (prefers-reduced-motion: reduce){.cp-il *{animation:none !important;stroke-dashoffset:0 !important}}
 
-/* AI Copilot · konfirmasi mulai ulang */
+/* Asisten PERISAI · konfirmasi mulai ulang */
 .cp-conf{flex-direction:column;gap:6px;margin:12px 16px 0 16px;padding:12px 14px;border-radius:10px;background:var(--caution-bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--caution-ink) 25%,var(--surface))}
 .cp-conf b{font-size:13px;color:var(--ink)}
 .cp-conf p{margin:0;font-size:12px;line-height:17px;color:var(--ink-subtle)}
 .cp-conf .r{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 
-/* AI Copilot · ikon wajah robot (latar tetap) */
+/* Asisten PERISAI · ikon wajah robot (latar tetap) */
 .cp-face{display:block;flex:none}
 .cp-tags .cp-tg{display:inline-flex;align-items:center;gap:4px}
 .cp-tags .cp-tg.done::before{content:"✓";font-weight:700}
 
-/* AI Copilot · sedang merekam suara */
+/* Asisten PERISAI · sedang merekam suara */
 .cp-listen{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 20px 20px 20px;background:var(--surface)}
 .cp-listen .ring{position:relative;width:64px;height:64px;border-radius:32px;background:var(--action);color:var(--on-action);display:inline-flex;align-items:center;justify-content:center}
 .cp-listen .ring::before,.cp-listen .ring::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--action-line);animation:cpRing 1.8s ease-out infinite}
@@ -494,7 +494,7 @@
 .cp-recbar .stop i{width:10px;height:10px;border-radius:2px;background:var(--surface)}
 @media (prefers-reduced-motion: reduce){.cp-listen *,.cp-listen .ring::before,.cp-listen .ring::after,.cp-recbar *{animation:none !important}}
 
-/* AI Copilot · setelah rekaman selesai */
+/* Asisten PERISAI · setelah rekaman selesai */
 .cp-rest{display:flex;flex-direction:column;gap:inherit}
 .cp-vo{align-items:center;gap:8px;margin-bottom:6px;padding:6px 10px 6px 6px;border-radius:10px;background:color-mix(in srgb,var(--action) 35%,var(--surface))}
 .cp-vo .pl{width:24px;height:24px;border-radius:12px;background:var(--ink);color:var(--surface);display:inline-flex;align-items:center;justify-content:center;flex:none}
@@ -512,11 +512,11 @@
 .cp-steps li.run i{box-shadow:inset 0 0 0 2px var(--border);border-top:2px solid var(--action-line);box-sizing:border-box;animation:cpSpin .8s linear infinite}
 @keyframes cpSpin{to{transform:rotate(360deg)}}
 
-/* AI Copilot · pertanyaan di luar cakupan */
+/* Asisten PERISAI · pertanyaan di luar cakupan */
 .cp-oos{box-shadow:inset 3px 0 0 var(--caution-ink),0 0 0 1px var(--border)}
 .cp-oos .lb{display:block;margin-bottom:4px;font-size:10px;line-height:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--caution-ink)}
 
-/* Mobile · AI Copilot */
+/* Mobile · Asisten PERISAI */
 .in-m .ma-entry{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 3px 0 var(--action)}
 .in-m .ma-entry .t{display:flex;gap:10px;align-items:flex-start}
 .in-m .ma-entry .t>div{display:flex;flex-direction:column;gap:2px}
@@ -569,7 +569,7 @@
 .in-m .ma-guide b{font-size:16px;line-height:22px}
 .in-m .ma-guide>span{font-size:12px;color:var(--ink-subtle)}
 .in-m .ma-guide .ma-hints{justify-content:center;margin-top:4px}
-/* AI Copilot · negative & edge */
+/* Asisten PERISAI · negative & edge */
 .cp-err{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:28px 22px 26px 22px;background:var(--surface)}
 .cp-err .ic{width:48px;height:48px;border-radius:16px;background:var(--caution-bg);color:var(--caution-ink);display:inline-flex;align-items:center;justify-content:center}
 .cp-err b{margin-top:4px;font-size:16px;line-height:22px;color:var(--ink)}
@@ -696,7 +696,7 @@
 .rcv-ft .ib{width:30px;height:30px;border-radius:8px;border:0;background:none;color:var(--ink-subtle);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .rcv-ft .ib:hover{background:var(--surface-sunken)}
 
-/* AI Copilot · langkah 3 & 4 */
+/* Asisten PERISAI · langkah 3 & 4 */
 .cp-chk{list-style:none;margin:8px 0 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .cp-chk li{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:19px}
 .cp-chk .ok,.cp-chk .wr{width:18px;height:18px;border-radius:9px;flex:none;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
@@ -860,7 +860,7 @@
 .in-m .in-pre{padding:14px}
 .in-m .in-pre .rows{grid-template-columns:1fr}
 
-/* ===== Composer AI Copilot diseragamkan (v193): sama dengan composer kartu mobile ===== */
+/* ===== Composer Asisten PERISAI diseragamkan (v193): sama dengan composer kartu mobile ===== */
 .cp-cm{align-items:center;gap:8px}
 .cp-cm .in{min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--border-control);background:var(--surface);font-size:14px;line-height:20px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .cp-cm .ib{width:44px;height:44px;border-radius:12px;text-decoration:none}

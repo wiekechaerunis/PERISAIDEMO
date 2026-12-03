@@ -22,8 +22,8 @@ export function StepBar({ n, total = 4, title, next }: { n: number; total?: numb
   );
 }
 
-/** Tag "AI" kecil di samping label field yang diisi AI Copilot. */
-export function AiTagM({ on, why = 'Diisi AI Copilot dari cerita Anda · bisa diubah', label = 'AI' }: { on: boolean; why?: string; label?: string }) {
+/** Tag "AI" kecil di samping label field yang diisi Asisten PERISAI. */
+export function AiTagM({ on, why = 'Diisi Asisten PERISAI dari cerita Anda · bisa diubah', label = 'AI' }: { on: boolean; why?: string; label?: string }) {
   if (!on) return null;
   return (
     <span className="p-tag t-info" title={why} style={{ height: 18, fontSize: 11, gap: 3, marginLeft: 6, verticalAlign: 'middle' }}>

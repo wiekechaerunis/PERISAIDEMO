@@ -26,7 +26,7 @@ const TYPES: { k: ReportKind; label: string; desc: string; icon: string }[] = [
 const DMP: [HasImpactAnswer, string][] = [['ya', 'Ya'], ['tidak', 'Tidak'], ['belum', 'Belum tahu']];
 
 
-const AiTag = ({ on, why = 'Diisi AI Copilot dari cerita Anda · bisa diubah', label = 'AI' }: { on: boolean; why?: string; label?: string }) =>
+const AiTag = ({ on, why = 'Diisi Asisten PERISAI dari cerita Anda · bisa diubah', label = 'AI' }: { on: boolean; why?: string; label?: string }) =>
   on ? (
     <span className="p-tag t-info" title={why} style={{ height: 18, fontSize: 11, gap: 3, marginLeft: 6, verticalAlign: 'middle', cursor: 'help' }}>
       <Icon name="sparkle" size={11} />{label}

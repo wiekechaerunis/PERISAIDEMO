@@ -1,4 +1,4 @@
-// Potongan visual AI Copilot (markup & class persis board I12): wajah, kerangka kartu, gelembung, ilustrasi kosong.
+// Potongan visual Asisten PERISAI (markup & class persis board I12): wajah, kerangka kartu, gelembung, ilustrasi kosong.
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/ui/Icon';
 
@@ -15,7 +15,7 @@ export function CopilotFace({ size = 19 }: { size?: number }) {
 
 /** Kartu Copilot: header (wajah, judul, status, tombol mulai ulang) + isi + footer. */
 export function CopilotFrame({
-  status, onRestart, showRestart, children, name = 'AI Copilot', note,
+  status, onRestart, showRestart, children, name = 'Asisten PERISAI', note,
 }: { status: string; onRestart?: () => void; showRestart?: boolean; children: ReactNode; /** INS-08: "Asisten PERISAI" di langkah Lampiran */ name?: string; /** baris kecil di bawah status */ note?: string }) {
   return (
     <section className="p-card cp" aria-label={name}>
@@ -117,7 +117,7 @@ export function EmptyIllustration() {
 /** Titik mengetik (animasi inTyping, fallback prefers-reduced-motion ada di ins.css). */
 export function TypingDots() {
   return (
-    <span className="cp-ty" aria-label="AI Copilot sedang mengetik">
+    <span className="cp-ty" aria-label="Asisten PERISAI sedang mengetik">
       <i></i><i></i><i></i>
     </span>
   );

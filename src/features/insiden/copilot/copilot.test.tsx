@@ -17,19 +17,19 @@ import { extractStory } from '@/services/ai/mock';
 const STORY = 'Jam 1 malam kabel listrik pompa sumur ADR-07 dipotong orang tak dikenal, sekitar 40 m hilang. Tidak ada korban.';
 const renderPanel = () => render(<MemoryRouter><CopilotPanel step={1} /></MemoryRouter>);
 
-describe('AI Copilot · state gagal (S19) dan suara', () => {
+describe('Asisten PERISAI · state gagal (S19) dan suara', () => {
   beforeEach(() => {
     extract.mockReset();
     useCopilotStore.getState().reset(false);
     useDraftStore.getState().resetDraft();
   });
 
-  it('AI gagal menampilkan "AI Copilot sedang tidak tersedia" dan Coba lagi memulihkan', async () => {
+  it('AI gagal menampilkan "Asisten PERISAI sedang tidak tersedia" dan Coba lagi memulihkan', async () => {
     extract.mockRejectedValueOnce(new Error('timeout')).mockResolvedValueOnce(extractStory(STORY));
     renderPanel();
     fireEvent.change(screen.getByLabelText('Ceritakan kejadian'), { target: { value: STORY } });
     fireEvent.click(screen.getByRole('button', { name: 'Kirim' }));
-    expect(await screen.findByText('AI Copilot sedang tidak tersedia')).toBeInTheDocument();
+    expect(await screen.findByText('Asisten PERISAI sedang tidak tersedia')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pakai mode contoh' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Coba lagi' }));
     await waitFor(() => expect(screen.getByText(/Pakai semua yang tersisa/)).toBeInTheDocument());

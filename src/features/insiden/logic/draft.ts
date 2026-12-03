@@ -80,7 +80,7 @@ export interface ReportDraft {
   reviewers: string[] | null;
   /** langkah 3 · Lampiran */
   attachments: Attachment[];
-  /** field yang diisi dari saran AI Copilot (menampilkan tag "AI") */
+  /** field yang diisi dari saran Asisten PERISAI (menampilkan tag "AI") */
   aiFilled: string[];
   /** INS-08: draf dibuat lewat Lapor cepat (Ringkasan menampilkan bilah perlu dicek; draf dibuka di Ringkasan) */
   origin?: 'lapor-cepat';

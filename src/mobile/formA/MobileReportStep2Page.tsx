@@ -145,7 +145,7 @@ export function MobileReportStep2Page() {
         </div>
 
         <div className="p-field">
-          <span className="p-lbl" style={{ color: 'var(--ink)' }}>Apa saja yang terdampak?<span className="p-req">*</span><AiTagM on={axesAi} why="Disarankan AI Copilot · Anda yang memutuskan" /></span>
+          <span className="p-lbl" style={{ color: 'var(--ink)' }}>Apa saja yang terdampak?<span className="p-req">*</span><AiTagM on={axesAi} why="Disarankan Asisten PERISAI · Anda yang memutuskan" /></span>
           <div className="in-chips" role="group" aria-label="Yang terdampak" style={{ flexWrap: 'wrap' }}>
             {AXES.map(([k, l]) => (
               <button key={k} type="button" className="p-chip" aria-pressed={has(k)} onClick={() => toggleAxis(k)} style={MIN44}>{l}</button>
@@ -313,7 +313,7 @@ export function MobileReportStep2Page() {
       <div className="sec">
         <h2>Penanganan di lokasi</h2>
         <div className="p-field">
-          <span className="p-lbl" style={{ color: 'var(--ink)' }}>Sudah ada yang menangani? <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>· opsional</span><AiTagM on={ai('handledBy')} why="Disarankan AI Copilot · Anda yang memutuskan" /></span>
+          <span className="p-lbl" style={{ color: 'var(--ink)' }}>Sudah ada yang menangani? <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>· opsional</span><AiTagM on={ai('handledBy')} why="Disarankan Asisten PERISAI · Anda yang memutuskan" /></span>
           <div className="in-chips" role="group" aria-label="Yang sudah menangani" style={{ flexWrap: 'wrap' }}>
             {TIMS.map(([k, l]) => (
               <button key={k} type="button" className="p-chip" aria-pressed={draft.handledBy.includes(k)} style={MIN44} onClick={() => patch({ handledBy: toggleExclusive(draft.handledBy, k, 'belum') })}>{l}</button>
@@ -355,7 +355,7 @@ export function MobileReportStep2Page() {
         <StepFoot
           prevTo={STEP_ROUTES.temuan} onNext={next}
           extra={
-            <button type="button" className="p-btn p-btn-secondary ma-foot-ai" aria-label={pending > 0 ? `Buka AI Copilot, ${pending} saran belum diperiksa` : 'Buka AI Copilot'} onClick={() => setAiOpen(true)}>
+            <button type="button" className="p-btn p-btn-secondary ma-foot-ai" aria-label={pending > 0 ? `Buka Asisten PERISAI, ${pending} saran belum diperiksa` : 'Buka Asisten PERISAI'} onClick={() => setAiOpen(true)}>
               <CopilotFace size={22} />AI{pending > 0 && <i>{pending}</i>}
             </button>
           }

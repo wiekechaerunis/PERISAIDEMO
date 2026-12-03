@@ -1,4 +1,4 @@
-// Orkestrasi AI Copilot untuk layar penuh mobile (board MA1b–MA3, MS16, MS17). Perilaku sama dengan CopilotPanel desktop:
+// Orkestrasi Asisten PERISAI untuk layar penuh mobile (board MA1b–MA3, MS16, MS17). Perilaku sama dengan CopilotPanel desktop:
 // wawancara murni dari copilot/interview.ts (satu pertanyaan per pesan sampai isian wajib terisi atau ditolak), kartu saran dari
 // copilot/suggestions.ts, mock `ai.extract`, suara lewat voice.ts, dan hanya saran yang di-Pakai masuk ke draf.
 import { useEffect, useRef, useState } from 'react';

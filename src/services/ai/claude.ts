@@ -1,5 +1,5 @@
 // Adapter `claude`: memanggil fungsi serverless /api/copilot (API key hanya di server). Gagal/timeout 8 detik → melempar,
-// UI menampilkan state "AI Copilot sedang tidak tersedia" (board S19) dengan opsi pindah ke mode contoh.
+// UI menampilkan state "Asisten PERISAI sedang tidak tersedia" (board S19) dengan opsi pindah ke mode contoh.
 import { demoNow } from '@/services/mock/clock';
 import type { AiService, Extraction } from './types';
 import { ExtractionSchema } from './schema';

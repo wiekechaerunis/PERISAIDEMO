@@ -145,7 +145,7 @@ export function useDraftMenu({ savedAt, onDelete }: { savedAt: string; onDelete:
   return { actions, overlay };
 }
 
-/** Bar AI (`.ma-bar`): ringkasan hasil periksa AI. Tanpa tautan: sheet AI Copilot dimiliki domain AI. */
+/** Bar AI (`.ma-bar`): ringkasan hasil periksa AI. Tanpa tautan: sheet Asisten PERISAI dimiliki domain AI. */
 export function AiBar({ children }: { children: ReactNode }) {
   return (
     <div className="ma-bar" role="status">

@@ -28,7 +28,7 @@ const send = (text: string) => {
   fireEvent.click(screen.getByRole('button', { name: 'Kirim' }));
 };
 
-describe('AI Copilot · percakapan', () => {
+describe('Asisten PERISAI · percakapan', () => {
   beforeEach(() => {
     useCopilotStore.getState().reset(false);
     useDraftStore.getState().resetDraft();
@@ -46,7 +46,7 @@ describe('AI Copilot · percakapan', () => {
     renderPanel(2);
     send(story('kabel-adr07'));
     fireEvent.click(await screen.findByRole('button', { name: /Pakai semua yang tersisa/ }));
-    expect(draft()).toMatchObject({ category: 'Pencurian/Perampokan', ops: 'berhenti', opsHours: 6, lossIdr: 18_500_000, handledBy: ['bujp'] });
+    expect(draft()).toMatchObject({ category: 'Pencurian', ops: 'berhenti', opsHours: 6, lossIdr: 18_500_000, handledBy: ['bujp'] });
     expect(draft().axes).toContain('prop');
   });
 
@@ -107,7 +107,7 @@ describe('AI Copilot · percakapan', () => {
   });
 });
 
-describe('AI Copilot · wawancara sampai semua isian wajib terisi', () => {
+describe('Asisten PERISAI · wawancara sampai semua isian wajib terisi', () => {
   beforeEach(() => {
     useCopilotStore.getState().reset(false);
     useDraftStore.getState().resetDraft();
@@ -134,7 +134,7 @@ describe('AI Copilot · wawancara sampai semua isian wajib terisi', () => {
     expect(header()).toBe('Terisi 5 dari 7 isian wajib');
 
     chip('Ya');
-    expect(draft().category).toBe('Kecelakaan kerja');
+    expect(draft().category).toBe('Lainnya');
     expect(screen.getByText(/Cerita menyebut Wellpad Blok Rokan\./)).toBeInTheDocument();
 
     // lokasi: pilih di peta (titik bawaan di WK Andalas Darat) → cerita menyebut Blok Rokan → peringatan WK
@@ -147,7 +147,7 @@ describe('AI Copilot · wawancara sampai semua isian wajib terisi', () => {
     expect(header()).toBe('Terisi 7 dari 7 isian wajib');
     expect(screen.getByText('Semua isian wajib sudah terisi.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Periksa form' })).toBeInTheDocument();
-    expect(screen.getByText('Kecelakaan kerja')).toBeInTheDocument();
+    expect(screen.getByText('Lainnya')).toBeInTheDocument();
   });
 
   it('isian ditolak (Tidak) lalu ditanyakan dengan chip; Lewati menolak isian dan ringkasan menandainya', async () => {

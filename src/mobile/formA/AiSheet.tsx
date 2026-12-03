@@ -1,4 +1,4 @@
-// AI Copilot layar penuh mobile: MA1b (mengetik), MA2 (saran isian), MA3 (merekam), MS16 (gagal), MS17 (mikrofon ditolak).
+// Asisten PERISAI layar penuh mobile: MA1b (mengetik), MA2 (saran isian), MA3 (merekam), MS16 (gagal), MS17 (mikrofon ditolak).
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { AiMsg, CopilotFace, MeMsg, QuickReplies } from '@/features/insiden/copilot/parts';
@@ -29,11 +29,11 @@ export function AiSheet({ c, onClose }: { c: MobileCopilot; onClose: () => void 
   return (
     <>
       <div className="scrim" onClick={rec ? undefined : close}></div>
-      <div className="sheet ma-sheet cp" role="dialog" aria-modal="true" aria-label={rec ? 'AI Copilot merekam' : 'AI Copilot'} style={cp.phase === 'err' ? { height: '70%' } : undefined}>
+      <div className="sheet ma-sheet cp" role="dialog" aria-modal="true" aria-label={rec ? 'Asisten PERISAI merekam' : 'Asisten PERISAI'} style={cp.phase === 'err' ? { height: '70%' } : undefined}>
         <div className="grab" aria-hidden="true"></div>
         <div className="cp-hd ma-hd">
           <span className="av"><CopilotFace size={24} /></span>
-          <div className="t"><b>AI Copilot</b><span>{c.status}</span></div>
+          <div className="t"><b>Asisten PERISAI</b><span>{c.status}</span></div>
           {hasThread && !rec && (
             <button type="button" className="ib44" aria-label="Mulai ulang percakapan" title="Mulai ulang percakapan" onClick={() => setConfirm(true)}>
               <Icon name="restart" size={18} />
@@ -57,7 +57,7 @@ export function AiSheet({ c, onClose }: { c: MobileCopilot; onClose: () => void 
           <>
             <div className="cp-err" style={{ display: 'flex', flex: 1, justifyContent: 'center' }}>
               <span className="ic"><Icon name="warn" size={22} /></span>
-              <b>AI Copilot sedang tidak tersedia</b>
+              <b>Asisten PERISAI sedang tidak tersedia</b>
               <p>Saran otomatis tidak tersedia karena layanan AI sedang gangguan atau kuota AI organisasi Anda bulan ini sudah habis.</p>
               <span className="hint">Lengkapi isian di form secara manual. Draf tetap tersimpan.</span>
             </div>
