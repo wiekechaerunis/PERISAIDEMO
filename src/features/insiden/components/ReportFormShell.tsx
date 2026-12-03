@@ -95,10 +95,17 @@ export function LeaveDialog({ onLeave, onStay }: { onLeave: () => void; onStay: 
   );
 }
 
+/** Navigasi keluar berikutnya tidak ditahan (mis. setelah Ajukan: draf sudah tersimpan sebagai insiden). */
+let leaveOk = false;
+export const allowLeaveOnce = () => { leaveOk = true; };
+
 /** Penjaga navigasi keluar form (hanya di router data; tes dengan MemoryRouter tidak memakainya). */
 function LeaveGuard() {
   const dirty = useDraftStore(isDirty);
-  const blocker = useBlocker(({ nextLocation }) => dirty && !inForm(nextLocation.pathname));
+  const blocker = useBlocker(({ nextLocation }) => {
+    if (leaveOk) { leaveOk = false; return false; }
+    return dirty && !inForm(nextLocation.pathname);
+  });
   if (blocker.state !== 'blocked') return null;
   return (
     <LeaveDialog

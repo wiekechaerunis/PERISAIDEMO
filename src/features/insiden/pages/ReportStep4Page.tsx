@@ -15,7 +15,7 @@ import { SEV_LABEL as SEVL } from '@/lib/severity';
 import { SEV_LABEL, SEV_TAG_CLS, isHighOrCritical, type CasualtyKind } from '@/lib/severity';
 import { ORG } from '@/services/mock/seed';
 import { useDemoStore } from '@/services/mock/store';
-import { ReportFormShell } from '../components/ReportFormShell';
+import { ReportFormShell, allowLeaveOnce } from '../components/ReportFormShell';
 import { AiMsg, CopilotFrame } from '../copilot/parts';
 import { extLabel, formatSize } from '../logic/attachments';
 import { INFO_SOURCE_LABEL, UNKNOWN, useDraftStore, type Axis, type ReportDraft } from '../logic/draft';
@@ -157,6 +157,7 @@ export function ReportStep4Page() {
       possibleDuplicate: (twinOk && twins.length > 0) || !!prev?.possibleDuplicate,
       duplicateDecided: [...(prev?.duplicateDecided ?? []), ...(twinOk ? twins.map((x) => x.no) : [])],
     });
+    allowLeaveOnce();
     navigate(`/insiden/${no}`, {
       state: { toast: again ? 'Laporan diajukan ulang. Waktu registrasi tetap.' : fast ? 'Insiden diajukan. SKK Migas sudah diberi tahu.' : 'Insiden diajukan.' },
     });
