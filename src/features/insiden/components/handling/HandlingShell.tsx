@@ -9,6 +9,7 @@ import { useDemoStore } from '@/services/mock/store';
 import { useTaskCount } from '@/features/tindak-lanjut/logic/useFollowUps';
 import { Ic } from '../detail/Ic';
 import type { ToastMsg } from '../detail/DetailShell';
+import { NotifBell } from '@/components/layout/NotifBell';
 
 export interface Crumb { label: string; to?: string }
 
@@ -63,10 +64,7 @@ export function HandlingShell({ title, tags, backTo = '/insiden', crumbs, acts, 
             <span className="p-vsep" aria-hidden="true"></span>
             <div className="util">
               <button type="button" className="p-ai"><Ic d="sparkle" size={15} /><span className="lbl">Tanya AI</span></button>
-              <button type="button" className="p-ibtn ghost p-bell" aria-label={tasks ? `Notifikasi, ${tasks} belum dibaca` : 'Notifikasi'}>
-                <Ic d="bell" size={20} />
-                {tasks > 0 && <span className="p-count">{tasks}</span>}
-              </button>
+              <NotifBell tasks={tasks} />
             </div>
           </div>
           {riwayatCount !== undefined && <DetailTabs count={riwayatCount} />}

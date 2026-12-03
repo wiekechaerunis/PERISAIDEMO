@@ -9,6 +9,7 @@ import { useDemoStore } from '@/services/mock/store';
 import { useTaskCount } from '@/features/tindak-lanjut/logic/useFollowUps';
 import { Ic } from './parts';
 import { DetailTabs } from '../detail/DetailShell';
+import { NotifBell } from '@/components/layout/NotifBell';
 
 interface Props {
   children: ReactNode;
@@ -62,7 +63,7 @@ export function ReviewShell({ children, late, statusTag = true, actions, no, riw
             <span className="p-vsep" aria-hidden="true"></span>
             <div className="util">
               <button type="button" className="p-ai"><Icon name="sparkle" size={15} /><span className="lbl">Tanya AI</span></button>
-              <button type="button" className="p-ibtn ghost p-bell" aria-label="Notifikasi"><Icon name="bell" size={20} /></button>
+              <NotifBell />
             </div>
           </div>
           {riwayatCount !== undefined && <DetailTabs count={riwayatCount} />}

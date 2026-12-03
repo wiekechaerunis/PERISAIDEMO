@@ -7,6 +7,7 @@ import { Icon } from '../ui/Icon';
 import { useDemoStore } from '@/services/mock/store';
 import { canCreateReport } from '@/lib/rbac';
 import { useTaskCount } from '@/features/tindak-lanjut/logic/useFollowUps';
+import { NotifBell } from './NotifBell';
 
 export interface TabDef {
   to: string;
@@ -65,14 +66,7 @@ export function AppShell({ nav, title, subtitle, tabs, tabsLabel, action, childr
                 <Icon name="sparkle" size={15} />
                 <span className="lbl">Tanya AI</span>
               </button>
-              <button
-                type="button"
-                className="p-ibtn ghost p-bell"
-                aria-label={tasks ? `Notifikasi, ${tasks} belum dibaca` : 'Notifikasi'}
-              >
-                <Icon name="bell" size={20} />
-                {tasks > 0 && <span className="p-count">{tasks}</span>}
-              </button>
+              <NotifBell tasks={tasks} />
             </div>
           </div>
           {tabs && (

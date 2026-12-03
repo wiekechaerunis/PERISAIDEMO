@@ -28,24 +28,30 @@ interface DemoStore extends DemoState {
   applyConfig: (fn: (c: ModuleConfig) => ConfigResult) => ConfigResult;
   /** Kembalikan semua data demo ke seed awal. */
   resetDemo: () => void;
+  markNotifRead: (id: string) => void;
 }
 
-export const STORAGE_KEY = 'perisai-insiden-demo/v1';
+// Demo 4 Des 2026: kunci baru (kategori ADJ2-01, dashboard membaca store ini); state lama tidak dibawa.
+export const STORAGE_KEY = 'perisai-insiden-demo/insiden/v2';
+
+const withBaru = (prev: string[] | undefined, nos: string[]) => [...new Set([...(prev ?? []), ...nos])];
 
 export const useDemoStore = create<DemoStore>()(
   persist(
     (set, get) => ({
       ...seedState(),
       setRole: (role) => set({ role }),
-      addIncident: (i) => set((s) => ({ incidents: [i, ...s.incidents.filter((x) => x.no !== i.no)] })),
+      addIncident: (i) => set((s) => ({ incidents: [i, ...s.incidents.filter((x) => x.no !== i.no)], demoBaru: i.fromDash ? s.demoBaru : withBaru(s.demoBaru, [i.no]) })),
+      markNotifRead: (id) => set((s) => ({ notifRead: withBaru(s.notifRead, [id]) })),
       addKerawanan: (k) => set((s) => ({ kerawanan: [k, ...s.kerawanan] })),
       decide: (fn) => {
         const g = get();
         const r = fn({ incidents: g.incidents, kerawanan: g.kerawanan, config: g.config, followUps: g.followUps ?? [], waMessages: g.waMessages ?? [], waDrafts: g.waDrafts ?? [] });
         if (r.ok) {
           advanceDemo(3);
+          const changed = r.state.incidents.filter((x) => !g.incidents.includes(x)).map((x) => x.no);
           set({
-            incidents: r.state.incidents, kerawanan: r.state.kerawanan,
+            incidents: r.state.incidents, kerawanan: r.state.kerawanan, demoBaru: withBaru(g.demoBaru, changed),
             ...(r.state.followUps ? { followUps: r.state.followUps } : {}),
             ...(r.state.waMessages ? { waMessages: r.state.waMessages } : {}),
             ...(r.state.waDrafts ? { waDrafts: r.state.waDrafts } : {}),
@@ -60,7 +66,7 @@ export const useDemoStore = create<DemoStore>()(
         if (r.ok) set({ config: r.config });
         return r;
       },
-      resetDemo: () => { resetDemoClock(); set({ ...seedState() }); },
+      resetDemo: () => { resetDemoClock(); set({ ...seedState(), demoBaru: [], notifRead: [] }); },
     }),
     {
       name: STORAGE_KEY,

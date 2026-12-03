@@ -7,6 +7,7 @@ import { useDemoStore } from '@/services/mock/store';
 import { Ic } from '@/features/insiden/components/detail/Ic';
 import type { ToastMsg } from '@/features/insiden/components/detail/DetailShell';
 import { useTaskCount } from '../logic/useFollowUps';
+import { NotifBell } from '@/components/layout/NotifBell';
 
 interface Props {
   title: string;
@@ -55,10 +56,7 @@ export function TlShell({ title, tags, crumbNo, acts, toast, onToastClose, overl
             <div className="acts">{acts}</div>
             <span className="p-vsep" aria-hidden="true"></span>
             <div className="util">
-              <button type="button" className="p-ibtn ghost p-bell" aria-label={tasks ? `Notifikasi, ${tasks} belum dibaca` : 'Notifikasi'}>
-                <Ic d="bell" size={20} />
-                {tasks > 0 && <span className="p-count">{tasks}</span>}
-              </button>
+              <NotifBell tasks={tasks} />
             </div>
           </div>
         </header>

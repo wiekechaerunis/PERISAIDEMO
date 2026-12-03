@@ -7,3 +7,17 @@ a{color:var(--ink)}
 .lk-app{min-height:100vh}
 .lk-main{min-height:100vh}
 .p-sb{position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto}
+
+/* Lonceng notifikasi (demo 4 Des 2026, NotifBell): panel .p-pop di bawah tombol lonceng */
+.notif-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;width:340px;max-width:calc(100vw - 32px);padding:4px 0;text-align:left}
+.notif-pop .notif-hd{padding:10px 14px 6px;font-size:12px;font-weight:600;color:var(--ink-muted)}
+.notif-pop .notif-empty{margin:0;padding:8px 14px 12px;font-size:13px;color:var(--ink-subtle)}
+.notif-pop ul{list-style:none;margin:0;padding:0 4px 4px;max-height:360px;overflow:auto}
+.notif-pop .notif-it{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:var(--radius-md);color:var(--ink);text-decoration:none;font-size:13px;line-height:18px}
+.notif-pop .notif-it:hover{background:var(--surface-subtle)}
+.notif-pop .notif-it span{color:var(--ink-subtle)}
+.notif-pop .notif-it.unread b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--action);margin-right:6px;vertical-align:1px}
+/* badge "Baru" di dashboard: insiden yang dibuat/diubah selama sesi demo */
+.db-baru{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:9px;background:var(--action);color:var(--on-action);font-size:11px;font-weight:700;line-height:18px;margin-left:6px;vertical-align:1px}
+.db-hl{box-shadow:0 0 0 2px var(--action);border-radius:var(--radius-md)}
+.db-pt.db-pt-baru{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--action);z-index:3}

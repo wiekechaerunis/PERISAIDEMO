@@ -274,6 +274,8 @@ export interface Incident {
   /** nomor KRW asal bila dinaikkan dari kerawanan */
   fromKrw?: string;
   source?: 'form' | 'wa';
+  /** dibuat dari data dashboard (klik titik/baris insiden); baris dashboard tetap dipakai sampai diubah di demo */
+  fromDash?: boolean;
   /** ASSUMPTION: peran yang tidak melihat insiden ini di daftarnya (menyelaraskan seed dengan hitungan board Main = 6) */
   detail?: IncidentDetail;
   handling?: HandlingData;
@@ -589,4 +591,8 @@ export interface DemoState {
   waRules: WaRule[];
   /** nama pengguna yang sudah menyetujui ketentuan pemakaian Pemantauan WhatsApp */
   waTerms: string[];
+  /** nomor insiden yang dibuat/diubah selama sesi demo (badge "Baru" di dashboard) */
+  demoBaru?: string[];
+  /** id notifikasi lonceng yang sudah dibuka */
+  notifRead?: string[];
 }

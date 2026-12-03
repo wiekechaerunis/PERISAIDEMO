@@ -8,6 +8,7 @@ import { RoleSwitcher } from '@/components/layout/RoleSwitcher';
 import { useDemoStore } from '@/services/mock/store';
 import { useTaskCount } from '@/features/tindak-lanjut/logic/useFollowUps';
 import { Ic } from './Ic';
+import { NotifBell } from '@/components/layout/NotifBell';
 
 export interface ToastMsg {
   text: string;
@@ -121,10 +122,7 @@ export function DetailShell({ title, tags, crumb = true, acts, bell = true, toas
                 <span className="lbl">Tanya AI</span>
               </button>
               {bell && (
-                <button type="button" className="p-ibtn ghost p-bell" aria-label={tasks ? `Notifikasi, ${tasks} belum dibaca` : 'Notifikasi'}>
-                  <Ic d="bell" size={20} />
-                  {tasks > 0 && <span className="p-count">{tasks}</span>}
-                </button>
+                <NotifBell tasks={tasks} />
               )}
             </div>
           </div>
