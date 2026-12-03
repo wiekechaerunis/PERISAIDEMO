@@ -110,13 +110,15 @@ describe('Review insiden mobile · Pejabat Berwenang', () => {
     expect(inc('INS-SEN-2026-0007').status).toBe('review-internal');
   });
 
-  it('kemungkinan ganda 0009: Setujui nonaktif; Gabung ke 0007 lewat sheet', () => {
+  it('kemungkinan ganda 0009 (ADJ2-09): Setujui tetap aktif; Gabung ke 0007 lewat sheet', () => {
     renderReview('INS-SEN-2026-0009');
-    expect(screen.getByRole('button', { name: 'Setujui' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Setujui' })).not.toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Pilih insiden' }));
     const sheet = screen.getByRole('dialog', { name: 'Sepertinya sudah dilaporkan' });
+    expect(within(sheet).queryByRole('button', { name: /Tautkan|Tetap sebagai/ })).toBeNull();
+    expect(within(sheet).getByRole('button', { name: 'Batalkan laporan' })).toBeInTheDocument();
     fireEvent.click(within(sheet).getByRole('button', { name: 'Gabung ke INS-SEN-2026-0007' }));
-    expect(inc('INS-SEN-2026-0009')).toMatchObject({ status: 'digabung', mergedInto: 'INS-SEN-2026-0007' });
-    expect(screen.getByText(/daftar:\/insiden\|INS-SEN-2026-0009 digabung ke INS-SEN-2026-0007\./)).toBeInTheDocument();
+    expect(inc('INS-SEN-2026-0009')).toMatchObject({ status: 'dibatalkan', mergedInto: 'INS-SEN-2026-0007' });
   });
 
   it('insiden yang sudah diputus menampilkan keadaan kosong', () => {

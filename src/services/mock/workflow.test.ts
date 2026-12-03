@@ -40,7 +40,7 @@ describe('workflow insiden', () => {
     const r = mergeInto(seedState(), 'INS-SEN-2026-0009', 'INS-SEN-2026-0007', 'x', 'Kejadian sama');
     if (!r.ok) throw new Error(r.reason);
     const i = r.state.incidents.find((x) => x.no === 'INS-SEN-2026-0009')!;
-    expect(i.status).toBe('digabung');
+    expect(i.status).toBe('dibatalkan');
     expect(i.mergedInto).toBe('INS-SEN-2026-0007');
   });
   it('Jadikan kerawanan: alasan wajib, SKK diberi tahu bila Tinggi', () => {

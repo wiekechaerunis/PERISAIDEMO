@@ -108,20 +108,32 @@ describe('Review insiden · Pejabat Berwenang', () => {
     expect(screen.getByText(/daftar:\/insiden\?tab=kerawanan\|Kerawanan tercatat sebagai KRW-SEN-2026-0048/)).toBeInTheDocument();
   });
 
-  it('kemungkinan ganda 0009: Setujui nonaktif sampai diputuskan; Gabung memilih induk 0007', () => {
+  it('kemungkinan ganda 0009 (ADJ2-09): Setujui tetap aktif; hanya Gabung dan Batalkan laporan; Gabung ke 0007', () => {
     renderReview('INS-SEN-2026-0009');
     expect(screen.getByText('Sepertinya sudah dilaporkan.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Setujui' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Setujui' })).not.toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('button', { name: /Tautkan/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tetap sebagai insiden terpisah' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Batalkan laporan' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: /Pencurian kabel listrik sumur ADR-07/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Gabung ke INS-SEN-2026-0007' }));
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Gabung laporan ini?' })).getByRole('button', { name: 'Gabung' }));
-    expect(inc('INS-SEN-2026-0009')).toMatchObject({ status: 'digabung', mergedInto: 'INS-SEN-2026-0007' });
+    expect(inc('INS-SEN-2026-0009')).toMatchObject({ status: 'dibatalkan', mergedInto: 'INS-SEN-2026-0007' });
   });
 
-  it('Tetap terpisah membuka Setujui; Minta revisi dan Batalkan butuh alasan', () => {
+  it('Batalkan laporan dari banner ganda: alasan wajib, laporan Dibatalkan', () => {
     renderReview('INS-SEN-2026-0009');
-    fireEvent.click(screen.getByRole('button', { name: 'Tetap sebagai insiden terpisah' }));
-    expect(screen.getByRole('button', { name: 'Setujui' })).toHaveAttribute('aria-disabled', 'false');
+    fireEvent.click(screen.getByRole('button', { name: 'Batalkan laporan' }));
+    const dlg = screen.getByRole('dialog', { name: 'Batalkan laporan ini?' });
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Batalkan laporan' }));
+    expect(inc('INS-SEN-2026-0009').status).toBe('review-internal');
+    fireEvent.change(within(dlg).getByLabelText('Alasan pembatalan'), { target: { value: 'Laporan ganda dari INS-SEN-2026-0007.' } });
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Batalkan laporan' }));
+    expect(inc('INS-SEN-2026-0009').status).toBe('dibatalkan');
+  });
+
+  it('Minta revisi butuh alasan', () => {
+    renderReview('INS-SEN-2026-0009');
     fireEvent.click(screen.getByRole('button', { name: /Minta revisi/ }));
     const dlg = screen.getByRole('dialog', { name: 'Minta revisi laporan' });
     fireEvent.click(within(dlg).getByRole('button', { name: 'Minta revisi' }));

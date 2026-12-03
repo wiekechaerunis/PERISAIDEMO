@@ -9,7 +9,7 @@ import { useDemoStore } from '@/services/mock/store';
 import { historyIncidents } from '@/services/mock/seedHistory';
 
 import {
-  approve, cancelIncident, makeKerawanan, markRestricted, mergeInto, requestRevision, resolveDuplicate, setJenis,
+  approve, cancelIncident, makeKerawanan, markRestricted, mergeInto, requestRevision, setJenis,
   PIC_GROUPS, PIC_PEOPLE, type DecisionResult,
 } from '@/services/mock/workflow';
 import { cancelForMerge } from '@/services/mock/workflow.followup';
@@ -111,9 +111,11 @@ function ReviewBody({ incident, onNote, note, onCloseNote }: { incident: Inciden
   });
   const [showErrors, setShowErrors] = useState(demo === 'validasi');
   const [serverError, setServerError] = useState<string>();
-  const dups0 = useMemo(() => (incident.possibleDuplicate ? duplicateCandidates(incident, allIncidents) : []), [incident, allIncidents]);
-  const blocked = !!incident.possibleDuplicate && dups0.length > 0;
-  const [sheet, setSheet] = useState<Sheet>(blocked && sp.get('daftar') !== 'tutup' ? 'merge' : null);
+  // ADJ2-09 (DL-274): kemungkinan ganda hanya peringatan; Setujui tetap aktif
+  const dups0 = useMemo(() => duplicateCandidates(incident, allIncidents), [incident, allIncidents]);
+  const hasDup = dups0.length > 0;
+  const blocked = false;
+  const [sheet, setSheet] = useState<Sheet>(null);
   const [view, setView] = useState<'review' | 'peta'>('review');
   const [pat, setPat] = useState<PatternKey | null>(null);
   const [foldReport, setFoldReport] = useState(false);
@@ -169,20 +171,9 @@ function ReviewBody({ incident, onNote, note, onCloseNote }: { incident: Inciden
       return m.ok ? cancelForMerge(m.state, incident.no, parent) : m;
     });
     if (!r.ok) return fail(r);
-    navigate('/insiden', { state: { toast: `${incident.no} digabung ke ${parent}.` } });
+    navigate(`/insiden/${parent}`, { state: { toast: `${incident.no} digabung ke insiden ini. Pelapornya sudah diberi tahu.` } });
   };
-  const link = (parent: string) => {
-    const r = decide((s) => resolveDuplicate(s, incident.no, by, parent));
-    if (!r.ok) return fail(r);
-    setSheet(null);
-    onNote({ text: `Ditautkan dengan ${parent}. Lanjut pemeriksaan.` });
-  };
-  const separate = () => {
-    const r = decide((s) => resolveDuplicate(s, incident.no, by, null));
-    if (!r.ok) return fail(r);
-    setSheet(null);
-    onNote({ text: 'Tetap sebagai insiden terpisah. Lanjut pemeriksaan.' });
-  };
+
   const revisi = (reason: string) => {
     const r = decide((s) => requestRevision(s, incident.no, by, reason));
     if (!r.ok) return fail(r);
@@ -191,7 +182,7 @@ function ReviewBody({ incident, onNote, note, onCloseNote }: { incident: Inciden
   const batal = (reason: string) => {
     const r = decide((s) => cancelIncident(s, incident.no, by, reason));
     if (!r.ok) return fail(r);
-    navigate('/insiden', { state: { toast: `Insiden ${incident.no} dibatalkan.` } });
+    navigate('/insiden', { state: { toast: hasDup ? 'Laporan dibatalkan' : `Insiden ${incident.no} dibatalkan.` } });
   };
   const kerawanan = (reason: string) => {
     const r = decide((s) => makeKerawanan(s, incident.no, by, reason));
@@ -226,7 +217,7 @@ function ReviewBody({ incident, onNote, note, onCloseNote }: { incident: Inciden
     onClick: () => set(!v), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(!v); } },
   });
   const mergeSheet = sheet === 'merge' && (
-    <MergeSheet candidates={dups} onClose={() => setSheet(null)} onMerge={merge} onLink={link} onSeparate={separate} />
+    <MergeSheet candidates={dups} onClose={() => setSheet(null)} onMerge={merge} onCancel={() => setSheet('batal')} />
   );
 
   return (
@@ -274,12 +265,12 @@ function ReviewBody({ incident, onNote, note, onCloseNote }: { incident: Inciden
         <div style={{ display: 'flex', gap: 6 }}><span className="p-tag t-info">{STATUS_LABEL[incident.status]}</span></div>
       </div>
 
-      {blocked && (
+      {hasDup && (
         <div className="in-bn caution" role="region" aria-label="Kemungkinan laporan ganda">
           <Ic d={ERR_PATH} size={16} />
           <div className="body">
-            <b>Sepertinya sudah dilaporkan.</b> {dups.length} insiden berkategori sama di dekat lokasi ini. Putuskan dulu sebelum menyetujui.
-            <div className="acts"><button type="button" className="p-btn p-btn-secondary p-btn-sm" style={{ background: 'var(--surface)' }} onClick={() => setSheet('merge')}>Pilih tindakan</button></div>
+            <b>Sepertinya sudah dilaporkan.</b> {dups.length} insiden berkategori sama di dekat lokasi ini. Bila salah satunya kejadian yang sama, gabungkan.
+            <div className="acts"><button type="button" className="p-btn p-btn-secondary p-btn-sm" style={{ background: 'var(--surface)' }} onClick={() => setSheet('merge')}>Pilih insiden</button></div>
           </div>
         </div>
       )}

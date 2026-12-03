@@ -224,6 +224,23 @@ export function CancelDialog({ incident: i, onClose, onConfirm }: { incident: In
   );
 }
 
+/** V22b: Batalkan laporan ganda dari banner kemungkinan ganda (ADJ2-09). */
+export function CancelDupDialog({ incident: i, onClose, onConfirm }: { incident: Incident; onClose: () => void; onConfirm: (reason: string) => void }) {
+  const [reason, setReason] = useState('');
+  const [tried, setTried] = useState(false);
+  const submit = () => (reason.trim() ? onConfirm(reason.trim()) : setTried(true));
+  return (
+    <Modal title="Batalkan laporan ini?" width={480} onClose={onClose} footer={<><Btn onClick={onClose}>Kembali</Btn><Btn kind="destructive" onClick={submit}>Batalkan laporan</Btn></>}>
+      <span>Laporan keluar dari statistik, tapi tidak dihapus. Foto dan pesannya tidak dipindah ke insiden lain; pakai Gabung bila isinya perlu disimpan di insiden yang sama.</span>
+      <Reason label="Alasan pembatalan" value={reason} onChange={setReason} error={tried && !reason.trim() ? 'Tulis alasan pembatalan.' : undefined} placeholder="mis. Laporan ganda dari INS-SEN-2026-0007, tidak ada informasi baru." />
+      <div className="p-banner" role="status" style={{ alignItems: 'flex-start' }}>
+        <Ic d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" size={16} />
+        <span style={{ flex: 1 }}>{isHighOrCritical(i.severity) || i.skkNotified ? 'Pelapor dan SKK Migas (sudah menerima jalur cepat) diberi tahu.' : 'Pelapor diberi tahu.'}</span>
+      </div>
+    </Modal>
+  );
+}
+
 export function KerawananDialog({ incident: i, onClose, onConfirm }: { incident: Incident; onClose: () => void; onConfirm: (reason: string) => void }) {
   const [reason, setReason] = useState('');
   const [tried, setTried] = useState(false);

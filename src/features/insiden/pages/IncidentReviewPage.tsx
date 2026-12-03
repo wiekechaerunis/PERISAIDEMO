@@ -10,7 +10,7 @@ import { useDemoStore } from '@/services/mock/store';
 import { historyIncidents } from '@/services/mock/seedHistory';
 
 import {
-  approve, cancelIncident, makeKerawanan, markRestricted, mergeInto, requestRevision, resolveDuplicate, setJenis,
+  approve, cancelIncident, makeKerawanan, markRestricted, mergeInto, requestRevision, setJenis,
   type DecisionResult,
 } from '@/services/mock/workflow';
 import { cancelForMerge } from '@/services/mock/workflow.followup';
@@ -32,10 +32,10 @@ import { DecisionCard } from '../components/review/DecisionCard';
 import { DuplicateBanner } from '../components/review/DuplicateBanner';
 import { NEW_CASE_STEPS, SimilarPanel } from '../components/review/SimilarPanel';
 import {
-  ApproveDialog, CancelDialog, KerawananDialog, MergeDialog, RestrictedDialog, RevisionDialog,
+  ApproveDialog, CancelDialog, CancelDupDialog, KerawananDialog, MergeDialog, RestrictedDialog, RevisionDialog,
 } from '../components/review/ReviewDialogs';
 
-type Dialog = null | 'approve' | 'merge' | 'revisi' | 'batal' | 'krw' | 'terbatas';
+type Dialog = null | 'approve' | 'merge' | 'revisi' | 'batal' | 'batalGanda' | 'krw' | 'terbatas';
 interface Note { text: string; error?: boolean }
 
 const REC_MODES = ['full', 'few', 'none', 'baru'];
@@ -133,8 +133,9 @@ function ReviewBody({ incident, onNote }: { incident: Incident; onNote: (n: Note
   const similar = useMemo(() => findSimilar(incident, pool, rec === 'baru' ? 'none' : rec), [incident, pool, rec]);
   const newCase = rec === 'baru' || (similar.mode === 'none' && incident.category === 'Lainnya');
 
-  const dups = useMemo(() => (incident.possibleDuplicate ? duplicateCandidates(incident, allIncidents) : []), [incident, allIncidents]);
-  const blocked = !!incident.possibleDuplicate && dups.length > 0;
+  // ADJ2-09 (DL-274): banner kemungkinan ganda hanya peringatan; Setujui tetap aktif
+  const dups = useMemo(() => duplicateCandidates(incident, allIncidents), [incident, allIncidents]);
+  const blocked = false;
 
   const fail = (r: Extract<DecisionResult, { ok: false }>) => {
     setDialog(null);
@@ -180,17 +181,12 @@ function ReviewBody({ incident, onNote }: { incident: Incident; onNote: (n: Note
       return m.ok ? cancelForMerge(m.state, incident.no, mergeNo) : m;
     });
     if (!r.ok) return fail(r);
-    navigate('/insiden', { state: { toast: `${incident.no} digabung ke ${mergeNo}.` } });
+    navigate(`/insiden/${mergeNo}`, { state: { toast: `${incident.no} digabung ke insiden ini. Pelapornya sudah diberi tahu.` } });
   };
-  const link = (parent: string) => {
-    const r = decide((s) => resolveDuplicate(s, incident.no, by, parent));
+  const batalGanda = (reason: string) => {
+    const r = decide((s) => cancelIncident(s, incident.no, by, reason));
     if (!r.ok) return fail(r);
-    onNote({ text: `Ditautkan dengan ${parent}. Lanjut pemeriksaan.` });
-  };
-  const separate = () => {
-    const r = decide((s) => resolveDuplicate(s, incident.no, by, null));
-    if (!r.ok) return fail(r);
-    onNote({ text: 'Tetap sebagai insiden terpisah. Lanjut pemeriksaan.' });
+    navigate('/insiden', { state: { toast: 'Laporan dibatalkan' } });
   };
   const revisi = (reason: string) => {
     const r = decide((s) => requestRevision(s, incident.no, by, reason));
@@ -222,10 +218,10 @@ function ReviewBody({ incident, onNote }: { incident: Incident; onNote: (n: Note
       late={deadline.late} no={incident.no} riwayatCount={buildTimeline(incident).length}
       actions={{ onRevision: () => guardSelf(() => setDialog('revisi')), onKerawanan: () => setDialog('krw'), onRestricted: () => setDialog('terbatas'), onCancel: () => setDialog('batal') }}
     >
-      {blocked && (
+      {dups.length > 0 && (
         <DuplicateBanner
           candidates={dups} initiallyClosed={sp.get('daftar') === 'tutup'}
-          onMerge={(n) => { setMergeNo(n); setDialog('merge'); }} onLink={link} onSeparate={separate}
+          onMerge={(n) => { setMergeNo(n); setDialog('merge'); }} onCancel={() => setDialog('batalGanda')}
         />
       )}
       {selfRep && (
@@ -278,6 +274,7 @@ function ReviewBody({ incident, onNote }: { incident: Incident; onNote: (n: Note
       {dialog === 'merge' && mergeParent && <MergeDialog incident={incident} parent={mergeParent} onClose={() => setDialog(null)} onConfirm={confirmMerge} onOther={() => setDialog(null)} />}
       {dialog === 'revisi' && <RevisionDialog incident={incident} onClose={() => setDialog(null)} onConfirm={revisi} />}
       {dialog === 'batal' && <CancelDialog incident={incident} onClose={() => setDialog(null)} onConfirm={batal} />}
+      {dialog === 'batalGanda' && <CancelDupDialog incident={incident} onClose={() => setDialog(null)} onConfirm={batalGanda} />}
       {dialog === 'krw' && <KerawananDialog incident={incident} onClose={() => setDialog(null)} onConfirm={kerawanan} />}
       {dialog === 'terbatas' && <RestrictedDialog incident={incident} pic={picName(form)} onClose={() => setDialog(null)} onConfirm={terbatas} />}
     </ReviewShell>

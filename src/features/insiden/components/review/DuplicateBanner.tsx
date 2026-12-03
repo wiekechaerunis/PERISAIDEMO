@@ -1,4 +1,5 @@
-// Banner "Sepertinya sudah dilaporkan" (board V21, V21b): pilih insiden mirip lalu Gabung, Tautkan, atau Tetap terpisah.
+// Banner "Sepertinya sudah dilaporkan" (board V21, V21b; ADJ2-09, DL-274): hanya peringatan, Setujui tetap aktif.
+// Aksi: Gabung (aktif setelah satu insiden dipilih) dan Batalkan laporan (selalu aktif). Tanpa Tautkan dan Tetap terpisah.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { DupCandidate } from '../../logic/review';
@@ -9,11 +10,10 @@ interface Props {
   /** daftar tertutup (V21b) */
   initiallyClosed?: boolean;
   onMerge: (no: string) => void;
-  onLink: (no: string) => void;
-  onSeparate: () => void;
+  onCancel: () => void;
 }
 
-export function DuplicateBanner({ candidates, initiallyClosed, onMerge, onLink, onSeparate }: Props) {
+export function DuplicateBanner({ candidates, initiallyClosed, onMerge, onCancel }: Props) {
   const [open, setOpen] = useState(!initiallyClosed);
   const [more, setMore] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
@@ -26,7 +26,7 @@ export function DuplicateBanner({ candidates, initiallyClosed, onMerge, onLink, 
       <Ic d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" size={16} />
       <div className="body">
         <div className="in-dhd">
-          <div className="tx"><b>Sepertinya sudah dilaporkan.</b> {n} insiden berkategori sama di dekat lokasi ini. Putuskan dulu sebelum menyetujui.</div>
+          <div className="tx"><b>Sepertinya sudah dilaporkan.</b> {n} insiden berkategori sama di dekat lokasi ini. Bila salah satunya kejadian yang sama, gabungkan.</div>
           <button type="button" className="in-dtog" aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? 'Sembunyikan' : `Tampilkan ${n} insiden`}
             <Ic d={open ? 'M18 15l-6-6-6 6' : 'm6 9 6 6 6-6'} size={14} />
@@ -45,7 +45,7 @@ export function DuplicateBanner({ candidates, initiallyClosed, onMerge, onLink, 
                     >
                       <span className="in-rad" aria-hidden="true"></span>
                       <span className="ttl">{d.title}</span>
-                      <span className="meta"><span className="p-mono">{d.no}</span> · {d.who} · <span className="st">{d.linkable ? d.status : `${d.status}, tak bisa ditautkan`}</span></span>
+                      <span className="meta"><span className="p-mono">{d.no}</span> · {d.who} · <span className="st">{d.linkable ? d.status : `${d.status}, tak bisa digabung`}</span></span>
                       <span className="ch"><span className="in-match">{d.dist}</span><span className="in-match">Selisih {d.dt}</span></span>
                       <span className={'p-tag ' + d.sevCls}><span className="dot"></span>{d.sevLabel}</span>
                     </button>
@@ -61,12 +61,11 @@ export function DuplicateBanner({ candidates, initiallyClosed, onMerge, onLink, 
         </div>
         <div className="in-dfoot">
           {open && !more && n > 3 && <button type="button" className="in-dmore" style={{ display: 'inline-flex' }} onClick={() => setMore(true)}>Lihat {n - 3} lainnya</button>}
-          <span>Gabung atau Tautkan: pilih satu insiden yang kejadiannya sama. Terpisah: bukan kejadian yang sama dengan {n === 1 ? 'insiden ini' : `${n} insiden ini`}.</span>
+          <span>Bukan kejadian yang sama? Lanjutkan pemeriksaan seperti biasa.</span>
         </div>
         <div className="acts">
           <button type="button" className="p-btn p-btn-secondary p-btn-sm" style={btn} aria-disabled={dis} onClick={() => sel && onMerge(sel)}>{sel ? `Gabung ke ${sel}` : 'Gabung'}</button>
-          <button type="button" className="p-btn p-btn-secondary p-btn-sm" style={btn} aria-disabled={dis} onClick={() => sel && onLink(sel)}>{sel ? `Tautkan dengan ${sel}` : 'Tautkan'}</button>
-          <button type="button" className="p-btn p-btn-secondary p-btn-sm" style={{ background: 'var(--surface)' }} onClick={onSeparate}>Tetap sebagai insiden terpisah</button>
+          <button type="button" className="p-btn p-btn-danger p-btn-sm" onClick={onCancel}>Batalkan laporan</button>
         </div>
       </div>
     </div>

@@ -85,8 +85,17 @@ export function mergeInto(s: Slice, no: string, parentNo: string, by: string, re
   const bad = ensureReview(i);
   if (bad || !i) return { ok: false, reason: bad ?? '' };
   if (!p || p.no === i.no) return { ok: false, reason: 'Insiden induk tidak valid.' };
-  const merged: Incident = { ...i, status: 'digabung', mergedInto: parentNo, verifyDueAt: undefined, possibleDuplicate: false, timeline: [...(i.timeline ?? []), stamp(by, `Menggabungkan ke ${parentNo}. ${reason}`.trim())] };
-  const parent: Incident = { ...p, timeline: [...(p.timeline ?? []), stamp(by, `${no} digabung ke insiden ini.`)] };
+  // ADJ2-09 (DL-274): laporan sumber berstatus Dibatalkan dengan penanda Digabung ke; lampirannya pindah ke insiden tujuan
+  const files = i.detail?.attachments ?? [];
+  const merged: Incident = {
+    ...i, status: 'dibatalkan', mergedInto: parentNo, cancelReason: `Digabung ke ${parentNo}.`, verifyDueAt: undefined, possibleDuplicate: false,
+    timeline: [...(i.timeline ?? []), stamp(by, `Menggabungkan ke ${parentNo}. ${reason}`.trim())],
+  };
+  const parent: Incident = {
+    ...p,
+    detail: p.detail ? { ...p.detail, attachments: [...p.detail.attachments, ...files.map((a) => ({ ...a, caption: `Dari ${no} (digabung)${a.caption ? ' · ' + a.caption : ''}` }))] } : p.detail,
+    timeline: [...(p.timeline ?? []), stamp(by, `Laporan digabung ke sini: ${no}${files.length ? ` · ${files.length} lampiran pindah` : ''}.`)],
+  };
   return { ok: true, state: put(put(s, merged), parent) };
 }
 

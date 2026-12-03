@@ -138,9 +138,10 @@ export function gapText(a: Incident, b: Incident): string {
 
 /** Insiden lain berkategori sama di WK yang sama, kejadian ≤3 hari berdekatan; yang paling dekat dulu. */
 export function duplicateCandidates(target: Incident, all: Incident[]): DupCandidate[] {
-  const near = (c: Incident) => Math.abs(at(c.occurredAt) - at(target.occurredAt)) <= 72 * MS.h;
+  // ADJ2-09 [ASUMSI demo]: mirip = kategori sama + WK sama + waktu kejadian ≤ 7 hari (ambang resmi belum ada di PRD)
+  const near = (c: Incident) => Math.abs(at(c.occurredAt) - at(target.occurredAt)) <= 7 * 24 * MS.h;
   return all
-    .filter((c) => c.no !== target.no && c.category === target.category && c.wk === target.wk && near(c) && !['draf', 'digabung', 'dibatalkan'].includes(c.status))
+    .filter((c) => c.no !== target.no && c.category === target.category && c.wk === target.wk && near(c) && !['draf', 'digabung', 'dibatalkan', 'perlu-perbaikan'].includes(c.status))
     .sort((a, b) => (meters(target, a) ?? 1e9) - (meters(target, b) ?? 1e9) || Math.abs(at(a.occurredAt) - at(target.occurredAt)) - Math.abs(at(b.occurredAt) - at(target.occurredAt)))
     .map((c) => ({
       no: c.no, title: c.title, who: c.reporter, status: STATUS_LABEL[c.status], dist: distText(target, c), dt: gapText(target, c),

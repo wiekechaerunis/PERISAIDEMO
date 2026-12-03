@@ -147,8 +147,8 @@ export function RevisionSheet({ onClose, onConfirm }: { onClose: () => void; onC
 }
 
 // ---- MV5 Gabung ----
-export function MergeSheet({ candidates, onClose, onMerge, onLink, onSeparate }: {
-  candidates: DupCandidate[]; onClose: () => void; onMerge: (no: string) => void; onLink: (no: string) => void; onSeparate: () => void;
+export function MergeSheet({ candidates, onClose, onMerge, onCancel }: {
+  candidates: DupCandidate[]; onClose: () => void; onMerge: (no: string) => void; onCancel: () => void;
 }) {
   const id = useId();
   const [sel, setSel] = useState<string | null>(candidates.find((c) => c.linkable)?.no ?? null);
@@ -162,8 +162,7 @@ export function MergeSheet({ candidates, onClose, onMerge, onLink, onSeparate }:
       footer={
         <>
           <button type="button" className="p-btn p-btn-primary" aria-disabled={dis} style={off} onClick={() => sel && onMerge(sel)}>{sel ? `Gabung ke ${sel}` : 'Gabung'}</button>
-          <button type="button" className="p-btn p-btn-secondary" aria-disabled={dis} style={off} onClick={() => sel && onLink(sel)}>{sel ? `Tautkan dengan ${sel}` : 'Tautkan'}</button>
-          <Btn onClick={onSeparate}>Tetap sebagai insiden terpisah</Btn>
+          <button type="button" className="p-btn p-btn-danger" onClick={onCancel}>Batalkan laporan</button>
         </>
       }
     >
@@ -171,7 +170,7 @@ export function MergeSheet({ candidates, onClose, onMerge, onLink, onSeparate }:
         <span style={{ width: 32, height: 32, borderRadius: 16, background: 'var(--caution-bg)', color: 'var(--caution-ink)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Ic d={WARN} size={16} /></span>
         <b id={id} style={{ fontSize: 17, lineHeight: '24px' }}>Sepertinya sudah dilaporkan</b>
       </div>
-      <span style={{ color: 'var(--ink-subtle)' }}>{candidates.length} insiden berkategori sama di dekat lokasi ini. Pilih yang kejadiannya sama untuk Gabung atau Tautkan.</span>
+      <span style={{ color: 'var(--ink-subtle)' }}>{candidates.length} insiden berkategori sama di dekat lokasi ini. Bila salah satunya kejadian yang sama, gabungkan.</span>
       <div className="in-dups" role="radiogroup" aria-label="Insiden mirip">
         {shown.map((d) => {
           const on = sel === d.no;

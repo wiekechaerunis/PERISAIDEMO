@@ -136,6 +136,8 @@ export function IncidentDetailPage() {
     );
   }
 
+  // ADJ2-09: laporan lain yang digabung ke insiden ini
+  const mergedHere = all.filter((x) => x.mergedInto === i.no);
   const history = buildTimeline(i, dup);
   const files = d.attachments;
 
@@ -156,16 +158,19 @@ export function IncidentDetailPage() {
           <div className="body"><b>Belum diperiksa Pejabat Berwenang KKKS.</b> Isi masih bisa berubah.</div>
         </div>
       )}
-      {i.status === 'dibatalkan' && (
+      {i.status === 'dibatalkan' && !i.mergedInto && (
         <div className="in-bn err" role="status">
           <Ic d="warn" size={18} />
           <div className="body"><b>Insiden dibatalkan.</b> {i.cancelReason}</div>
         </div>
       )}
-      {i.status === 'digabung' && i.mergedInto && (
+      {i.mergedInto && (
         <div className="in-bn info" role="status">
           <Ic d="info" size={18} />
-          <div className="body"><b>Digabung ke</b> <Link to={`/insiden/${i.mergedInto}`}>{i.mergedInto}</Link>.</div>
+          <div className="body">
+            <b>Digabung ke {i.mergedInto}.</b> Foto dan pesan sudah pindah ke sana; perkembangannya dicatat di insiden itu.
+            <div className="acts"><Link to={`/insiden/${i.mergedInto}`} className="p-btn p-btn-secondary p-btn-sm">Buka {i.mergedInto}</Link></div>
+          </div>
         </div>
       )}
       {!skkRole && i.possibleDuplicate && dup && (
@@ -184,6 +189,19 @@ export function IncidentDetailPage() {
       <div className="lk-grid">
         <div className="c8 lk-stack">
           <IncidentSummaryCard incident={i} />
+          {mergedHere.length > 0 && (
+            <section className="p-card in-sec" aria-label="Laporan yang digabung">
+              <h2 className="in-h">Laporan yang digabung · {mergedHere.length}</h2>
+              {mergedHere.map((m) => (
+                <div key={m.no} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span><Link to={`/insiden/${m.no}`} className="p-mono">{m.no}</Link> <span className="p-tag t-draft" style={{ height: 20, fontSize: 11 }}>Dibatalkan</span></span>
+                  <b>{m.title}</b>
+                  <span className="p-cap">{m.reporter}{m.detail?.infoSource === 'pihak-lain' && m.detail.reportedBy ? `, dilaporkan oleh ${m.detail.reportedBy}` : ''} · kejadian {formatWibFull(m.occurredAt)}</span>
+                </div>
+              ))}
+              <span className="p-cap">Dihitung sebagai satu insiden di statistik dan analitik.</span>
+            </section>
+          )}
           {isWa && (
             <section className="p-card in-sec">
               <h2 className="in-h">Sumber WhatsApp</h2>
