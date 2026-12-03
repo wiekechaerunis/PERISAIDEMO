@@ -9,6 +9,7 @@ import { parseDocument } from 'htmlparser2';
 import { decodeHTML } from 'entities';
 import { SOURCE_PATCHES, TABLE_LOGIC_PATCHES } from './dashboard-tabel.mjs';
 import { AGG_PATCHES } from './dashboard-agg.mjs';
+import { ADJ2_PATCHES } from './dashboard-adj2.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DESIGN = path.join(ROOT, 'design/dashboard');
@@ -220,8 +221,8 @@ function portLogic(cls, name, outFile, dataNames = [], logicPatches = []) {
   let imp = '';
   if (moved.length) {
     // Sebaran insiden tambahan (src/data/dashboardExtra.ts) dipasang setelah data desain
-    write(path.join(ROOT, 'src/data/dashboard.ts'), `// @ts-nocheck\n// Data demo Dashboard insiden, dipindah apa adanya dari design/Dashboard.dc.html (renderVals).\nimport { extendDashboard } from './dashboardExtra';\n${moved.join('\n\n')}\n\nextendDashboard({ A0, INC, CAT, W });\n`);
-    imp = `import { ${dataNames.join(', ')} } from '@/data/dashboard';\nimport { EXTRA_SITES } from '@/data/dashboardExtra';\nimport { aggInc } from '@/analytics/incAgg';\n`;
+    write(path.join(ROOT, 'src/data/dashboard.ts'), `// @ts-nocheck\n// Data demo Dashboard insiden, dipindah apa adanya dari design/Dashboard.dc.html (renderVals).\nimport { extendDashboard } from './dashboardExtra';\n${moved.join('\n\n')}\n\nextendDashboard({ A0, INC, CAT, W, MO, DTT });\n`);
+    imp = `import { ${dataNames.join(', ')} } from '@/data/dashboard';\nimport { EXTRA_SITES, DTT_MONTH } from '@/data/dashboardExtra';\nimport { DASH_LIVE } from '@/data/dashboardLive';\nimport { aggInc } from '@/analytics/incAgg';\n`;
   }
   write(outFile, `// @ts-nocheck\n${HEADER}import { DCLogic } from '@/dc/runtime';\n${imp}\n${code}\n`);
 }
@@ -357,6 +358,8 @@ const LOGIC_PATCHES = [
   ...PERIOD_PATCHES,
   // Satu sumber angka per bulan/kategori/status untuk semua kartu: scripts/dashboard-agg.mjs
   ...AGG_PATCHES,
+  // Demo 4 Des 2026 (INS-ADJ2): data gabungan store, 12 bulan, kategori ADJ2-01: scripts/dashboard-adj2.mjs
+  ...ADJ2_PATCHES,
 ];
 
 // Peta komponen ke ID bagian PRD §6a (S1..S19)
@@ -390,6 +393,8 @@ const patches = {
     [/<section className="p-card c5">/, '<section data-flash="" className="p-card c5">'],
     [/<div style=\{\{ display: "flex", flexDirection: "column", marginTop: "10px" \}\}>/, '<div className="db-fade" key={v.fk} style={{ display: "flex", flexDirection: "column", marginTop: "10px" }}>'],
     [/<b>\{v\.v\}<\/b>/, '<b><AnimNum text={v.v} /></b>'],
+    // Demo 4 Des 2026: insiden yang dibuat/diubah saat demo diberi badge Baru; insiden dari "Lihat di dashboard" disorot
+    [/<a className="db-sti" href=\{routeHref\(i\.href, i\.id\)\}>\s*<span className="db-id">\{i\.id\}<\/span>/, '<a className={i.hl ? "db-sti db-hl" : "db-sti"} href={routeHref(i.href, i.id)}>\n<span className="db-id">{i.id}{i.baru && <span className="db-baru">Baru</span>}</span>'],
   ],
   IncidentVsRisk: [
     [/<section className="p-card c6">/, '<section data-flash="" className="p-card c6">'],

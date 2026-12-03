@@ -38,7 +38,8 @@ describe('korban (casualties.ts)', () => {
     md.forEach((x) => expect(x.r[3]).toBe(4));
     expect(rows.filter((x) => x.c.luka > 0).length).toBeGreaterThanOrEqual(4);
     expect(rows.filter((x) => x.c.unknown).length).toBeGreaterThanOrEqual(1);
-    Object.keys(DASH_CASUALTIES).forEach((no) => expect((INC as any[]).filter((r) => r[0] === no).length).toBe(1));
+    // ADJ2-01: insiden Kebakaran dikeluarkan dari data dasar, jadi kunci korban boleh tidak punya baris lagi
+    Object.keys(DASH_CASUALTIES).forEach((no) => expect((INC as any[]).filter((r) => r[0] === no).length).toBeLessThanOrEqual(1));
   });
 });
 
@@ -48,10 +49,10 @@ const CASES: [string, 'skk' | 'kkks', Record<string, any>][] = [
   ['SKK level Tinggi + Kritis', 'skk', { lv: [0, 0, 0, 1, 1] }],
   ['SKK satu KKKS', 'skk', { kk: 'PT Samudra Energi Nusantara' }],
   ['SKK satu WK', 'skk', { z: 'sbs', loc: 'mub' }],
-  ['SKK kategori Pencurian', 'skk', { kat: 0 }],
+  ['SKK kategori Pencurian', 'skk', { kat: 2 }],
   ['SKK periode Mar–Apr', 'skk', { periode: PERIODE }],
   ['KKKS', 'kkks', {}],
-  ['KKKS kategori Pencurian', 'kkks', { kat: 0 }],
+  ['KKKS kategori Pencurian', 'kkks', { kat: 2 }],
   ['KKKS level Kritis', 'kkks', { lv: [0, 0, 0, 0, 1] }],
 ];
 
@@ -67,7 +68,7 @@ describe('Tabel insiden: baris Total = kartu angka (satu sumber)', () => {
 
 describe('Angka per bulan satu sumber: Tabel insiden (Kolom Bulan) = Tren per bulan = Insiden dan kerawanan', () => {
   const MONTH_CASES: [string, 'skk' | 'kkks', Record<string, any>][] = CASES.concat([
-    ['SKK kategori Unjuk rasa', 'skk', { kat: 4 }],
+    ['SKK kategori Unjuk Rasa', 'skk', { kat: 9 }],
     ['SKK Kalsul', 'skk', { z: 'kls' }],
   ]);
   it.each(MONTH_CASES)('%s', (_, peran, patch) => {
@@ -83,9 +84,10 @@ describe('Angka per bulan satu sumber: Tabel insiden (Kolom Bulan) = Tren per bu
     const bySt = drillView(inc, { ...INIT, rows: ['st'] }, peran === 'kkks').rows;
     v.st.slice(0, 3).forEach((x: any) => expect(x.v).toBe(bySt.find((r) => r.rv[0] === x.n)?.cells[0].v ?? '0'));
   });
-  it('sebaran bulan KKKS = 3, 4, 3, 5, 5, 4 (seed: bulan kejadian dipindah, bukan angka)', () => {
+  it('sebaran bulan KKKS Jan–Jun = 3, 4, 3, 5, 5, 4 (seed: bulan kejadian dipindah, bukan angka); Jan–Des 12 batang', () => {
     const { v } = dash('kkks');
-    expect(v.trend.map((b: any) => b.lbl)).toEqual(['3', '4', '3', '5', '5', '4']);
+    expect(v.trend.map((b: any) => b.lbl).slice(0, 6)).toEqual(['3', '4', '3', '5', '5', '4']);
+    expect(v.trend).toHaveLength(12);
   });
 });
 
@@ -97,7 +99,7 @@ describe('Tabel insiden: drill', () => {
     const v = go(INIT);
     expect(v.hDim.l).toBe('Kategori');
     expect(v.heads.map((h) => h.l)).toEqual(['Insiden (jumlah)', 'Insiden (%)', 'Kerugian', 'Tinggi & Kritis', 'Meninggal', 'Luka', 'Masih terbuka']);
-    expect(v.rows[0].rv).toEqual(['Pencurian/Perampokan']);
+    expect(v.rows[0].rv).toEqual(['Pencurian']);
     expect(v.rows.every((r) => r.cells.every((c) => !c.z || c.v === '0' || c.v === 'Rp0' || c.v === '0%'))).toBe(true);
     expect(v.cap).toBe(`${v.tot.n} insiden terverifikasi · seluruh KKKS · Kategori · klik angka untuk merinci`);
     expect(v.ctl.map((g) => [g.l, g.chips.map((c) => c.v), g.canAdd])).toEqual([['Baris', ['Kategori'], true], ['Kolom', [], true]]);
@@ -110,30 +112,30 @@ describe('Tabel insiden: drill', () => {
   });
 
   it('popover aksi (TD2) dan Rincikan (TD3): dimensi yang dipakai tidak ditawarkan; popover kiri/kanan', () => {
-    let s = openPop(INIT, ['Pencurian/Perampokan'], 'n', false);
+    let s = openPop(INIT, ['Pencurian'], 'n', false);
     const v = go(s);
-    expect(v.pop!.T).toBe('Pencurian/Perampokan');
+    expect(v.pop!.T).toBe('Pencurian');
     expect(v.pop!.subOpts.map((o) => o.l)).toEqual(['Wilayah SKK', 'KKKS', 'Wilayah kerja', 'Level', 'Triwulan', 'Bulan', 'Status penanganan']);
     expect(v.rows[0].cells.map((c) => c.side)).toEqual(['l', 'l', 'l', 'l', 'r', 'r', 'r']);
     s = drillInto(s, 'wil', false);
     const v4 = go(s);
-    expect(v4.crumb.map((c) => c.t)).toEqual(['Semua insiden', 'Kategori: Pencurian/Perampokan']);
+    expect(v4.crumb.map((c) => c.t)).toEqual(['Semua insiden', 'Kategori: Pencurian']);
     expect(v4.hDim.l).toBe('Wilayah SKK');
     expect(v4.ctl[0].chips[0].opts.map((o) => o.l)).not.toContain('Kategori');
     expect(v4.rows.map((r) => r.rv[0])).toEqual(['Pusat', 'Sumbagut', 'Sumbagsel', 'Kalsul', 'Jabanusa'].filter((w) => v4.rows.some((r) => r.rv[0] === w)));
   });
 
   it('tingkat insiden (TD5): 10 per halaman, urut level tertinggi lalu terbaru', () => {
-    let s = drillInto(openPop(INIT, ['Pencurian/Perampokan'], 'n', false), 'wil', false);
+    let s = drillInto(openPop(INIT, ['Pencurian'], 'n', false), 'wil', false);
     s = showList(openPop(s, ['Sumbagsel'], 'n', false), false);
     const v = go(s);
     expect(v.showList).toBe(true);
     expect(v.showCtl).toBe(false);
-    expect(v.crumb.map((c) => c.t)).toEqual(['Semua insiden', 'Kategori: Pencurian/Perampokan', 'Wilayah SKK: Sumbagsel', `${v.lAll.length} insiden`]);
+    expect(v.crumb.map((c) => c.t)).toEqual(['Semua insiden', 'Kategori: Pencurian', 'Wilayah SKK: Sumbagsel', `${v.lAll.length} insiden`]);
     expect(v.lRows.length).toBe(Math.min(10, v.lAll.length));
     for (let i = 1; i < v.lAll.length; i++) expect(v.lAll[i - 1].lv).toBeGreaterThanOrEqual(v.lAll[i].lv);
     expect(v.cap).toBe('Klik baris untuk membuka detail insiden');
-    expect(v.lS).toBe('Pencurian/Perampokan · Sumbagsel · urut level tertinggi lalu terbaru');
+    expect(v.lS).toBe('Pencurian · Sumbagsel · urut level tertinggi lalu terbaru');
   });
 
   it('korban (TD6): Total Meninggal → insiden dengan korban meninggal; bar di Insiden (%)', () => {
@@ -155,7 +157,7 @@ describe('Tabel insiden: drill', () => {
   });
 
   it('breadcrumb kembali, Reset, sortir, urutan alami', () => {
-    const s = drillInto(openPop(drillInto(openPop(INIT, ['Pencurian/Perampokan'], 'n', true), 'wil', false), ['Sumbagsel'], 'n', true), 'lv', false);
+    const s = drillInto(openPop(drillInto(openPop(INIT, ['Pencurian'], 'n', true), 'wil', false), ['Sumbagsel'], 'n', true), 'lv', false);
     expect(go(s).rows.map((r) => r.rv[0])).toEqual(['Kritis', 'Tinggi', 'Sedang', 'Rendah', 'Sangat rendah'].filter((l) => go(s).rows.some((r) => r.rv[0] === l)));
     const back = crumbTo(s, 0);
     expect(back.path).toHaveLength(1);
@@ -173,7 +175,7 @@ describe('Tabel insiden: drill', () => {
     expect(v.ctl[0].addOpts.map((o) => o.l)).toEqual(['Wilayah kerja', 'Level', 'Triwulan', 'Bulan', 'Status penanganan']);
     expect(v.ctl[1].addOpts.map((o) => o.l)).toEqual(['Level', 'Triwulan', 'Bulan', 'Status penanganan']);
     expect(v.cap).toContain('wilayah kerja Anda');
-    const s = showList(openPop(drillInto(openPop(INIT, ['Pencurian/Perampokan'], 'n', true), 'wk', true), ['WK Andalas Darat'], 'n', false), true);
+    const s = showList(openPop(drillInto(openPop(INIT, ['Pencurian'], 'n', true), 'wk', true), ['WK Andalas Darat'], 'n', false), true);
     const l = drillView(k, s, true);
     expect(l.lColL).toBe('Wilayah kerja');
     expect(l.lRows.every((r) => r.c1 === 'WK Andalas Darat')).toBe(true);
@@ -183,7 +185,7 @@ describe('Tabel insiden: drill', () => {
     const csv = drillCsv(go(INIT), false);
     expect(csv.split('\r\n')[0]).toBe('﻿Kategori,Insiden (jumlah),Insiden (%),Kerugian,Tinggi & Kritis,Meninggal,Luka,Masih terbuka');
     expect(csv).toContain('\r\nTotal,');
-    expect(listHref([{ d: 'kat', v: 'Pencurian/Perampokan' }, { d: 'wil', v: 'Sumbagsel' }], 'md')).toBe('/insiden?kategori=Pencurian%2FPerampokan&wilayah=Sumbagsel&korban=meninggal');
+    expect(listHref([{ d: 'kat', v: 'Pencurian' }, { d: 'wil', v: 'Sumbagsel' }], 'md')).toBe('/insiden?kategori=Pencurian&wilayah=Sumbagsel&korban=meninggal');
     expect(listHref([{ d: 'tw', v: 'TW II 2026' }], null)).toBe('/insiden?triwulan=2');
   });
 });
@@ -245,16 +247,16 @@ describe('Tabel insiden: susunan Baris · Kolom · Nilai (TD9–TD20)', () => {
     const v = go({ ...INIT, cols: ['tw', 'lv'] });
     expect(v.pv.twoCol).toBe(true);
     expect(v.pv.rs).toBe(2);
-    expect(v.pv.head.map((h) => h.l)).toEqual(['TW I', 'TW II']);
+    expect(v.pv.head.map((h) => h.l)).toEqual(['TW I', 'TW II', 'TW III', 'TW IV']);
     expect(v.pv.head.every((h) => h.span === 5 && h.cls === 'cg')).toBe(true);
-    expect(v.pv.head2.length).toBe(10);
-    expect(v.pv.head2.filter((h) => h.cls === 'c0').length).toBe(2);
+    expect(v.pv.head2.length).toBe(20);
+    expect(v.pv.head2.filter((h) => h.cls === 'c0').length).toBe(4);
     v.pv.rows.forEach((r) => expect(num(r.cells.at(-1)!.v)).toBe(r.cells.slice(0, -1).reduce((a, c) => a + num(c.v), 0)));
     expect(num(v.pv.foot.at(-1)!.v)).toBe(v.tot.n);
     expect(v.ctl[1].canAdd).toBe(false); // maks. 2 kolom
     expect(v.ctl[1].chips.map((c) => c.v)).toEqual(['Triwulan', 'Level']);
     expect(v.ctl[2].l).toBe('Nilai');
-    expect(drillCsv(v, false).split('\r\n')[0]).toBe('﻿Kategori,TW I 2026 · Kritis,TW I 2026 · Tinggi,TW I 2026 · Sedang,TW I 2026 · Rendah,TW I 2026 · Sangat rendah,TW II 2026 · Kritis,TW II 2026 · Tinggi,TW II 2026 · Sedang,TW II 2026 · Rendah,TW II 2026 · Sangat rendah,Total');
+    expect(drillCsv(v, false).split('\r\n')[0]).toBe('﻿Kategori,TW I 2026 · Kritis,TW I 2026 · Tinggi,TW I 2026 · Sedang,TW I 2026 · Rendah,TW I 2026 · Sangat rendah,TW II 2026 · Kritis,TW II 2026 · Tinggi,TW II 2026 · Sedang,TW II 2026 · Rendah,TW II 2026 · Sangat rendah,TW III 2026 · Kritis,TW III 2026 · Tinggi,TW III 2026 · Sedang,TW III 2026 · Rendah,TW III 2026 · Sangat rendah,TW IV 2026 · Kritis,TW IV 2026 · Tinggi,TW IV 2026 · Sedang,TW IV 2026 · Rendah,TW IV 2026 · Sangat rendah,Total');
   });
 
   it('batas maksimal dan larangan dimensi ganda', () => {
@@ -294,8 +296,8 @@ describe('Tabel insiden: susunan Baris · Kolom · Nilai (TD9–TD20)', () => {
     expect(d.rows).toEqual(['st']);
     expect(layoutOf(d, false).cd).toEqual([]);
     // TD11: sel pivot Kategori × Bulan
-    const p9 = openPop({ ...INIT, cols: ['bln'] }, ['Pencurian/Perampokan'], 'n', false, ['Apr 2026']);
-    expect(go(p9).pop!.V).toBe('Pencurian/Perampokan · Apr 2026');
+    const p9 = openPop({ ...INIT, cols: ['bln'] }, ['Pencurian'], 'n', false, ['Apr 2026']);
+    expect(go(p9).pop!.V).toBe('Pencurian · Apr 2026');
   });
 
   it('Nilai: Kerugian; Total = KPI Kerugian (TD13/TD15)', () => {
@@ -320,9 +322,9 @@ describe('Tabel insiden: susunan Baris · Kolom · Nilai (TD9–TD20)', () => {
     expect(p.toString()).toBe('periode=30h&baris=kat%2Cwil%2Ckkks&kolom=tw%2Clv&nilai=rp&lipat=Kebakaran');
     expect(drillFromParams(p, false)).toMatchObject({ rows: ['kat', 'wil', 'kkks'], cols: ['tw', 'lv'], m: 'rp', cl: { Kebakaran: true }, path: [] });
     expect(drillToParams(new URLSearchParams(), INIT, false).toString()).toBe('');
-    const s2: DrillState = { ...INIT, path: [{ d: 'kat', v: 'Pencurian/Perampokan' }, { d: 'wil', v: 'Sumbagsel' }], list: { c: 'n' }, pg: 1 };
+    const s2: DrillState = { ...INIT, path: [{ d: 'kat', v: 'Pencurian' }, { d: 'wil', v: 'Sumbagsel' }], list: { c: 'n' }, pg: 1 };
     const q = drillToParams(new URLSearchParams(), s2, false);
-    expect(q.toString()).toBe('tabel=kat%3APencurian%252FPerampokan%7Cwil%3ASumbagsel&lihat=n&hal=2');
+    expect(q.toString()).toBe('tabel=kat%3APencurian%7Cwil%3ASumbagsel&lihat=n&hal=2');
     expect(drillFromParams(q, false)).toMatchObject({ path: s2.path, rows: ['kkks'], list: { c: 'n' }, pg: 1 });
     expect(drillFromParams(new URLSearchParams('tabel=wil:Sumbagsel'), true).path).toEqual([]);
     expect(drillFromParams(new URLSearchParams('rincian=kkks'), false)).toMatchObject({ rows: ['kat'], cols: [] }); // param lama diabaikan

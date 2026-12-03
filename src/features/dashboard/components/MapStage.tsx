@@ -315,8 +315,8 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
             <button
               key={`${v.zKey}${i}`}
               type="button"
-              className="db-pt"
-              aria-label={p.inc ? `${p.inc.id} ${p.inc.t}` : `Insiden ${p.lvN}`}
+              className={p.inc?.hl || p.inc?.baru ? 'db-pt db-pt-baru' : 'db-pt'}
+              aria-label={p.inc ? `${p.inc.id} ${p.inc.t}${p.inc.baru ? ' (baru)' : ''}` : `Insiden ${p.lvN}`}
               style={{ left: p.x, top: p.y, background: p.c }}
               onMouseEnter={showCard('pt', p)}
               onMouseMove={moveCard}
@@ -466,7 +466,7 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
           })()}
           {card.kind === 'pt' && (
             <>
-              {card.d.inc && <span className="db-id">{card.d.inc.id}</span>}
+              {card.d.inc && <span className="db-id">{card.d.inc.id}{card.d.inc.baru && <span className="db-baru">Baru</span>}</span>}
               <b>{card.d.inc ? card.d.inc.t : `Insiden ${card.d.lvN}`}</b>
               <span className="r">{sev(card.d.c, card.d.lvN)}{card.d.inc ? ` ${card.d.inc.st}` : ''}</span>
               <span className="s">{card.d.site}</span>

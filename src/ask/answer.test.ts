@@ -25,7 +25,7 @@ describe('answer', () => {
     const p = parseQuery('insiden Kritis di Sumbagsel bulan Juni', 'skk');
     const n = matchInc(p.filters, 'skk').length;
     const d = dash('skk', { z: 'sbs', lv: [0, 0, 0, 0, 1] });
-    const perMonth = [0, 1, 2, 3, 4, 5].map((m) => matchInc({ ...p.filters, months: [m] }, 'skk').length);
+    const perMonth = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((m) => matchInc({ ...p.filters, months: [m] }, 'skk').length);
     expect(perMonth.reduce((s, x) => s + x, 0)).toBe(d.statusSum);
     expect(answer(p, 'skk').kalimat).toBe(`${n} insiden Kritis di Sumbagsel, Jun 2026.`);
   });
@@ -36,7 +36,7 @@ describe('answer', () => {
 
   it('kategori + KKKS sama dengan dashboard', () => {
     const p = parseQuery('pencurian PT Samudra Energi Nusantara', 'skk');
-    const d = dash('skk', { kat: 0, kk: 'PT Samudra Energi Nusantara' });
+    const d = dash('skk', { kat: 2, kk: 'PT Samudra Energi Nusantara' });
     expect(matchInc(p.filters, 'skk').length).toBe(d.statusSum);
   });
 
@@ -52,9 +52,9 @@ describe('answer', () => {
   });
 
   it('hasil 0 menyebut chip dan chip terakhir bisa dihapus', () => {
-    const a = answer(parseQuery('kebakaran di Jabanusa', 'skk'), 'skk');
+    const a = answer(parseQuery('pemerasan di Jabanusa', 'skk'), 'skk');
     expect(a.kind).toBe('zero');
-    expect(a.kalimat).toBe('Tidak ada insiden yang cocok dengan Kebakaran · Jabanusa.');
+    expect(a.kalimat).toBe('Tidak ada insiden yang cocok dengan Pemerasan · Jabanusa.');
     expect(a.lastChip?.label).toBe('Jabanusa');
   });
 

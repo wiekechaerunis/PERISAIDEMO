@@ -2,6 +2,7 @@ import { UNKNOWN, type ReportDraft } from './draft';
 import { demoNow } from '@/services/mock/clock';
 import type { Incident, Kerawanan, ModuleConfig } from '@/services/types';
 import { suggestSeverity, type ImpactInput } from '@/lib/severity';
+import { DASH_RESERVED_NOS } from '@/data/dashboardLive';
 
 
 const YEAR = '2026';
@@ -10,9 +11,12 @@ const YEAR = '2026';
 export const siteArea = (name: string): string =>
   ({ 'Sumur ADR-07': 'Kab. Musi Banyuasin', 'Terminal Arunika': 'Kab. Musi Banyuasin', 'Flowline ADR-03': 'Kab. Musi Banyuasin', 'Jalan akses SP Batu Ampar': 'Kab. Banyuasin' })[name] ?? '';
 
-/** Nomor berikutnya untuk awalan (INS-SEN / KRW-SEN): maks yang ada + 1, 4 digit. */
+/**
+ * Nomor berikutnya untuk awalan (INS-SEN / KRW-SEN): maks yang ada + 1, 4 digit. Demo 4 Des 2026: nomor INS yang sudah dipakai
+ * data dasar dashboard (Jan–Nov 2026) ikut dihitung supaya insiden baru tidak bentrok dengan baris dashboard.
+ */
 export function nextNumber(prefix: 'INS-SEN' | 'KRW-SEN' | 'TL-SEN', existing: string[]): string {
-  const max = existing
+  const max = (prefix === 'INS-SEN' ? [...existing, ...DASH_RESERVED_NOS] : existing)
     .filter((n) => n.startsWith(`${prefix}-${YEAR}-`))
     .map((n) => parseInt(n.slice(-4), 10))
     .reduce((a, b) => Math.max(a, b), 0);

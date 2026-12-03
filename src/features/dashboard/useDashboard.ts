@@ -14,6 +14,14 @@ export interface DashboardProps {
   mapW?: number;
   /** Periode terpilih (tombol Periode). Tanpa nilai atau `full` = seluruh data Jan–Jun 2026 */
   periode?: DashPeriodInfo;
+  /** zoom titik ke area ini (id A0) dan wilayahnya, dari "Lihat di dashboard" */
+  loc?: string;
+  locW?: string;
+  /** nomor insiden yang disorot */
+  sorot?: string;
+  /** versi data gabungan (dashboardLive), supaya logika dihitung ulang saat store berubah */
+  dataV?: number;
+  nav?: (to: string) => void;
 }
 
 /**

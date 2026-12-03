@@ -28,7 +28,7 @@ export interface DashIncRaw {
   st: number;
   /** tanggal lapor, mis. "21 Jan" */
   tgl: string;
-  /** bulan 0..5 (Jan..Jun 2026) */
+  /** bulan 0..11 (Jan..Des 2026) */
   m: number;
   /** kerugian (juta), bagian kerugian area setelah filter (sama dengan KPI Kerugian) */
   rp: number;
@@ -75,7 +75,8 @@ export const LV: [string, string, string, string][] = [
   ['Tinggi', 'var(--sev-high-dot)', 'var(--sev-high-bg)', 'var(--sev-high-ink)'],
   ['Kritis', 'var(--sev-critical-dot)', 'var(--sev-critical-bg)', 'var(--sev-critical-ink)'],
 ];
-const BL = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'];
+const BL = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const TW = ['TW I', 'TW II', 'TW III', 'TW IV'];
 const STO = ['Dalam penanganan', 'Menunggu penutupan', 'Ditutup'];
 const WIL_ORD = ['Pusat', 'Sumbagut', 'Sumbagsel', 'Kalsul', 'Jabanusa', 'Pamalu'];
 export const MAXR = 3;
@@ -89,7 +90,7 @@ export const DIM: Record<Dim, { l: string; f: (i: DrillInc) => string; ord?: str
   kkks: { l: 'KKKS', f: (i) => i.kk },
   wk: { l: 'Wilayah kerja', f: (i) => i.wk },
   lv: { l: 'Level', f: (i) => LV[i.lv][0], ord: LV.map((x) => x[0]).reverse() },
-  tw: { l: 'Triwulan', f: (i) => (i.m < 3 ? 'TW I' : 'TW II') + ' 2026', ord: ['TW I 2026', 'TW II 2026'] },
+  tw: { l: 'Triwulan', f: (i) => TW[Math.floor(i.m / 3)] + ' 2026', ord: TW.map((t) => t + ' 2026') },
   bln: { l: 'Bulan', f: (i) => BL[i.m] + ' 2026', ord: BL.map((b) => b + ' 2026') },
   st: { l: 'Status penanganan', f: (i) => STO[i.st], ord: STO },
 };
@@ -227,7 +228,7 @@ export function drillToParams(cur: URLSearchParams, s: UrlPart, kk: boolean): UR
 
 interface Agg { n: number; rp: number; tk: number; md: number; lk: number; op: number }
 export const agg = (xs: DrillInc[]): Agg => ({
-  n: xs.length, rp: xs.reduce((a, i) => a + i.rp, 0), tk: xs.filter((i) => i.lv >= 3).length,
+  n: xs.length, rp: Math.round(xs.reduce((a, i) => a + i.rp, 0) * 1e6) / 1e6, tk: xs.filter((i) => i.lv >= 3).length,
   md: xs.reduce((a, i) => a + i.md, 0), lk: xs.reduce((a, i) => a + i.lk, 0), op: xs.filter((i) => i.st !== 2).length,
 });
 
@@ -486,7 +487,7 @@ export function drillCsv(view: DrillView, kk: boolean): string {
 export function listHref(path: Step[], c: Col | null): string {
   const KEY: Record<Dim, string> = { kat: 'kategori', wil: 'wilayah', kkks: 'kkks', wk: 'wk', lv: 'level', tw: 'triwulan', bln: 'bulan', st: 'status' };
   const q = new URLSearchParams();
-  path.forEach((p) => q.set(KEY[p.d], p.d === 'bln' ? String(BL.indexOf(p.v.split(' ')[0]) + 1) : p.d === 'tw' ? (p.v.startsWith('TW II') ? '2' : '1') : p.v));
+  path.forEach((p) => q.set(KEY[p.d], p.d === 'bln' ? String(BL.indexOf(p.v.split(' ')[0]) + 1) : p.d === 'tw' ? String(TW.indexOf(p.v.replace(' 2026', '')) + 1) : p.v));
   if (c === 'tk') q.set('level', 'Tinggi,Kritis');
   if (c === 'md') q.set('korban', 'meninggal');
   if (c === 'lk') q.set('korban', 'luka');

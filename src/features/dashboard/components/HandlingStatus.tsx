@@ -33,8 +33,8 @@ export function HandlingStatus({ v }: { v: any }) {
 </svg>
 </button>{(v.open) && (<>
 <div className="db-stl">{(v.items ?? []).map((i: any, k37: number) => (<Fragment key={k37}>
-<a className="db-sti" href={routeHref(i.href, i.id)}>
-<span className="db-id">{i.id}</span>
+<a className={i.hl ? "db-sti db-hl" : "db-sti"} href={routeHref(i.href, i.id)}>
+<span className="db-id">{i.id}{i.baru && <span className="db-baru">Baru</span>}</span>
 <span className="tt">
 <b>{i.t}</b>
 <span>{i.d}</span>

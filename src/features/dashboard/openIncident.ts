@@ -75,6 +75,7 @@ export function incidentFromDashboard(info: IncInfo & { id: string }, all: Incid
     mergedInto: undefined,
     possibleDuplicate: false,
     source: 'form',
+    fromDash: true,
     detail: tpl.detail
       ? {
           ...tpl.detail,

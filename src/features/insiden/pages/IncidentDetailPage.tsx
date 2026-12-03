@@ -19,6 +19,7 @@ import { SummaryAside, variantOf } from '../components/detail/SummaryAside';
 import { WithdrawDialog } from '../components/detail/WithdrawDialog';
 import { useWaSource } from '@/features/whatsapp/logic/source';
 import { LoadFailedView, LoadingView, RestrictedView } from '../components/detail/StateViews';
+import { A0 } from '@/data/dashboard';
 import {
   accessOf, buildTimeline, detailOf, isOwner, similarTo,
 } from '../components/detail/detailLogic';
@@ -120,6 +121,17 @@ export function IncidentDetailPage() {
         <Ic d="more" size={16} />
         Aksi lain
       </button>
+    );
+  }
+
+  // P0-3 [USULAN demo]: insiden terverifikasi bisa dilihat di Dashboard (zoom titik ke lokasinya, baris disorot)
+  const dashArea = official ? (A0 as unknown as unknown[][]).find((a) => a[8] === i.wk && a[7] === i.org) ?? (A0 as unknown as unknown[][]).find((a) => a[8] === i.wk) : undefined;
+  if (dashArea) {
+    acts = (
+      <>
+        {acts}
+        <Link to={`/analitik?lokasi=${String(dashArea[0])}&sorot=${encodeURIComponent(i.no)}`} className="p-btn p-btn-secondary">Lihat di dashboard</Link>
+      </>
     );
   }
 

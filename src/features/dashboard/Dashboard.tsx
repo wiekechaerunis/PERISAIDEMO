@@ -7,6 +7,8 @@ import { TipLayer } from './TipLayer';
 import { incidentFromDashboard, type IncInfo } from './openIncident';
 import { useDashPeriod } from './dashPeriod';
 import { useBreakpoint } from '@/components/layout/sidebarState';
+import { initDashPrev, syncDashboard } from '@/data/dashboardLive';
+import { seedState } from '@/services/mock/seed';
 
 export type { DashboardProps };
 
@@ -19,10 +21,16 @@ export function Dashboard(props: DashboardProps) {
   const [mapW, setMapW] = useState(1078);
   // Periode dari tombol Periode (URL); rentang penuh Jan–Jun 2026 = angka semester apa adanya
   const { info: periode } = useDashPeriod();
+  // P0-1: satu sumber data. Insiden store (seed Daftar + perubahan saat demo) digabung ke data dashboard setiap render.
+  const incidents = useDemoStore((s) => s.incidents);
+  const baru = useDemoStore((s) => s.demoBaru);
+  initDashPrev(() => seedState().incidents);
+  const dataV = syncDashboard(incidents, baru ?? []);
+  const navigate = useNavigate();
   // Mobile: panel ringkasan ada di bawah peta (responsive.css), jadi tidak mengurangi lebar area peta di rumus zoom.
   const bp = useBreakpoint();
   const panelCovers = panelOpen && bp !== 'mobile';
-  const v = useDashboard({ ...props, panelOpen: panelCovers, mapW, periode });
+  const v = useDashboard({ ...props, panelOpen: panelCovers, mapW, periode, dataV, nav: (to: string) => navigate(to) });
   // Iterasi 3: di tingkat nasional panel ringkasan tersembunyi (bidang wilayah + chip sudah membawa informasinya);
   // panel muncul otomatis saat zoom ke wilayah atau WK. Tombol "Ringkasan" tetap bisa membukanya.
   const [lastLvl, setLastLvl] = useState<string | null>(null);
@@ -30,7 +38,6 @@ export function Dashboard(props: DashboardProps) {
     setLastLvl(v.lvl);
     setPanelOpen(v.lvl !== 'nat');
   }
-  const navigate = useNavigate();
 
   // Klik titik insiden atau baris insiden di panel: buka halaman Detail insiden aplikasi.
   // Insiden yang belum ada di data aplikasi dibuat dulu dari data dashboard (lihat openIncident.ts).

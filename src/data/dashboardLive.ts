@@ -1,0 +1,134 @@
+// Dashboard insiden membaca satu sumber data (demo 4 Des 2026, P0-1): data dasar dashboard (src/data/dashboard.ts, Jan–Nov 2026)
+// digabung dengan insiden di store demo (seed Daftar + yang dibuat/diubah saat demo). Larik INC, A0, dan CAT diperbarui di
+// tempat, jadi semua pemakai (logika dashboard, Tabel insiden, Tanya data) melihat angka yang sama.
+// Aturan hitung (PRD dashboard: hanya insiden terverifikasi): Dalam penanganan, Menunggu penutupan, Ditutup dihitung;
+// Menunggu pemeriksaan hanya masuk "Perlu tindakan"; Draf, Perlu perbaikan, Dibatalkan, Digabung tidak dihitung.
+// Insiden store yang nomornya sama dengan baris data dasar menggantikan baris itu (store menang).
+// PRODUKSI: dashboard membaca agregat dari API yang sama dengan Daftar insiden.
+import type { Incident } from '@/services/types';
+import { A0, CAT, INC, SEN } from './dashboard';
+
+type Row = unknown[];
+
+/** Salinan data dasar sebelum digabung (baris dan kerugian area). */
+const BASE: Row[] = INC.map((r) => [...(r as Row)]);
+const BASE_LOSS: Record<string, number> = {};
+(A0 as unknown as Row[]).forEach((a) => {
+  const id = String(a[0]);
+  const all = BASE.filter((r) => r[1] === id).length;
+  const h1 = BASE.filter((r) => r[1] === id && (r[9] as number) < 6).length;
+  // kerugian desain = Jan–Jun; ikut naik sebanding jumlah insiden Jul–Nov
+  BASE_LOSS[id] = Math.round((a[6] as number) * (h1 ? all / h1 : 1));
+});
+
+const STATUS_ROW: Partial<Record<Incident['status'], number>> = { 'dalam-penanganan': 0, 'minta-ditutup': 1, ditutup: 2 };
+const LV_ROW: Record<string, number> = { 'sangat-rendah': 0, rendah: 1, sedang: 2, tinggi: 3, kritis: 4 };
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+/** Nilai pendukung untuk logika dashboard (lewat patch di scripts/dc-to-tsx.mjs). */
+export const DASH_LIVE = {
+  /** laporan Menunggu pemeriksaan: KKKS sendiri dan semua */
+  pending: { own: 0, all: 0 },
+  /** pembanding periode yang sama 2025 (dari data dasar, tidak ikut berubah saat demo) */
+  prev: { nat: 0, own: 0, rNat: 0, rOwn: 0 },
+  /** nomor insiden yang dibuat/diubah saat demo (badge "Baru") */
+  baru: new Set<string>(),
+  version: 0,
+};
+
+/** Nomor yang sudah dipakai data dasar dashboard; nomor insiden baru di aplikasi melewati nomor ini. */
+export const DASH_RESERVED_NOS: string[] = BASE.map((r) => String(r[0]));
+
+const daysBetween = (a: string, b: string) => Math.max(1, Math.round((new Date(b).getTime() - new Date(a).getTime()) / 86_400_000));
+
+/** Baris INC dari insiden store, atau null bila tidak dihitung / tidak punya area di peta. */
+export function rowOfIncident(i: Incident, baru: boolean): Row | null {
+  const st = STATUS_ROW[i.status];
+  if (st === undefined || !i.occurredAt.startsWith('2026-')) return null;
+  const area = (A0 as unknown as Row[]).find((a) => a[8] === i.wk && a[7] === i.org) ?? (A0 as unknown as Row[]).find((a) => a[8] === i.wk);
+  if (!area) return null;
+  const cat = (CAT as unknown as Row[]).findIndex((c) => c[0] === i.category);
+  const m = Number(i.occurredAt.slice(5, 7)) - 1;
+  const d = Number(i.occurredAt.slice(8, 10));
+  const closedAt = [...(i.timeline ?? [])].reverse().find((t) => /menutup|ditutup/i.test(t.text))?.at;
+  const days = st === 2 ? (closedAt ? daysBetween(i.occurredAt, closedAt) : 5) : 0;
+  const loss = i.detail?.lossIdr ? i.detail.lossIdr / 1_000_000 : null;
+  return [i.no, area[0], cat < 0 ? CAT.length - 1 : cat, LV_ROW[i.severity ?? 'sedang'] ?? 2, st, i.late ? 1 : 0, `${d} ${MON[m]}`, i.title, days, m, i.detail?.jenis ?? null, baru ? 1 : 0, loss];
+}
+
+let lastKey = '';
+
+/** Pembanding tahun lalu dihitung sekali dari data awal demo (data dasar + seed Daftar), jadi tidak ikut berubah saat demo. */
+function setPrev() {
+  const areas = A0 as unknown as Row[];
+  const sen = (id: unknown) => areas.find((a) => a[0] === id)?.[7] === SEN;
+  const rows = INC as unknown as Row[];
+  const loss = (f: (a: Row) => boolean) => areas.filter(f).reduce((s, a) => s + (a[6] as number), 0);
+  DASH_LIVE.prev = {
+    nat: Math.round(rows.length * 0.84),
+    own: Math.round(rows.filter((r) => sen(r[1])).length * 0.86),
+    rNat: Math.round(loss(() => true) * 0.8),
+    rOwn: Math.round(loss((a) => a[7] === SEN) * 0.8),
+  };
+}
+let prevSet = false;
+
+/**
+ * Gabungkan insiden store ke data dashboard (di tempat). Dipanggil setiap render Dashboard; hanya menghitung ulang bila
+ * daftar insiden atau tanda "Baru" berubah.
+ */
+export function syncDashboard(incidents: Incident[], baru: string[] = []) {
+  const key = incidents.map((i) => `${i.no}:${i.status}:${i.severity}:${i.category}:${i.late ? 1 : 0}:${i.detail?.lossIdr ?? ''}:${i.timeline?.length ?? 0}`).join('|') + '#' + baru.join(',');
+  if (key === lastKey) return DASH_LIVE.version;
+  lastKey = key;
+  const baruSet = new Set(baru);
+  DASH_LIVE.baru = baruSet;
+  // insiden yang dibuat dari data dashboard (klik titik) dan belum diubah = baris dasar yang sama; baris dasar dipakai
+  const store = incidents.filter((i) => !(i.fromDash && !baruSet.has(i.no)));
+  const storeNos = new Set(store.map((i) => i.no));
+  const rows: Row[] = BASE.filter((r) => !storeNos.has(String(r[0]))).map((r) => [...r]);
+  store.forEach((i) => {
+    const r = rowOfIncident(i, baruSet.has(i.no));
+    if (r) rows.push(r);
+  });
+  INC.length = 0;
+  (INC as unknown as Row[]).push(...rows);
+  const ownOrg = (i: Incident) => i.org === SEN;
+  const pend = incidents.filter((i) => i.status === 'review-internal');
+  DASH_LIVE.pending = { own: pend.filter(ownOrg).length, all: pend.length };
+  // level per area, kerugian per area, hitungan kategori per wilayah dan per area KKKS
+  const areas = A0 as unknown as Row[];
+  areas.forEach((a) => {
+    const id = String(a[0]);
+    const own = rows.filter((r) => r[1] === id);
+    a[5] = [0, 1, 2, 3, 4].map((l) => own.filter((r) => r[3] === l).length);
+    // kerugian insiden store (data dasar tidak punya kerugian per baris)
+    a[6] = BASE_LOSS[id] + own.reduce((s, r) => s + (typeof r[12] === 'number' ? r[12] : 0), 0);
+  });
+  (CAT as unknown as [string, Record<string, number>, Record<string, number>][]).forEach((c, ci) => {
+    const byW: Record<string, number> = {};
+    const byA: Record<string, number> = {};
+    rows.filter((r) => r[2] === ci).forEach((r) => {
+      const a = areas.find((x) => x[0] === r[1])!;
+      byW[a[1] as string] = (byW[a[1] as string] || 0) + 1;
+      if (a[7] === SEN) byA[a[0] as string] = (byA[a[0] as string] || 0) + 1;
+    });
+    c[1] = byW;
+    c[2] = byA;
+  });
+  DASH_LIVE.version++;
+  return DASH_LIVE.version;
+}
+
+/** Hitung pembanding dari seed (dipanggil sekali oleh Dashboard sebelum sinkron pertama). */
+export function initDashPrev(seedIncidents: () => Incident[]) {
+  if (prevSet) return;
+  prevSet = true;
+  syncDashboard(seedIncidents(), []);
+  setPrev();
+  lastKey = '';
+}
+
+// angka awal (tanpa store) supaya pemakai di luar Dashboard (Tanya data, uji) tetap konsisten
+syncDashboard([]);
+setPrev();

@@ -58,14 +58,14 @@ describe('Kerawanan · detail dan Naikkan jadi insiden (Pejabat)', () => {
     expect(screen.getByText('Otomatis')).toBeInTheDocument(); // keparahan Rendah otomatis dari dampak
     expect(screen.getByText('Dari dampak: kerugian properti, operasi tidak terganggu.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Naikkan dan tetapkan PIC' }));
-    const i = inc('INS-SEN-2026-0011')!;
+    const i = inc('INS-SEN-2026-0042')!;
     expect(i.status).toBe('dalam-penanganan');
     expect(i.pic).toBe('Andi Pratama');
     expect(i.fromKrw).toBe(NO);
     expect(i.handleDueAt).toBe('2026-12-08T10:42:00');
-    expect(krw(NO).raisedTo).toBe('INS-SEN-2026-0011');
+    expect(krw(NO).raisedTo).toBe('INS-SEN-2026-0042');
     expect(useDemoStore.getState().kerawanan).toHaveLength(8); // satu catatan, tidak diduplikasi
-    expect(screen.getByText('daftar:/insiden|Insiden INS-SEN-2026-0011 dibuat, Dalam penanganan. PIC: Andi Pratama.')).toBeInTheDocument();
+    expect(screen.getByText('daftar:/insiden|Insiden INS-SEN-2026-0042 dibuat, Dalam penanganan. PIC: Andi Pratama.')).toBeInTheDocument();
   });
 
   it('KD3: mengubah keparahan dari saran wajib beralasan; alasan dinaikkan minimal 10 karakter', () => {
@@ -77,16 +77,16 @@ describe('Kerawanan · detail dan Naikkan jadi insiden (Pejabat)', () => {
     expect(screen.getByText('SKK Migas langsung diberi tahu')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Naikkan dan tetapkan PIC' }));
     expect(screen.getByText('Jelaskan kenapa berbeda dari saran.')).toBeInTheDocument();
-    expect(inc('INS-SEN-2026-0011')).toBeUndefined();
+    expect(inc('INS-SEN-2026-0042')).toBeUndefined();
     fireEvent.change(screen.getByLabelText('Kenapa berbeda dari saran?'), { target: { value: 'Kabel panel jalur utama pompa.' } });
     fireEvent.change(screen.getByLabelText('Kenapa kerawanan ini dinaikkan jadi insiden?'), { target: { value: 'Pendek' } });
     fireEvent.click(screen.getByRole('button', { name: 'Naikkan dan tetapkan PIC' }));
     expect(screen.getByText('Alasan minimal 10 karakter.')).toBeInTheDocument();
-    expect(inc('INS-SEN-2026-0011')).toBeUndefined();
+    expect(inc('INS-SEN-2026-0042')).toBeUndefined();
     fireEvent.change(screen.getByLabelText('Kenapa kerawanan ini dinaikkan jadi insiden?'), { target: { value: 'Pagar dijebol dan kabel hilang.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Naikkan dan tetapkan PIC' }));
-    expect(inc('INS-SEN-2026-0011')?.severity).toBe('tinggi');
-    expect(inc('INS-SEN-2026-0011')?.skkNotified).toBe(true);
+    expect(inc('INS-SEN-2026-0042')?.severity).toBe('tinggi');
+    expect(inc('INS-SEN-2026-0042')?.skkNotified).toBe(true);
   });
 
   it('KD2 opsi b: kejadian baru membuka Laporan baru dengan lokasi terisi; kerawanan tetap Tercatat', () => {
@@ -111,12 +111,12 @@ describe('Kerawanan · Pelapor', () => {
     expect(screen.getByRole('heading', { name: 'Ajukan jadi insiden' })).toBeInTheDocument();
     expect(screen.queryByText('Siapa yang menangani?')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan jadi insiden' }));
-    const i = inc('INS-SEN-2026-0011')!;
+    const i = inc('INS-SEN-2026-0042')!;
     expect(i.status).toBe('review-internal');
     expect(i.pic).toBeNull();
     expect(i.fromKrw).toBe(NO);
     expect(krw(NO).raisedTo).toBe(i.no);
-    expect(screen.getByText(/daftar:\/insiden\|Insiden INS-SEN-2026-0011 diajukan/)).toBeInTheDocument();
+    expect(screen.getByText(/daftar:\/insiden\|Insiden INS-SEN-2026-0042 diajukan/)).toBeInTheDocument();
   });
 
   it('(c) Tambah perkembangan dengan Makin rawan menandai kerawanan dan tampil di Riwayat', () => {
@@ -165,14 +165,14 @@ describe('Kerawanan · sudah dinaikkan (KD4)', () => {
     expect(screen.queryByRole('button', { name: 'Tambah perkembangan' })).toBeNull();
   });
 
-  it('setelah dinaikkan, membuka nomor KRW menampilkan KD4: tertaut INS-SEN-2026-0011 dengan PIC, tenggat, dan riwayat', () => {
+  it('setelah dinaikkan, membuka nomor KRW menampilkan KD4: tertaut INS-SEN-2026-0042 dengan PIC, tenggat, dan riwayat', () => {
     useDemoStore.setState({ role: 'pejabat' });
     const { unmount } = renderKrw(NO, '?langkah=naikkan');
     fireEvent.click(screen.getByRole('button', { name: 'Naikkan dan tetapkan PIC' }));
     unmount();
     renderKrw(NO);
     expect(screen.getByRole('heading', { name: 'Pagar sisi barat sumur ADR-07 roboh, kabel panel hilang' })).toBeInTheDocument();
-    expect(screen.getAllByText('INS-SEN-2026-0011').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('INS-SEN-2026-0042').length).toBeGreaterThan(0);
     expect(screen.getByText('PIC Andi Pratama ditetapkan')).toBeInTheDocument();
     expect(screen.getByText('Dinaikkan jadi insiden dan disetujui')).toBeInTheDocument();
     expect(screen.getByText(/Tenggat 8 Des 2026 \(Rendah · 14 hari kerja\)/)).toBeInTheDocument();

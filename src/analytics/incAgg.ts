@@ -8,7 +8,7 @@ export type IncRow = readonly [string, string, number, number, number, number, s
 
 export interface IncAgg {
   n: number;
-  /** jumlah insiden per bulan Jan..Jun 2026 */
+  /** jumlah insiden per bulan Jan..Des 2026 */
   byMonth: number[];
   /** kerugian (juta) per bulan, dari `rpOf` per insiden */
   byMonthRp: number[];
@@ -22,7 +22,7 @@ export interface IncAgg {
 
 export function aggInc(rows: readonly unknown[], rpOf?: (r: IncRow) => number, nCat = 7): IncAgg {
   const out: IncAgg = {
-    n: 0, byMonth: [0, 0, 0, 0, 0, 0], byMonthRp: [0, 0, 0, 0, 0, 0],
+    n: 0, byMonth: Array.from({ length: 12 }, () => 0), byMonthRp: Array.from({ length: 12 }, () => 0),
     byCat: Array.from({ length: nCat }, () => 0), byStatus: [0, 0, 0], byLv: [0, 0, 0, 0, 0],
   };
   for (const x of rows) {

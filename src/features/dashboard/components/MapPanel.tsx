@@ -138,10 +138,10 @@ export function MapPanel({ v, hl, setHl, onHide }: { v: any; hl: Hl; setHl: (h: 
               <button
                 key={i.id}
                 type="button"
-                className="pn-inc"
+                className={i.hl ? 'pn-inc db-hl' : 'pn-inc'}
                 onClick={() => v.ui.openInc({ id: i.id, t: i.t, lv: i.sn, st: i.st, area: v.aTitle.split(' · ')[1], wk: v.aWk, kk: v.aKkks })}
               >
-                <span className="db-id">{i.id}</span>
+                <span className="db-id">{i.id}{i.baru && <span className="db-baru">Baru</span>}</span>
                 <b>{i.t}</b>
                 <span className="p-cap">{i.d}</span>
                 <span className="pn-top">

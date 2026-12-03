@@ -1,5 +1,6 @@
 // Jawaban kolom "Tanya data": dihitung dari data demo yang sama dengan kartu dashboard (INC, A0, W, CAT, LV, MO).
 // Aturan saring sama dengan logika dashboard (incS): area dalam cakupan, level terpilih, kategori.
+import '@/data/dashboardLive';
 import { A0, CAT, INC, LV, MO, SEN, W } from '@/data/dashboard';
 import type { Chip, Filters, Parsed, Role } from './parseQuery';
 
@@ -49,7 +50,7 @@ export function scopeAreas(f: Filters, role: Role): AreaRow[] {
   );
 }
 
-const MOI: Record<string, number> = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, Mei: 5, Jun: 6 };
+const MOI: Record<string, number> = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, Mei: 5, Jun: 6, Jul: 7, Agu: 8, Sep: 9, Okt: 10, Nov: 11, Des: 12 };
 /** "12 Jun" (tanggal lapor INC) → "2026-06-12" */
 const dateOf = (t: string) => {
   const [d, m] = t.trim().split(' ');
@@ -134,7 +135,7 @@ export function answer(p: Parsed, role: Role, active: Filters = {}): Answer {
       const rep = ws.reduce((s, w) => s + WN[w].rep, 0);
       return {
         kind: 'ok', intent: 'tindakan', activeNote,
-        kalimat: `${kk - rep} dari ${kk} KKKS belum melapor insiden atau nihil untuk Jun 2026${f.w ? ` di ${WN[f.w].n}` : ''}${suffix}.`,
+        kalimat: `${kk - rep} dari ${kk} KKKS belum melapor insiden atau nihil untuk Nov 2026${f.w ? ` di ${WN[f.w].n}` : ''}${suffix}.`,
         link: linkOf(f, { kkks: 'belum-melapor' }),
       };
     }

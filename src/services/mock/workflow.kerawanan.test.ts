@@ -7,7 +7,7 @@ import {
 
 const NO = 'KRW-SEN-2026-0047';
 const base: SubmitInput = {
-  by: 'Sari Wulandari', category: 'Pencurian/Perampokan', securityImpact: 'Pagar dijebol dan kabel panel pompa ±10 m hilang. Pompa masih menyala.',
+  by: 'Sari Wulandari', category: 'Pencurian', securityImpact: 'Pagar dijebol dan kabel panel pompa ±10 m hilang. Pompa masih menyala.',
   axes: ['prop'], ops: 'tidak', opsHours: null, ongoing: false, lossIdr: 4_500_000, casualties: {}, envNote: 'Setempat', dataNote: 'Data terbatas',
   severity: 'rendah', reason: 'Saat dicek ulang pukul 09:50, pagar ternyata dijebol dan kabel panel pompa ±10 m hilang.',
 };
@@ -30,10 +30,10 @@ describe('workflow kerawanan · setelah tercatat', () => {
     expect(suggestRaiseSeverity({ ...base, axes: [] }, cfg)).toBe('sangat-rendah');
   });
 
-  it('Naikkan: INS-SEN-2026-0011 langsung Dalam penanganan dengan PIC, tenggat dari konfigurasi, satu catatan', () => {
+  it('Naikkan: INS-SEN-2026-0042 langsung Dalam penanganan dengan PIC, tenggat dari konfigurasi, satu catatan', () => {
     const r = raiseToIncident(seedState(), NO, raise);
     if (!r.ok) throw new Error(r.reason);
-    const i = r.state.incidents.find((x) => x.no === 'INS-SEN-2026-0011')!;
+    const i = r.state.incidents.find((x) => x.no === 'INS-SEN-2026-0042')!;
     expect(i.status).toBe('dalam-penanganan');
     expect(i.pic).toBe('Andi Pratama');
     expect(i.fromKrw).toBe(NO);
@@ -42,7 +42,7 @@ describe('workflow kerawanan · setelah tercatat', () => {
     expect(i.handleDueAt).toBe('2026-12-08T10:42:00'); // Rendah = 14 hari dari 18 Nov 10:42
     expect(i.verifiedBy).toBe('Sari Wulandari');
     expect(i.skkNotified).toBeFalsy();
-    expect(r.state.kerawanan.find((k) => k.no === NO)!.raisedTo).toBe('INS-SEN-2026-0011');
+    expect(r.state.kerawanan.find((k) => k.no === NO)!.raisedTo).toBe('INS-SEN-2026-0042');
     expect(r.state.kerawanan).toHaveLength(seedState().kerawanan.length); // tidak diduplikasi
   });
 
@@ -62,7 +62,7 @@ describe('workflow kerawanan · setelah tercatat', () => {
     expect(raiseToIncident(s, NO, { ...raise, axes: [] }).ok).toBe(false);
     const r = raiseToIncident(s, NO, raise);
     if (!r.ok) throw new Error();
-    expect(raiseToIncident(r.state, NO, raise)).toEqual({ ok: false, reason: 'Kerawanan ini sudah dinaikkan jadi INS-SEN-2026-0011.' });
+    expect(raiseToIncident(r.state, NO, raise)).toEqual({ ok: false, reason: 'Kerawanan ini sudah dinaikkan jadi INS-SEN-2026-0042.' });
     expect(raiseToIncident(s, 'KRW-SEN-2026-9999', raise).ok).toBe(false);
   });
 
@@ -76,7 +76,7 @@ describe('workflow kerawanan · setelah tercatat', () => {
     const r = submitAsIncident(seedState(), NO, { ...base, by: 'Budi Santoso' });
     if (!r.ok) throw new Error(r.reason);
     const i = r.state.incidents[0];
-    expect(i.no).toBe('INS-SEN-2026-0011');
+    expect(i.no).toBe('INS-SEN-2026-0042');
     expect(i.status).toBe('review-internal');
     expect(i.pic).toBeNull();
     expect(i.verifyDueAt).toBe('2026-11-19T10:42:00');

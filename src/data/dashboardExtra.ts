@@ -3,6 +3,8 @@
 // Dipasang oleh scripts/dc-to-tsx.mjs di akhir src/data/dashboard.ts. Peta per area (wk-, wkl-, wka-, l-*.svg) dibuat oleh
 // scripts/dashboard-extra-svg.mjs. Pamalu tetap "belum melapor" sesuai cerita desain.
 
+import { KATEGORI_NAMES } from '@/features/insiden/logic/kategori';
+
 /** [id, wilayah, nama, x, y, jumlah per level (Sangat rendah..Kritis), kerugian (jt), KKKS, WK, kode nomor] */
 type ExtraArea = [string, string, string, number, number, number[], number, string, string, string];
 export const EXTRA_AREAS: ExtraArea[] = [
@@ -86,7 +88,7 @@ export const MONTH_MOVES: Record<string, string> = {
 
 /** Pasang tambahan ke data desain: area, insiden, hitungan kategori per wilayah, dan status wilayah Kalsul. */
 type Cat = [string, Record<string, number>, Record<string, number>];
-export function extendDashboard({ A0, INC, CAT, W }: { A0: unknown[][]; INC: unknown[][]; CAT: Cat[]; W: Record<string, { none?: boolean; rep: number }> }) {
+export function extendDashboard({ A0, INC, CAT, W, MO, DTT }: { A0: unknown[][]; INC: unknown[][]; CAT: Cat[]; W: Record<string, { none?: boolean; rep: number }>; MO?: string[]; DTT?: Record<string, number> }) {
   if (A0.some((a) => a[0] === EXTRA_AREAS[0][0])) return;
   INC.forEach((r) => {
     const t = MONTH_MOVES[String(r[0])];
@@ -104,4 +106,115 @@ export function extendDashboard({ A0, INC, CAT, W }: { A0: unknown[][]; INC: unk
   W.kls.rep = 4;
   W.jbn.rep += 2;
   W.sbs.rep += 1;
+  // INS-ADJ2 (demo 4 Des 2026): kategori ADJ2-01, data Jul–Nov 2026, 12 bulan, DTT setahun
+  remapToAdj2(INC, CAT);
+  INC.push(...julNovRows(INC, A0));
+  if (MO && MO.length === 6) MO.push(...MON_ALL.slice(6));
+  if (DTT) { DTT.bjn = 535; DTT.grs = 217; }
+}
+
+/* ============================================================================================================
+ * INS-ADJ2 (ADJ2-01, DL-267) dan periode 1 Jan – 3 Des 2026. Dicatat di ASSUMPTIONS.md A112–A114.
+ * Baris INC setelah ini: [nomor, area, kategori (indeks KATEGORI), level, status, lewat tenggat, tgl, judul, lama tutup,
+ *   bulan 0..11, jenis|null, baru 0/1, kerugian jt|null]
+ * ========================================================================================================== */
+export const MON_ALL = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+/** DTT per bulan Jan–Des 2026 (Jan–Jun dari desain; Jul–Nov dibuat tetap; total 752 = DTT bjn 535 + grs 217). */
+export const DTT_MONTH = [35, 27, 70, 122, 66, 102, 58, 74, 49, 88, 61, 0];
+
+/** Kategori lama desain (indeks CAT lama) → kategori baru. Kebakaran dikeluarkan (bukan kategori PERISAI lagi). */
+function legacyMap(old: number, title: string): [string, string | null] | null {
+  const t = title.toLowerCase();
+  switch (old) {
+    case 0: return [/rampok/.test(t) ? 'Perampokan' : 'Pencurian', null];
+    case 1: return ['Pencurian Minyak', 'Drilling'];
+    case 2: return ['Pencurian Minyak', 'Tapping'];
+    case 3: return [/warga menghentikan|oleh warga sekitar|unjuk|aksi/.test(t) ? 'Unjuk Rasa' : 'Blokade', null];
+    case 4: return ['Unjuk Rasa', null];
+    case 5: return null;
+    default: return ['Perusakan Material', null];
+  }
+}
+
+/** Ganti CAT ke 11 kategori ADJ2-01 dan petakan kategori tiap baris; hitungan CAT dihitung ulang oleh dashboardLive. */
+function remapToAdj2(INC: unknown[][], CAT: Cat[]) {
+  const keep: unknown[][] = [];
+  INC.forEach((r) => {
+    const m = legacyMap(r[2] as number, String(r[7]));
+    if (!m) return;
+    r[2] = KATEGORI_NAMES.indexOf(m[0]);
+    r[10] = m[1];
+    r[11] = 0;
+    r[12] = null;
+    keep.push(r);
+  });
+  INC.length = 0;
+  INC.push(...keep);
+  CAT.length = 0;
+  KATEGORI_NAMES.forEach((n) => CAT.push([n, {}, {}]));
+}
+
+const GEN_TITLE: Record<string, string[]> = {
+  Blokade: ['Penghadangan truk logistik di jalan akses', 'Penutupan akses lokasi oleh kelompok warga', 'Pemblokiran akses jalan ke lokasi'],
+  Pencurian: ['Pencurian kabel instrumen di area sumur', 'Pencurian baterai di stasiun pengumpul', 'Pencurian pipa bekas di laydown area', 'Pencurian besi grating jalur pipa'],
+  'Pencurian Minyak': ['Sambungan ilegal pada jalur pipa', 'Pengeboran liar di sekitar sumur tua', 'Pengambilan kondensat dari tangki timbun'],
+  Perampokan: ['Perampokan peralatan kerja kontraktor', 'Perampokan kendaraan logistik'],
+  'Perusakan Material': ['Perusakan pagar area sumur', 'Perusakan CCTV di gerbang fasilitas'],
+  'Unjuk Rasa': ['Unjuk rasa terkait kompensasi lahan', 'Unjuk rasa menuntut rekrutmen tenaga lokal'],
+  Trespassing: ['Warga masuk area sumur tanpa izin'],
+  Pemerasan: ['Pemerasan terhadap sopir truk kontraktor'],
+  Penyanderaan: ['Alat berat kontraktor ditahan warga'],
+  Sabotase: ['Katup pipa sengaja dibuka pihak luar'],
+};
+const GEN_EXTRA: [string, string | null][] = [['Trespassing', 'Onshore'], ['Pemerasan', null], ['Penyanderaan', 'Aset'], ['Sabotase', null]];
+/** faktor bulan Jul–Nov per area, 0,8–1,2 (deterministik dari id area) */
+const monthFactor = (id: string, m: number) => {
+  let h = 7;
+  for (const ch of id + m) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+  return 0.8 + (h % 41) / 100;
+};
+
+/**
+ * Insiden Jul–Nov 2026 per area: rata-rata Jan–Jun area itu × faktor 0,8–1,2 (sisa pecahan dibawa ke bulan berikutnya),
+ * level mengikuti sebaran level area, kategori bergilir dari kategori area plus sesekali kategori baru ADJ2-01.
+ * Jul–Okt sebagian besar Ditutup; Nov campuran status. Nomor melanjutkan nomor per kode KKKS.
+ */
+function julNovRows(INC: unknown[][], A0: unknown[][]): unknown[][] {
+  const seq: Record<string, number> = {};
+  const codeOf: Record<string, string> = {};
+  INC.forEach((r) => {
+    const m = /^INS-([A-Z]+)-2026-(\d+)$/.exec(String(r[0]));
+    if (!m) return;
+    seq[m[1]] = Math.max(seq[m[1]] ?? 0, Number(m[2]));
+    codeOf[String(r[1])] ??= m[1];
+  });
+  const rows: unknown[][] = [];
+  let k = 0;
+  A0.forEach((a) => {
+    const id = String(a[0]);
+    const own = INC.filter((r) => r[1] === id);
+    const code = codeOf[id];
+    if (!own.length || !code) return;
+    const lvOrder = own.map((r) => r[3] as number).sort((x, y) => x - y);
+    const cats = own.map((r) => [KATEGORI_NAMES[r[2] as number], r[10] as string | null] as [string, string | null]);
+    const avg = own.length / 6;
+    let carry = 0;
+    for (let m = 6; m <= 10; m++) {
+      const exact = avg * monthFactor(id, m) + carry;
+      const n = Math.floor(exact);
+      carry = exact - n;
+      for (let j = 0; j < n; j++, k++) {
+        const [cat, jenis] = k % 7 === 3 ? GEN_EXTRA[(k >> 3) % GEN_EXTRA.length] : cats[(k * 5 + j) % cats.length];
+        const lv = lvOrder[(k * 3 + m) % lvOrder.length];
+        const st = m < 10 ? (k % 9 === 0 ? 1 : 2) : (k % 3 === 0 ? 0 : k % 3 === 1 ? 1 : 2);
+        const late = st === 0 && lv >= 3 && k % 2 === 0 ? 1 : 0;
+        const day = 1 + ((k * 7 + m) % 27);
+        seq[code] += 1;
+        const pool = GEN_TITLE[cat] ?? ['Kejadian keamanan di area operasi'];
+        const t = cat === 'Pencurian Minyak' ? pool[jenis === 'Drilling' ? 1 : jenis === 'Tapping' ? 0 : 2] : pool[k % pool.length];
+        rows.push([`INS-${code}-2026-${String(seq[code]).padStart(4, '0')}`, id, KATEGORI_NAMES.indexOf(cat), lv, st, late, `${day} ${MON_ALL[m]}`, t, st === 2 ? 3 + (k % 10) : 0, m, jenis, 0, null]);
+      }
+    }
+  });
+  return rows;
 }

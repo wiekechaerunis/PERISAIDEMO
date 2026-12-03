@@ -3,7 +3,8 @@
 /* eslint-disable */
 import { DCLogic } from '@/dc/runtime';
 import { SEN, LV, W, A0, DTT, CAT, MO, INC } from '@/data/dashboard';
-import { EXTRA_SITES } from '@/data/dashboardExtra';
+import { EXTRA_SITES, DTT_MONTH } from '@/data/dashboardExtra';
+import { DASH_LIVE } from '@/data/dashboardLive';
 import { aggInc } from '@/analytics/incAgg';
 
 export class DashboardLogic extends DCLogic {
@@ -11,7 +12,7 @@ export class DashboardLogic extends DCLogic {
     super(p); p = p || {};
     const kk = p.peran === 'kkks';
     let z = p.zoom || 'nat', loc = null;
-    if (z === 'loc') { z = kk ? 'own' : 'sbs'; loc = 'mub'; }
+    if (z === 'loc') { loc = p.loc || 'mub'; z = kk ? 'own' : (p.locW || 'sbs'); }
     else if (kk) z = 'own';
     if (p.statusTerbuka === '' ) p.statusTerbuka = null;
     this.state = { z, loc, lv: [1, 1, 1, 1, 1], dtt: !!p.dtt, kat: null, m: 'n', lvOpen: false, layOpen: false, lay: { wk: true, fas: true, adm: true }, dl: !!p.menuUnduh, stOpen: p.statusTerbuka == null ? null : Number(p.statusTerbuka), ask: p.tanya === true ? 'kkks' : (p.tanya || null), askAll: false };
@@ -35,7 +36,8 @@ export class DashboardLogic extends DCLogic {
     const dttOn = skk && s.dtt;
     // Periode (tombol Periode): jumlah insiden tepat dari tanggal lapor INC; kerugian, jenis, kerawanan, DTT diskalakan (perkiraan)
     const PD = this.props.periode || null; const pFull = !PD || PD.full;
-    const MOI = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, Mei: 5, Jun: 6 };
+    const MOI = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, Mei: 5, Jun: 6, Jul: 7, Agu: 8, Sep: 9, Okt: 10, Nov: 11, Des: 12 };
+    const sorot = this.props.sorot || null;
     const pad2 = (n) => String(n).padStart(2, '0');
     const dOf = (t) => { const p = String(t).trim().split(' '); return '2026-' + pad2(MOI[p[1]] || 0) + '-' + pad2(Number(p[0])); };
     const inPd = (t) => pFull || (dOf(t) >= PD.from && dOf(t) <= PD.to);
@@ -43,11 +45,12 @@ export class DashboardLogic extends DCLogic {
     const fracOf = (f) => { const all = INC.filter(f).length; return all ? INCP.filter(f).length / all : 0; };
     const aF = {}; A0.forEach((a) => { aF[a[0]] = pFull ? 1 : fracOf((r) => r[1] === a[0]); });
     const wF = {}; WO.forEach((w) => { const ids = A0.filter((a) => a[1] === w).map((a) => a[0]); wF[w] = pFull ? 1 : fracOf((r) => ids.includes(r[1])); });
-    const moCov = [31, 28, 31, 30, 31, 30].map((dn, i) => { if (pFull) return 1; let c = 0; for (let d = 1; d <= dn; d++) { const t = '2026-' + pad2(i + 1) + '-' + pad2(d); if (t >= PD.from && t <= PD.to) c++; } return c / dn; });
-    const dttF = pFull ? 1 : sum([35, 27, 70, 122, 66, 102].map((v, i) => v * moCov[i])) / 422;
-    const PL = PD ? PD.text : 'Semua waktu (1 Jan – 30 Jun 2026)';
+    const cFrom = PD ? PD.from : '2026-01-01', cTo = PD ? PD.to : '2026-12-03';
+    const moCov = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].map((dn, i) => { let c = 0; for (let d = 1; d <= dn; d++) { const t = '2026-' + pad2(i + 1) + '-' + pad2(d); if (t >= cFrom && t <= cTo) c++; } return c / dn; });
+    const DTT_TOT = sum(DTT_MONTH); const dttF = pFull ? 1 : sum(DTT_MONTH.map((v, i) => v * moCov[i])) / DTT_TOT;
+    const PL = PD ? PD.text : 'Semua waktu (1 Jan – 3 Des 2026)';
     // Pembanding = periode yang sama tahun lalu, ikut pilihan periode (masukan PM 26 Nov)
-    const PCMP = 'vs ' + (PD ? PD.prev : '1 Jan–30 Jun 2025'), PRVL = PD ? PD.prevLong : '1 Jan – 30 Jun 2025';
+    const PCMP = 'vs ' + (PD ? PD.prev : '1 Jan–3 Des 2025'), PRVL = PD ? PD.prevLong : '1 Jan – 3 Des 2025';
     const wTot0 = {}; WO.forEach((w) => { wTot0[w] = sum(A0.filter((a) => a[1] === w).map((a) => sum(a[5]))); });
     // area setelah filter level, kategori, DTT
     // bagi bilangan bulat secara proporsional (largest remainder) supaya total tetap cocok
@@ -72,7 +75,7 @@ export class DashboardLogic extends DCLogic {
     const sevOf = (m) => m < 0 ? { sn: 'Tidak ada', sc: 'var(--border-control)', sbg: 'var(--surface-subtle)', sink: 'var(--ink-muted)' } : { sn: LV[m][0], sc: LV[m][1], sbg: LV[m][2], sink: LV[m][3] };
     const addLv = (list) => [0, 1, 2, 3, 4].map((i) => sum(list.map((a) => a.lv[i])));
 
-    const lvAllCnt = [0, 1, 2, 3, 4].map((i) => sum(A0.filter((a) => skk || a[7] === SEN).map((a) => pFull ? a[5][i] : INCP.filter((r) => r[1] === a[0] && r[3] === i).length)) + (i === 0 && dttOn ? Math.round(422 * dttF) : 0));
+    const lvAllCnt = [0, 1, 2, 3, 4].map((i) => sum(A0.filter((a) => skk || a[7] === SEN).map((a) => pFull ? a[5][i] : INCP.filter((r) => r[1] === a[0] && r[3] === i).length)) + (i === 0 && dttOn ? Math.round(DTT_TOT * dttF) : 0));
     // ===== zoom =====
     const z = s.z; const loc = s.loc ? A.find((a) => a.id === s.loc) : null;
     const own = A; // KKKS: hanya area milik sendiri
@@ -120,7 +123,7 @@ export class DashboardLogic extends DCLogic {
       const NM = { fas: 'Sumur ' + code + '-07', sta: 'Stasiun pengumpul ' + code, pipa: 'Jalur pipa ' + code + ' km 12', off: 'Anjungan lepas pantai ' + code };
       const SITE = SITES[loc.id].map((t) => [t[0] - loc.x, t[1] - loc.y, NM[t[2]], t[2]]);
       const order = []; loc.lv.forEach((v, i) => { for (let j = 0; j < v; j++) order.push(i); });
-      const pool = INCP.filter((r) => r[1] === loc.id); const used = new Set(); const pickInc = (li) => { const qi = pool.findIndex((q, i) => q[3] === li && !used.has(i)); if (qi < 0) return null; used.add(qi); const r = pool[qi]; return { id: r[0], t: r[7], st: ['Dalam penanganan', 'Menunggu penutupan', 'Ditutup'][r[4]], cat: CAT[r[2]] ? CAT[r[2]][0] : '', tgl: r[6], late: !!r[5], hari: r[8], area: loc.name, wk: loc.wk, kk: loc.kk }; };
+      const pool = INCP.filter((r) => r[1] === loc.id).sort((a, b) => (b[0] === sorot) - (a[0] === sorot) || (b[11] || 0) - (a[11] || 0)); const used = new Set(); const pickInc = (li) => { const qi = pool.findIndex((q, i) => q[3] === li && !used.has(i)); if (qi < 0) return null; used.add(qi); const r = pool[qi]; return { id: r[0], t: r[7], st: ['Dalam penanganan', 'Menunggu penutupan', 'Ditutup'][r[4]], cat: CAT[r[2]] ? CAT[r[2]][0] : '', tgl: r[6], late: !!r[5], hari: r[8], area: loc.name, wk: loc.wk, kk: loc.kk, baru: !!r[11], hl: r[0] === sorot }; };
       const shown = order.slice(-60).reverse();
       pts = shown.map((li, i) => { const si = i % 5 < 2 ? 0 : (i % 5 < 4 ? 1 : 2); const st = SITE[si]; const ang = i * 2.39996, rr = 0.18 + 0.32 * ((i * 7) % 5) / 5; return { x: sx(loc.x + st[0] + Math.cos(ang) * rr), y: sy(loc.y + st[1] + Math.sin(ang) * rr * 0.8), c: LV[li][1], tip: LV[li][0] + ' · ' + st[2], lvN: LV[li][0], site: st[2], inc: pickInc(li) }; });
       const ICS = { fas: 'M12 2v20M8 6h8M7 22h10M9 10h6', sta: 'M3 21V9l9-6 9 6v12H3zM9 21v-6h6v6', pipa: 'M3 12h18M7 8v8M17 8v8', off: 'M4 20h16M6 20l2-8h8l2 8M12 12V4M9 7h6' };
@@ -174,8 +177,8 @@ export class DashboardLogic extends DCLogic {
     const stA = AG.byStatus;
     const incN = incS.length;
     const AREA = {}; A0.forEach((a) => { AREA[a[0]] = a; });
-    const incRow = (r) => ({ id: r[0], t: r[7], d: AREA[r[1]][7].replace('PT ', '') + ' · ' + AREA[r[1]][8] + ' · lapor ' + r[6], ...sevOf(r[3]), x: r[5] ? 'Lewat tenggat' : (r[4] === 2 ? r[8] + ' hari' : 'Sesuai tenggat'), xc: r[5] ? 'late' : '', href: skk ? 'P31-DetailSKK.dc.html' : 'I15-Detail.dc.html' });
-    const byPrio = (a, b) => b[5] - a[5] || b[3] - a[3];
+    const incRow = (r) => ({ id: r[0], t: r[7], d: AREA[r[1]][7].replace('PT ', '') + ' · ' + AREA[r[1]][8] + ' · lapor ' + r[6], ...sevOf(r[3]), x: r[5] ? 'Lewat tenggat' : (r[4] === 2 ? r[8] + ' hari' : 'Sesuai tenggat'), xc: r[5] ? 'late' : '', href: skk ? 'P31-DetailSKK.dc.html' : 'I15-Detail.dc.html', baru: !!r[11], hl: r[0] === sorot });
+    const byPrio = (a, b) => (b[11] || 0) - (a[11] || 0) || b[5] - a[5] || b[3] - a[3];
     const lateList = incS.filter((r) => r[5]).sort(byPrio);
     const closed = incS.filter((r) => r[4] === 2).map((r) => r[8]).sort((a, b) => a - b);
     const med = closed.length ? (closed.length % 2 ? closed[(closed.length - 1) / 2] : (closed[closed.length / 2 - 1] + closed[closed.length / 2]) / 2) : 0;
@@ -205,19 +208,13 @@ export class DashboardLogic extends DCLogic {
       aTitle = loc.wk + ' · ' + loc.name; aN = String(loc.n); aNs = 'titik di peta = 1 insiden'; aR = rp(loc.rp); aRs = 'termasuk kerugian akhir saat ditutup';
       aLv = lvStack(loc.lv); aLvAriaS = lvAria(loc.lv); aKkks = loc.kk; aWk = loc.wk;
       const code = loc.kk === SEN ? 'SEN' : loc.kk.split(' ').slice(1).map((w) => w[0]).join('').slice(0, 3).toUpperCase();
-      const T = [
-        ['Pencurian kabel instrumen di ' + (loc.kk === SEN ? 'Sumur ADR-07' : 'area sumur ' + loc.name), 'Pencurian/Perampokan · 12 Jun 2026', 4, 'Dalam penanganan · lewat tenggat'],
-        ['Pemotongan pipa alir untuk pengambilan minyak', 'Illegal tapping · 3 Jun 2026', 4, 'Dalam penanganan'],
-        ['Penghadangan truk logistik di jalan akses', 'Penghentian kegiatan/operasi · 28 Mei 2026', 3, 'Menunggu penutupan'],
-        ['Perusakan pagar area sumur', 'Perusakan material · 19 Mei 2026', 2, 'Ditutup']
-      ];
-      incs = T.filter((t) => s.lv[t[2]] && inPd(t[1].split(' · ')[1].replace(' 2026', ''))).map((t, i) => ({ id: 'INS-' + code + '-2026-00' + (41 - i * 3), t: t[0], d: t[1], ...sevOf(t[2]), st: t[3], href: skk ? 'P31-DetailSKK.dc.html' : 'I15-Detail.dc.html' }));
+      incs = INCP.filter((r) => r[1] === loc.id && s.lv[r[3]] && (catIdx < 0 || r[2] === catIdx)).sort((a, b) => (b[0] === sorot) - (a[0] === sorot) || (b[11] || 0) - (a[11] || 0) || b[3] - a[3] || b[9] - a[9]).slice(0, 5).map((r) => ({ id: r[0], t: r[7], d: CAT[r[2]][0] + (r[10] ? ' · ' + r[10] : '') + ' · ' + r[6] + ' 2026', ...sevOf(r[3]), st: ['Dalam penanganan', 'Menunggu penutupan', 'Ditutup'][r[4]] + (r[5] ? ' · lewat tenggat' : ''), baru: !!r[11], hl: r[0] === sorot, href: skk ? 'P31-DetailSKK.dc.html' : 'I15-Detail.dc.html' }));
       incFoot = 'Menampilkan ' + incs.length + ' dari ' + loc.n + ' insiden, diurutkan dari level tertinggi. Titik dengan lokasi rahasia tidak digambar, tetap dihitung.';
     }
 
     // ===== KPI =====
     const isNat = skk && lvl === 'nat', isOwn = !skk && !loc;
-    const prevN0 = isNat ? (dttOn ? 455 : 92) : (isOwn ? 21 : Math.max(1, Math.round(ALL.n * 0.86))), prevR0 = isNat ? 1100 : (isOwn ? 600 : Math.max(1, Math.round(ALL.r * 0.78)));
+    const prevN0 = isNat ? (dttOn ? DASH_LIVE.prev.nat + Math.round(DTT_TOT * 0.9) : DASH_LIVE.prev.nat) : (isOwn ? DASH_LIVE.prev.own : Math.max(1, Math.round(ALL.n * 0.86))), prevR0 = isNat ? DASH_LIVE.prev.rNat : (isOwn ? DASH_LIVE.prev.rOwn : Math.max(1, Math.round(ALL.r * 0.78)));
     const prevN = (pFull || !(isNat || isOwn)) ? prevN0 : Math.max(1, Math.round(prevN0 * pShare)), prevR = (pFull || !(isNat || isOwn)) ? prevR0 : Math.max(1, Math.round(prevR0 * pShare));
     const tk = ALL.lv[3] + ALL.lv[4];
     const up = (a, b) => (a === 0 && b <= 1) ? 'tetap' : (a >= b ? '▲ ' : '▼ ') + Math.abs(Math.round((a - b) / b * 100)) + '%';
@@ -225,7 +222,7 @@ export class DashboardLogic extends DCLogic {
       { label: 'Insiden terverifikasi', val: String(ALL.n), unit: 'insiden', tr: up(ALL.n, prevN), trCls: ALL.n > prevN ? 'tr-bad' : 'tr-good', cmp: PCMP + ' (' + prevN + ')', link: 'Lihat daftar', href: listHref },
       { label: 'Kerugian', val: rp(ALL.r), unit: '', tr: up(ALL.r, prevR), trCls: ALL.r > prevR ? 'tr-bad' : 'tr-good', cmp: PCMP + ' (' + rp(prevR) + ')', link: 'Rincian per wilayah', href: '#' },
       { label: 'Tinggi & Kritis', val: String(tk), unit: 'insiden', tr: incS.filter((r) => r[3] >= 3 && r[4] < 2).length + ' masih terbuka', trCls: 'tr-bad', cmp: 'sisanya sudah ditutup', link: 'Lihat yang terbuka', href: listHref },
-      skk ? { label: 'KKKS melapor (Jun 2026)', val: String(lvl === 'nat' ? 14 : W[z].rep), unit: 'dari ' + (lvl === 'nat' ? 131 : W[z].kk) + ' KKKS', tr: '7–14 per bulan', trCls: 'tr-flat', cmp: 'mengirim laporan insiden atau kerawanan', link: 'Lihat per KKKS', href: '#' }
+      skk ? { label: 'KKKS melapor (Nov 2026)', val: String(lvl === 'nat' ? 14 : W[z].rep), unit: 'dari ' + (lvl === 'nat' ? 131 : W[z].kk) + ' KKKS', tr: '7–14 per bulan', trCls: 'tr-flat', cmp: 'mengirim laporan insiden atau kerawanan', link: 'Lihat per KKKS', href: '#' }
           : { label: 'Median lama penanganan', val: String(med).replace('.', ','), unit: 'hari', tr: '▼ 1 hari', trCls: 'tr-good', cmp: PCMP + ' (' + String(med + 1).replace('.', ',') + ' hari)', link: 'Lihat yang lewat tenggat', href: listHref }
     ];
 
@@ -243,43 +240,55 @@ export class DashboardLogic extends DCLogic {
     const aiSeg = aiZoom ? aiZoom : !pFull ? [
       seg(PD.text + ' mencatat ' + ALL.n + ' insiden terverifikasi, ' + chgTo(ALL.n, prevN) + ' ' + PRVL + ' (' + prevN + '), dengan kerugian ' + rp(ALL.r) + ' (perkiraan). '),
       seg(topLoc && topLoc.mx >= 0 && topLoc.n ? 'Level tertinggi ' + LV[topLoc.mx][0] + ' ada di ' : (ALL.n ? '' : 'Tidak ada insiden terverifikasi pada periode ini.')), seg(topLoc && topLoc.mx >= 0 && topLoc.n ? topLoc.name : '', topLoc && topLoc.mx >= 0 && topLoc.n ? go(skk ? topLoc.w : 'own', topLoc.id) : null), seg(topLoc && topLoc.mx >= 0 && topLoc.n ? '.' : '')
-    ] : skk ? [
-      seg(PL + ' mencatat ' + ALL.n + ' insiden terverifikasi dengan kerugian ' + rp(ALL.r) + (dttOn ? ', termasuk 422 kasus DTT di Jabanusa. ' : ', ' + chgTo(ALL.n, prevN) + ' ' + PRVL + ' (' + prevN + '). ')),
-      seg('Sumbagsel', go('sbs')), seg(' menyumbang 63% kerugian walau hanya 36% insiden; kedua insiden Kritis ada di '), seg('Musi Banyuasin', go('sbs', 'mub')), seg('. '),
-      seg('Pencurian/Perampokan tetap kategori terbanyak (80), terutama di '), seg('Sumbagut', go('sbu')), seg('. '),
-      seg('Pamalu belum mengirim laporan apa pun, jadi angka 0 di wilayah itu belum bisa dibaca sebagai aman.')
-    ] : [
-      seg(PL + ' organisasi Anda mencatat ' + NAT.n + ' insiden dengan kerugian ' + rp(NAT.r) + ', ' + chgTo(NAT.n, prevN) + ' ' + PRVL + ' (' + prevN + '). '),
-      seg('WK Andalas Darat', go('own', 'mub')), seg(' menyumbang dua pertiga insiden, termasuk kedua insiden Kritis. '),
-      seg('Pencurian/Perampokan masih terbanyak (13). Satu insiden Kritis sudah lewat tenggat penanganan.')
-    ];
+    ] : skk ? (() => {
+      const wr = wRowsRaw.filter((r) => r.n > 0).sort((a, b) => b.r - a.r)[0];
+      const kA = A.filter((a) => a.lv[4] > 0).sort((a, b) => b.lv[4] - a.lv[4]); const kN = sum(A.map((a) => a.lv[4]));
+      const ci = AGc.byCat.indexOf(Math.max(...AGc.byCat)); const cw = Object.entries(CAT[ci][1]).sort((a, b) => b[1] - a[1])[0];
+      return [
+        seg(PL + ' mencatat ' + ALL.n + ' insiden terverifikasi dengan kerugian ' + rp(ALL.r) + (dttOn ? ', termasuk ' + Math.round(DTT_TOT * dttF) + ' kasus Trespassing · Offshore (DTT) di Jabanusa. ' : ', ' + chgTo(ALL.n, prevN) + ' ' + PRVL + ' (' + prevN + '). ')),
+        seg(wr ? W[wr.w].n : '', wr ? go(wr.w) : null), seg(wr ? ' menyumbang ' + (NAT.r ? Math.round(wr.r / NAT.r * 100) : 0) + '% kerugian dari ' + (NAT.n ? Math.round(wr.n / NAT.n * 100) : 0) + '% insiden' + (kN ? '; ' + kN + ' insiden Kritis, terbanyak di ' : '. ') : ''), seg(wr && kN ? kA[0].name : '', wr && kN ? go(kA[0].w, kA[0].id) : null), seg(wr && kN ? '. ' : ''),
+        seg(AGc.byCat[ci] ? CAT[ci][0] + ' kategori terbanyak (' + AGc.byCat[ci] + ')' + (cw ? ', terutama di ' : '. ') : ''), seg(AGc.byCat[ci] && cw ? W[cw[0]].n : '', AGc.byCat[ci] && cw ? go(cw[0]) : null), seg(AGc.byCat[ci] && cw ? '. ' : ''),
+        seg('Pamalu belum mengirim laporan apa pun, jadi angka 0 di wilayah itu belum bisa dibaca sebagai aman.')
+      ];
+    })() : (() => {
+      const ta = A.slice().sort((a, b) => b.n - a.n)[0];
+      const ci = AGc.byCat.indexOf(Math.max(...AGc.byCat));
+      const lk = incS.filter((r) => r[3] === 4 && r[5] && r[4] < 2).length;
+      return [
+        seg(PL + ' organisasi Anda mencatat ' + NAT.n + ' insiden dengan kerugian ' + rp(NAT.r) + ', ' + chgTo(NAT.n, prevN) + ' ' + PRVL + ' (' + prevN + '). '),
+        seg(ta && ta.n ? ta.wk : '', ta && ta.n ? go('own', ta.id) : null), seg(ta && ta.n ? ' menyumbang ' + ta.n + ' dari ' + NAT.n + ' insiden' + (ta.lv[4] ? ', termasuk ' + ta.lv[4] + ' insiden Kritis. ' : '. ') : ''),
+        seg((AGc.byCat[ci] ? CAT[ci][0] + ' masih terbanyak (' + AGc.byCat[ci] + '). ' : '') + (lk ? lk + ' insiden Kritis sudah lewat tenggat penanganan.' : 'Tidak ada insiden Kritis yang lewat tenggat.'))
+      ];
+    })();
 
     // ===== perlu perhatian =====
     const IC = { c: 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01', w: 'M12 8v4l3 2M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20z', a: 'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z' };
+    const nav = (to) => () => { if (this.props.nav) this.props.nav(to); };
+    const rec90 = (f) => { const by = {}; INC.filter((r) => r[9] >= 8 && f(r)).forEach((r) => { by[r[1]] = (by[r[1]] || 0) + 1; }); const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0]; return top ? { a: AREA[top[0]], n: top[1] } : null; };
     const attn = (skk ? [
-      { k: 'c', t: '2 insiden Kritis belum selesai', d: 'Musi Banyuasin · 1 lewat tenggat 3 hari', go: go('sbs', 'mub') },
-      (() => { const hl = INC.filter((r) => r[3] === 3 && r[5]); const by = {}; hl.forEach((r) => { const w = W[AREA[r[1]][1]].n; by[w] = (by[w] || 0) + 1; }); return { k: 'w', t: hl.length + ' insiden Tinggi lewat tenggat', d: Object.entries(by).map(([w, n]) => w + ' ' + n).join(' · '), go: () => this.setState({ stOpen: 3 }) }; })(),
+      (() => { const kr = INC.filter((r) => r[3] === 4 && r[4] < 2); if (!kr.length) return null; const by = {}; kr.forEach((r) => { by[r[1]] = (by[r[1]] || 0) + 1; }); const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0]; const lt = kr.filter((r) => r[5]).length; return { k: 'c', t: kr.length + ' insiden Kritis belum selesai', d: AREA[top[0]][2] + (lt ? ' · ' + lt + ' lewat tenggat' : ''), go: go(AREA[top[0]][1], top[0]) }; })(),
+      (() => { const hl = INC.filter((r) => r[3] === 3 && r[5] && r[4] < 2); if (!hl.length) return null; const by = {}; hl.forEach((r) => { const w = W[AREA[r[1]][1]].n; by[w] = (by[w] || 0) + 1; }); return { k: 'w', t: hl.length + ' insiden Tinggi lewat tenggat', d: Object.entries(by).map(([w, n]) => w + ' ' + n).join(' · '), go: () => this.setState({ stOpen: 3 }) }; })(),
       { k: 'w', t: 'Pamalu belum melapor', d: '0 dari 12 KKKS sejak Jan 2026', go: () => {} },
-      { k: 'a', t: 'Lokasi berulang di Langkat', d: '17 insiden dalam 6 bulan', go: go('sbu', 'lgk') }
+      (() => { const r = rec90(() => true); return r ? { k: 'a', t: 'Lokasi berulang di ' + r.a[2], d: r.n + ' insiden dalam 90 hari', go: go(r.a[1], r.a[0]) } : null; })()
     ] : [
-      { k: 'c', t: '1 insiden Kritis lewat tenggat', d: 'INS-SEN-2026-0041 · Sumur ADR-07', go: go('own', 'mub') },
-      { k: 'w', t: '2 laporan belum diperiksa', d: 'Lebih dari 3 hari · belum masuk angka', go: () => {} },
-      { k: 'a', t: 'Lokasi berulang: Sumur ADR-07', d: '4 insiden dalam 90 hari', go: go('own', 'mub') }
-    ]).map((a) => ({ ...a, ic: IC[a.k] }));
+      (() => { const own = INC.filter((r) => AREA[r[1]][7] === SEN && r[4] < 2 && r[5]); const k = own.filter((r) => r[3] === 4); const l = k.length ? k : own.filter((r) => r[3] === 3); if (!l.length) return null; return { k: 'c', t: l.length + ' insiden ' + (k.length ? 'Kritis' : 'Tinggi') + ' lewat tenggat', d: l[0][0] + ' · ' + AREA[l[0][1]][8], go: go('own', l[0][1]) }; })(),
+      DASH_LIVE.pending.own ? { k: 'w', t: DASH_LIVE.pending.own + ' laporan belum diperiksa', d: 'belum masuk angka', go: nav('/insiden?tab=tugas') } : null,
+      (() => { const r = rec90((x) => AREA[x[1]][7] === SEN); return r ? { k: 'a', t: 'Lokasi berulang: ' + r.a[8], d: r.n + ' insiden dalam 90 hari', go: go('own', r.a[0]) } : null; })()
+    ]).filter(Boolean).map((a) => ({ ...a, ic: IC[a.k] }));
 
     // ===== tren =====
     const baseN = skk ? [22, 14, 15, 17, 21, 17] : [3, 4, 3, 5, 5, 4];
-    const dN = [35, 27, 70, 122, 66, 102];
+    const dN = DTT_MONTH;
     const baseR = skk ? [180, 95, 310, 240, 402, 185] : [60, 45, 160, 110, 240, 115];
     const N = s.m === 'n';
     const dttCnt = (dttOn && s.lv[0] && (catIdx < 0 || catIdx === CAT.length)) ? sum(SC.map((a) => Math.round((DTT[a.id] || 0) * dttF))) : 0;
     const vN = AG.byMonth.slice();
     const rMo = AG.byMonthRp.map((x) => Math.round(x));
     const vals = N ? vN : rMo;
-    const dv = (N && dttCnt) ? dN.map((v, i) => Math.round(v * moCov[i] * dttCnt / Math.max(1, sum(dN.map((x, j) => x * moCov[j]))))) : [0, 0, 0, 0, 0, 0];
+    const dv = (N && dttCnt) ? dN.map((v, i) => Math.round(v * moCov[i] * dttCnt / Math.max(1, sum(dN.map((x, j) => x * moCov[j]))))) : vals.map(() => 0);
     const mx = Math.max(1, ...vals.map((v, i) => v + dv[i]));
     const curated = false;
-    let gI = 1, gD = -1e9; for (let i = 1; i < 6; i++) { if (!(moCov[i] > 0 && moCov[i - 1] > 0)) continue; const d = vals[i] - vals[i - 1]; if (d > gD) { gD = d; gI = i; } }
+    let gI = 1, gD = -1e9; for (let i = 1; i < vals.length; i++) { if (!(moCov[i] >= 0.5 && moCov[i - 1] >= 0.5)) continue; const d = vals[i] - vals[i - 1]; if (d > gD) { gD = d; gI = i; } }
     const mkI = curated ? ((!skk && N) ? 3 : 4) : (gD > 0 ? gI : -1);
     const NOTE = !curated ? (gD > 0 ? [MO[gI] + ': ' + (N ? 'insiden' : 'kerugian') + ' naik dari ' + (N ? vals[gI - 1] : rp(vals[gI - 1])) + ' jadi ' + (N ? vals[gI] : rp(vals[gI])) + '.', 'Kenaikan terbesar dalam periode ini untuk area yang sedang dilihat.'] : ['Tidak ada kenaikan berarti.', 'Angka stabil atau turun sepanjang periode.']) : skk ? (N ? ['Mei: insiden naik 24% dari April (17 → 21).', 'Kenaikan terbesar di Sumbagsel (+3), kebanyakan Pencurian/Perampokan.'] : ['Mei: kerugian naik 1,7× dari April (Rp240 jt → Rp402 jt).', 'Penyumbang terbesar Illegal tapping di Sumbagsel.'])
       : (N ? ['April: insiden naik dari 3 jadi 5.', 'Dua di antaranya di Sumur ADR-07, WK Andalas Darat.'] : ['Mei: kerugian naik 2,2× dari April (Rp110 jt → Rp240 jt).', 'Hampir semuanya dari satu insiden Kritis di WK Andalas Darat.']);
@@ -287,20 +296,20 @@ export class DashboardLogic extends DCLogic {
     const trend = vals.map((v, i) => ({ bulan: i + 1, tip: MO[i] + ' 2026\nJumlah: ' + (vN[i] + dv[i]) + ' insiden\nKerugian: ' + rp(tRp[i]) + (i ? '\nDari ' + MO[i - 1] + ': ' + (N ? ((vN[i] - vN[i - 1] >= 0 ? '+' : '') + (vN[i] - vN[i - 1]) + ' insiden') : ((tRp[i] - tRp[i - 1] >= 0 ? '+' : '−') + rp(Math.abs(tRp[i] - tRp[i - 1])))) : ''), m: MO[i], lbl: N ? String(v + dv[i]) : rp(v), h: (v / mx * 150).toFixed(1) + 'px', hd: (dv[i] / mx * 150).toFixed(1) + 'px', hasD: dv[i] > 0, c: N ? 'var(--chart-series-1)' : 'var(--action-line)', hasMk: i === mkI, ring: (s.hi || []).includes(i) || i === mkI ? '0 0 0 2px var(--surface), 0 0 0 4px var(--ink)' : 'none' })).filter((b) => moCov[b.bulan - 1] > 0);
 
     // ===== jenis terbanyak =====
-    const PREVF = [0.78, 1.3, 0.7, 0.5, 1.2, 1, 1];
+    const PREVF = [0.9, 1.2, 0.82, 0.75, 1, 1.1, 0.95, 1, 0.85, 1.15, 1];
     let cats = CAT.map((c, i) => {
       const v = AGc.byCat[i];
       return { i, n: c[0], v, prev: Math.round(v * PREVF[i]) };
     });
     const dttScope = (dttOn && s.lv[0]) ? sum(SC.map((a) => Math.round((DTT[a.id] || 0) * dttF))) : 0;
-    if (dttScope) cats.push({ i: CAT.length, n: 'Daerah Terbatas Terlarang', v: dttScope, prev: Math.round(dttScope * 0.9), dtt: true });
+    if (dttScope) cats.push({ i: CAT.length, n: 'Trespassing · Offshore (DTT)', v: dttScope, prev: Math.round(dttScope * 0.9), dtt: true });
     cats = cats.filter((c) => c.v > 0).sort((a, b) => b.v - a.v).slice(0, 6);
     const ctot = sum(cats.map((c) => c.v)) || 1, cmax = Math.max(1, ...cats.map((c) => c.v));
     const topCat = cats.map((c) => { const d = c.v - c.prev; return { tip: c.n + '\n' + c.v + ' insiden · ' + Math.round(c.v / ctot * 100) + '% dari jenis teratas\nKerugian (perkiraan): ' + rp(ALL.r * c.v / ctot) + '\n' + PRVL + (pFull ? '' : ' (perkiraan)') + ': ' + c.prev + ' insiden', n: c.n, v: String(c.v), w: (c.v / cmax * 100).toFixed(1) + '%', p: Math.round(c.v / ctot * 100) + '%', d: d > 0 ? '▲ ' + d : (d < 0 ? '▼ ' + (-d) : 'tetap'), dc: d > 0 ? 'up' : (d < 0 ? 'dn' : 'eq'), cls: (c.dtt ? 'dtt ' : '') + (s.kat === c.i ? 'sel' : ''), aria: c.n + ': ' + c.v + ' insiden', go: () => this.setState({ kat: s.kat === c.i ? null : c.i }) }; });
     const catCap = (loc ? loc.name : (skk ? (lvl === 'nat' ? 'Semua wilayah' : 'Wilayah ' + W[z].n) : 'Wilayah kerja Anda')) + ' · ' + (cats.length ? cats.length + ' jenis teratas' : 'tidak ada insiden');
     // ===== insiden vs kerawanan =====
     const IN0 = skk ? [22, 14, 15, 17, 21, 17] : [3, 4, 3, 5, 5, 4];
-    const KR = (skk ? [31, 28, 35, 40, 38, 44] : [4, 5, 6, 5, 7, 6]).map((v, i) => Math.round(v / IN0[i] * vN[i]));
+    const KRF = (skk ? [31, 28, 35, 40, 38, 44] : [4, 5, 6, 5, 7, 6]).map((v, i) => v / IN0[i]); const KR = vN.map((v, i) => Math.round(v * KRF[i % 6]));
     const IN = vN.slice();
     const ikMax = Math.max(1, ...KR, ...IN);
     const ikBars = MO.map((m, i) => ({ tip: m + ' 2026\nInsiden: ' + IN[i] + '\nKerawanan: ' + KR[i] + '\nNaik jadi insiden: ' + Math.round(KR[i] * (skk ? 0.083 : 0.09)), m, hn: (IN[i] / ikMax * 130).toFixed(1) + 'px', hk: (KR[i] / ikMax * 130).toFixed(1) + 'px' })).filter((b, i) => moCov[i] > 0);
@@ -338,31 +347,31 @@ export class DashboardLogic extends DCLogic {
     const lRows = lSrc.slice(0, s.askAll ? 99 : 4).map((r) => ({ ...incRow(r), x: stName(r), xc: r[5] ? 'late' : '' }));
     const lateBy = {}; lateA.forEach((r) => { const w = skk ? W[AREA[r[1]][1]].n : AREA[r[1]][8]; lateBy[w] = (lateBy[w] || 0) + 1; });
     // perbandingan pencurian per bulan
-    const pcI = INC.filter((r) => mine(r) && r[2] === 0);
-    const perM = [0, 1, 2, 3, 4, 5].map((m) => pcI.filter((r) => r[9] === m).length);
+    const pcI = INC.filter((r) => mine(r) && r[2] === CAT.findIndex((c) => c[0] === 'Pencurian'));
+    const perM = MO.map((_, m) => m).map((m) => pcI.filter((r) => r[9] === m).length);
     const cMax = Math.max(1, ...perM);
     const dlt = (a, b) => b === a ? { t: 'tetap', cls: 'eq' } : { t: (b > a ? '▲ ' : '▼ ') + Math.abs(Math.round((b - a) / (a || 1) * 100)) + '%', cls: b > a ? 'up' : 'dn' };
     const cRows = (skk ? WO.map((w) => [W[w].n, (r) => AREA[r[1]][1] === w]) : A0.filter((a) => a[7] === SEN).map((a) => [a[8], (r) => r[1] === a[0]])).map(([n, f]) => { const x = pcI.filter((r) => r[9] === 2 && f(r)).length, y = pcI.filter((r) => r[9] === 5 && f(r)).length; return { n, a: String(x), b: String(y), ...(() => { const d = y - x; return { d: d === 0 ? '0' : (d > 0 ? '+' : '−') + Math.abs(d), cls: d > 0 ? 'up' : (d < 0 ? 'dn' : 'eq') }; })(), s: Math.abs(y - x) }; }).filter((r) => r.a !== '0' || r.b !== '0').sort((p, q) => q.s - p.s).slice(0, 3);
-    const CHIPS = { kkks: [skk ? 'Per KKKS' : 'Per WK', 'Kerugian terbesar', askScopeL, pFull ? PL : PD.label], kritis: ['Level Kritis', skk ? 'Wilayah Sumbagsel' : 'Wilayah kerja Anda', 'Juni 2026'], banding: ['Pencurian/Perampokan', 'Maret vs Juni 2026', skk ? 'Seluruh wilayah' : 'Wilayah kerja Anda'], telat: ['Lewat tenggat', 'Belum ditutup', askScopeL] };
+    const CHIPS = { kkks: [skk ? 'Per KKKS' : 'Per WK', 'Kerugian terbesar', askScopeL, pFull ? PL : PD.label], kritis: ['Level Kritis', skk ? 'Wilayah Sumbagsel' : 'Wilayah kerja Anda', 'Juni 2026'], banding: ['Pencurian', 'Maret vs Juni 2026', skk ? 'Seluruh wilayah' : 'Wilayah kerja Anda'], telat: ['Lewat tenggat', 'Belum ditutup', askScopeL] };
     const nAll = ak === 'kkks' ? aRows.length : (ak === 'kritis' || ak === 'telat' ? lSrc.length : 0);
     const c0 = cats[0];
     const pctN = NAT.n ? Math.round(ALL.n / NAT.n * 100) : 0, pctR = NAT.r ? Math.round(ALL.r / NAT.r * 100) : 0;
-    const mI = [0, 1, 2, 3, 4, 5].filter((i) => moCov[i] > 0); const MOL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni']; const k0 = KR[mI[0]] || 0, k1 = KR[mI[mI.length - 1]] || 0;
+    const mI = MO.map((_, i) => i).filter((i) => moCov[i] >= 0.5); const MOL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']; const k0 = KR[mI[0]] || 0, k1 = KR[mI[mI.length - 1]] || 0;
     const krUp = k0 ? Math.round((k1 - k0) / k0 * 100) : 0;
     const topA = SC.slice().sort((x, y) => y.n - x.n)[0];
     const ins = [
       (!pFull && (lvl === 'nat' || !skk)) ? { m: String(ALL.n), tone: 'neu', t: 'Insiden pada periode ini', d: 'Kerugian ' + rp(ALL.r) + ' (perkiraan) · ' + PD.cap, go: nop }
-        : (skk && lvl === 'nat') ? { m: '2,4×', tone: 'bad', t: 'Kerugian Sumbagsel melonjak', d: 'Rp370 jt → Rp891 jt · 63% kerugian nasional dari 36% insiden', go: go('sbs') }
+        : (skk && lvl === 'nat') ? (() => { const wr = wRowsRaw.filter((r) => r.n > 0).sort((a, b) => b.r - a.r)[0]; const pR = NAT.r ? Math.round(wr.r / NAT.r * 100) : 0, pN = NAT.n ? Math.round(wr.n / NAT.n * 100) : 0; return { m: pR + '%', tone: pR > pN * 1.5 ? 'bad' : 'warn', t: 'Kerugian terbesar di ' + W[wr.w].n, d: rp(wr.r) + ' · ' + pR + '% kerugian nasional dari ' + pN + '% insiden', go: go(wr.w) }; })()
         : (skk ? { m: pctR + '%', tone: 'warn', t: 'Porsi dari kerugian nasional', d: 'Dari ' + pctN + '% jumlah insiden nasional', go: nop }
-        : { m: '63%', tone: 'warn', t: 'Insiden terpusat di WK Andalas Darat', d: '15 dari 24 insiden, termasuk 2 Kritis', go: go('own', 'mub') }),
-      (skk && lvl === 'nat' && pFull) ? { m: '48%', tone: 'warn', t: 'Sumbagut paling sering terjadi insiden', d: '51 insiden, hampir semua Pencurian/Perampokan', go: go('sbu') }
+        : (() => { const ta = A.slice().sort((a, b) => b.n - a.n)[0]; const p = NAT.n ? Math.round(ta.n / NAT.n * 100) : 0; return { m: p + '%', tone: p >= 50 ? 'warn' : 'neu', t: 'Insiden terpusat di ' + ta.wk, d: ta.n + ' dari ' + NAT.n + ' insiden' + (ta.lv[4] ? ', termasuk ' + ta.lv[4] + ' Kritis' : ''), go: go('own', ta.id) }; })()),
+      (skk && lvl === 'nat' && pFull) ? (() => { const wn = wRowsRaw.slice().sort((a, b) => b.n - a.n)[0]; const ids = A.filter((a) => a.w === wn.w).map((a) => a.id); const bc = {}; incS.filter((r) => ids.includes(r[1])).forEach((r) => { bc[r[2]] = (bc[r[2]] || 0) + 1; }); const tc = Object.entries(bc).sort((a, b) => b[1] - a[1])[0]; return { m: (NAT.n ? Math.round(wn.n / NAT.n * 100) : 0) + '%', tone: 'warn', t: W[wn.w].n + ' paling sering terjadi insiden', d: wn.n + ' insiden' + (tc ? ', terbanyak ' + CAT[tc[0]][0] : ''), go: go(wn.w) }; })()
         : ((skk && !loc && topA) ? { m: String(topA.n), tone: topA.mx >= 4 ? 'bad' : 'warn', t: topA.name + ' paling banyak insiden', d: 'Level tertinggi ' + (topA.mx >= 0 ? LV[topA.mx][0] : '-') + ' · ' + topA.wk, go: go(z, topA.id) } : null),
       c0 ? { m: String(c0.v), tone: 'neu', t: c0.n + ' jenis terbanyak', d: Math.round(c0.v / Math.max(1, ALL.n) * 100) + '% dari insiden pada periode ini', go: () => this.setState({ kat: c0.i }) } : null,
       (mI.length < 2 ? { m: String(krT), tone: 'info', t: 'Kerawanan pada periode ini', d: 'Perkiraan dari pola bulanan · ' + (PD ? PD.cap : ''), go: nop } : { m: (krUp >= 0 ? '▲ ' : '▼ ') + Math.abs(krUp) + '%', tone: krUp > 20 ? 'warn' : 'info', t: 'Kerawanan ' + (krUp >= 0 ? 'naik' : 'turun') + ' sejak ' + MOL[mI[0]], d: 'Tanda awal: ' + k0 + ' → ' + k1 + ' per bulan', go: nop })
     ].filter(Boolean);
-    const aiCap = PL + ' · ' + (loc ? loc.name : (skk ? (lvl === 'nat' ? 'seluruh wilayah' : W[z].n) : 'wilayah kerja Anda')) + ' · data 25 Nov 2026';
+    const aiCap = PL + ' · ' + (loc ? loc.name : (skk ? (lvl === 'nat' ? 'seluruh wilayah' : W[z].n) : 'wilayah kerja Anda')) + ' · data per 3 Des 2026';
     // ===== Tabel insiden (TabelDrill): insiden dalam cakupan filter halaman, untuk src/analytics/tabelDrill.ts =====
-    const tdInc = incS.map((r) => { const a = AREA[r[1]]; return { id: r[0], t: r[7], katI: r[2], kat: CAT[r[2]][0], wilKey: a[1], wil: W[a[1]].n, kk: a[7], wk: a[8], areaId: a[0], area: a[2], lv: r[3], st: r[4], tgl: r[6], m: r[9], rp: tdRp.get(r) || 0 }; });
+    const tdInc = incS.map((r) => { const a = AREA[r[1]]; return { id: r[0], t: r[7], katI: r[2], kat: CAT[r[2]][0], jenis: r[10] || null, baru: !!r[11], wilKey: a[1], wil: W[a[1]].n, kk: a[7], wk: a[8], areaId: a[0], area: a[2], lv: r[3], st: r[4], tgl: r[6], m: r[9], rp: tdRp.get(r) || 0 }; });
 
     // ===== filter aktif =====
     const af = [];
@@ -374,7 +383,7 @@ export class DashboardLogic extends DCLogic {
     return {
       isSkk: skk, isKkks: !skk,
       user: skk ? 'Hendra Wijaya' : 'Sari Wulandari', role: skk ? 'Pengawas SKK' : 'Pejabat Berwenang KKKS', tasks: skk ? '2' : '4',
-      subtitle: PL + ' · data per 25 Nov 2026, 08.00 WIB · hanya insiden terverifikasi',
+      subtitle: PL + ' · data per 3 Des 2026, 08.00 WIB · hanya insiden terverifikasi',
       filters: skk ? [{ k: 'KKKS', v: s.kk ? s.kk.replace('PT ', '') : 'Semua' }, { k: 'Wilayah', v: lvl === 'nat' ? 'Semua' : W[z].n }, { k: 'Kategori', v: s.kat == null ? 'Semua' : (s.kat === CAT.length ? 'DTT' : CAT[s.kat][0]) }] : [{ k: 'Wilayah kerja', v: loc ? loc.wk : 'Semua' }, { k: 'Kategori', v: s.kat == null ? 'Semua' : CAT[s.kat][0] }],
       lvOpen: s.lvOpen, lvOpenStr: s.lvOpen ? 'true' : 'false', toggleLv: () => this.setState({ lvOpen: !s.lvOpen }), lvAll: () => this.setState({ lv: [1, 1, 1, 1, 1] }),
       lvSum: s.lv.every(Boolean) ? 'Semua' : (s.lv.filter(Boolean).length + ' dari 5'), lvDots: LV.filter((l, i) => s.lv[i]).map((l) => ({ c: l[1] })),
@@ -390,7 +399,7 @@ export class DashboardLogic extends DCLogic {
       cA: { l: 'Maret', v: String(perM[2]) }, cB: { l: 'Juni', v: String(perM[5]) }, cD: dlt(perM[2], perM[5]), cMon: MO.map((l, i) => ({ l, v: String(perM[i]), h: Math.max(4, perM[i] / cMax * 40) + 'px', cls: i === 2 || i === 5 ? 'on' : '' })), cAria: 'Pencurian per bulan: ' + MO.map((l, i) => l + ' ' + perM[i]).join(', '), cRows,
       ansMore: (ak === 'kkks' || ak === 'kritis' || ak === 'telat') && nAll > 4 && !s.askAll, ansMoreL: 'Lihat semua (' + nAll + ')', ansAll: () => this.setState({ askAll: true }),
       ansFoot: ak === 'kkks' ? (aRows.length ? 'Dibuat AI dari data pada filter ini · klik baris untuk lihat di peta' : 'Tidak ada kerugian tercatat pada filter ini.') : ak === 'banding' ? 'Dibuat AI dari data insiden terverifikasi · per tanggal kejadian' : (lSrc.length ? 'Dibuat AI dari data pada filter ini · klik baris untuk buka insiden' : 'Tidak ada insiden yang cocok.'),
-      actOn: ak === 'kritis' || ak === 'telat' || ak === 'banding', actL: ak === 'kritis' ? 'Terapkan sebagai filter' : ak === 'telat' ? 'Lihat di Status penanganan' : 'Lihat tren', actGo: ak === 'kritis' ? () => this.setState({ ask: null, z: skk ? 'sbs' : z, loc: null, lv: [0, 0, 0, 0, 1] }) : ak === 'telat' ? () => this.setState({ ask: null, stOpen: 3 }) : () => this.setState({ ask: null, kat: 0, m: 'n' }), askPh: skk ? 'Tanya data, mis. "insiden Kritis di Sumbagsel bulan Juni"' : 'Tanya data, mis. "insiden yang lewat tenggat di WK Andalas Darat"',
+      actOn: ak === 'kritis' || ak === 'telat' || ak === 'banding', actL: ak === 'kritis' ? 'Terapkan sebagai filter' : ak === 'telat' ? 'Lihat di Status penanganan' : 'Lihat tren', actGo: ak === 'kritis' ? () => this.setState({ ask: null, z: skk ? 'sbs' : z, loc: null, lv: [0, 0, 0, 0, 1] }) : ak === 'telat' ? () => this.setState({ ask: null, stOpen: 3 }) : () => this.setState({ ask: null, kat: CAT.findIndex((c) => c[0] === 'Pencurian'), m: 'n' }), askPh: skk ? 'Tanya data, mis. "insiden Kritis di Sumbagsel bulan Juni"' : 'Tanya data, mis. "insiden yang lewat tenggat di WK Andalas Darat"',
       kpis,
       crumb, mapT, sites, lvl, locId: loc ? loc.id : null, zKey: lvl + '|' + z + '|' + (loc ? loc.id : ''), goTo: (zz, ll) => this.setState({ z: zz, loc: ll || null }), goUp: zoomOut, askCtx: { skk, z: s.z, loc: s.loc, kat: s.kat, lv: s.lv, kk: s.kk || null, catN: CAT.length, per: pFull ? null : { from: PD.from, to: PD.to, label: PD.label } }, askApply: (patch) => this.setState(patch), areaN: Object.fromEntries(A.map((a) => [a.id, a.n])), fOpts: (() => {
       const allA = A0.filter((a) => skk || a[7] === SEN);

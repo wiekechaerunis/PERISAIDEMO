@@ -7,6 +7,7 @@ import { RoleSwitcher } from '@/components/layout/RoleSwitcher';
 import { Dashboard } from '@/features/dashboard/Dashboard';
 import { isSkk } from '@/lib/rbac';
 import { useDemoStore } from '@/services/mock/store';
+import { A0 } from '@/data/dashboard';
 
 const ZOOMS = ['nat', 'sbs', 'sbu', 'pst', 'jbn', 'loc'] as const;
 
@@ -14,13 +15,19 @@ export function AnalitikPage() {
   const role = useDemoStore((s) => s.role);
   const [sp] = useSearchParams();
   const peran = isSkk(role) ? 'skk' : 'kkks';
-  const z = sp.get('zoom') as (typeof ZOOMS)[number] | null;
+  // "Lihat di dashboard" dari Detail insiden: ?lokasi=<id area>&sorot=<nomor>
+  const lokasi = sp.get('lokasi');
+  const area = lokasi ? (A0 as unknown as unknown[][]).find((a) => a[0] === lokasi) : undefined;
+  const z = (area ? 'loc' : sp.get('zoom')) as (typeof ZOOMS)[number] | null;
   const props = {
     peran,
     zoom: z && ZOOMS.includes(z) ? z : undefined,
     dtt: sp.get('dtt') === '1',
     menuUnduh: sp.get('unduh') === '1',
     statusTerbuka: sp.get('status') ?? '',
+    loc: area ? String(area[0]) : undefined,
+    locW: area ? String(area[1]) : undefined,
+    sorot: sp.get('sorot') ?? undefined,
   } as const;
 
   // Esc menutup popover Level dan menu Unduh: memicu klik-di-luar yang sudah menutupnya di logika desain.
@@ -34,7 +41,7 @@ export function AnalitikPage() {
 
   return (
     <>
-      <Dashboard key={`${peran}-${props.zoom ?? ''}-${props.dtt}-${props.menuUnduh}-${props.statusTerbuka}`} {...props} />
+      <Dashboard key={`${peran}-${props.zoom ?? ''}-${props.loc ?? ''}-${props.sorot ?? ''}-${props.dtt}-${props.menuUnduh}-${props.statusTerbuka}`} {...props} />
       <RoleSwitcher />
     </>
   );
