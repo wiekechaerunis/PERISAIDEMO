@@ -62,7 +62,7 @@ export interface AddInput {
 
 /** Membangun TL baru tanpa validasi insiden (dipakai addFollowUp dan followUpDirective). */
 export function buildFollowUp(existing: FollowUp[], a: AddInput): FollowUp {
-  const at = a.at ?? TL_CREATE_NOW;
+  const at = a.at ?? tlCreateNow();
   const source = a.source ?? 'manual';
   const no = nextNumber('TL-SEN', existing.map((f) => f.no));
   const via = source === 'saran-verifikator' ? ' dari saran pemeriksa' : source === 'arahan-skk' ? ' dari arahan SKK' : '';
@@ -83,10 +83,10 @@ export function addFollowUp(s: Slice, a: AddInput): DecisionResult {
   if (action.length > MAX_ACTION) return bad(`Tindakan maksimal ${MAX_ACTION} karakter.`);
   if (!a.pic) return bad('Pilih PIC tindak lanjut.');
   if (!a.dueDate) return bad('Tenggat wajib diisi.');
-  if (a.dueDate < (a.at ?? TL_CREATE_NOW).slice(0, 10)) return bad('Pilih tenggat mulai hari ini.');
+  if (a.dueDate < (a.at ?? tlCreateNow()).slice(0, 10)) return bad('Pilih tenggat mulai hari ini.');
   if ((a.expectedEvidence ?? '').length > MAX_EVIDENCE_HINT) return bad(`Bukti selesai maksimal ${MAX_EVIDENCE_HINT} karakter.`);
   const fu = buildFollowUp(list(s), a);
-  const at = a.at ?? TL_CREATE_NOW;
+  const at = a.at ?? tlCreateNow();
   const inc: Incident = { ...i, timeline: [...(i.timeline ?? []), stamp(at, a.by, `Menambah tindak lanjut ${fu.no}: ${fu.action}`)] };
   return { ok: true, state: { ...s, incidents: s.incidents.map((x) => (x.no === inc.no ? inc : x)), followUps: [fu, ...list(s)] } };
 }
@@ -98,7 +98,7 @@ const startPatch = (f: FollowUp, by: string, at: string): Partial<FollowUp> =>
   f.status === 'belum-dimulai' ? { status: 'berjalan', history: [...f.history, stamp(at, by, 'Mulai dikerjakan.')] } : {};
 
 /** Tombol "Mulai kerjakan": tanpa konfirmasi dan tanpa notifikasi ke pemberi tugas. */
-export function startFollowUp(s: Slice, no: string, by: string, at: string = TL_NOW): DecisionResult {
+export function startFollowUp(s: Slice, no: string, by: string, at: string = tlNow()): DecisionResult {
   const f = findFu(s, no);
   if (!f) return bad('Tindak lanjut tidak ditemukan.');
   if (f.status !== 'belum-dimulai') return bad('Tindak lanjut ini sudah dimulai.');
@@ -107,7 +107,7 @@ export function startFollowUp(s: Slice, no: string, by: string, at: string = TL_
 }
 
 /** Catatan progres oleh PIC TL (status berjalan atau dikembalikan). */
-export function addFollowUpNote(s: Slice, no: string, by: string, text: string, at: string = TL_NOW, photos = 0): DecisionResult {
+export function addFollowUpNote(s: Slice, no: string, by: string, text: string, at: string = tlNow(), photos = 0): DecisionResult {
   const f = findFu(s, no);
   if (!f) return bad('Tindak lanjut tidak ditemukan.');
   if (f.status !== 'berjalan' && f.status !== 'belum-dimulai' && f.status !== 'dikembalikan') return bad('Catatan tidak bisa ditambah pada status ini.');
@@ -138,7 +138,7 @@ export function addEvidence(s: Slice, no: string, by: string, file: { name: stri
 export const MSG_ONLY_PIC = 'Hanya PIC tindak lanjut yang bisa mengajukan selesai.';
 
 /** Ajukan selesai (PIC TL): Dikerjakan/Dikembalikan → Menunggu pemeriksaan. Bukti terkunci. */
-export function submitDone(s: Slice, no: string, by: string, note?: string, at: string = TL_NOW): DecisionResult {
+export function submitDone(s: Slice, no: string, by: string, note?: string, at: string = tlNow()): DecisionResult {
   const f = findFu(s, no);
   if (!f) return bad('Tindak lanjut tidak ditemukan.');
   if (f.status !== 'berjalan' && f.status !== 'belum-dimulai' && f.status !== 'dikembalikan') return bad('Tindak lanjut ini tidak bisa diajukan selesai.');
@@ -165,7 +165,7 @@ export function submitDone(s: Slice, no: string, by: string, note?: string, at: 
 }
 
 /** Tarik pengajuan (PIC TL): Menunggu pemeriksaan → Dikerjakan. */
-export function withdrawSubmission(s: Slice, no: string, by: string, at: string = TL_NOW): DecisionResult {
+export function withdrawSubmission(s: Slice, no: string, by: string, at: string = tlNow()): DecisionResult {
   const f = findFu(s, no);
   if (!f) return bad('Tindak lanjut tidak ditemukan.');
   if (f.status === 'selesai' || f.status === 'dikembalikan' || (f.status === 'berjalan' && f.returnedBy)) return bad(`Pengajuan sudah diperiksa oleh ${f.verifiedBy ?? f.returnedBy ?? f.createdBy} dan tidak bisa ditarik.`);
@@ -184,7 +184,7 @@ function verifyGuard(s: Slice, no: string, by: string): { f: FollowUp } | { err:
 }
 
 /** Setujui selesai (PIC insiden): → Selesai (final). Tanggal selesai = tanggal pengajuan, bukti menjadi resmi. */
-export function approveDone(s: Slice, no: string, by: string, at: string = TL_NOW): DecisionResult {
+export function approveDone(s: Slice, no: string, by: string, at: string = tlNow()): DecisionResult {
   const g = verifyGuard(s, no, by);
   if ('err' in g) return g.err;
   const f = g.f;
@@ -195,7 +195,7 @@ export function approveDone(s: Slice, no: string, by: string, at: string = TL_NO
 }
 
 /** Kembalikan ke PIC TL: alasan minimal 10 karakter; kembali ke Dikerjakan (status `dikembalikan` sampai pengajuan berikutnya). */
-export function returnFollowUp(s: Slice, no: string, by: string, reason: string, at: string = TL_NOW): DecisionResult {
+export function returnFollowUp(s: Slice, no: string, by: string, reason: string, at: string = tlNow()): DecisionResult {
   const g = verifyGuard(s, no, by);
   if ('err' in g) return g.err;
   if (reason.trim().length < MIN_RETURN_REASON) return bad(`Alasan minimal ${MIN_RETURN_REASON} karakter.`);
@@ -210,7 +210,7 @@ export function returnFollowUp(s: Slice, no: string, by: string, reason: string,
 }
 
 /** Batalkan semua tindak lanjut berjalan suatu insiden (dipakai Tutup › Batalkan semua dan Gabung). */
-export function cancelOpenFollowUps(fus: FollowUp[], incidentNo: string, reason: string, by: string, at: string = TL_NOW): FollowUp[] {
+export function cancelOpenFollowUps(fus: FollowUp[], incidentNo: string, reason: string, by: string, at: string = tlNow()): FollowUp[] {
   return fus.map((f) =>
     f.incidentNo === incidentNo && isOpenFollowUp(f)
       ? { ...f, status: 'dibatalkan' as const, cancelReason: reason, cancelledAt: at, cancelledBy: by, history: [...f.history, stamp(at, by, `Dibatalkan: ${reason}`)] }
@@ -219,7 +219,7 @@ export function cancelOpenFollowUps(fus: FollowUp[], incidentNo: string, reason:
 }
 
 /** Insiden sumber digabung ke `parentNo`: tindak lanjut berjalan dibatalkan otomatis oleh sistem (T9). */
-export function cancelForMerge(s: Slice, incidentNo: string, parentNo: string, at: string = TL_NOW): DecisionResult {
+export function cancelForMerge(s: Slice, incidentNo: string, parentNo: string, at: string = tlNow()): DecisionResult {
   const reason = `Insiden sumber ${incidentNo} digabung ke ${parentNo}.`;
   return { ok: true, state: { ...s, followUps: cancelOpenFollowUps(list(s), incidentNo, reason, 'Sistem', at) } };
 }
@@ -234,7 +234,7 @@ const reasonErr = (reason: string): string | null => (reason.trim().length < MIN
 const isGiver = (f: FollowUp, by: string) => f.createdBy === by;
 
 /** Ubah tenggat (pemberi tugas, semua status kecuali Selesai dan Dibatalkan; FR-TL-15). Tenggat awal tetap tersimpan. */
-export function changeFollowUpDue(s: Slice, no: string, by: string, date: string, reason: string, at: string = TL_NOW): DecisionResult {
+export function changeFollowUpDue(s: Slice, no: string, by: string, date: string, reason: string, at: string = tlNow()): DecisionResult {
   const f = findFu(s, no);
   if (!f) return bad('Tindak lanjut tidak ditemukan.');
   if (f.status === 'selesai' || f.status === 'dibatalkan') return bad('Tenggat tidak bisa diubah pada status ini.');
@@ -250,7 +250,7 @@ export function changeFollowUpDue(s: Slice, no: string, by: string, date: string
 }
 
 /** Ganti PIC (pemberi tugas, status Belum dimulai atau Dikerjakan; FR-TL-16). */
-export function reassignFollowUp(s: Slice, no: string, by: string, pic: string, reason: string, at: string = TL_NOW): DecisionResult {
+export function reassignFollowUp(s: Slice, no: string, by: string, pic: string, reason: string, at: string = tlNow()): DecisionResult {
   const f = findFu(s, no);
   if (!f) return bad('Tindak lanjut tidak ditemukan.');
   if (f.status !== 'belum-dimulai' && f.status !== 'berjalan' && f.status !== 'dikembalikan') return bad('PIC hanya bisa diganti saat Belum dimulai atau Dikerjakan.');
@@ -262,7 +262,7 @@ export function reassignFollowUp(s: Slice, no: string, by: string, pic: string, 
 }
 
 /** Batalkan (pemberi tugas, semua status kecuali Selesai; FR-TL-17). Data tidak dihapus dan tidak dihitung terlambat. */
-export function cancelFollowUp(s: Slice, no: string, by: string, reason: string, at: string = TL_NOW): DecisionResult {
+export function cancelFollowUp(s: Slice, no: string, by: string, reason: string, at: string = tlNow()): DecisionResult {
   const f = findFu(s, no);
   if (!f) return bad('Tindak lanjut tidak ditemukan.');
   if (f.status === 'selesai' || f.status === 'dibatalkan') return bad('Tindak lanjut ini tidak bisa dibatalkan.');
@@ -289,7 +289,7 @@ export const ARAHAN_CHANNELS = ['Rapat', 'Surat', 'Kunjungan lapangan', 'Lisan',
 
 /** Tambah tindak lanjut bersumber Arahan SKK (FR-TL-03b): satu poin arahan = satu tindak lanjut; pembuat = pemberi tugas dan pemeriksa. */
 export function addArahanFollowUp(s: Slice, a: ArahanInput): DecisionResult {
-  const at = a.at ?? TL_NOW;
+  const at = a.at ?? tlNow();
   if (!a.date) return bad('Pilih tanggal arahan.');
   if (a.date > at.slice(0, 10)) return bad('Tanggal arahan tidak boleh di masa depan.');
   if (!ARAHAN_CHANNELS.includes(a.channel)) return bad('Pilih cara penyampaian.');

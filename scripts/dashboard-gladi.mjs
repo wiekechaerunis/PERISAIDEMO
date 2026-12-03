@@ -3,6 +3,8 @@
 // layar Periksa penutupan (mode kosong: ukuran persis dari jam demo).
 
 export const GL_LOGIC_PATCHES = [
+  // H6: kerugian per area tidak dibulatkan ke juta penuh (18,5 jt tetap 18,5 jt)
+  ["const rpv = catIdx === CAT.length ? 0 : Math.round(a[6] * (sum(a[5]) ? Math.min(1, n / sum(a[5])) : 0));", "const rpv = catIdx === CAT.length ? 0 : Math.round(a[6] * (sum(a[5]) ? Math.min(1, n / sum(a[5])) : 0) * 10) / 10;"],
   // H6: "Rp18,5 jt" (satu desimal, koma), bukan dibulatkan ke "Rp19 jt"
   ["return 'Rp' + Math.round(jt) + ' jt'; };", "return 'Rp' + String(Math.round(jt * 10) / 10).replace('.', ',') + ' jt'; };"],
   // H4: Lokasi berulang hanya bila ≥ 2 insiden dalam 90 hari

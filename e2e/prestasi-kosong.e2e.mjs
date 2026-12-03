@@ -161,7 +161,9 @@ await page.getByRole('radiogroup', { name: 'Hasil pengamanan' }).getByRole('radi
 await page.locator('input[aria-label="Pilih file bukti"]').setInputFiles({ name: 'bukti.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(2048, 1) });
 const cause = page.getByRole('button', { name: 'Penyebab utama', exact: true });
 if (await cause.count()) { await cause.click(); await page.getByRole('listbox', { name: 'Penyebab utama' }).getByRole('option').first().click(); }
-await page.getByRole('button', { name: 'Ajukan penutupan' }).click(); await wait(800);
+await page.getByRole('button', { name: 'Ajukan penutupan' }).click(); await wait(400);
+// P16m (gladi 3 Des E1): konfirmasi di modal Ajukan penutupan?
+await page.getByRole('dialog', { name: 'Ajukan penutupan?' }).getByRole('button', { name: /Ajukan penutupan/ }).click(); await wait(800);
 await asRole('pejabat');
 await page.goto(BASE + `/insiden/${NO}`); await wait(900);
 await page.locator('button:visible', { hasText: /^Tutup insiden$/ }).first().click(); await wait(400);

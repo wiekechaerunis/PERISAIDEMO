@@ -67,7 +67,7 @@ export class DashboardLogic extends DCLogic {
       if (dttOn && DTT[a[0]] && (catIdx < 0 || catIdx === CAT.length)) lv[0] += Math.round(DTT[a[0]] * dttF);
       lv = lv.map((v, i) => (s.lv[i] ? v : 0));
       const n = sum(lv); let mx = -1; lv.forEach((v, i) => { if (v > 0) mx = i; });
-      const rpv = catIdx === CAT.length ? 0 : Math.round(a[6] * (sum(a[5]) ? Math.min(1, n / sum(a[5])) : 0));
+      const rpv = catIdx === CAT.length ? 0 : Math.round(a[6] * (sum(a[5]) ? Math.min(1, n / sum(a[5])) : 0) * 10) / 10;
       return { id: a[0], w: a[1], name: a[2], x: a[3], y: a[4], lv, n, mx, rp: rpv, kk: a[7], wk: a[8] };
     });
     const maxN = Math.max(1, ...A.map((a) => a.n));

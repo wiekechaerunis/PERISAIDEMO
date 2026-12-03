@@ -146,7 +146,7 @@ await bell.click(); await wait(300);
 const pop = page.getByRole('dialog', { name: 'Notifikasi' });
 assert.match(await pop.innerText(), new RegExp(`Insiden Tinggi disetujui: ${NO}`));
 await shot('skk-lonceng');
-await pop.getByRole('link').first().click(); await wait(800);
+await pop.getByRole('link').filter({ hasText: `Insiden Tinggi disetujui: ${NO}` }).first().click(); await wait(800);
 assert.match(page.url(), new RegExp(`/insiden/${NO}$`));
 await shot('skk-detail');
 const s1 = await dash();

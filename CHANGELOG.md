@@ -1,5 +1,15 @@
 # Changelog
 
+## 3 Des 2026 · Perbaikan hasil gladi demo weekly (A–H)
+
+- Tangani insiden: modal "Ajukan penutupan?" dengan Disetujui oleh; 6 isian wajib (Hasil pengamanan dan Penjelasan penyebab ikut dihitung); kelompok Dampak akhir di Bagian 2 menggantikan Perbarui dampak, keparahan dihitung ulang saat disimpan; saran pemeriksa yang dijadikan TL tersimpan; Rapikan dengan AI lebih kuat.
+- Detail Menunggu penutupan dan Ditutup: kartu Data penutupan sama untuk semua peran (Hasil pengamanan, Proses hukum + LP, Dampak akhir); kabupaten dari titik peta; daftar TL berjalan setelah ditutup.
+- Notifikasi SKK untuk laporan Tinggi/Kritis yang diajukan dan kenaikan level; Tugas saya "dari" Pejabat penyetuju/PIC; label kerugian Belum diketahui vs Belum diisi.
+- Dashboard Mulai kosong: kerawanan dari store, tanpa Lokasi berulang 1 insiden, kerugian Rp18,5 jt, median sama dengan layar Pejabat; panel Bahan pertimbangan dan Kondisi sekitar disembunyikan.
+- Jam demo bersama yang maju per aksi (jam kerja), Mulai kosong mulai 3 Des 07:00.
+- Asisten: hitungan = validasi, saran foto per kategori, durasi video dari metadata. Pratinjau berkas (FileViewer) untuk lampiran, bukti TL, dan bukti penutupan.
+- E2E: `node e2e/gladi-weekly.spec.ts`. Lihat ASSUMPTIONS A153–A165.
+
 ## 3 Des 2026 · Penanda di menu peran + perbaikan kecil demo
 
 - Menu peran: rata kiri, berkelompok KKKS / SKK Migas, avatar inisial, nama, jabatan, ✓ peran aktif, badge jumlah Tugas saya tiap peran.
