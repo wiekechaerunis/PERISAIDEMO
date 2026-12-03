@@ -8,7 +8,7 @@ import { SEV_LABEL } from '@/lib/severity';
 import { formatDate, formatRupiah, formatWibFull } from '@/lib/format';
 
 import { handleDaysOf } from '@/lib/deadline';
-import { handlingOf, MAX_ESCALATION_REASON, closureDone, CLOSURE_REQUIRED } from '@/services/mock/workflow.handling';
+import { handlingOf, MAX_ESCALATION_REASON, closureDone, closureTotal } from '@/services/mock/workflow.handling';
 import { Ic as P } from '../review/parts';
 import { Modal } from '../review/ReviewDialogs';
 import { SevTag } from '../detail/SummaryAside';
@@ -187,7 +187,7 @@ export function NextStepCard({
   const h = handlingOf(i);
   const G = mode !== 'solo';
   const notTaken = mode === 'grup-belum';
-  const done = closureDone(closure);
+  const done = closureDone(closure, i.severity);
   const sev = i.severity;
   const steps = i.forwardedSteps ?? [];
   const answered = (s: string) => (h.stepsDone?.includes(s) ? 'done' : h.stepsIgnored?.includes(s) ? 'ignored' : null);
@@ -229,7 +229,7 @@ export function NextStepCard({
             </div>
             <div className="it">
               <span className="no"></span>
-              <span>{returned ? 'Perbaiki data penutupan' : 'Lengkapi data penutupan'}<span className="s">{returned ? 'Sesuaikan dengan alasan pengembalian, lalu ajukan lagi' : `${done} dari ${CLOSURE_REQUIRED.length} isian wajib terisi`}</span></span>
+              <span>{returned ? 'Perbaiki data penutupan' : 'Lengkapi data penutupan'}<span className="s">{returned ? 'Sesuaikan dengan alasan pengembalian, lalu ajukan lagi' : `${done} dari ${closureTotal(i.severity)} isian wajib terisi`}</span></span>
             </div>
           </div>
         )}
@@ -252,7 +252,7 @@ export function NextStepCard({
                     )}
                     {a && (
                       <span className="st" style={{ display: 'block' }}>
-                        {a === 'done' ? '✓ Form tindak lanjut dibuka dengan isi terisi' : '✕ Diabaikan'} · <button type="button" onClick={() => onStep(s, null)}>Batalkan</button>
+                        {a === 'done' && h.stepsTl?.[s] ? (<>✓ Dijadikan <Link to={`/tindak-lanjut/${h.stepsTl[s]}`} className="lk-alink">{h.stepsTl[s]}</Link></>) : (<>{a === 'done' ? '✓ Form tindak lanjut dibuka dengan isi terisi' : '✕ Diabaikan'} · <button type="button" onClick={() => onStep(s, null)}>Batalkan</button></>)}
                       </span>
                     )}
                   </div>

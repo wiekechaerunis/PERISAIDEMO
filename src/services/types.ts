@@ -233,6 +233,8 @@ export interface HandlingData {
   stepsDone?: string[];
   /** saran langkah yang diabaikan PIC */
   stepsIgnored?: string[];
+  /** saran yang dijadikan tindak lanjut → nomor TL-nya (prompt gladi 3 Des E4: status saran tersimpan di data insiden) */
+  stepsTl?: Record<string, string>;
   /** nama penerima eskalasi manual */
   escalatedName?: string;
   /** tindak lanjut (dibangun fase 6); layar Pejabat hanya menampilkan dan membatalkan */

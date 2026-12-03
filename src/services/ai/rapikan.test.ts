@@ -17,3 +17,11 @@ describe('rapikan (mock AI)', () => {
     expect(MIN_TIDY).toBe(20);
   });
 });
+
+describe('rapikan · gladi 3 Des E5', () => {
+  it('singkatan kapital, kata baku, kalimat dipecah, angka dan nama tetap', () => {
+    const r = rapikan('tim bujp sama polsek nyisir kebun warga jam 3, 2 pelaku ketangkep di dekat sumur ADR-07 udh dibawa ke polsek');
+    expect(r.ok).toBe(true);
+    expect(r.suggestion).toBe('Tim BUJP bersama Polsek menyisir kebun warga pukul 3. Dua pelaku tertangkap di dekat sumur ADR-07 sudah dibawa ke Polsek.');
+  });
+});

@@ -23,7 +23,7 @@ const fill = (sev: 'tinggi' | 'sedang', p: Partial<Closure> = {}) => {
 
 describe('ADJ-14', () => {
   it('isian wajib 5 dan Faktor pendukung opsional', () => {
-    expect(CLOSURE_REQUIRED.map((r) => r.label)).toEqual(['Ringkasan penanganan', 'Tim terlibat', 'Penyebab utama', 'Bukti penyelesaian', 'Hasil pengamanan']);
+    expect(CLOSURE_REQUIRED.map((r) => r.label)).toEqual(['Ringkasan penanganan', 'Tim terlibat', 'Penyebab utama', 'Penjelasan penyebab', 'Bukti penyelesaian', 'Hasil pengamanan']);
     const s = fill('sedang');
     expect(closureCompleteness(s.incidents.find((i) => i.no === NO)!)).toMatchObject({ done: 5, total: 5, complete: true });
     expect(requestClosure(s, NO, 'Andi Pratama').ok).toBe(true);
@@ -31,7 +31,7 @@ describe('ADJ-14', () => {
   it('Tinggi tanpa Penjelasan penyebab ditolak; dengan penjelasan berhasil', () => {
     const r = requestClosure(fill('tinggi'), NO, 'Andi Pratama');
     expect(r.ok).toBe(false);
-    expect(!r.ok && r.reason).toContain('Penyebab utama');
+    expect(!r.ok && r.reason).toContain('Penjelasan penyebab');
     expect(requestClosure(fill('tinggi', { causeDetail: 'Panel di luar jangkauan CCTV.' }), NO, 'Andi Pratama').ok).toBe(true);
   });
 });

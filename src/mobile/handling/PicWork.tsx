@@ -11,7 +11,7 @@ import { DEMO_USERS } from '@/lib/rbac';
 import { formatNumber, formatRupiah } from '@/lib/format';
 import type { Closure, Incident } from '@/services/types';
 import {
-  CLOSURE_REQUIRED, MAX_NOTE, closureDone, closureMissing, emptyClosure, handlingOf, requestClosure, saveClosure, saveNote,
+  CLOSURE_REQUIRED, closureTotal, MAX_NOTE, closureDone, closureMissing, emptyClosure, handlingOf, requestClosure, saveClosure, saveNote,
 } from '@/services/mock/workflow.handling';
 import { detailOf } from '@/features/insiden/components/detail/detailLogic';
 import { KB } from '@/features/insiden/components/step2Data';
@@ -84,8 +84,8 @@ export function PicWork({ i }: { i: Incident }) {
   const solo = i.picKind !== 'grup' || h.takenBy === me;
   if (i.status !== 'dalam-penanganan' || !solo) return <Navigate to={`/insiden/${i.no}`} replace />;
 
-  const done = closureDone(form);
-  const total = CLOSURE_REQUIRED.length;
+  const done = closureDone(form, i.severity);
+  const total = closureTotal(i.severity);
   const complete = done === total;
   const miss = (key: string) =>
     showErrors && CLOSURE_REQUIRED.find((r) => r.key === key && !r.ok(form)) ? `Lengkapi ${CLOSURE_REQUIRED.find((r) => r.key === key)!.label} sebelum menutup insiden.` : undefined;

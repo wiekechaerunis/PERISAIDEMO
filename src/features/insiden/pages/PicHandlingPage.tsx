@@ -3,8 +3,8 @@
 // PS9 (Memuat), PS11 (Dikembalikan). `?state=lewat-tenggat|kronologi-kosong|kronologi-gagal|catatan-gagal|belum-lengkap|memuat|dikembalikan`.
 // Rute: /insiden/:no (detail) dan /insiden/:no/tangani (halaman kerja); mode dibaca dari path.
 import { demoNow } from '@/services/mock/clock';
+import { HandlingResultCard } from '../components/closure/P22Parts';
 import { TidyBar } from '../components/handling/TidyBar';
-import { ReviewerSelect } from '@/components/ui/ReviewerSelect';
 import { reviewerBy, reviewerOptions, reviewerTarget } from '@/lib/rbac';
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -14,14 +14,15 @@ import { SEV_LABEL, SEV_TAG_CLS } from '@/lib/severity';
 import { formatDateShort, formatWibFull } from '@/lib/format';
 import { STATUS_LABEL, STATUS_TAG, type Closure, type Incident } from '@/services/types';
 import {
-  closureDone, emptyClosure, escalate, handlingOf, requestClosure, respondStep, saveClosure, saveNote, takeOver, MAX_NOTE, CLOSURE_REQUIRED,
+  closureDone, emptyClosure, escalate, handlingOf, requestClosure, respondStep, saveClosure, saveNote, takeOver, MAX_NOTE, closureTotal,
 } from '@/services/mock/workflow.handling';
 import { DetailShell, useDetailTab, type ToastMsg } from '../components/detail/DetailShell';
 import { LocationCard } from '../components/detail/LocationCard';
 import { ClosureStatusCard } from '../components/closure/SyncParts';
 import { lpoMissing } from '../components/handling/LpoSection';
-import { ImpactDialog } from '../components/handling/ImpactDialogs';
-import { updateImpact, type ImpactPatch } from '@/services/mock/workflow.impact';
+import { lossLine, opsLine, suggestFrom, updateImpact, type ImpactPatch } from '@/services/mock/workflow.impact';
+import { ClosureSubmitModal } from '../components/handling/ClosureSubmitModal';
+import type { ImpactDraft } from '../components/handling/DampakAkhir';
 import { IncidentSummaryCard } from '../components/detail/IncidentSummaryCard';
 import { AttachmentsCard } from '../components/detail/AttachmentsCard';
 import { RestrictedView } from '../components/detail/StateViews';
@@ -119,7 +120,6 @@ function DetailView({ i, st, clearState }: { i: Incident; st: HandlingState | nu
   const [expanded, setExpanded] = useState(false);
   const [audit, setAudit] = useState(false);
   const [dlg, setDlg] = useState(false);
-  const [impact, setImpact] = useState(false);
   const [toast, setToast] = useState<ToastMsg | null>(null);
 
   const hideNotes = st === 'kronologi-kosong';
@@ -130,7 +130,7 @@ function DetailView({ i, st, clearState }: { i: Incident; st: HandlingState | nu
 
   const stored = h.closure;
   const returnedReason = working && stored?.returnReason ? { text: stored.returnReason, by: PEJABAT_NAME, at: stored.requestedAt ?? demoNow() } : st === 'dikembalikan' ? DEMO_RETURN : null;
-  const closure = stored && closureDone(stored) === CLOSURE_REQUIRED.length ? stored : st === 'dikembalikan' ? PREVIEW_CLOSURE : undefined;
+  const closure = stored && closureDone(stored, i.severity) === closureTotal(i.severity) ? stored : st === 'dikembalikan' ? PREVIEW_CLOSURE : undefined;
   const krw = i.fromKrw ? kerawanan.find((k) => k.no === i.fromKrw) : undefined;
 
   const escalatedLine = manual ? `dieskalasi ke ${h.escalatedName ?? h.escalatedTo}` : overdue || i.escalated ? `dieskalasi otomatis ke ${PEJABAT_NAME}` : 'belum dieskalasi';
@@ -153,15 +153,6 @@ function DetailView({ i, st, clearState }: { i: Incident; st: HandlingState | nu
       return;
     }
     decide((s) => respondStep(s, i.no, step, as));
-  };
-  // ADJ-07: Perbarui dampak oleh PIC; naik langsung berlaku, turun menunggu Pejabat
-  const doImpact = (p: ImpactPatch): string | null => {
-    const r = decide((s) => updateImpact(s, i.no, me, p, false));
-    if (!r.ok) return r.reason;
-    setImpact(false);
-    const lvl = useDemoStore.getState().incidents.find((x) => x.no === i.no)?.levelChange;
-    setToast({ text: lvl?.dir === 'down' ? 'Dampak diperbarui. Penurunan level menunggu konfirmasi Pejabat Berwenang.' : lvl?.dir === 'up' ? `Dampak diperbarui. Level naik ke ${SEV_LABEL[lvl.to]}.` : 'Dampak diperbarui. Tercatat di Riwayat.' });
-    return null;
   };
   const doEscalate = (a: { to: 'pejabat' | 'skk'; name: string; reason: string }): string | null => {
     const r = decide((s) => escalate(s, i.no, me, a));
@@ -201,8 +192,8 @@ function DetailView({ i, st, clearState }: { i: Incident; st: HandlingState | nu
         {tab === 'riwayat' ? riwayatTab : (
         <div className="lk-grid">
           <div className="c8 lk-stack">
-            {/* B-23 (P17): Data penutupan → Isi laporan → Lampiran; tidak dilipat (B-22) */}
-            <ClosureReadonly c={stored} reported={d.lossIdr} />
+            {/* B-23 (P17): Data penutupan → Isi laporan → Lampiran; prompt gladi F2: kartu yang sama untuk semua peran (P22 Hasil penanganan) */}
+            <HandlingResultCard i={i} hl={null} setHl={() => {}} />
             <IncidentSummaryCard incident={i} />
             {files.length > 0 && <AttachmentsCard files={files} />}
           </div>
@@ -223,7 +214,7 @@ function DetailView({ i, st, clearState }: { i: Incident; st: HandlingState | nu
 
   return (
     <HandlingShell title="Detail insiden" tags={statusTags(i, escalated)} acts={acts} toast={toast} onToastClose={() => setToast(null)} riwayatCount={entries.length}
-      overlay={<>{dlg && <EscalateDialog onClose={() => setDlg(false)} onConfirm={doEscalate} />}{impact && <ImpactDialog incident={i} byPejabat={false} onClose={() => setImpact(false)} onSave={doImpact} />}{audit && <AuditPanel incident={i} due={due} onClose={() => setAudit(false)} />}</>}>
+      overlay={<>{dlg && <EscalateDialog onClose={() => setDlg(false)} onConfirm={doEscalate} />}{audit && <AuditPanel incident={i} due={due} onClose={() => setAudit(false)} />}</>}>
       {tab === 'riwayat' ? riwayatTab : (
       <div className="lk-grid">
         <div className="c8 lk-stack">
@@ -233,7 +224,8 @@ function DetailView({ i, st, clearState }: { i: Incident; st: HandlingState | nu
               <div className="body">Penanganan sudah diambil alih <b>{h.takenBy}</b> dari {i.pic ?? 'grup'}, {takenAt(i)}. Anda hanya bisa melihat.</div>
             </div>
           )}
-          <IncidentSummaryCard incident={i} onUpdateImpact={working && (mode === 'solo' || mode === 'grup-saya') ? () => setImpact(true) : undefined} />
+          {/* keputusan Mino 3 Des: PIC memperbarui dampak di Dampak akhir (halaman Tangani), bukan dari Detail */}
+          <IncidentSummaryCard incident={i} />
           {files.length > 0 && <AttachmentsCard files={files} />}
           {closure && returnedReason && <ClosureReadonly c={closure} reported={d.lossIdr} />}
         </div>
@@ -288,7 +280,8 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
 
   const initial: Closure = h.closure ?? (st === 'belum-lengkap' ? { ...emptyClosure(), ...SAMPLE_CLOSURE, partners: typesOf(SAMPLE_CLOSURE.partnerNames) } : emptyClosure());
   const [form, setForm] = useState<Closure>(initial);
-  const [open, setOpen] = useState(closureDone(initial) > 0 || st === 'belum-lengkap' || !!h.closure?.returnReason);
+  // Bagian 2 bisa dibuka kapan saja selama Dalam penanganan (P16): terbuka sejak awal
+  const [open, setOpen] = useState(true);
   const [rev, setRev] = useState<string[] | null>(null);
   const [showErrors, setShowErrors] = useState(st === 'belum-lengkap');
   const [note, setNote] = useState(st === 'catatan-gagal' ? SAMPLE_NOTE : '');
@@ -298,7 +291,13 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
   const [toast, setToast] = useState<ToastMsg | null>(st === 'catatan-gagal' ? { text: ERR_NOTE, tone: 'err' } : null);
   const [detail, setDetail] = useState(false);
   const [dlg, setDlg] = useState(false);
-  const [impact, setImpact] = useState(false);
+  const [ask, setAsk] = useState(false);
+  const [askErr, setAskErr] = useState<string | null>(null);
+  // Dampak akhir (keputusan Mino 3 Des): terisi dari dampak terakhir; disimpan lewat Simpan draf / Ajukan penutupan
+  const impactOf = (): ImpactDraft => ({ ops: d.ops, opsHours: d.opsHours, opsUnknown: !!d.opsUnknown, casualties: d.casualties, lossIdr: d.lossIdr, lossUnknown: !!d.lossUnknown });
+  const [imp, setImp] = useState<ImpactDraft>(impactOf);
+  const impPatch = (): ImpactPatch => ({ ...imp, ongoing: d.ongoing, reason: 'Diperbarui di Dampak akhir.' });
+  const impSuggested = suggestFrom(impPatch(), useDemoStore.getState(), d.axes);
 
   if (i.status !== 'dalam-penanganan' || mode === 'grup-belum' || mode === 'grup-lain') return <Navigate to={`/insiden/${i.no}`} replace />;
 
@@ -306,7 +305,7 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
   const recent = entries.filter((e) => e.kind === 'note' || e.kind === 'wa').slice(0, 3);
   const done = closureDone(form, i.severity);
   // ADJ-14: 5 isian wajib; ADJ-12: LPO "Ada" wajib sumber angka + dokumen
-  const complete = done === CLOSURE_REQUIRED.length && lpoMissing(form.lpo).length === 0;
+  const complete = done === closureTotal(i.severity) && lpoMissing(form.lpo).length === 0;
   const badge = due ? dueBadge(due) : null;
 
   const update = (patch: Partial<Closure>) => {
@@ -333,20 +332,36 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
       setShowErrors(true);
       return;
     }
-    // isi form yang tampil (mis. data contoh ?state=belum-lengkap) disimpan dulu, lalu diajukan
-    decide((s) => saveClosure(s, i.no, me, form));
+    // isi form yang tampil (mis. data contoh ?state=belum-lengkap) dan Dampak akhir disimpan dulu, lalu diajukan
+    saveImpact();
+    decide((s) => saveClosure(s, i.no, me, closureWithImpact()));
     const r = decide((s) => requestClosure(s, i.no, me, rev));
     if (r.ok) navigate(`/insiden/${i.no}`, { state: { toast: `Penutupan diajukan ke ${reviewerTarget(rev, reviewerOptions(me))}` } });
-    else setToast({ text: r.reason, tone: 'err' });
+    else setAskErr(r.reason);
   };
-  // ADJ-07: Perbarui dampak oleh PIC; naik langsung berlaku, turun menunggu Pejabat
-  const doImpact = (p: ImpactPatch): string | null => {
-    const r = decide((s) => updateImpact(s, i.no, me, p, false));
-    if (!r.ok) return r.reason;
-    setImpact(false);
-    const lvl = useDemoStore.getState().incidents.find((x) => x.no === i.no)?.levelChange;
-    setToast({ text: lvl?.dir === 'down' ? 'Dampak diperbarui. Penurunan level menunggu konfirmasi Pejabat Berwenang.' : lvl?.dir === 'up' ? `Dampak diperbarui. Level naik ke ${SEV_LABEL[lvl.to]}.` : 'Dampak diperbarui. Tercatat di Riwayat.' });
-    return null;
+  /** Simpan Dampak akhir bila berubah: keparahan dihitung ulang (naik langsung berlaku, turun menunggu konfirmasi). */
+  const saveImpact = (): string | null => {
+    const r = decide((s) => updateImpact(s, i.no, me, impPatch(), false, 'dampak-akhir'));
+    if (!r.ok) return null;
+    const x = useDemoStore.getState().incidents.find((y) => y.no === i.no);
+    const lc = x?.levelChange;
+    return lc?.dir === 'down' ? `Dampak diperbarui. Turun ke ${SEV_LABEL[lc.to]} menunggu konfirmasi Pejabat Berwenang.` : x?.severity && x.severity !== i.severity ? `Dampak diperbarui. Keparahan naik ke ${SEV_LABEL[x.severity]}.` : 'Dampak diperbarui. Tercatat di Riwayat.';
+  };
+  /** Data penutupan ikut memakai Dampak akhir (kerugian, korban, durasi) supaya layar lain membaca angka yang sama. */
+  const closureWithImpact = (): Partial<Closure> => ({ ...form, lossFinalIdr: imp.lossUnknown ? null : imp.lossIdr, casualtiesFinal: imp.casualties, opsHoursFinal: imp.opsHours });
+  const saveDraft = () => {
+    const msg = saveImpact();
+    decide((s) => saveClosure(s, i.no, me, closureWithImpact()));
+    setToast({ text: msg ? `${msg} Draf data penutupan tersimpan.` : 'Draf data penutupan tersimpan.' });
+  };
+  const impactBlocked = imp.lossUnknown || imp.opsUnknown;
+  const openAsk = () => {
+    if (!complete || impactBlocked) {
+      setShowErrors(true);
+      return;
+    }
+    setAskErr(null);
+    setAsk(true);
   };
   const doEscalate = (a: { to: 'pejabat' | 'skk'; name: string; reason: string }): string | null => {
     const r = decide((s) => escalate(s, i.no, me, a));
@@ -366,7 +381,7 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
       crumbs={[{ label: 'Insiden', to: '/insiden' }, { label: i.no, to: `/insiden/${i.no}` }, { label: 'Tangani insiden' }]}
       overlay={<>
         {dlg && <EscalateDialog onClose={() => setDlg(false)} onConfirm={doEscalate} />}
-        {impact && <ImpactDialog incident={i} byPejabat={false} onClose={() => setImpact(false)} onSave={doImpact} />}
+        {ask && <ClosureSubmitModal incident={i} options={reviewerOptions(me)} value={rev} onChange={setRev} me={me} now={demoNow()} error={askErr} onCancel={() => setAsk(false)} onConfirm={submit} />}
         {detail && (
           <>
             <div className="lk-scrim" onClick={() => setDetail(false)}></div>
@@ -411,7 +426,6 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
                 ) : (
                   <button type="button" className="p-btn p-btn-secondary p-btn-sm" disabled={!note.trim()} onClick={save}>Simpan catatan</button>
                 )}
-                <button type="button" className="p-btn p-btn-ghost p-btn-sm" onClick={() => setImpact(true)}>Perbarui dampak</button>
               </div>
             </div>
             <div className="lk-divider" style={{ margin: '2px 0' }}></div>
@@ -423,18 +437,17 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
           </section>
 
           <section className="p-card in-sec">
-            <div className="in-wh"><span className="no">2</span><div><h2 className="in-h">Data penutupan</h2><span className="p-cap">Diisi sekali, setelah penanganan selesai.</span></div></div>
+            <div className="in-wh"><span className="no">2</span><div><h2 className="in-h">Data penutupan</h2><span className="p-cap">Bisa diisi bertahap; tersimpan sebagai draf sampai diajukan.</span></div></div>
             {!open ? (
               <div className="in-ask">
                 <span>Sudah selesai ditangani?</span>
                 <button type="button" className="p-btn p-btn-secondary p-btn-sm" onClick={() => setOpen(true)}><P d={D.tick} size={16} />Isi data penutupan</button>
               </div>
             ) : (
-              <ClosureForm form={form} onChange={update} showErrors={showErrors} hasMan={d.axes.includes('man')} reportedLoss={d.lossIdr} reportedHandled={handledLabel} occurredAt={i.occurredAt} opsReported={!!d.ops && d.ops !== 'tidak'} severity={i.severity} stopHours={d.ops === 'berhenti' ? d.opsHours : null} kurs={useDemoStore.getState().config.kursIdrPerUsd} />
+              <ClosureForm form={form} onChange={update} showErrors={showErrors} hasMan={d.axes.includes('man')} reportedLoss={d.lossIdr} reportedHandled={handledLabel} occurredAt={i.occurredAt} opsReported={!!d.ops && d.ops !== 'tidak'} severity={i.severity} stopHours={d.ops === 'berhenti' ? d.opsHours : null} kurs={useDemoStore.getState().config.kursIdrPerUsd}
+                impact={{ value: imp, onChange: (p) => setImp((v) => ({ ...v, ...p })), current: i.severity, suggested: impSuggested }} />
             )}
           </section>
-
-          <div style={{ alignSelf: 'stretch', maxWidth: 420 }}><ReviewerSelect options={reviewerOptions(me)} value={rev} onChange={setRev} /></div>
 
           <div className="in-bn info sm" style={{ alignSelf: 'stretch' }}>
             <P d={D.info} size={16} />
@@ -459,6 +472,11 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
               <dt>Kejadian</dt><dd>{formatWibFull(i.occurredAt)}</dd>
               <dt>Lokasi</dt><dd>{d.patokan || i.location}</dd>
               <dt>Dampak</dt><dd>{d.securityImpact || i.title}</dd>
+              <dt>Dampak saat ini</dt>
+              <dd>
+                Operasi: {opsLine(d)}<br />Kerugian: {lossLine(d)}
+                <a href="#dampak-akhir" className="lk-alink" style={{ display: 'block', fontSize: 12 }} onClick={(e) => { e.preventDefault(); setOpen(true); document.getElementById('dampak-akhir')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>Ubah di Dampak akhir</a>
+              </dd>
               <dt>Lampiran</dt><dd>{d.attachments.length} file</dd>
             </dl>
             <button type="button" className="p-btn p-btn-secondary p-btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setDetail(true)}><P d={D.doc} size={16} />Lihat detail lengkap</button>
@@ -469,12 +487,12 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
       <div className="in-wsfoot in-wsfoot-sticky" role="region" aria-label="Aksi halaman">
         <Link to={`/insiden/${i.no}`} className="p-btn p-btn-ghost"><P d="M19 12H5M12 19l-7-7 7-7" size={16} />Kembali ke detail</Link>
         <span style={{ display: 'flex', gap: 8 }}>
-          <button type="button" className="p-btn p-btn-secondary" onClick={() => { decide((s) => saveClosure(s, i.no, me, form)); setToast({ text: 'Draf data penutupan tersimpan.' }); }}>Simpan draf</button>
+          <button type="button" className="p-btn p-btn-secondary" onClick={saveDraft}>Simpan draf</button>
           <span className="in-tw">
-            <button type="button" className="p-btn p-btn-primary" aria-disabled={!complete} aria-describedby={complete ? undefined : 'mt2'} onClick={submit}>
+            <button type="button" className="p-btn p-btn-primary" aria-disabled={!complete || impactBlocked} aria-describedby={complete && !impactBlocked ? undefined : 'mt2'} onClick={openAsk}>
               <P d={D.tick} size={16} />Ajukan penutupan
             </button>
-            {!complete && <span className="in-tip r" id="mt2" role="tooltip">Lengkapi 5 isian wajib data penutupan dulu.</span>}
+            {(!complete || impactBlocked) && <span className="in-tip r" id="mt2" role="tooltip">{!complete ? `Lengkapi ${closureTotal(i.severity)} isian wajib data penutupan dulu.` : 'Kerugian dan kondisi operasi tidak boleh Belum diketahui.'}</span>}
           </span>
         </span>
       </div>

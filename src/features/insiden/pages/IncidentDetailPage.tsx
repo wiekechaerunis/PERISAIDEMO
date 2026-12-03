@@ -2,6 +2,7 @@
 // S07 (Batalkan pengajuan, ADJ-17), S12 (Terbatas). B-18: tab Detail | Riwayat (n). B-19/B-20: Ringkasan + kartu Lokasi terpisah.
 // ?state=memuat|gagal menampilkan state Memuat / Gagal dimuat (bentuk detail dari S08/S11).
 import { TlCard } from '@/features/tindak-lanjut/components/TlCard';
+import { HandlingResultCard } from '../components/closure/P22Parts';
 import { useState } from 'react';
 import { LocationCard } from '../components/detail/LocationCard';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -187,6 +188,8 @@ export function IncidentDetailPage() {
       ) : (
       <div className="lk-grid">
         <div className="c8 lk-stack">
+          {/* prompt gladi F2: Menunggu penutupan → Data penutupan sama untuk semua peran (Hasil pengamanan, Proses hukum + LP, Dampak akhir) */}
+          {i.status === 'minta-ditutup' && <HandlingResultCard i={i} hl={null} setHl={() => {}} />}
           <IncidentSummaryCard incident={i} />
           {mergedHere.length > 0 && (
             <section className="p-card in-sec" aria-label="Laporan yang digabung">

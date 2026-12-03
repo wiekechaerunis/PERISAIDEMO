@@ -2,7 +2,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { useDismiss } from '@/components/ui/useDismiss';
 import type { Closure } from '@/services/types';
-import { CLOSURE_REQUIRED, causeDetailRequired, closureDone } from '@/services/mock/workflow.handling';
+import { CLOSURE_REQUIRED, causeDetailRequired, closureDone, closureTotal } from '@/services/mock/workflow.handling';
 import type { Severity } from '@/lib/severity';
 import { LpoSection } from './LpoSection';
 import { formatNumber, formatRupiah } from '@/lib/format';
@@ -14,6 +14,7 @@ import { KB } from '../step2Data';
 import { D } from './parts';
 import { TidyBar } from './TidyBar';
 import { ClosureExtraFields } from './ClosureExtraFields';
+import { DampakAkhir, type ImpactDraft } from './DampakAkhir';
 
 const MAX_ACTIONS = 1000;
 const MAX_CAUSE = 500;
@@ -108,11 +109,13 @@ interface Props {
   /** lama berhenti dari dampak (jam), isian awal LPO */
   stopHours?: number | null;
   kurs?: number;
+  /** kelompok Dampak akhir (menggantikan Rincian korban, Kerugian akhir, Waktu operasi pulih) */
+  impact?: { value: ImpactDraft; onChange: (p: Partial<ImpactDraft>) => void; current?: Severity | null; suggested?: Severity | null };
 }
 
-export function ClosureForm({ form, onChange, showErrors, hasMan, reportedLoss, reportedHandled, occurredAt, opsReported, severity, stopHours, kurs = 16500 }: Props) {
+export function ClosureForm({ form, onChange, showErrors, hasMan, reportedLoss, reportedHandled, occurredAt, opsReported, severity, stopHours, kurs = 16500, impact }: Props) {
   const done = closureDone(form, severity);
-  const total = CLOSURE_REQUIRED.length;
+  const total = closureTotal(severity);
   const detailReq = causeDetailRequired(severity);
   const miss = (key: string) => showErrors && CLOSURE_REQUIRED.find((r) => r.key === key && !r.ok(form, severity)) ? `Lengkapi ${CLOSURE_REQUIRED.find((r) => r.key === key)!.label} sebelum menutup insiden.` : undefined;
   const file = useRef<HTMLInputElement>(null);
@@ -139,8 +142,8 @@ export function ClosureForm({ form, onChange, showErrors, hasMan, reportedLoss, 
         <MultiPick label="Tim terlibat" placeholder="Tambah mitra atau Security internal" options={PARTNER_OPTS.map((p) => p.name)} value={names} error={!!miss('partners')} onChange={(v) => onChange({ partnerNames: v, partners: typesOf(v) })} />
       </Req>
 
-      <Req label="Penyebab utama" error={miss('cause') && !form.cause.trim() ? miss('cause') : undefined} help="Pilih satu yang paling menentukan terjadinya insiden. Daftar dari Konfigurasi Insiden (KIN-01).">
-        <SinglePick label="Penyebab utama" placeholder="Pilih dari daftar" options={CAUSE_OPTS} value={form.cause} error={!!miss('cause') && !form.cause.trim()} onChange={(v) => onChange({ cause: v })} />
+      <Req label="Penyebab utama" error={miss('cause')} help="Pilih satu yang paling menentukan terjadinya insiden. Daftar dari Konfigurasi Insiden (KIN-01).">
+        <SinglePick label="Penyebab utama" placeholder="Pilih dari daftar" options={CAUSE_OPTS} value={form.cause} error={!!miss('cause')} onChange={(v) => onChange({ cause: v })} />
       </Req>
 
       <Req
@@ -185,46 +188,55 @@ export function ClosureForm({ form, onChange, showErrors, hasMan, reportedLoss, 
         )}
       </Req>
 
-      <div className="p-field">
-        <span className="p-lbl" style={{ color: 'var(--ink)' }}>Rincian korban per tingkat cedera</span>
-        {hasMan ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
-            {KB.filter(([k]) => k !== 'belum').map(([k, label]) => (
-              <label key={k} className="p-field" style={{ gap: 4 }}>
-                <span className="p-cap">{label}</span>
-                <input className="p-input" type="number" min={0} aria-label={`Korban ${label}`} value={cas[k] ?? ''} placeholder="0"
-                  onChange={(e) => {
-                    const next = { ...cas };
-                    if (e.target.value === '') delete next[k];
-                    else next[k] = Math.max(0, parseInt(e.target.value, 10) || 0);
-                    onChange({ casualtiesFinal: next });
-                  }} />
-              </label>
-            ))}
-          </div>
-        ) : (
-          <span className="p-input" aria-disabled="true" aria-label="Rincian korban per tingkat cedera: P3K, Perawatan medis, Tidak bisa kerja penuh, Tidak bisa bekerja / cacat, Meninggal" style={{ background: 'var(--surface-subtle)', color: 'var(--ink-muted)' }}>
-            <P d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" size={16} />
-            <span style={{ flex: 1 }}>Tidak ada korban · Manusia tidak terdampak menurut laporan</span>
-          </span>
-        )}
-        <span className="p-help">Wajib bila pelapor memilih Manusia terdampak. Level resmi dikoreksi bila berbeda dari laporan awal.</span>
-      </div>
-
-      <Req label="Kerugian akhir" optional help={`${reportedLoss ? `Perkiraan pelapor ${formatRupiah(reportedLoss)}. ` : ''}Bila diisi, nilai ini yang dipakai di statistik.`}>
-        <label className="p-input">
-          <input aria-label="Kerugian akhir" inputMode="numeric" placeholder="Rp" style={{ flex: 1, border: 0, outline: 0, background: 'none', font: 'inherit', color: 'inherit', minWidth: 0 }}
-            value={form.lossFinalIdr === null ? '' : formatRupiah(form.lossFinalIdr)}
-            onChange={(e) => {
-              const digits = e.target.value.replace(/\D/g, '');
-              onChange({ lossFinalIdr: digits ? parseInt(digits, 10) : null });
-            }} />
-        </label>
-      </Req>
+      {impact ? (
+        <DampakAkhir
+          value={impact.value} onChange={impact.onChange} restoredAt={form.restoredAt} onRestored={(v) => onChange({ restoredAt: v })}
+          hasMan={hasMan} occurredAt={occurredAt} current={impact.current} suggested={impact.suggested} showErrors={showErrors}
+        />
+      ) : (
+        <>
+        <div className="p-field">
+          <span className="p-lbl" style={{ color: 'var(--ink)' }}>Rincian korban per tingkat cedera</span>
+          {hasMan ? (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+              {KB.filter(([k]) => k !== 'belum').map(([k, label]) => (
+                <label key={k} className="p-field" style={{ gap: 4 }}>
+                  <span className="p-cap">{label}</span>
+                  <input className="p-input" type="number" min={0} aria-label={`Korban ${label}`} value={cas[k] ?? ''} placeholder="0"
+                    onChange={(e) => {
+                      const next = { ...cas };
+                      if (e.target.value === '') delete next[k];
+                      else next[k] = Math.max(0, parseInt(e.target.value, 10) || 0);
+                      onChange({ casualtiesFinal: next });
+                    }} />
+                </label>
+              ))}
+            </div>
+          ) : (
+            <span className="p-input" aria-disabled="true" aria-label="Rincian korban per tingkat cedera: P3K, Perawatan medis, Tidak bisa kerja penuh, Tidak bisa bekerja / cacat, Meninggal" style={{ background: 'var(--surface-subtle)', color: 'var(--ink-muted)' }}>
+              <P d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" size={16} />
+              <span style={{ flex: 1 }}>Tidak ada korban · Manusia tidak terdampak menurut laporan</span>
+            </span>
+          )}
+          <span className="p-help">Wajib bila pelapor memilih Manusia terdampak. Level resmi dikoreksi bila berbeda dari laporan awal.</span>
+        </div>
+  
+        <Req label="Kerugian akhir" optional help={`${reportedLoss ? `Perkiraan pelapor ${formatRupiah(reportedLoss)}. ` : ''}Bila diisi, nilai ini yang dipakai di statistik.`}>
+          <label className="p-input">
+            <input aria-label="Kerugian akhir" inputMode="numeric" placeholder="Rp" style={{ flex: 1, border: 0, outline: 0, background: 'none', font: 'inherit', color: 'inherit', minWidth: 0 }}
+              value={form.lossFinalIdr === null ? '' : formatRupiah(form.lossFinalIdr)}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, '');
+                onChange({ lossFinalIdr: digits ? parseInt(digits, 10) : null });
+              }} />
+          </label>
+        </Req>
+          </>
+      )}
 
       <LpoSection value={form.lpo} onChange={(lpo) => onChange({ lpo })} stopHours={stopHours ?? null} kurs={kurs} showErrors={showErrors} />
 
-      <ClosureExtraFields form={form} onChange={onChange} opsReported={opsReported} occurredAt={occurredAt} showErrors={showErrors} />
+      <ClosureExtraFields form={form} onChange={onChange} opsReported={opsReported && !impact} occurredAt={occurredAt} showErrors={showErrors} />
     </>
   );
 }

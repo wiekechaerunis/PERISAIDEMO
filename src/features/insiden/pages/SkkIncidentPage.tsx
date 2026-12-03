@@ -191,6 +191,7 @@ export function SkkIncidentPage() {
       <div className="lk-grid">
         <div className="c8 lk-stack">
           {esc && <EscalationBanner e={esc} />}
+          {i.status === 'minta-ditutup' && <HandlingResultCard i={i} hl={hl} setHl={setHl} />}
           <IncidentSummaryCard incident={i} />
           {d.attachments.length > 0 && <AttachmentsCard files={d.attachments} />}
           <NextStep meta={nextStepMeta(esc)} onGive={() => setDialog('arahan')} />

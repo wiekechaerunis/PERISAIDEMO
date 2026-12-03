@@ -68,11 +68,13 @@ export function previewImpact(i: Incident, p: ImpactPatch, s: Slice, byPejabat: 
   return { to, dir, applies: byPejabat || dir === 'up' };
 }
 
-export function updateImpact(s: Slice, no: string, by: string, p: ImpactPatch, byPejabat: boolean): DecisionResult & { level?: 'up' | 'down' | 'same' } {
+/** `source: 'dampak-akhir'`: dari kelompok Dampak akhir di Data penutupan (keputusan Mino 3 Des): alasan tidak diminta, Riwayat satu entri
+ *  "Dampak diperbarui: {isian} {lama} → {baru} · keparahan {lama} → {baru}". */
+export function updateImpact(s: Slice, no: string, by: string, p: ImpactPatch, byPejabat: boolean, source?: 'dampak-akhir'): DecisionResult & { level?: 'up' | 'down' | 'same' } {
   const i = find(s, no);
   if (!i) return { ok: false, reason: 'Insiden tidak ditemukan.' };
   if (i.status !== 'dalam-penanganan') return { ok: false, reason: 'Dampak hanya bisa diperbarui selama Dalam penanganan. Setelah ditutup, pakai Koreksi data.' };
-  if (p.reason.trim().length < MIN_IMPACT_REASON) return { ok: false, reason: `Tulis alasan atau sumber info, minimal ${MIN_IMPACT_REASON} karakter.` };
+  if (source !== 'dampak-akhir' && p.reason.trim().length < MIN_IMPACT_REASON) return { ok: false, reason: `Tulis alasan atau sumber info, minimal ${MIN_IMPACT_REASON} karakter.` };
   const d = i.detail!;
   const changes: string[] = [];
   const before = { ops: opsLine(d), cas: casLine(d.casualties), loss: lossLine(d) };
@@ -105,6 +107,12 @@ export function updateImpact(s: Slice, no: string, by: string, p: ImpactPatch, b
       next = { ...next, levelChange: { dir: 'down', from: i.severity, to: pv.to, at: now, by } };
       text.push(`Saran keparahan turun ke ${SEV_LABEL[pv.to]}; ${SEV_LABEL[i.severity]} tetap berlaku sampai Pejabat Berwenang mengonfirmasi.`);
     }
+  }
+  if (source === 'dampak-akhir') {
+    const lv = next.severity !== i.severity && i.severity && next.severity
+      ? ` · keparahan ${SEV_LABEL[i.severity]} → ${SEV_LABEL[next.severity]}${isHighOrCritical(next.severity) && !isHighOrCritical(i.severity) ? '. SKK Migas diberi tahu' : ''}`
+      : next.levelChange?.dir === 'down' ? ` · saran keparahan turun ke ${SEV_LABEL[next.levelChange.to]}, menunggu konfirmasi Pejabat Berwenang` : '';
+    text.splice(0, text.length, `Dampak diperbarui: ${changes.join('; ')}${lv}.`);
   }
   next = { ...next, timeline: [...(i.timeline ?? []), ...text.map((t) => ({ at: now, by, text: t }))] };
   return { ok: true, state: put(s, next), level: pv.dir };

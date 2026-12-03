@@ -1,5 +1,6 @@
 // Turunan data untuk halaman detail insiden (board I15, I23, I32, V14, S12). Semua dari store, bukan teks statis.
 import type { Incident, IncidentDetail, TimelineEntry } from '@/services/types';
+import { siteArea } from '../../logic/submit';
 import { DEMO_USERS, canCreateReport, isSkk, type Role } from '@/lib/rbac';
 import { isHighOrCritical } from '@/lib/severity';
 import { formatRupiah, formatWibFull } from '@/lib/format';
@@ -77,6 +78,9 @@ const KAB = ['Musi Banyuasin', 'Banyuasin'];
 /** "Kab. Musi Banyuasin · WK Andalas Darat" dari area + wk */
 export function areaLine(i: Incident): string {
   const head = i.area.split(' · ')[0];
+  // prompt gladi F10: kabupaten dari titik peta (nama lokasi terpilih), bukan patokan
+  const kab = siteArea(i.detail?.locationName || head);
+  if (kab) return `${kab} · WK ${wkShort(i.wk)}`;
   return `${KAB.includes(head) ? 'Kab. ' : ''}${head} · WK ${wkShort(i.wk)}`;
 }
 

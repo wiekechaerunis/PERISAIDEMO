@@ -37,8 +37,8 @@ export function AddTlHost({ incident: i, dari, langkah, fromRoute }: Props) {
   const save = (v: AddValues): string | null => {
     const r = decide((s) => addFollowUp(s, { incidentNo: i.no, action: v.action, pic: v.pic, dueDate: v.dueDate, expectedEvidence: v.expectedEvidence, source: v.source, sourceLabel: v.sourceLabel, by: me }));
     if (!r.ok) return r.reason;
-    if (saran && langkah) decide((s) => respondStep(s, i.no, langkah, 'done'));
     const no = useDemoStore.getState().followUps[0]?.no ?? '';
+    if (saran && langkah) decide((s) => respondStep(s, i.no, langkah, 'done', no));
     navigate(`/insiden/${i.no}`, { replace: true, state: { toast: `Tindak lanjut ${no} dibuat. ${v.pic} diberi tahu.` } });
     return null;
   };

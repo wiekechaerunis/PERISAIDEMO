@@ -7,7 +7,7 @@ import { formatWibFull } from '@/lib/format';
 import type { Incident } from '@/services/types';
 import { useFollowUps } from '@/features/tindak-lanjut/logic/useFollowUps';
 import { DEMO_USERS } from '@/lib/rbac';
-import { closureDone, CLOSURE_REQUIRED } from '@/services/mock/workflow.handling';
+import { closureDone, closureTotal } from '@/services/mock/workflow.handling';
 import { openFollowUps } from '@/services/mock/workflow.closure';
 import { addMinutes } from '../detail/detailLogic';
 import { Ic } from '../detail/Ic';
@@ -32,7 +32,8 @@ export function ClosureDecision({ incident: i, focus, onFocus, onApprove, onRetu
   const fus = useFollowUps();
   const open = openFollowUps(i, fus);
   const files = c?.evidence ?? [];
-  const done = closureDone(c);
+  const done = closureDone(c, i.severity);
+  const total = closureTotal(i.severity);
   const due = i.handleDueAt ? dueRemaining(i.handleDueAt, demoNow()) : null;
   const toggle = (f: Exclude<Focus, null>) => () => onFocus(focus === f ? null : f);
   return (
@@ -59,8 +60,8 @@ export function ClosureDecision({ incident: i, focus, onFocus, onApprove, onRetu
         <div className="cl-ready">
           <span className="hd">Kesiapan penutupan</span>
           <button type="button" aria-pressed={focus === 'dp'} onClick={toggle('dp')}>
-            <span className={done === CLOSURE_REQUIRED.length ? 'ok' : 'nt'}><SIc d="check" size={12} /></span>
-            <span className="tx">{done === CLOSURE_REQUIRED.length ? 'Data penutupan lengkap' : 'Data penutupan belum lengkap'}<span className="s">{done} dari {CLOSURE_REQUIRED.length} isian wajib terisi</span></span>
+            <span className={done === total ? 'ok' : 'nt'}><SIc d="check" size={12} /></span>
+            <span className="tx">{done === total ? 'Data penutupan lengkap' : 'Data penutupan belum lengkap'}<span className="s">{done} dari {total} isian wajib terisi</span></span>
             <span className="go">Lihat</span>
           </button>
           <button type="button" aria-pressed={focus === 'bk'} onClick={toggle('bk')}>

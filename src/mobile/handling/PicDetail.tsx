@@ -3,12 +3,12 @@ import { demoNow } from '@/services/mock/clock';
 import { reviewerBy } from '@/lib/rbac';
 import { TlCard } from '@/features/tindak-lanjut/components/TlCard';
 import { useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams, Link } from 'react-router-dom';
 import { useDemoStore } from '@/services/mock/store';
 import { DEMO_USERS } from '@/lib/rbac';
 import { formatDateShort, formatWibFull } from '@/lib/format';
 import type { Incident } from '@/services/types';
-import { CLOSURE_REQUIRED, closureDone, escalate, handlingOf, respondStep, takeOver } from '@/services/mock/workflow.handling';
+import { closureTotal, closureDone, escalate, handlingOf, respondStep, takeOver } from '@/services/mock/workflow.handling';
 
 import { STEP_CATALOG } from '@/services/mock/seedHistory';
 import { MobileShell } from '../ui/MobileShell';
@@ -44,7 +44,7 @@ export function PicDetail({ i }: { i: Incident }) {
   const returned = working && stored?.returnReason ? { text: stored.returnReason, by: PEJABAT_NAME, at: stored.requestedAt ?? demoNow() } : null;
   const canAct = (working || waiting) && mode !== 'grup-lain' && mode !== 'grup-belum';
   const notes = h.notes.length;
-  const done = closureDone(stored);
+  const done = closureDone(stored, i.severity);
   const steps = i.forwardedSteps ?? [];
   const answered = (s: string) => (h.stepsDone?.includes(s) ? 'done' : h.stepsIgnored?.includes(s) ? 'ignored' : null);
   const pending = steps.filter((s) => !answered(s)).length;
@@ -154,7 +154,7 @@ export function PicDetail({ i }: { i: Incident }) {
                 </div>
                 <div className="it">
                   <span className="no"></span>
-                  <span>{returned ? 'Perbaiki data penutupan' : 'Lengkapi data penutupan'}<span className="s">{returned ? 'Sesuaikan dengan alasan pengembalian, lalu ajukan lagi' : `${done} dari ${CLOSURE_REQUIRED.length} isian wajib terisi`}</span></span>
+                  <span>{returned ? 'Perbaiki data penutupan' : 'Lengkapi data penutupan'}<span className="s">{returned ? 'Sesuaikan dengan alasan pengembalian, lalu ajukan lagi' : `${done} dari ${closureTotal(i.severity)} isian wajib terisi`}</span></span>
                 </div>
               </div>
             )}
@@ -176,7 +176,7 @@ export function PicDetail({ i }: { i: Incident }) {
                           </span>
                         ) : (
                           <span className="st" style={{ display: 'block' }}>
-                            {a === 'done' ? '✓ Form tindak lanjut dibuka dengan isi terisi' : '✕ Diabaikan'} · <button type="button" style={{ minHeight: 44 }} onClick={() => doStep(s, null)}>Batalkan</button>
+                            {a === 'done' && h.stepsTl?.[s] ? (<>✓ Dijadikan <Link to={`/tindak-lanjut/${h.stepsTl[s]}`} className="lk-alink">{h.stepsTl[s]}</Link></>) : (<>{a === 'done' ? '✓ Form tindak lanjut dibuka dengan isi terisi' : '✕ Diabaikan'} · <button type="button" style={{ minHeight: 44 }} onClick={() => doStep(s, null)}>Batalkan</button></>)}
                           </span>
                         )}
                       </div>

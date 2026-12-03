@@ -25,6 +25,8 @@ import { NoReopenDialog, ReopenDialog } from '../components/closure/ClosureDialo
 import { UpdateLegalButton } from '../components/closure/ClosureExtraRows';
 import { ActionMenu } from './PejabatHandlingPage';
 import { TlCard } from '@/features/tindak-lanjut/components/TlCard';
+import { useFollowUps } from '@/features/tindak-lanjut/logic/useFollowUps';
+import { openFollowUpsOf } from '@/services/mock/workflow.followup';
 
 export function ClosedIncidentPage() {
   const { no = '' } = useParams();
@@ -33,6 +35,7 @@ export function ClosedIncidentPage() {
   const kerawanan = useDemoStore((s) => s.kerawanan);
   const decide = useDemoStore((s) => s.decide);
   const tab = useDetailTab();
+  const fus = useFollowUps();
   const [hl, setHl] = useState<P22Hl>(null);
   const [toast, setToast] = useState<ToastMsg | null>(null);
   const [dialog, setDialog] = useState<null | 'buka' | 'nobuka'>(null);
@@ -45,6 +48,7 @@ export function ClosedIncidentPage() {
     );
   }
   const me = DEMO_USERS[role].name;
+  const openTl = openFollowUpsOf(fus, i.no).length;
   const pejabat = role === 'pejabat';
   const pic = role === 'pic' && i.pic === me;
   const closedAt = closedAtOf(i);
@@ -78,7 +82,7 @@ export function ClosedIncidentPage() {
             <InitialFilesCard i={i} />
             <HandlingResultCard i={i} hl={hl} setHl={setHl} closed legalAction={pejabat || pic ? <UpdateLegalButton i={i} /> : undefined} />
             {/* Revisi D16 Insiden (3 Des) + keputusan pengguna 3 Des: semua peran melihat daftar tindak lanjut lengkap (menggantikan pola T5) */}
-            <TlCard i={i} hideWhenEmpty note="Tetap berjalan setelah insiden ditutup, sampai diperiksa PIC insiden." />
+            <TlCard i={i} hideWhenEmpty note={openTl ? `${openTl} tindak lanjut masih berjalan setelah insiden ditutup. Diperiksa PIC insiden saat diajukan selesai.` : undefined} />
           </div>
           <aside className="c4 lk-stack">
             <ClosedCard i={i} closedAt={closedAt} reopenUntil={pejabat && closedAt ? formatDate(reopenLimit(closedAt)) : undefined} />

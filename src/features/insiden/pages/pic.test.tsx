@@ -58,8 +58,8 @@ describe('Halaman kerja PIC', () => {
       }),
     );
     renderAt(`/insiden/${NO}/tangani`);
-    // ADJ-14: 5 isian wajib; 0007 Tinggi tanpa Penjelasan penyebab → Penyebab utama belum lengkap
-    expect(screen.getByText('2 dari 5 isian wajib')).toBeInTheDocument();
+    // 19 Nov (INS-03 F-2): 6 isian wajib untuk Tinggi; Penjelasan penyebab dihitung terpisah
+    expect(screen.getByText('3 dari 6 isian wajib')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Ajukan penutupan/ }));
     expect(screen.getByText('Lengkapi Tim terlibat sebelum menutup insiden.')).toBeInTheDocument();
     expect(screen.getByText('Penjelasan penyebab wajib untuk keparahan Tinggi atau Kritis.')).toBeInTheDocument();
@@ -75,6 +75,9 @@ describe('Halaman kerja PIC', () => {
     );
     renderAt(`/insiden/${NO}/tangani`);
     fireEvent.click(screen.getByRole('button', { name: /Ajukan penutupan/ }));
+    // P16m: modal Ajukan penutupan? dengan Disetujui oleh
+    const dlg = screen.getByRole('dialog', { name: 'Ajukan penutupan?' });
+    fireEvent.click(within(dlg).getByRole('button', { name: /Ajukan penutupan/ }));
     expect(inc().status).toBe('minta-ditutup');
     expect(screen.getByText('Penutupan diajukan ke 3 Pejabat Berwenang')).toBeInTheDocument();
     // B-22: status penutupan jadi kartu "Menunggu ditutup" di kolom kanan
