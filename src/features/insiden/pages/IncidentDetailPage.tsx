@@ -4,7 +4,7 @@
 import { TlCard } from '@/features/tindak-lanjut/components/TlCard';
 import { useState } from 'react';
 import { LocationCard } from '../components/detail/LocationCard';
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useDemoStore } from '@/services/mock/store';
 import { withdraw } from '@/services/mock/workflow';
 import { DEMO_USERS, isSkk } from '@/lib/rbac';
@@ -32,7 +32,6 @@ export function IncidentDetailPage() {
   const { no = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const routeToast = (useLocation().state as { toast?: string } | null)?.toast;
   const role = useDemoStore((s) => s.role);
   const all = useDemoStore((s) => s.incidents);
   const [confirm, setConfirm] = useState(params.get('aksi') === 'batalkan');
@@ -254,7 +253,7 @@ export function IncidentDetailPage() {
               {owner && <button type="button" className="p-btn p-btn-primary" style={{ justifyContent: 'center' }} onClick={continueDraft}>Perbaiki laporan</button>}
             </section>
           )}
-          <SummaryAside incident={i} variant={variant} openTip={owner && inReview && !!routeToast} />
+          <SummaryAside incident={i} variant={variant} />
           <LocationCard incident={i} />
         </aside>
       </div>

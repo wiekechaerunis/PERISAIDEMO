@@ -1,4 +1,5 @@
 import { TindakLanjutListPage } from '@/features/tindak-lanjut/pages/TindakLanjutListPage';
+import { watchRouteFocus } from '@/lib/routeFocus';
 import { TindakLanjutDetailPage } from '@/features/tindak-lanjut/pages/TindakLanjutDetailPage';
 import { TindakLanjutBaruPage } from '@/features/tindak-lanjut/pages/TindakLanjutBaruPage';
 import { AnalitikPage } from '@/features/analitik/pages/AnalitikPage';
@@ -126,6 +127,8 @@ const router = createBrowserRouter([
   { path: '/dev/email/:id', element: <EmailPreviewPage /> },
   { path: '*', element: <Pending /> },
 ]);
+
+watchRouteFocus((fn) => router.subscribe(fn));
 
 export default function App() {
   return (

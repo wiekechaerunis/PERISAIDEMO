@@ -1,5 +1,15 @@
 # Changelog
 
+## 3 Des 2026 · Penanda di menu peran + perbaikan kecil demo
+
+- Menu peran: rata kiri, berkelompok KKKS / SKK Migas, avatar inisial, nama, jabatan, ✓ peran aktif, badge jumlah Tugas saya tiap peran.
+- Penanda "Berikutnya" + keterangan (mis. "Periksa INS-SEN-2026-0042") untuk peran yang bertindak berikutnya pada insiden yang sedang/terakhir dibuka; Hendra bertag "Diberi tahu" untuk Tinggi/Kritis yang belum diperiksa.
+- Ganti peran ke peran tanpa akses → Tugas saya, bukan halaman tanpa akses.
+- Perbaikan: menu peran solid di atas konten di semua lebar (≤ 900 px tidak lagi tembus pandang).
+- Perbaikan: setelah pindah halaman fokus ke judul; tooltip hanya terbuka karena hover atau fokus keyboard, tertutup saat mouse keluar dan Escape.
+- Ringkasan langkah 4: peta kecil dengan pin titik laporan dan batas WK; klik → langkah Waktu & lokasi.
+- E2E: `node e2e/menu-peran.spec.ts`. Lihat ASSUMPTIONS A148–A152.
+
 ## 3 Des 2026 · Keparahan bisa diubah pelapor
 
 - Kartu "Seberapa parah?" (desktop dan mobile): tombol "Pilih level lain" membuka 5 level, chip saran bertanda "· saran". Bila level berbeda dari saran: tag "Dipilih pelapor", "Saran sistem: {x}", alasan wajib minimal 10 karakter. Perbaikan: tombol pemilih sebelumnya tersembunyi oleh CSS lama, dan titik "·" nyasar sebelum "Otomatis" dihapus.

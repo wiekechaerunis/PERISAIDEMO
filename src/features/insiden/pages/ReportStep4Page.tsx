@@ -3,6 +3,7 @@
 // B-4: kartu Pengajuan hanya di sini (Nomor, Status, Terakhir disimpan). B-11: dampak belum diketahui ditulis "Belum diketahui".
 // Simulasi state lewat query: ?state=gagal-kirim | ?state=bentrok.
 import { demoNow } from '@/services/mock/clock';
+import { MiniMap } from '../components/detail/LocationCard';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '@/components/ui/Icon';
@@ -282,6 +283,12 @@ export function ReportStep4Page() {
                 </>
               )}
             </span>
+            {/* [USULAN PM 3 Des] peta kecil statis: pin titik laporan + batas WK; klik = Ubah (langkah Waktu & lokasi) */}
+            {draft.lat !== null && draft.lng !== null && (
+              <span style={{ display: 'block', marginTop: 8 }}>
+                <MiniMap label={`Peta titik laporan ${draft.lat}, ${draft.lng}`} height={160} wk={draft.wk || undefined} onOpen={() => navigate(STEP_ROUTES.temuan)} />
+              </span>
+            )}
           </dd>
           <dt>Keparahan</dt>
           <dd>

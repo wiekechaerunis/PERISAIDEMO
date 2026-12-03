@@ -25,13 +25,21 @@ export function TipLayer() {
       timer.current = window.setTimeout(() => setTip({ text: el.dataset.tip!, r: el.getBoundingClientRect() }), 120);
     };
     const hide = () => { cur.current = null; window.clearTimeout(timer.current); setTip(null); };
+    // 3 Des: fokus membuka tooltip hanya bila dari keyboard (:focus-visible); keluar dari jendela dan Escape menutup
+    const focusIn = (e: Event) => { const t = e.target as HTMLElement | null; if (t?.matches?.(':focus-visible')) over(e); else hide(); };
+    const out = (e: MouseEvent) => { if (!e.relatedTarget) hide(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') hide(); };
     document.addEventListener('mouseover', over);
-    document.addEventListener('focusin', over);
+    document.addEventListener('focusin', focusIn);
+    document.addEventListener('mouseout', out);
+    document.addEventListener('keydown', esc);
     document.addEventListener('scroll', hide, true);
     document.addEventListener('mousedown', hide);
     return () => {
       document.removeEventListener('mouseover', over);
-      document.removeEventListener('focusin', over);
+      document.removeEventListener('focusin', focusIn);
+      document.removeEventListener('mouseout', out);
+      document.removeEventListener('keydown', esc);
       document.removeEventListener('scroll', hide, true);
       document.removeEventListener('mousedown', hide);
     };

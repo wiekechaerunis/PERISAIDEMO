@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useWaSimUi } from '@/features/whatsapp/sim/WaSimPanel';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDemoStore } from '@/services/mock/store';
 import { Icon, type IconName } from '../ui/Icon';
 import { useBreakpoint, useSidebar } from './sidebarState';
@@ -8,6 +9,19 @@ import { DEMO_USERS, initials, isSkk, type Role } from '@/lib/rbac';
 import { demoMode, type DemoMode } from '@/services/mock/demoMode';
 import { useDraftStore } from '@/features/insiden/logic/draft';
 import { Modal } from '@/features/insiden/components/review/ReviewDialogs';
+import { taskCount } from '@/features/insiden/logic/list';
+import { useFollowUps } from '@/features/tindak-lanjut/logic/useFollowUps';
+import { turnMarks } from '@/features/insiden/logic/turn';
+import { incidentNoFromPath, useTurnFocus } from '@/features/insiden/logic/turnFocus';
+import { ORG } from '@/services/mock/seed';
+
+/** Menu peran (alat demo, 3 Des): dikelompokkan per organisasi. */
+const ROLE_GROUPS: { label: string; roles: Role[] }[] = [
+  { label: `KKKS · ${ORG}`, roles: ['pelapor', 'pejabat', 'pic', 'pic-tl', 'admin-kkks'] },
+  { label: 'SKK Migas', roles: ['pengawas', 'pimpinan', 'admin'] },
+];
+/** Teks halaman tanpa akses; dipakai untuk mengalihkan ke Tugas saya setelah berganti peran. */
+const NO_ACCESS = /Anda tidak (punya|memiliki) akses/;
 
 const MODE_LABEL: Record<DemoMode, string> = { contoh: 'Data contoh', kosong: 'Mulai kosong' };
 
@@ -22,12 +36,46 @@ function ProfileMenu({ role, mini }: { role: Role; mini: boolean }) {
   const [ask, setAsk] = useState<DemoMode | null>(null);
   const mode = useDemoStore((s) => s.mode) ?? demoMode();
   const box = useRef<HTMLDivElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const loc = useLocation();
+  const incidents = useDemoStore((s) => s.incidents);
+  const fus = useFollowUps();
+  const focusNo = useTurnFocus((s) => s.no);
+  const setFocusNo = useTurnFocus((s) => s.set);
+  // insiden yang sedang dibuka menjadi acuan penanda "Berikutnya"
+  useEffect(() => { const n = incidentNoFromPath(loc.pathname); if (n) setFocusNo(n); }, [loc.pathname, setFocusNo]);
+  const marks = turnMarks(incidents.find((i) => i.no === focusNo), fus);
+  // posisi menu: fixed di atas tombol akun, dirender ke body supaya selalu di atas konten (bug ≤ 900 px)
+  const [at, setAt] = useState<{ left: number; bottom: number; width: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!open || !box.current) return;
+    const place = () => {
+      const r = box.current!.getBoundingClientRect();
+      const width = Math.max(300, mini ? 300 : r.width);
+      setAt({ left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)), bottom: window.innerHeight - r.top + 6, width });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [open, mini]);
   useEffect(() => {
     if (!open) return;
-    const away = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const away = (e: MouseEvent) => { const t = e.target as Node; if (!box.current?.contains(t) && !pop.current?.contains(t)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('mousedown', away);
-    return () => document.removeEventListener('mousedown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
   }, [open]);
+  /** Ganti peran: tetap di halaman bila bisa diakses; bila halaman menolak peran baru, pindah ke Tugas saya. */
+  const pick = (r: Role) => {
+    setOpen(false);
+    if (r === role) return;
+    setRole(r);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (NO_ACCESS.test(document.querySelector('.lk-main, main, #root')?.textContent ?? '')) navigate('/tugas');
+    }));
+  };
   return (
     <div ref={box} style={{ position: 'relative' }}>
       {!mini && <span className="demo-mode-lbl">Demo · {MODE_LABEL[mode]}</span>}
@@ -45,18 +93,36 @@ function ProfileMenu({ role, mini }: { role: Role; mini: boolean }) {
           </>
         )}
       </button>
-      {open && (
-        <div className="p-pop" role="menu" aria-label="Ganti peran demo" style={{ position: 'absolute', left: 0, right: mini ? undefined : 0, width: mini ? 220 : undefined, bottom: 'calc(100% + 6px)', zIndex: 40, padding: 6, display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span className="p-cap" style={{ padding: '4px 8px' }}>Peran demo</span>
-          {(Object.keys(DEMO_USERS) as Role[]).map((r) => (
-            <button
-              key={r} type="button" role="menuitemradio" aria-checked={r === role} className={r === role ? 'p-opt on' : 'p-opt'}
-              style={{ textAlign: 'left', border: 0, background: r === role ? 'var(--action-subtle-bg)' : 'none', font: 'inherit', padding: '8px 10px', borderRadius: 'var(--radius-md)', cursor: 'pointer', display: 'flex', flexDirection: 'column' }}
-              onClick={() => { setRole(r); setOpen(false); }}
-            >
-              <b style={{ fontSize: 13 }}>{DEMO_USERS[r].name}</b>
-              <span className="p-cap">{DEMO_USERS[r].roleLabel}</span>
-            </button>
+      {open && at && createPortal(
+        <div
+          ref={pop} className="p-pop rm-pop" role="menu" aria-label="Ganti peran demo"
+          style={{ position: 'fixed', left: at.left, bottom: at.bottom, width: at.width }}
+        >
+          {ROLE_GROUPS.map((g) => (
+            <div key={g.label} role="group" aria-label={g.label} className="rm-grp">
+              <span className="rm-gl">{g.label}</span>
+              {g.roles.map((r) => {
+                const u = DEMO_USERS[r];
+                const n = taskCount(incidents, r, fus);
+                const mk = marks[r];
+                const on = r === role;
+                return (
+                  <button key={r} type="button" role="menuitemradio" aria-checked={on} className={on ? 'rm-it on' : 'rm-it'} onClick={() => pick(r)}>
+                    <span className="p-avatar rm-av" aria-hidden="true">{initials(u.name)}</span>
+                    <span className="rm-tx">
+                      <span className="rm-nm">
+                        <b>{u.name}</b>
+                        {mk && <span className={mk.kind === 'next' ? 'p-tag t-info rm-tag' : 'p-tag rm-tag'}>{mk.kind === 'next' ? 'Berikutnya' : 'Diberi tahu'}</span>}
+                      </span>
+                      <span className="p-cap">{u.roleLabel}</span>
+                      {mk && <span className="p-cap rm-turn">{mk.text}</span>}
+                    </span>
+                    {n > 0 && <span className="p-count" aria-label={`${n} tugas`}>{n}</span>}
+                    {on && <Icon name="check" size={16} style={{ color: 'var(--ink)', flex: 'none' }} />}
+                  </button>
+                );
+              })}
+            </div>
           ))}
           <span className="p-cap" style={{ padding: '8px 8px 2px', borderTop: '1px solid var(--border-subtle)', marginTop: 4 }}>Data demo</span>
           <div role="radiogroup" aria-label="Data demo" style={{ display: 'flex', gap: 4, padding: '0 4px' }}>
@@ -71,9 +137,10 @@ function ProfileMenu({ role, mini }: { role: Role; mini: boolean }) {
           </div>
           <button type="button" role="menuitem" className="p-btn p-btn-secondary p-btn-sm" style={{ marginTop: 4 }} onClick={() => { useWaSimUi.getState().toggle(); setOpen(false); }}>Simulasi WhatsApp</button>
           <button type="button" role="menuitem" className="p-btn p-btn-secondary p-btn-sm" style={{ marginTop: 4 }} onClick={() => { resetDemo(); useDraftStore.getState().resetDraft(); setOpen(false); }}>Reset data</button>
-        </div>
+        </div>,
+        document.body,
       )}
-      {ask && (
+      {ask && createPortal(
         <Modal
           title="Ganti data demo?" width={440} onClose={() => setAsk(null)}
           footer={<>
@@ -82,7 +149,8 @@ function ProfileMenu({ role, mini }: { role: Role; mini: boolean }) {
           </>}
         >
           <span>Semua perubahan di prototype akan dihapus dan diganti {ask === 'contoh' ? 'Data contoh' : 'data kosong'}.</span>
-        </Modal>
+        </Modal>,
+        document.body,
       )}
     </div>
   );

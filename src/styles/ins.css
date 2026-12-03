@@ -77,7 +77,9 @@
 .in-tw .ib:focus-visible{outline:2px solid var(--focus-ring);outline-offset:1px}
 .in-tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:260px;padding:10px 12px;border-radius:var(--radius-md);background:var(--ink);color:var(--surface);font-size:12px;line-height:17px;font-weight:500;z-index:40;box-shadow:0 8px 24px rgba(28,29,33,.18);display:none;text-align:left}
 .in-tip::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--ink)}
-.in-tw:hover .in-tip,.in-tw:focus-within .in-tip,.in-tw.open .in-tip{display:block}
+.in-tw:hover .in-tip,.in-tw:has(.ib:focus-visible) .in-tip,.in-tw.open .in-tip{display:block}
+/* 3 Des: Escape menutup tooltip walau tombolnya masih fokus/di-hover */
+.in-tw.hush .in-tip{display:none!important}
 .in-tip.r{left:auto;right:-8px;transform:none}.in-tip.r::after{left:auto;right:14px;transform:none}
 
 /* Daftar waktu di kartu ringkasan */
@@ -1054,3 +1056,19 @@ section.in-hl{box-shadow:0 0 0 2px var(--action-line),var(--shadow-card,0 0 0 0 
 .gw-empty{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius-lg);background:var(--surface-subtle);font-size:12px;line-height:17px;color:var(--ink-muted)}
 .gw-empty .p-ic{flex:none;margin-top:1px}
 .gw-empty b{display:block;font-size:13px;color:var(--ink);font-weight:600;margin-bottom:2px}
+/* 3 Des: judul halaman menerima fokus program setelah pindah halaman; tanpa cincin fokus mouse */
+h1[tabindex="-1"]:focus{outline:none}
+/* 3 Des: menu peran (alat demo) — berkelompok, avatar 24 px, badge tugas, penanda Berikutnya. Dirender ke body: latar solid di atas konten. */
+.rm-pop{z-index:1000;padding:6px;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 24px);overflow:auto;background:var(--surface)!important;box-shadow:var(--shadow-overlay);font-family:var(--font-sans);font-size:13px;line-height:18px;color:var(--ink);box-sizing:border-box}
+.rm-grp{display:flex;flex-direction:column;gap:2px}
+.rm-gl{font-size:11px;line-height:16px;font-weight:600;color:var(--ink-muted);padding:8px 10px 4px}
+.rm-it{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;font:inherit;padding:8px 10px;border-radius:var(--radius-md);cursor:pointer;color:var(--ink);width:100%}
+.rm-it:hover{background:var(--surface-subtle)}
+.rm-it.on{background:var(--action-subtle-bg)}
+.rm-it:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.rm-av{width:24px!important;height:24px!important;min-width:24px;font-size:10px!important;flex:none;align-self:flex-start;margin-top:1px}
+.rm-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rm-nm{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rm-nm b{font-size:13px;font-weight:600}
+.rm-tag{height:18px!important;font-size:11px!important;padding:0 6px!important}
+.rm-turn{color:var(--ink)!important}
