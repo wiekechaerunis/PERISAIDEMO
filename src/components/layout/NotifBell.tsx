@@ -1,13 +1,17 @@
 // Lonceng notifikasi in-app (demo 4 Des 2026, P0-4 dan P1-4). Notifikasi diturunkan dari data insiden, jadi insiden baru
 // ikut memicunya, bukan hanya seed:
 // - Pengawas SKK: insiden Tinggi/Kritis yang sudah disetujui Pejabat (INS-ADJ2 "tidak butuh adjustment", INS-08 DL-261).
+// - Pengawas SKK (gladi 3 Des G1): laporan Tinggi/Kritis yang baru diajukan (jalur cepat, belum diperiksa KKKS), dan keparahan yang naik
+//   menjadi Tinggi/Kritis selama penanganan (Dampak akhir).
+// - Pejabat Berwenang: keparahan berubah selama penanganan (naik langsung berlaku; turun menunggu konfirmasi).
 // - PIC: pengingat "Perbarui perkembangan insiden" (EI19, ADJ2-07 usulan) untuk seed INS-SEN-2026-0002.
 // PRODUKSI: notifikasi dari layanan notifikasi; status dibaca per pengguna.
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDemoStore } from '@/services/mock/store';
 import { DEMO_USERS, type Role } from '@/lib/rbac';
-import { SEV_LABEL } from '@/lib/severity';
+import { SEV_LABEL, isHighOrCritical } from '@/lib/severity';
+import { submittedAt } from '@/features/insiden/logic/late';
 import type { Incident } from '@/services/types';
 import { Icon } from '../ui/Icon';
 
@@ -25,6 +29,26 @@ export const PERKEMBANGAN_NO = 'INS-SEN-2026-0002';
 export function notifsFor(role: Role, incidents: Incident[]): NotifItem[] {
   const out: NotifItem[] = [];
   if (role === 'pengawas' || role === 'pimpinan') {
+    // jalur cepat: laporan Tinggi/Kritis yang baru diajukan, belum diperiksa KKKS
+    incidents
+      .filter((i) => i.status === 'review-internal' && (isHighOrCritical(i.severity) || i.skkNotified))
+      .forEach((i) => out.push({
+        id: `skk-baru-${i.no}`,
+        title: `${i.no} · ${i.title} · ${i.severity ? SEV_LABEL[i.severity] : '—'} · belum diperiksa KKKS`,
+        body: i.org,
+        href: `/insiden/${i.no}`,
+        at: submittedAt(i) ?? i.occurredAt,
+      }));
+    // keparahan naik ke Tinggi/Kritis selama penanganan
+    incidents
+      .filter((i) => i.levelChange?.dir === 'up' && isHighOrCritical(i.levelChange.to) && !isHighOrCritical(i.levelChange.from))
+      .forEach((i) => out.push({
+        id: `skk-naik-${i.no}-${i.levelChange!.at}`,
+        title: `Keparahan naik ke ${SEV_LABEL[i.levelChange!.to]}: ${i.no}`,
+        body: `${i.title} · ${i.org}`,
+        href: `/insiden/${i.no}`,
+        at: i.levelChange!.at,
+      }));
     incidents
       .filter((i) => i.skkNotified && (i.severity === 'tinggi' || i.severity === 'kritis') && COUNTED.includes(i.status))
       .forEach((i) => out.push({
@@ -34,6 +58,20 @@ export function notifsFor(role: Role, incidents: Incident[]): NotifItem[] {
         href: `/insiden/${i.no}`,
         at: i.verifiedAt ?? i.occurredAt,
       }));
+  }
+  if (role === 'pejabat') {
+    incidents
+      .filter((i) => i.levelChange && i.status === 'dalam-penanganan')
+      .forEach((i) => {
+        const lc = i.levelChange!;
+        out.push({
+          id: `pjb-lv-${i.no}-${lc.at}`,
+          title: lc.dir === 'up' ? `Keparahan ${i.no} naik ke ${SEV_LABEL[lc.to]}` : `Keparahan ${i.no} turun ke ${SEV_LABEL[lc.to]} · menunggu konfirmasi`,
+          body: `Diperbarui ${lc.by} di Dampak akhir · ${i.title}`,
+          href: `/insiden/${i.no}`,
+          at: lc.at,
+        });
+      });
   }
   if (role === 'pic') {
     const i = incidents.find((x) => x.no === PERKEMBANGAN_NO && x.status === 'dalam-penanganan');

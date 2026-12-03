@@ -520,7 +520,7 @@ export function SurroundFold({ minim, children }: { minim: boolean; children: Re
     <section className="p-card s2-card" style={{ padding: '16px 20px' }}>
       <button type="button" className="s2-ai" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><b style={{ fontSize: 14 }}>Kondisi sekitar</b><span className="in-ai"><Ic d={I.spark} size={12} />AI</span></span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><b style={{ fontSize: 14 }}>Kondisi sekitar</b><span className="in-ai"><Ic d={I.spark} size={12} />AI</span><span className="p-tag t-draft" style={{ height: 18, fontSize: 10 }}>Contoh</span></span>
           <span className="p-cap">{minim ? 'Perkiraan kerawanan belum tersedia · baru 1 insiden dalam 90 hari' : 'Kerawanan 30 hari ke depan: Tinggi · 12 kabar gangguan 30 hari terakhir'}</span>
         </span>
         <Ic d={open ? I.up : I.down} size={16} />

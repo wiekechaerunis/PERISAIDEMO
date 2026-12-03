@@ -1,4 +1,5 @@
 import { ORG } from '@/services/mock/seed';
+import { verifiedEntry } from '../components/detail/detailLogic';
 import { KATEGORI_NAMES } from './kategori';
 import { isEmptyMode } from '@/services/mock/demoMode';
 import { remainingLabel } from '@/lib/deadline';
@@ -253,6 +254,14 @@ export function taskFor(i: Incident, role: Role, all: Incident[]): Task | null {
       st = late ? 'Lewat tenggat' : 'Dalam penanganan';
       cls = late ? 't-caution' : 't-info';
       cta = 'Tangani';
+      // gladi 3 Des G2: "Masuk … dari" = Pejabat yang menyetujui (yang menugaskan PIC)
+      {
+        const v = verifiedEntry(i);
+        const by = i.verifiedBy ?? v?.by;
+        if (by) from = `dari ${by}`;
+        const vat = i.verifiedAt ?? v?.at;
+        if (vat) at = vat;
+      }
       break;
     }
     case 'periksa':
@@ -270,10 +279,16 @@ export function taskFor(i: Incident, role: Role, all: Incident[]): Task | null {
       st = 'Kemungkinan ganda';
       break;
     }
-    case 'tutup':
+    case 'tutup': {
       desc = `${head}${i.pic ? ' · diajukan ' + i.pic : ''}`;
       st = 'Menunggu penutupan';
+      // G2: Menunggu penutupan → dari PIC yang mengajukan
+      const c = i.handling?.closure;
+      const by = c?.requestedBy ?? i.pic;
+      if (by) from = `dari ${by}`;
+      if (c?.requestedAt) at = c.requestedAt;
       break;
+    }
     case 'eskalasi': {
       const over = i.handleDueAt ? now() - new Date(i.handleDueAt).getTime() : 0;
       desc = `${head}${over > 0 ? ' · tenggat penanganan terlewat ' + unit(over) : ''}`;

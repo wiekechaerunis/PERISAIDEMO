@@ -150,7 +150,7 @@ export function KejadianSec({ i, partners }: { i: Incident; partners?: boolean }
       <div className="stats">
         <div><span className="k">Operasi</span><b>{opsText(d)}</b></div>
         <div><span className="k">Korban</span><b>{casualtyText(d)}</b></div>
-        <div><span className="k">Kerugian</span><b>{d.lossIdr ? jt(d.lossIdr) : 'Belum diisi'}</b></div>
+        <div><span className="k">Kerugian</span><b>{d.lossUnknown ? 'Belum diketahui' : d.lossIdr ? jt(d.lossIdr) : 'Belum diisi'}</b></div>
       </div>
     </div>
   );

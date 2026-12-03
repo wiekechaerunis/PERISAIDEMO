@@ -2,6 +2,7 @@
 // Layar Pejabat Berwenang untuk insiden berjalan: Dalam penanganan, Minta ditutup, Ditutup. Rute: /insiden/:no (peran pejabat).
 // Query demo: ?state=aksi|riwayat|riwayat-kosong|tenggat-error|buka-lewat30|tanpa-pic|arahan|lewat-tenggat|ditutup, ?variant=cocok|grup|data-minim, ?dialog=tutup|kembalikan|ganti-pic|tenggat|buka.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { isEmptyMode } from '@/services/mock/demoMode';
 import { demoNow } from '@/services/mock/clock';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useDemoStore } from '@/services/mock/store';
@@ -213,7 +214,8 @@ function Body({ stored }: { stored: Incident }) {
           />
           <ReportInfoCard i={i} onReassign={() => setDialog('ganti-pic')} krwTitle={kerawanan.find((k) => k.no === i.fromKrw)?.title} />
           <LocationCard incident={i} />
-          <SurroundFold minim={variant === 'data-minim'}><SurroundCard i={i} minim={variant === 'data-minim'} /></SurroundFold>
+          {/* gladi 3 Des H5: data contoh, prediksi AI (DL-104/107 belum pasti) → disembunyikan di Mulai kosong */}
+          {!isEmptyMode() && <SurroundFold minim={variant === 'data-minim'}><SurroundCard i={i} minim={variant === 'data-minim'} /></SurroundFold>}
         </aside>
       </div>
     );

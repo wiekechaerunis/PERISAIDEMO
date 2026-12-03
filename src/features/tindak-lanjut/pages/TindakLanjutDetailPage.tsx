@@ -2,6 +2,7 @@
 // Tampilan mengikuti status dan peran: PIC mengerjakan, pemberi tugas memeriksa dan mengelola, SKK hanya membaca yang final.
 // `?aksi=setujui|kembalikan` membuka dialog (dipakai menu Pindahkan di Papan).
 import { useEffect, useState, type ReactNode } from 'react';
+import { tickWorkDay } from '@/services/mock/clock';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useDemoStore } from '@/services/mock/store';
 import { DEMO_USERS, isSkk, titleOf } from '@/lib/rbac';
@@ -10,7 +11,7 @@ import { formatDate, formatWibFull } from '@/lib/format';
 import { STATUS_LABEL, STATUS_TAG, type FollowUp, type Incident } from '@/services/types';
 import {
   addEvidence, addFollowUpNote, removeEvidence, approveDone, cancelFollowUp, changeFollowUpDue, isOnTime, MAX_NOTE_TL, MIN_RETURN_REASON, reassignFollowUp,
-  returnFollowUp, startFollowUp, submitDone, TL_NOW, verifierOf, withdrawSubmission,
+  returnFollowUp, startFollowUp, submitDone, tlNow, verifierOf, withdrawSubmission,
 } from '@/services/mock/workflow.followup';
 import { closedAtOf } from '@/services/mock/workflow.closure';
 import { Modal } from '@/features/insiden/components/review/ReviewDialogs';
@@ -150,19 +151,21 @@ export function TindakLanjutDetailPage() {
     setToast({ text: r.reason, tone: 'err' });
     return false;
   };
-  const doStart = () => run(decide((s) => startFollowUp(s, f.no, me, TL_NOW)), 'Status jadi Dikerjakan');
+  // gladi 3 Des H7: Mulai kerjakan dan Ajukan selesai memajukan jam demo 1 hari kerja
+  const doStart = () => { tickWorkDay(); return run(decide((s) => startFollowUp(s, f.no, me, tlNow())), 'Status jadi Dikerjakan'); };
   const doAjukan = () => {
     if (f.evidence.length === 0) { setToast({ text: 'Lampirkan bukti penyelesaian sebelum mengajukan selesai.', tone: 'err' }); setDlg(null); return; }
-    if (run(decide((s) => submitDone(s, f.no, me, doneNote, TL_NOW)), 'Tindak lanjut diajukan untuk diperiksa')) setDoneNote('');
+    tickWorkDay();
+    if (run(decide((s) => submitDone(s, f.no, me, doneNote, tlNow())), 'Tindak lanjut diajukan untuk diperiksa')) setDoneNote('');
   };
-  const doTarik = () => run(decide((s) => withdrawSubmission(s, f.no, me, TL_NOW)), 'Pengajuan ditarik');
-  const doSetujui = () => run(decide((s) => approveDone(s, f.no, me, TL_NOW)), `Tindak lanjut ${f.no} selesai`);
+  const doTarik = () => run(decide((s) => withdrawSubmission(s, f.no, me, tlNow())), 'Pengajuan ditarik');
+  const doSetujui = () => run(decide((s) => approveDone(s, f.no, me, tlNow())), `Tindak lanjut ${f.no} selesai`);
   const doKembalikan = () => {
     setTried(true);
     if (reasonErr) return;
-    if (run(decide((s) => returnFollowUp(s, f.no, me, reason, TL_NOW)), `Tindak lanjut dikembalikan ke ${f.pic}`)) setReason('');
+    if (run(decide((s) => returnFollowUp(s, f.no, me, reason, tlNow())), `Tindak lanjut dikembalikan ke ${f.pic}`)) setReason('');
   };
-  const doNote = () => { if (run(decide((s) => addFollowUpNote(s, f.no, me, note, TL_NOW, notePhotos)), 'Catatan ditambahkan')) { setNote(''); setNotePhotos(0); } };
+  const doNote = () => { if (run(decide((s) => addFollowUpNote(s, f.no, me, note, tlNow(), notePhotos)), 'Catatan ditambahkan')) { setNote(''); setNotePhotos(0); } };
   const doRemove = (name: string) => { run(decide((s) => removeEvidence(s, f.no, me, name)), 'Bukti dihapus'); };
   const doFile = () => {
     const n = f.evidence.length + 1;
@@ -171,17 +174,17 @@ export function TindakLanjutDetailPage() {
   const doTenggat = () => {
     setTried(true);
     if (!newDue || reasonErr) return;
-    if (run(decide((s) => changeFollowUpDue(s, f.no, me, newDue, reason, TL_NOW)), `Tenggat diubah menjadi ${formatDate(newDue)}`)) { setReason(''); setNewDue(''); }
+    if (run(decide((s) => changeFollowUpDue(s, f.no, me, newDue, reason, tlNow())), `Tenggat diubah menjadi ${formatDate(newDue)}`)) { setReason(''); setNewDue(''); }
   };
   const doPic = () => {
     setTried(true);
     if (!newPic || reasonErr) return;
-    if (run(decide((s) => reassignFollowUp(s, f.no, me, newPic, reason, TL_NOW)), `PIC diganti ke ${newPic}`)) { setReason(''); setNewPic(''); }
+    if (run(decide((s) => reassignFollowUp(s, f.no, me, newPic, reason, tlNow())), `PIC diganti ke ${newPic}`)) { setReason(''); setNewPic(''); }
   };
   const doBatal = () => {
     setTried(true);
     if (reasonErr) return;
-    if (run(decide((s) => cancelFollowUp(s, f.no, me, reason, TL_NOW)), `Tindak lanjut ${f.no} dibatalkan`)) setReason('');
+    if (run(decide((s) => cancelFollowUp(s, f.no, me, reason, tlNow())), `Tindak lanjut ${f.no} dibatalkan`)) setReason('');
   };
 
   const closeDlg = () => { setDlg(null); setTried(false); setReason(''); };
@@ -215,7 +218,7 @@ export function TindakLanjutDetailPage() {
               <span>Bukti dikunci dan {giver} akan memeriksa.</span>
               <dl className="tl-kv">
                 <dt>Bukti</dt><dd>{f.evidence.length} file</dd>
-                <dt>Diajukan</dt><dd>{formatDate(TL_NOW)}</dd>
+                <dt>Diajukan</dt><dd>{formatDate(tlNow())}</dd>
                 <dt>Tenggat</dt><dd>{formatDate(f.dueAt)}</dd>
               </dl>
               {doneNote.trim() && (<><span className="p-lbl">Catatan penyelesaian</span><div className="tl-quote">{doneNote.trim()}</div></>)}
@@ -237,7 +240,7 @@ export function TindakLanjutDetailPage() {
               <span>Tenggat awal {formatDate(f.dueAtOriginal ?? f.dueAt)} tetap tercatat.</span>
               <div className="p-field">
                 <span className="p-lbl" style={{ color: 'var(--ink)' }}>Tenggat baru<span className="p-req">*</span></span>
-                <input type="date" className="p-input" aria-label="Tenggat baru" value={newDue} onChange={(e) => setNewDue(e.target.value)} min={TL_NOW.slice(0, 10)} />
+                <input type="date" className="p-input" aria-label="Tenggat baru" value={newDue} onChange={(e) => setNewDue(e.target.value)} min={tlNow().slice(0, 10)} />
                 {tried && !newDue && <span className="p-help err" role="alert">Pilih tanggal tenggat baru.</span>}
               </div>
               <ReasonField />

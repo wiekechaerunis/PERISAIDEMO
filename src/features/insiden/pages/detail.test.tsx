@@ -62,7 +62,7 @@ describe('Detail insiden', () => {
   it('SKK melihat banner belum diperiksa tanpa tombol Batalkan pengajuan', () => {
     useDemoStore.getState().setRole('pengawas');
     renderDetail('INS-SEN-2026-0007');
-    expect(screen.getByText('Belum diperiksa Pejabat Berwenang KKKS.')).toBeInTheDocument();
+    expect(screen.getByText('Belum diperiksa KKKS.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Batalkan pengajuan/ })).toBeNull();
   });
 

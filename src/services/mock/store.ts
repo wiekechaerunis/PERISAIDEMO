@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { demoMode, setDemoMode, type DemoMode } from './demoMode';
-import { advanceDemo, resetDemoClock } from './clock';
+import { resetDemoClock, tickAction } from './clock';
 import { persist } from 'zustand/middleware';
 import type { DemoState, Incident, Kerawanan, ModuleConfig, WaDraft } from '../types';
 import type { ConfigResult } from './workflow.config';
@@ -47,14 +47,15 @@ export const useDemoStore = create<DemoStore>()(
       ...seedState(),
       mode: demoMode(),
       setRole: (role) => set({ role }),
-      addIncident: (i) => set((s) => ({ incidents: [i, ...s.incidents.filter((x) => x.no !== i.no)], demoBaru: i.fromDash ? s.demoBaru : withBaru(s.demoBaru, [i.no]) })),
+      addIncident: (i) => { tickAction(); set((s) => ({ incidents: [i, ...s.incidents.filter((x) => x.no !== i.no)], demoBaru: i.fromDash ? s.demoBaru : withBaru(s.demoBaru, [i.no]) })); },
       markNotifRead: (id) => set((s) => ({ notifRead: withBaru(s.notifRead, [id]) })),
       addKerawanan: (k) => set((s) => ({ kerawanan: [k, ...s.kerawanan] })),
       decide: (fn) => {
         const g = get();
         const r = fn({ incidents: g.incidents, kerawanan: g.kerawanan, config: g.config, followUps: g.followUps ?? [], waMessages: g.waMessages ?? [], waDrafts: g.waDrafts ?? [] });
         if (r.ok) {
-          advanceDemo(3);
+          // gladi 3 Des H7: satu aksi demo = +2 jam (jam kerja 07:00–17:00)
+          tickAction();
           const changed = r.state.incidents.filter((x) => !g.incidents.includes(x)).map((x) => x.no);
           set({
             incidents: r.state.incidents, kerawanan: r.state.kerawanan, demoBaru: withBaru(g.demoBaru, changed),

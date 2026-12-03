@@ -1,11 +1,12 @@
 // Bagian kecil layar Review (board V12): ikon bebas, kolom pilih (combobox), kartu isi, lampiran, toast.
+import { lossText } from '../detail/detailLogic';
 import { LATE_TAG, reportedLate } from '../../logic/late';
 import { ReporterSeverityNote } from '../detail/IncidentSummaryCard';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import type { Incident } from '@/services/types';
 import { SEV_LABEL } from '@/lib/severity';
-import { formatNumber, formatRupiah, formatWibFull } from '@/lib/format';
+import { formatNumber, formatWibFull } from '@/lib/format';
 import { KB } from '../step2Data';
 import { adaPeringatan, cekFoto, pembanding, tagOf } from '../../lapor-cepat/logic/cekFoto';
 import { sourceText } from '../../logic/draft';
@@ -187,7 +188,7 @@ export function IncidentContentCard({ incident: i }: { incident: Incident }) {
         </div>
         <div style={box}>
           <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={boxIc}><path d="M2 7h20v12H2zM16 13h.01M2 11h20" /></svg>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><h3 className="p-lbl" style={{ margin: 0 }}>Perkiraan kerugian</h3><p style={{ margin: 0, lineHeight: '20px', fontWeight: 600 }}>{d?.lossIdr ? formatRupiah(d.lossIdr) : 'Belum diisi'}</p></div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><h3 className="p-lbl" style={{ margin: 0 }}>Perkiraan kerugian</h3><p style={{ margin: 0, lineHeight: '20px', fontWeight: 600 }}>{d ? lossText(d) : 'Belum diisi'}</p></div>
         </div>
       </div>
     </article>

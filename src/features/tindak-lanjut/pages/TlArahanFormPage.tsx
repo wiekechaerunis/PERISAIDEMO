@@ -5,7 +5,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { DateField } from '@/components/ui/DateField';
 import { useDemoStore } from '@/services/mock/store';
 import { DEMO_USERS } from '@/lib/rbac';
-import { ARAHAN_CHANNELS, addArahanFollowUp, MAX_ACTION, MAX_EVIDENCE_HINT, TL_NOW } from '@/services/mock/workflow.followup';
+import { ARAHAN_CHANNELS, addArahanFollowUp, MAX_ACTION, MAX_EVIDENCE_HINT, tlNow } from '@/services/mock/workflow.followup';
 import { TlShell } from '../components/TlShell';
 
 const PICS = ['Rudi Hartono', 'Dedi Kurniawan', 'Joko Susilo', 'Andi Pratama'];
@@ -28,7 +28,7 @@ export function TlArahanFormPage() {
   const submit = () => {
     setTried(true);
     if (Object.values(miss).some(Boolean)) return;
-    const r = decide((s) => addArahanFollowUp(s, { date: v.date, channel: v.channel, giver: v.giver, action: v.action, pic: v.pic, dueDate: v.dueDate, expectedEvidence: v.evidence, by: me, at: TL_NOW }));
+    const r = decide((s) => addArahanFollowUp(s, { date: v.date, channel: v.channel, giver: v.giver, action: v.action, pic: v.pic, dueDate: v.dueDate, expectedEvidence: v.evidence, by: me, at: tlNow() }));
     if (!r.ok) { setError(r.reason); return; }
     const no = useDemoStore.getState().followUps[0]?.no ?? '';
     navigate(`/tindak-lanjut/${no}`, { state: { toast: `Tindak lanjut ${no} dibuat dan PIC diberi tahu` } });
@@ -45,7 +45,7 @@ export function TlArahanFormPage() {
             <span className="p-cap">Arahan SKK Migas yang disampaikan di luar PERISAI.</span>
             <div className="p-field">
               <span className="p-lbl" style={{ color: 'var(--ink)' }}>Tanggal arahan<span className="p-req">*</span></span>
-              <DateField label="Tanggal arahan" value={v.date} onChange={(d) => set({ date: d })} max={TL_NOW.slice(0, 10)} today={TL_NOW.slice(0, 10)} invalid={tried && miss.date} />
+              <DateField label="Tanggal arahan" value={v.date} onChange={(d) => set({ date: d })} max={tlNow().slice(0, 10)} today={tlNow().slice(0, 10)} invalid={tried && miss.date} />
               {err('date', 'Pilih tanggal arahan.')}
             </div>
             <div className="p-field">
@@ -84,7 +84,7 @@ export function TlArahanFormPage() {
             </div>
             <div className="p-field">
               <span className="p-lbl" style={{ color: 'var(--ink)' }}>Tenggat<span className="p-req">*</span></span>
-              <DateField label="Tenggat" value={v.dueDate} onChange={(d) => set({ dueDate: d })} min={TL_NOW.slice(0, 10)} today={TL_NOW.slice(0, 10)} invalid={tried && miss.dueDate} />
+              <DateField label="Tenggat" value={v.dueDate} onChange={(d) => set({ dueDate: d })} min={tlNow().slice(0, 10)} today={tlNow().slice(0, 10)} invalid={tried && miss.dueDate} />
               {err('dueDate', 'Tanggal tidak boleh sebelum hari ini.')}
             </div>
             <div className="p-field">

@@ -15,7 +15,7 @@ const MOS = MO as unknown as string[];
 const AREA = Object.fromEntries(AREAS.map((a) => [a[0], a]));
 
 /** format Rupiah sama dengan dashboard (nilai dalam juta) */
-export const rp = (jt: number) => (!jt ? 'Rp0' : jt >= 1000 ? `Rp${(jt / 1000).toFixed(2).replace('.', ',')} M` : `Rp${Math.round(jt)} jt`);
+export const rp = (jt: number) => (!jt ? 'Rp0' : jt >= 1000 ? `Rp${(jt / 1000).toFixed(2).replace('.', ',')} M` : `Rp${String(Math.round(jt * 10) / 10).replace('.', ',')} jt`);
 
 export interface Item {
   label: string;

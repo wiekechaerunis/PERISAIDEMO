@@ -6,7 +6,7 @@ import { STATUS_LABEL, STATUS_TAG } from '@/services/types';
 import { SEV_LABEL, SEV_TAG_CLS } from '@/lib/severity';
 import { formatDate } from '@/lib/format';
 import { Modal } from '@/features/insiden/components/review/ReviewDialogs';
-import { addWorkingDays, MAX_ACTION, MAX_EVIDENCE_HINT, TL_CREATE_NOW } from '@/services/mock/workflow.followup';
+import { addWorkingDays, MAX_ACTION, MAX_EVIDENCE_HINT, tlCreateNow } from '@/services/mock/workflow.followup';
 
 const USERS = [
   { name: 'Rudi Hartono', ini: 'RH', cap: 'Teknisi pengamanan · WK Andalas Darat', load: '2 tindak lanjut aktif' },
@@ -47,7 +47,7 @@ export function AddFollowUpDialog({ incident: i, saran, onClose, onSave }: Props
   const [err, setErr] = useState<string | null>(null);
 
   const n = Math.max(0, parseInt(dur, 10) || 0);
-  const dueDate = mode === 'tanggal' ? date : n > 0 ? (unit === 'kerja' ? addWorkingDays(TL_CREATE_NOW, n) : addCalendarDays(TL_CREATE_NOW, n)) : '';
+  const dueDate = mode === 'tanggal' ? date : n > 0 ? (unit === 'kerja' ? addWorkingDays(tlCreateNow(), n) : addCalendarDays(tlCreateNow(), n)) : '';
   const ok = action.trim().length > 0 && pic !== null && dueDate !== '';
   const afterIncidentDue = !!dueDate && !!i.handleDueAt && dueDate > i.handleDueAt.slice(0, 10);
 
@@ -137,7 +137,7 @@ export function AddFollowUpDialog({ incident: i, saran, onClose, onSave }: Props
               </span>
             </>
           ) : (
-            <DateField label="Tanggal tenggat" value={date} onChange={setDate} min={TL_CREATE_NOW.slice(0, 10)} today={TL_CREATE_NOW.slice(0, 10)} style={{ width: 190 }} />
+            <DateField label="Tanggal tenggat" value={date} onChange={setDate} min={tlCreateNow().slice(0, 10)} today={tlCreateNow().slice(0, 10)} style={{ width: 190 }} />
           )}
         </div>
         <span className="p-help">{dueDate ? `Perkiraan ${formatDate(dueDate)}.` : 'Isi durasi atau pilih tanggal.'}</span>

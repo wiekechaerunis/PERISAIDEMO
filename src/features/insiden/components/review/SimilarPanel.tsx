@@ -23,6 +23,8 @@ interface Props {
   /** tampilkan panel "kasus baru" (V12e) alih-alih "none" */
   newCase?: boolean;
   onSetSteps: (steps: string[]) => void;
+  /** status board dipaksa lewat ?rec= (V12f/V12g): tampilkan few/none walau < 3 kasus */
+  forced?: boolean;
 }
 
 const AiBadge = () => (
@@ -31,11 +33,12 @@ const AiBadge = () => (
   </span>
 );
 
-export function SimilarPanel({ result, target, steps, onToggleStep, pic, newCase, onSetSteps }: Props) {
+export function SimilarPanel({ result, target, steps, onToggleStep, pic, newCase, onSetSteps, forced }: Props) {
   if (result.mode === 'full') return <SimilarFull result={result} target={target} steps={steps} onToggleStep={onToggleStep} pic={pic} />;
-  if (result.mode === 'few') return <SimilarFew result={result} target={target} />;
+  // gladi 3 Des H3: panel disembunyikan bila insiden serupa yang Ditutup < 3 (sesuai teks kaki panel)
+  if (forced && result.mode === 'few') return <SimilarFew result={result} target={target} />;
   if (newCase) return <NewCase steps={steps} onSetSteps={onSetSteps} />;
-  return <SimilarNone category={target.category} />;
+  return forced ? <SimilarNone category={target.category} /> : null;
 }
 
 function SimilarFull({ result, target, steps, onToggleStep, pic }: Omit<Props, 'newCase' | 'onSetSteps'>) {
@@ -172,7 +175,7 @@ function SimilarFull({ result, target, steps, onToggleStep, pic }: Omit<Props, '
   );
 }
 
-function SimilarFew({ result, target }: { result: SimilarResult; target: Incident }) {
+export function SimilarFew({ result, target }: { result: SimilarResult; target: Incident }) {
   const n = result.cases.length;
   return (
     <section className="p-card in-sec rc" aria-label="Bahan pertimbangan dari insiden serupa" style={{ display: 'flex' }}>
@@ -200,7 +203,7 @@ function SimilarFew({ result, target }: { result: SimilarResult; target: Inciden
   );
 }
 
-function SimilarNone({ category }: { category: string }) {
+export function SimilarNone({ category }: { category: string }) {
   return (
     <section className="p-card in-sec rc rc-none" aria-label="Bahan pertimbangan dari insiden serupa" style={{ display: 'flex' }}>
       <span className="ic"><Ic d={INFO} size={16} /></span>

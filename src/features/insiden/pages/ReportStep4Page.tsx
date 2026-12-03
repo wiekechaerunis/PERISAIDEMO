@@ -46,7 +46,7 @@ const HANDLED_LABEL = { belum: 'Belum ada', int: 'Security internal', bujp: 'BUJ
 const handledText = (d: ReportDraft) =>
   [...d.handledBy.map((h) => HANDLED_LABEL[h]), ...(d.handledOther ? [d.handledOther] : [])].join(', ') || '—';
 const lossText = (d: ReportDraft) =>
-  !d.axes.includes('prop') ? 'Tidak terdampak' : d.lossUnknown ? UNKNOWN : d.lossIdr ? formatRupiah(d.lossIdr) : 'Tidak diisi';
+  !d.axes.includes('prop') ? 'Tidak terdampak' : d.lossUnknown ? UNKNOWN : d.lossIdr ? formatRupiah(d.lossIdr) : 'Belum diisi';
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 interface Missing {

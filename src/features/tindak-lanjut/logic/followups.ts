@@ -4,7 +4,7 @@ import { FOLLOWUP_LABEL } from '@/services/types';
 import { DEMO_USERS, isSkk, type Role } from '@/lib/rbac';
 import { ORG } from '@/services/mock/seed';
 import { formatDate, formatDateShort } from '@/lib/format';
-import { TL_NOW, verifierOf, workingDaysBetween } from '@/services/mock/workflow.followup';
+import { tlNow, verifierOf, workingDaysBetween } from '@/services/mock/workflow.followup';
 
 export const EMPTY_FU: FollowUp[] = [];
 
@@ -30,7 +30,7 @@ export const canVerify = (f: FollowUp, incident: Incident | undefined, role: Rol
 
 export function dueTl(f: FollowUp): { cls: string; text: string } | null {
   if (f.status !== 'berjalan' && f.status !== 'belum-dimulai' && f.status !== 'dikembalikan') return null;
-  const n = workingDaysBetween(TL_NOW, f.dueAt);
+  const n = workingDaysBetween(tlNow(), f.dueAt);
   if (n < 0) return { cls: 'in-due late', text: `lewat ${-n} hari kerja` };
   if (n === 0) return { cls: 'in-due soon', text: 'jatuh tempo hari ini' };
   return { cls: n <= 1 ? 'in-due soon' : 'in-due ok', text: `sisa ${n} hari kerja` };
@@ -74,8 +74,8 @@ export const isFinal = (f: FollowUp) => f.status === 'selesai' || f.status === '
 export const sourceKindOf = (f: FollowUp): 'insiden' | 'kerawanan' | 'arahan' => f.sourceKind ?? (f.source === 'arahan-skk' && !f.incidentNo ? 'arahan' : 'insiden');
 export const sourceId = (f: FollowUp): string => f.incidentNo || f.krwNo || 'Arahan SKK';
 
-/** Selisih hari kerja dari TL_NOW ke tenggat (negatif = lewat). */
-export const daysLeft = (f: FollowUp): number => workingDaysBetween(TL_NOW, f.dueAt);
+/** Selisih hari kerja dari tlNow() ke tenggat (negatif = lewat). */
+export const daysLeft = (f: FollowUp): number => workingDaysBetween(tlNow(), f.dueAt);
 export const isLate = (f: FollowUp) => !isFinal(f) && f.status !== 'menunggu-verifikasi' && daysLeft(f) < 0;
 
 /** Keterangan di bawah tanggal tenggat pada tabel. */

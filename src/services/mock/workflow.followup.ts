@@ -1,6 +1,8 @@
 // Transisi tindak lanjut (modul INS-06, fase 6): tambah, ajukan selesai, tarik pengajuan, setujui, kembalikan, batalkan otomatis.
 // Fungsi murni gaya workflow.ts: menerima Slice (perlu `followUps`), mengembalikan DecisionResult.
 import type { FollowUp, FollowUpSource, Incident, TimelineEntry } from '../types';
+import { isEmptyMode } from './demoMode';
+import { demoNow } from './clock';
 import type { DecisionResult, Slice } from './workflow';
 import { addWorkingDays as addWd } from '@/lib/workdays';
 import { nextNumber } from '@/features/insiden/logic/submit';
@@ -9,6 +11,9 @@ import { nextNumber } from '@/features/insiden/logic/submit';
 export const TL_NOW = '2026-11-05T09:12:00';
 /** Waktu pembuatan tindak lanjut baru di dialog Tambah (T1): 30 Okt 2026, 16:05, sehingga 5 hari kerja = 6 Nov 2026. */
 export const TL_CREATE_NOW = '2026-10-30T16:05:00';
+/** Jam TL dari jam demo bersama (gladi 3 Des H7). Data contoh: tidak lebih awal dari jam seed TL supaya seed tetap konsisten. */
+export const tlNow = (): string => (demoNow() > TL_NOW || isEmptyMode() ? demoNow() : TL_NOW);
+export const tlCreateNow = (): string => (demoNow() > TL_CREATE_NOW || isEmptyMode() ? demoNow() : TL_CREATE_NOW);
 export const MAX_ACTION = 300;
 export const MAX_EVIDENCE_HINT = 200;
 export const MAX_NOTE_TL = 500;

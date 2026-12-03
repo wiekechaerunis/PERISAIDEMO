@@ -10,7 +10,7 @@ import { Ic as P } from '@/features/insiden/components/review/parts';
 import { followUpItemsOf } from '@/services/mock/workflow.closure';
 import { FU_LABEL, FU_TAG } from '@/features/insiden/logic/closure';
 import { initialsOf } from '@/features/insiden/logic/handling';
-import { TL_NOW } from '@/services/mock/workflow.followup';
+import { tlNow } from '@/services/mock/workflow.followup';
 import { useFollowUps } from '../logic/useFollowUps';
 import { useDemoStore } from '@/services/mock/store';
 import { DEMO_USERS } from '@/lib/rbac';
@@ -24,7 +24,7 @@ const tag = (f: FollowUpItem) => (f.tlStatus ? FOLLOWUP_TAG[f.tlStatus] : FU_TAG
 
 /** Urutan: Terlambat → Menunggu pemeriksaan → Dikerjakan → Belum dimulai (yang final dilipat). */
 export function tlRank(f: FollowUpItem): number {
-  if (f.dueAt < TL_NOW) return 0;
+  if (f.dueAt < tlNow()) return 0;
   if (f.tlStatus === 'menunggu-verifikasi') return 1;
   if (f.tlStatus === 'belum-dimulai' || (!f.tlStatus && f.status === 'belum-dimulai')) return 3;
   return 2;
@@ -72,7 +72,7 @@ export function TlCard({ i, hl, note, empty, hideWhenEmpty, canAdd, id }: Props)
               <span className="p-mono" style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{r.tl ?? r.id}</span>
               <b style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{r.title}</b>
               <span className="m">
-                <span className={'in-due ' + (!isFinal(r) && r.dueAt < TL_NOW ? 'late' : 'ok')}><P d={CLOCK} size={13} />{formatDate(r.dueAt)}</span>
+                <span className={'in-due ' + (!isFinal(r) && r.dueAt < tlNow() ? 'late' : 'ok')}><P d={CLOCK} size={13} />{formatDate(r.dueAt)}</span>
                 <span className="tg">
                   <span className={`p-tag ${tag(r)}`}>{label(r)}</span>
                   {fus.some((x) => x.no === r.tl && x.createdBy === x.pic) && <span className="p-tag t-neutral">Diperiksa sendiri</span>}

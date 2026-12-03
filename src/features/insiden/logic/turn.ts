@@ -22,6 +22,12 @@ export function turnMarks(i: Incident | undefined, followUps: FollowUp[]): TurnM
   if (!i) return m;
   const next = (r: Role | undefined, text: string) => { if (r && !m[r]) m[r] = { kind: 'next', text }; };
   const picRoles = ROLES.filter((r) => isPicOf(i, r));
+  // Tindak lanjut insiden yang sudah disetujui (gladi 3 Des): diajukan selesai → PIC insiden memeriksa; Belum dimulai/Dikerjakan → PIC TL. Didahulukan: lebih spesifik dari "Tangani".
+  if (['dalam-penanganan', 'minta-ditutup', 'ditutup'].includes(i.status)) {
+    const fus = followUps.filter((f) => f.incidentNo === i.no && !isFinalFu(f));
+    for (const f of fus) if (f.status === 'menunggu-verifikasi') picRoles.forEach((r) => next(r, `Periksa TL ${f.no}`));
+    for (const f of fus) if (f.status !== 'menunggu-verifikasi') next(roleOf(f.pic), `Kerjakan ${f.no}`);
+  }
   switch (i.status) {
     case 'draf':
       next(roleOf(i.reporter), `Lanjutkan draf ${i.no}`);
@@ -36,17 +42,14 @@ export function turnMarks(i: Incident | undefined, followUps: FollowUp[]): TurnM
     case 'dalam-penanganan':
       picRoles.forEach((r) => next(r, `Tangani ${i.no}`));
       break;
-    case 'minta-ditutup':
-      next('pejabat', `Periksa penutupan ${i.no}`);
+    case 'minta-ditutup': {
+      // Disetujui oleh (modal Ajukan penutupan): null = semua Pejabat Berwenang
+      const rv = i.handling?.closure?.reviewers;
+      if (!rv || rv.includes(SARI)) next('pejabat', `Periksa penutupan ${i.no}`);
       break;
+    }
     default:
       break;
-  }
-  // Tindak lanjut insiden yang sudah disetujui: diajukan selesai → PIC insiden memeriksa; berjalan → PIC tindak lanjut
-  if (['dalam-penanganan', 'minta-ditutup', 'ditutup'].includes(i.status)) {
-    const fus = followUps.filter((f) => f.incidentNo === i.no && !isFinalFu(f));
-    for (const f of fus) if (f.status === 'menunggu-verifikasi') picRoles.forEach((r) => next(r, `Periksa TL ${f.no}`));
-    if (i.status === 'ditutup') for (const f of fus) if (f.status !== 'menunggu-verifikasi') next(roleOf(f.pic), `Kerjakan ${f.no}`);
   }
   return m;
 }

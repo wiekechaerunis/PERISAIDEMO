@@ -2,6 +2,7 @@
 // Review/pemeriksaan Pejabat Berwenang untuk insiden berstatus Menunggu pemeriksaan. Rute: /insiden/:no/review.
 // Query demo: ?rec=full|few|none|baru, ?state=validasi|sudah-diputus|kosong|memuat|lewat-batas, ?pic=grup.
 import { demoNow } from '@/services/mock/clock';
+import { isEmptyMode } from '@/services/mock/demoMode';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
@@ -129,7 +130,8 @@ function ReviewBody({ incident, onNote }: { incident: Incident; onNote: (n: Note
   const dueIso = demo === 'lewat-batas' ? lateDemoDue() : (incident.verifyDueAt ?? demoNow());
   const deadline = deadlineInfo(dueIso);
 
-  const pool = useMemo(() => [...allIncidents, ...historyIncidents()], [allIncidents]);
+  // gladi 3 Des H3: Mulai kosong tanpa riwayat contoh
+  const pool = useMemo(() => (isEmptyMode() ? allIncidents : [...allIncidents, ...historyIncidents()]), [allIncidents]);
   const similar = useMemo(() => findSimilar(incident, pool, rec === 'baru' ? 'none' : rec), [incident, pool, rec]);
   const newCase = rec === 'baru' || (similar.mode === 'none' && incident.category === 'Lainnya');
 
@@ -242,7 +244,7 @@ function ReviewBody({ incident, onNote }: { incident: Incident; onNote: (n: Note
             cek={{ waktu: incident.occurredAt, titik: incident.detail?.lat != null && incident.detail?.lng != null ? { lat: incident.detail.lat, lng: incident.detail.lng } : null }}
           />
           <SimilarPanel
-            result={similar} target={incident} steps={form.steps} onToggleStep={toggleStep} pic={picName(form)} newCase={newCase}
+            result={similar} target={incident} steps={form.steps} onToggleStep={toggleStep} pic={picName(form)} newCase={newCase} forced={!!rec && rec !== 'baru'}
             onSetSteps={(steps) => patch({ steps })}
           />
         </div>

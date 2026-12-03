@@ -1,13 +1,14 @@
 // Papan (T35D/T35M/T35R; TLJ-01 P-10, P-10a): empat lajur status, seret-lepas dengan alternatif menu "Pindahkan ke" (WCAG 2.5.7).
 // Aturan geser: `boardMoves` (tidak diubah di sini). Dibatalkan tidak punya lajur (lewat filter). Dialog dibuka di halaman detail lewat ?aksi=.
 import { useRef, useState } from 'react';
+import { tickWorkDay } from '@/services/mock/clock';
 import { Link, useNavigate } from 'react-router-dom';
 import type { FollowUp, FollowUpStatus } from '@/services/types';
 import { formatDate, formatDateShort } from '@/lib/format';
 import { Icon } from '@/components/ui/Icon';
 import { initialsOf } from '@/features/insiden/logic/handling';
 import { useDemoStore } from '@/services/mock/store';
-import { startFollowUp, TL_NOW, withdrawSubmission } from '@/services/mock/workflow.followup';
+import { startFollowUp, tlNow, withdrawSubmission } from '@/services/mock/workflow.followup';
 import { MOD_TAG, boardMoves, daysLeft, isLate, sourceId, sourceKindOf, type BoardMove } from '../logic/followups';
 import { SrcIc } from './SrcIc';
 
@@ -44,7 +45,8 @@ export function TlBoard({ rows, me }: { rows: FollowUp[]; me: string }) {
   const run = (f: FollowUp, m: BoardMove) => {
     setMenu(null);
     if (m.act === 'mulai' || m.act === 'tarik') {
-      const r = decide((s) => (m.act === 'mulai' ? startFollowUp(s, f.no, me, TL_NOW) : withdrawSubmission(s, f.no, me, TL_NOW)));
+      if (m.act === 'mulai') tickWorkDay();
+      const r = decide((s) => (m.act === 'mulai' ? startFollowUp(s, f.no, me, tlNow()) : withdrawSubmission(s, f.no, me, tlNow())));
       setMsg(r.ok ? { text: m.act === 'mulai' ? `${f.no} dikerjakan.` : `Pengajuan ${f.no} ditarik.` } : { text: r.reason, err: true });
       return;
     }

@@ -1,6 +1,7 @@
 // Board mobile: MV2 (Review + Keputusan), MV2m (peta serupa), MV3 (Setujui), MV4/MV4b (Aksi lain, Minta revisi), MV5 (Gabung), MV6 (Batalkan).
 // Perilaku sama dengan IncidentReviewPage (desktop): keputusan lewat useDemoStore.decide(...), navigasi dan toast sama.
 import { demoNow } from '@/services/mock/clock';
+import { isEmptyMode } from '@/services/mock/demoMode';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Icon } from '@/components/ui/Icon';
@@ -130,7 +131,8 @@ function ReviewBody({ incident, onNote, note, onCloseNote }: { incident: Inciden
   const deadline = deadlineInfo(dueIso);
   const handleDue = handlingDeadline(demoNow(), form.severity, deadlines);
 
-  const pool = useMemo(() => [...allIncidents, ...historyIncidents()], [allIncidents]);
+  // gladi 3 Des H3: Mulai kosong tanpa riwayat contoh
+  const pool = useMemo(() => (isEmptyMode() ? allIncidents : [...allIncidents, ...historyIncidents()]), [allIncidents]);
   const similar = useMemo(() => findSimilar(incident, pool, rec === 'baru' ? 'none' : rec), [incident, pool, rec]);
   const newCase = rec === 'baru' || (similar.mode === 'none' && incident.category === 'Lainnya');
   const dups = dups0;
@@ -292,7 +294,7 @@ function ReviewBody({ incident, onNote, note, onCloseNote }: { incident: Inciden
             <div className="stats">
               <div><span className="k">Operasi</span><b>{d ? opsText(d) : 'Tidak terganggu'}</b></div>
               <div><span className="k">Korban</span><b>{d ? casualtyText(d) : 'Tidak terdampak'}</b></div>
-              <div><span className="k">Kerugian</span><b>{d?.lossIdr ? rupiahJt(d.lossIdr) : 'Belum diisi'}</b></div>
+              <div><span className="k">Kerugian</span><b>{d?.lossUnknown ? 'Belum diketahui' : d?.lossIdr ? rupiahJt(d.lossIdr) : 'Belum diisi'}</b></div>
             </div>
           </>
         )}

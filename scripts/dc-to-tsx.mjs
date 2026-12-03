@@ -12,6 +12,7 @@ import { AGG_PATCHES } from './dashboard-agg.mjs';
 import { ADJ2_PATCHES } from './dashboard-adj2.mjs';
 import { DES3_SOURCE_PATCHES, DES3_LOGIC_PATCHES, DES3_COMPONENT_PATCHES } from './dashboard-des3.mjs';
 import { PK_LOGIC_PATCHES, PK_COMPONENT_PATCHES } from './dashboard-prestasi-kosong.mjs';
+import { GL_LOGIC_PATCHES } from './dashboard-gladi.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DESIGN = path.join(ROOT, 'design/dashboard');
@@ -224,7 +225,7 @@ function portLogic(cls, name, outFile, dataNames = [], logicPatches = []) {
   if (moved.length) {
     // Sebaran insiden tambahan (src/data/dashboardExtra.ts) dipasang setelah data desain
     write(path.join(ROOT, 'src/data/dashboard.ts'), `// @ts-nocheck\n// Data demo Dashboard insiden, dipindah apa adanya dari design/Dashboard.dc.html (renderVals).\nimport { extendDashboard } from './dashboardExtra';\n${moved.join('\n\n')}\n\nextendDashboard({ A0, INC, CAT, W, MO, DTT });\n`);
-    imp = `import { ${dataNames.join(', ')} } from '@/data/dashboard';\nimport { EXTRA_SITES, DTT_MONTH } from '@/data/dashboardExtra';\nimport { DASH_LIVE } from '@/data/dashboardLive';\nimport { aggInc } from '@/analytics/incAgg';\n`;
+    imp = `import { ${dataNames.join(', ')} } from '@/data/dashboard';\nimport { EXTRA_SITES, DTT_MONTH } from '@/data/dashboardExtra';\nimport { DASH_LIVE, durDays } from '@/data/dashboardLive';\nimport { aggInc } from '@/analytics/incAgg';\n`;
   }
   write(outFile, `// @ts-nocheck\n${HEADER}import { DCLogic } from '@/dc/runtime';\n${imp}\n${code}\n`);
 }
@@ -366,6 +367,8 @@ const LOGIC_PATCHES = [
   ...DES3_LOGIC_PATCHES,
   // Lanjutan 3 Des: rincian Prestasi + Data demo Mulai kosong: scripts/dashboard-prestasi-kosong.mjs
   ...PK_LOGIC_PATCHES,
+  // Gladi weekly 3 Des (H): scripts/dashboard-gladi.mjs
+  ...GL_LOGIC_PATCHES,
 ];
 
 // Peta komponen ke ID bagian PRD §6a (S1..S19)

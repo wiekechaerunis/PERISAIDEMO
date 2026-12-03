@@ -155,7 +155,7 @@ export function IncidentDetailPage() {
       {skkRole && inReview && (
         <div className="in-bn info sm" style={{ alignSelf: 'flex-start' }}>
           <Ic d="info" size={16} />
-          <div className="body"><b>Belum diperiksa Pejabat Berwenang KKKS.</b> Isi masih bisa berubah.</div>
+          <div className="body"><b>Belum diperiksa KKKS.</b> Laporan ini dikirim lewat jalur cepat sebelum diperiksa Pejabat Berwenang KKKS; isi masih bisa berubah.</div>
         </div>
       )}
       {i.status === 'dibatalkan' && !i.mergedInto && (

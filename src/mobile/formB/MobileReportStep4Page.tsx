@@ -250,7 +250,7 @@ export function MobileReportStep4Page() {
         <div className="stats">
           <div><span className="k">Operasi</span><b>{opsText(draft)}</b></div>
           <div><span className="k">Korban</span><b>{casualtyText(draft)}</b></div>
-          <div><span className="k">Kerugian</span><b>{draft.axes.includes('prop') && draft.lossIdr ? rupiahShort(draft.lossIdr) : 'Tidak diisi'}</b></div>
+          <div><span className="k">Kerugian</span><b>{draft.axes.includes('prop') && draft.lossUnknown ? 'Belum diketahui' : draft.axes.includes('prop') && draft.lossIdr ? rupiahShort(draft.lossIdr) : 'Belum diisi'}</b></div>
         </div>
       </div>
 

@@ -41,6 +41,8 @@ export const DASH_LIVE = {
   presItems: [] as PresItem[],
   /** Data demo "Mulai kosong": tanpa data dasar dashboard, angka board (Prestasi) dan teks kurasi dinolkan */
   empty: false,
+  /** gladi 3 Des H2: kerawanan per bulan dari store (mode kosong), semua dan KKKS sendiri; naik jadi insiden */
+  krw: { all: Array(12).fill(0) as number[], own: Array(12).fill(0) as number[], upAll: 0, upOwn: 0 },
   version: 0,
 };
 
@@ -61,8 +63,12 @@ export function rowOfIncident(i: Incident, baru: boolean): Row | null {
   const cat = (CAT as unknown as Row[]).findIndex((c) => c[0] === i.category);
   const m = Number(i.occurredAt.slice(5, 7)) - 1;
   const d = Number(i.occurredAt.slice(8, 10));
-  const closedAt = [...(i.timeline ?? [])].reverse().find((t) => /menutup|ditutup/i.test(t.text))?.at;
-  const days = st === 2 ? (closedAt ? daysBetween(i.occurredAt, closedAt) : 5) : 0;
+  const closedAt = i.handling?.closure?.closedAt ?? [...(i.timeline ?? [])].reverse().find((t) => /menutup|ditutup/i.test(t.text))?.at;
+  // gladi 3 Des H7 (mode kosong): lama penanganan = disetujui → ditutup (ADJ-10), sama dengan layar Periksa penutupan
+  const appr = i.verifiedAt ?? i.timeline?.find((t) => t.text.startsWith('Menyetujui insiden'))?.at;
+  const days = st === 2
+    ? (isEmptyMode() && closedAt && appr ? Math.max(0, (new Date(closedAt + 'Z').getTime() - new Date(appr + 'Z').getTime()) / 86_400_000) : closedAt ? daysBetween(i.occurredAt, closedAt) : 5)
+    : 0;
   const loss = i.detail?.lossIdr ? i.detail.lossIdr / 1_000_000 : null;
   return [i.no, area[0], cat < 0 ? CAT.length - 1 : cat, LV_ROW[i.severity ?? 'sedang'] ?? 2, st, i.late ? 1 : 0, `${d} ${MON[m]}`, i.title, days, m, i.detail?.jenis ?? null, baru ? 1 : 0, loss];
 }
@@ -210,6 +216,7 @@ let presMode = '';
 let presKey = '';
 /** Hitung selisih Prestasi pengamanan; `seed` dipanggil sekali untuk dasar pembanding. */
 export function syncPrestasi(incidents: Incident[], kerawanan: Kerawanan[], seed: () => { incidents: Incident[]; kerawanan: Kerawanan[] }) {
+  syncKerawanan(incidents, kerawanan);
   if (!presBase || presMode !== demoMode()) {
     const sd = seed();
     presBase = countPrestasi(sd.incidents, sd.kerawanan);
@@ -230,4 +237,25 @@ export function syncPrestasi(incidents: Incident[], kerawanan: Kerawanan[], seed
   // laporan seed sudah diwakili baris contoh board (PRL); yang baru dari demo tampil paling atas
   DASH_LIVE.presItems = presItemsOf(incidents, kerawanan).filter((x) => !presSeedNos.has(x.no));
   DASH_LIVE.version++;
+}
+
+/** gladi 3 Des H2: kerawanan per bulan pengamatan dari store; naik jadi insiden = insiden yang berasal dari kerawanan. */
+export function syncKerawanan(incidents: Incident[], kerawanan: Kerawanan[]) {
+  const all = Array(12).fill(0) as number[];
+  const own = Array(12).fill(0) as number[];
+  kerawanan.forEach((k) => {
+    if (!k.observedAt?.startsWith('2026-') || k.fromDash) return;
+    const m = Number(k.observedAt.slice(5, 7)) - 1;
+    all[m]++;
+    if (k.org === SEN) own[m]++;
+  });
+  const up = incidents.filter((i) => i.fromKrw && ['dalam-penanganan', 'minta-ditutup', 'ditutup'].includes(i.status));
+  DASH_LIVE.krw = { all, own, upAll: up.length, upOwn: up.filter((i) => i.org === SEN).length };
+}
+
+/** Lama dalam hari pecahan → teks seperti layar Periksa penutupan ("1 hari 4 jam", "6 jam"). */
+export function durDays(days: number): string {
+  const m = Math.max(0, Math.round(days * 1440));
+  const p = [Math.floor(m / 1440) && `${Math.floor(m / 1440)} hari`, Math.floor((m % 1440) / 60) && `${Math.floor((m % 1440) / 60)} jam`, m % 60 && `${m % 60} menit`].filter(Boolean);
+  return p.join(' ') || '0 menit';
 }

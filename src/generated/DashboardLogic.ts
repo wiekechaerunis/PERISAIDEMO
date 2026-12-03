@@ -4,7 +4,7 @@
 import { DCLogic } from '@/dc/runtime';
 import { SEN, LV, W, A0, DTT, CAT, MO, INC } from '@/data/dashboard';
 import { EXTRA_SITES, DTT_MONTH } from '@/data/dashboardExtra';
-import { DASH_LIVE } from '@/data/dashboardLive';
+import { DASH_LIVE, durDays } from '@/data/dashboardLive';
 import { aggInc } from '@/analytics/incAgg';
 
 export class DashboardLogic extends DCLogic {
@@ -20,7 +20,7 @@ export class DashboardLogic extends DCLogic {
   renderVals() {
     const skk = (this.props.peran ?? 'skk') !== 'kkks';
     const s = this.state;
-    const rp = (jt) => { if (!jt) return 'Rp0'; if (jt >= 1000) return 'Rp' + (jt / 1000).toFixed(2).replace('.', ',') + ' M'; return 'Rp' + Math.round(jt) + ' jt'; };
+    const rp = (jt) => { if (!jt) return 'Rp0'; if (jt >= 1000) return 'Rp' + (jt / 1000).toFixed(2).replace('.', ',') + ' M'; return 'Rp' + String(Math.round(jt * 10) / 10).replace('.', ',') + ' jt'; };
     const sum = (a) => a.reduce((x, y) => x + y, 0);
     const pc = (v) => (v / 10).toFixed(2) + '%';
     const pcy = (v) => (v / 4).toFixed(2) + '%';
@@ -224,7 +224,7 @@ export class DashboardLogic extends DCLogic {
       { label: 'Kerugian', val: rp(ALL.r), unit: '', tr: up(ALL.r, prevR), trCls: ALL.r > prevR ? 'tr-bad' : 'tr-good', cmp: PCMP + ' (' + rp(prevR) + ')', link: 'Rincian per wilayah', href: '#' },
       { label: 'Tinggi & Kritis', val: String(tk), unit: 'insiden', tr: incS.filter((r) => r[3] >= 3 && r[4] < 2).length + ' masih terbuka', trCls: 'tr-bad', cmp: 'sisanya sudah ditutup', link: 'Lihat yang terbuka', href: listHref },
       skk ? { label: 'KKKS melapor (Nov 2026)', val: String(lvl === 'nat' ? 14 : W[z].rep), unit: 'dari ' + (lvl === 'nat' ? 131 : W[z].kk) + ' KKKS', tr: '7–14 per bulan', trCls: 'tr-flat', cmp: 'mengirim laporan insiden atau kerawanan', link: 'Lihat per KKKS', href: '#' }
-          : { label: 'Median lama penanganan', val: String(med).replace('.', ','), unit: 'hari', tr: '▼ 1 hari', trCls: 'tr-good', cmp: PCMP + ' (' + String(med + 1).replace('.', ',') + ' hari)', link: 'Lihat yang lewat tenggat', href: listHref }
+          : { label: 'Median lama penanganan', val: DASH_LIVE.empty ? (closed.length ? durDays(med) : '—') : String(med).replace('.', ','), unit: DASH_LIVE.empty ? '' : 'hari', tr: '▼ 1 hari', trCls: 'tr-good', cmp: PCMP + ' (' + String(med + 1).replace('.', ',') + ' hari)', link: 'Lihat yang lewat tenggat', href: listHref }
     ];
 
     if (DASH_LIVE.empty) [0, 1, 3].forEach((i) => { kpis[i].tr = ''; kpis[i].trCls = 'tr-flat'; kpis[i].cmp = 'Belum ada pembanding'; });
@@ -266,7 +266,7 @@ export class DashboardLogic extends DCLogic {
     // ===== perlu perhatian =====
     const IC = { c: 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01', w: 'M12 8v4l3 2M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20z', a: 'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z' };
     const nav = (to) => () => { if (this.props.nav) this.props.nav(to); };
-    const rec90 = (f) => { const by = {}; INC.filter((r) => r[9] >= 8 && f(r)).forEach((r) => { by[r[1]] = (by[r[1]] || 0) + 1; }); const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0]; return top ? { a: AREA[top[0]], n: top[1] } : null; };
+    const rec90 = (f) => { const by = {}; INC.filter((r) => r[9] >= 8 && f(r)).forEach((r) => { by[r[1]] = (by[r[1]] || 0) + 1; }); const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0]; return top && top[1] >= 2 ? { a: AREA[top[0]], n: top[1] } : null; };
     const attn = (skk ? [
       (() => { const kr = INC.filter((r) => r[3] === 4 && r[4] < 2); if (!kr.length) return null; const by = {}; kr.forEach((r) => { by[r[1]] = (by[r[1]] || 0) + 1; }); const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0]; const lt = kr.filter((r) => r[5]).length; return { k: 'c', t: kr.length + ' insiden Kritis belum selesai', d: AREA[top[0]][2] + (lt ? ' · ' + lt + ' lewat tenggat' : ''), go: go(AREA[top[0]][1], top[0]) }; })(),
       (() => { const hl = INC.filter((r) => r[3] === 3 && r[5] && r[4] < 2); if (!hl.length) return null; const by = {}; hl.forEach((r) => { const w = W[AREA[r[1]][1]].n; by[w] = (by[w] || 0) + 1; }); return { k: 'w', t: hl.length + ' insiden Tinggi lewat tenggat', d: Object.entries(by).map(([w, n]) => w + ' ' + n).join(' · '), go: () => this.setState({ stOpen: 3 }) }; })(),
@@ -311,11 +311,11 @@ export class DashboardLogic extends DCLogic {
     const catCap = (loc ? loc.name : (skk ? (lvl === 'nat' ? 'Semua wilayah' : 'Wilayah ' + W[z].n) : 'Wilayah kerja Anda')) + ' · ' + (cats.length ? cats.length + ' kategori teratas' : 'tidak ada insiden');
     // ===== insiden vs kerawanan =====
     const IN0 = skk ? [22, 14, 15, 17, 21, 17] : [3, 4, 3, 5, 5, 4];
-    const KRF = (skk ? [31, 28, 35, 40, 38, 44] : [4, 5, 6, 5, 7, 6]).map((v, i) => v / IN0[i]); const KR = vN.map((v, i) => Math.round(v * KRF[i % 6]));
+    const KRF = (skk ? [31, 28, 35, 40, 38, 44] : [4, 5, 6, 5, 7, 6]).map((v, i) => v / IN0[i]); const KR = DASH_LIVE.empty ? (skk ? DASH_LIVE.krw.all : DASH_LIVE.krw.own).slice() : vN.map((v, i) => Math.round(v * KRF[i % 6]));
     const IN = vN.slice();
     const ikMax = Math.max(1, ...KR, ...IN);
-    const ikBars = MO.map((m, i) => ({ tip: m + ' 2026\nInsiden: ' + IN[i] + '\nKerawanan: ' + KR[i] + '\nNaik jadi insiden: ' + Math.round(KR[i] * (skk ? 0.083 : 0.09)), m, hn: (IN[i] / ikMax * 130).toFixed(1) + 'px', hk: (KR[i] / ikMax * 130).toFixed(1) + 'px' })).filter((b, i) => moCov[i] > 0);
-    const krT = sum(KR), inT = sum(IN), upN = Math.round(krT * (skk ? 0.083 : 0.09));
+    const ikBars = MO.map((m, i) => ({ tip: m + ' 2026\nInsiden: ' + IN[i] + '\nKerawanan: ' + KR[i] + '\nNaik jadi insiden: ' + (DASH_LIVE.empty ? '—' : Math.round(KR[i] * (skk ? 0.083 : 0.09))), m, hn: (IN[i] / ikMax * 130).toFixed(1) + 'px', hk: (KR[i] / ikMax * 130).toFixed(1) + 'px' })).filter((b, i) => moCov[i] > 0);
+    const krT = sum(KR), inT = sum(IN), upN = DASH_LIVE.empty ? (skk ? DASH_LIVE.krw.upAll : DASH_LIVE.krw.upOwn) : Math.round(krT * (skk ? 0.083 : 0.09));
     // ===== status penanganan =====
     const stDef = [['Dalam penanganan', 'var(--chart-series-1)'], ['Menunggu penutupan', 'var(--sev-medium-dot)'], ['Ditutup', 'var(--status-success-ink)']];
     const st = stDef.map((d, i) => { const op = s.stOpen === i; const list = incS.filter((r) => r[4] === i).sort(byPrio); return { n: d[0], c: d[1], v: String(stA[i]), w: (incN ? stA[i] / incN * 100 : 0).toFixed(1) + '%', p: (incN ? Math.round(stA[i] / incN * 100) : 0) + '%', open: op, openStr: op ? 'true' : 'false', rot: op ? 'rotate(90deg)' : 'none', go: () => this.setState({ stOpen: op ? null : i }), items: list.slice(0, 5).map(incRow), more: list.length > 5 ? 'Lihat semua ' + list.length + ' di Daftar insiden →' : 'Buka di Daftar insiden →' }; });
@@ -507,7 +507,7 @@ export class DashboardLogic extends DCLogic {
       topCat, catCap,
       ikN: String(inT), ikK: String(krT), ikUp: upN + ' (' + (krT ? Math.round(upN / krT * 100) : 0) + '%)', ikBars, ikAria: 'Insiden dan kerawanan per bulan: ' + MO.map((m, i) => m + ' ' + IN[i] + ' insiden, ' + KR[i] + ' kerawanan').filter((x, i) => moCov[i] > 0).join('; '),
       ikNote: 'Kerawanan yang dinaikkan jadi insiden pindah ke hitungan insiden.' + (dttOn ? ' DTT dihitung sebagai insiden.' : ''),
-      stCap: 'Klik status untuk melihat insidennya' + (dttOn ? ' · DTT tidak termasuk' : ''), st, stBar, stAria: 'Status penanganan: ' + stBar.map((v) => v.n + ' ' + v.v).join(', '), stLate: String(lateList.length), stMed: String(med).replace('.', ',') + ' hari', stClosed: String(closed.length), lateGo: () => this.setState({ stOpen: s.stOpen === 3 ? null : 3 }), lateOpenStr: s.stOpen === 3 ? 'true' : 'false',
+      stCap: 'Klik status untuk melihat insidennya' + (dttOn ? ' · DTT tidak termasuk' : ''), st, stBar, stAria: 'Status penanganan: ' + stBar.map((v) => v.n + ' ' + v.v).join(', '), stLate: String(lateList.length), stMed: DASH_LIVE.empty ? (closed.length ? durDays(med) : '—') : String(med).replace('.', ',') + ' hari', stClosed: String(closed.length), lateGo: () => this.setState({ stOpen: s.stOpen === 3 ? null : 3 }), lateOpenStr: s.stOpen === 3 ? 'true' : 'false',
 
       trend, trAria: 'Tren per bulan: ' + trend.map((b) => b.m + ' ' + b.lbl).join(', '),
       tdInc, tdSkk: skk, tdApply: (patch) => this.setState(patch),

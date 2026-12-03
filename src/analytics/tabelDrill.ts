@@ -82,7 +82,7 @@ const WIL_ORD = ['Pusat', 'Sumbagut', 'Sumbagsel', 'Kalsul', 'Jabanusa', 'Pamalu
 export const MAXR = 3;
 export const MAXC = 2;
 
-export const rp = (jt: number) => (!jt ? 'Rp0' : jt >= 1000 ? 'Rp' + (jt / 1000).toFixed(2).replace('.', ',') + ' M' : 'Rp' + Math.round(jt) + ' jt');
+export const rp = (jt: number) => (!jt ? 'Rp0' : jt >= 1000 ? 'Rp' + (jt / 1000).toFixed(2).replace('.', ',') + ' M' : 'Rp' + String(Math.round(jt * 10) / 10).replace('.', ',') + ' jt');
 
 export const DIM: Record<Dim, { l: string; f: (i: DrillInc) => string; ord?: string[] }> = {
   kat: { l: 'Kategori', f: (i) => i.kat },
