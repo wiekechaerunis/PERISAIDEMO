@@ -54,7 +54,8 @@ export function buildIncident(d: ReportDraft, no: string, reporter: string, org:
     detail: {
       story: d.story, securityImpact: d.securityImpact, axes: d.axes, ops: d.ops, opsHours: d.opsHours, ongoing: d.ongoing,
       lossIdr: d.lossUnknown ? null : d.lossIdr, casualties: d.casualties, handledBy: d.handledBy, initialAction: d.initialAction, patokan: d.patokan, lat: d.lat, lng: d.lng,
-      infoSource: d.infoSource ?? undefined, lossUnknown: d.lossUnknown, opsUnknown: d.opsUnknown, envNote: d.envNote, dataNote: d.dataNote,
+      infoSource: d.infoSource ?? undefined, reportedBy: d.infoSource === 'pihak-lain' && d.reportedBy.trim() ? d.reportedBy.trim() : undefined,
+      statusAwal: d.statusAwal ?? undefined, lateReason: d.lateReason.trim() || undefined, lossUnknown: d.lossUnknown, opsUnknown: d.opsUnknown, envNote: d.envNote, dataNote: d.dataNote,
       handledOther: d.handledOther ?? undefined, locationName: d.locationName,
       attachments: d.attachments.map((a) => ({ name: a.name, sizeKb: a.sizeKb, caption: a.caption, kind: a.kind, takenAt: a.takenAt, lat: a.lat, lng: a.lng, durationSec: a.durationSec })),
       origin: d.origin,

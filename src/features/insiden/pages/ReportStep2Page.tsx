@@ -16,6 +16,7 @@ import { useDemoStore } from '@/services/mock/store';
 import { suggestedSeverityOf } from '../logic/submit';
 import { STEP_ROUTES, stepsOf } from '../logic/steps';
 import type { Severity } from '@/lib/severity';
+import { STATUS_AWAL_LABEL, type StatusAwal } from '../logic/draft';
 
 export function ReportStep2Page() {
   const navigate = useNavigate();
@@ -35,7 +36,9 @@ export function ReportStep2Page() {
   const differs = !noSug && level !== null && level !== suggested;
   const all = validateStep2(draft, differs, noSug && !level);
   const errors = tried ? all : {};
-  const nErr = Object.keys(all).length;
+  // ADJ2-07 (usulan): Status saat melapor wajib (form web)
+  const statusErr = draft.kind === 'insiden' && !draft.statusAwal;
+  const nErr = Object.keys(all).length + (statusErr ? 1 : 0);
   const ai = (f: string) => draft.aiFilled.includes(f);
 
   const pickLevel = (k: Severity) =>
@@ -91,6 +94,18 @@ export function ReportStep2Page() {
 
       <section className="p-card in-sec">
         <h2 className="in-h">Penanganan</h2>
+        <div className="p-field">
+          <span className="p-lbl" id="sa-l" style={{ color: 'var(--ink)' }}>Status saat melapor<span className="p-req">*</span><AiTag on={ai('statusAwal')} /></span>
+          <div className="in-chips" role="radiogroup" aria-labelledby="sa-l">
+            {(Object.keys(STATUS_AWAL_LABEL) as StatusAwal[]).map((k) => (
+              <button key={k} type="button" role="radio" className="p-chip" aria-pressed={draft.statusAwal === k} aria-checked={draft.statusAwal === k} onClick={() => patch({ statusAwal: k })}>
+                {STATUS_AWAL_LABEL[k]}
+              </button>
+            ))}
+          </div>
+          {draft.statusAwal && <span className="p-help">{draft.statusAwal === 'tertangani' ? 'Kejadian sudah selesai ditangani di lokasi. PIC tetap mencatat hasil akhirnya.' : 'Masih berlangsung atau belum tuntas. PIC diingatkan memperbarui perkembangan bila 3 hari kerja tanpa catatan baru.'}</span>}
+          {tried && statusErr && <span className="p-help err"><Icon name="warn" size={14} />Pilih status saat melapor.</span>}
+        </div>
         <div className="p-field">
           <span className="p-lbl" style={{ color: 'var(--ink)' }}>
             Sudah ada yang menangani? <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>· opsional</span><AiTag on={ai('handledBy')} />

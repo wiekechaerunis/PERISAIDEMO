@@ -12,7 +12,7 @@ const base = {
   patokan: 'Sumur ADR-07, sisi panel listrik', wk: 'WK Andalas Darat', category: 'Pencurian',
   securityImpact: 'Sekitar 40 m kabel hilang.', axes: ['prop' as const], handledBy: ['bujp' as const],
   // B-3: Apa yang terjadi? dan Sumber informasi kini wajib di langkah 1
-  story: 'Kabel listrik pompa sumur ADR-07 dipotong orang tak dikenal.', infoSource: 'pihak-lain' as const,
+  story: 'Kabel listrik pompa sumur ADR-07 dipotong orang tak dikenal.', infoSource: 'pihak-lain' as const, statusAwal: 'belum' as const,
 };
 
 function renderStep4() {

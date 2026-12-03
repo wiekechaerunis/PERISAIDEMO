@@ -28,6 +28,10 @@ export interface Extraction {
   axes: Found<ImpactAxisKey[]> | null;
   /** ringkasan kronologi (1–2 kalimat dari cerita) */
   chronology: Found<string> | null;
+  /** ADJ2-02: pelapor pihak lain yang disebut cerita (mis. "Danru BUJP yang lapor ke saya") */
+  reportedBy?: Found<string> | null;
+  /** ADJ2-07 (usulan): status saat melapor */
+  statusAwal?: Found<'tertangani' | 'belum'> | null;
   /** tindakan awal yang sudah dilakukan (mis. P3K, dibawa ke klinik) */
   initialAction: Found<string> | null;
   /** nama lokasi terdeteksi (mis. "Sumur ADR-07"), dipakai untuk pertanyaan titik lokasi */

@@ -68,6 +68,12 @@ export function extractStory(story: string, now: string = demoNow()): Extraction
   const catHit = cats.find(([re]) => re.test(low)) ?? (k3Re.test(low) ? ([k3Re, 'Lainnya'] as [RegExp, string]) : undefined);
   const catSrc = catHit ? (s.match(new RegExp(catHit[0].source, 'i'))?.[0] ?? '') : '';
   const k3 = !!catHit && catHit[0] === k3Re;
+  // ADJ2-02: "Danru BUJP yang lapor ke saya" → Laporan pihak lain · Danru BUJP
+  let reportedBy: Extraction['reportedBy'] = null;
+  for (const sen of s.split(/(?<=[.!?])\s+/)) {
+    const m = sen.match(/^(.{2,60}?)\s+yang\s+(?:lapor|melapor|laporkan|melaporkan)(?:kan)?\b/i) ?? sen.match(/(?:dilaporkan oleh|laporan dari|info dari)\s+([^,.]{2,60})/i);
+    if (m) { reportedBy = found(m[1].trim().replace(/^(tadi|yang)\s+/i, ''), sen.replace(/[.!?]$/, ''), 'hi'); break; }
+  }
   const kabelSrc = s.match(/kabel[^.]*?(dipotong|dicuri|hilang)[^.,]*/i)?.[0] ?? catSrc;
 
   // judul dan patokan
@@ -173,9 +179,15 @@ export function extractStory(story: string, now: string = demoNow()): Extraction
           withoutNegated.match(impactWords)?.[0] ?? noCasualty?.[0] ?? (catSrc || s.slice(0, 50)), 'hi',
         )
       : null;
+  // ADJ2-07 (usulan): status saat melapor dari cerita
+  const doneM = s.match(/sudah (aman|ditangani|tertangani|normal|kembali normal|menyala lagi|diatasi|selesai)/i);
+  const openM = s.match(/(pompa mati[^.,]*|belum (bisa|menyala|selesai|ditemukan|tertangkap)[^.,]*|masih (berlangsung|berhenti|mati)[^.,]*)/i);
+  const statusAwal: Extraction['statusAwal'] = kind?.value === 'insiden'
+    ? (doneM ? found<'tertangani' | 'belum'>('tertangani', doneM[0], 'md') : openM ? found<'tertangani' | 'belum'>('belum', openM[0], 'md') : null)
+    : null;
   return {
     kind, time, title, patokan, category: catHit ? found(catHit[1], catSrc, 'hi') : null, securityImpact, ops, casualty, lossIdr,
-    handledBy, axes: axesF, chronology, initialAction, locationName, locationMention, k3,
+    handledBy, axes: axesF, chronology, initialAction, locationName, locationMention, k3, reportedBy, statusAwal,
   };
 }
 

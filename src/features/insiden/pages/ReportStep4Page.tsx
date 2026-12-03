@@ -18,10 +18,11 @@ import { useDemoStore } from '@/services/mock/store';
 import { ReportFormShell, allowLeaveOnce } from '../components/ReportFormShell';
 import { AiMsg, CopilotFrame } from '../copilot/parts';
 import { extLabel, formatSize } from '../logic/attachments';
-import { INFO_SOURCE_LABEL, UNKNOWN, useDraftStore, type Axis, type ReportDraft } from '../logic/draft';
+import { STATUS_AWAL_LABEL, UNKNOWN, sourceText, useDraftStore, type Axis, type ReportDraft } from '../logic/draft';
 import { saveDraftNow } from '../logic/draftSave';
 import { stepsOf, STEP_ROUTES } from '../logic/steps';
 import { buildIncident, nextNumber, occurredIso, siteArea, suggestedSeverityOf } from '../logic/submit';
+import { needsLateReason } from '../logic/late';
 
 const hhmm = () => demoNow().slice(11, 16);
 
@@ -59,6 +60,9 @@ function missingOf(d: ReportDraft): Missing[] {
   if (!d.title.trim()) m.push({ label: 'Judul', to: STEP_ROUTES.temuan });
   if (!d.story.trim()) m.push({ label: 'Apa yang terjadi', to: STEP_ROUTES.temuan });
   if (!d.infoSource) m.push({ label: 'Sumber informasi', to: STEP_ROUTES.temuan });
+  // ADJ2-07 (usulan)
+  if (d.kind === 'insiden' && needsLateReason(d.date, d.time) && !d.lateReason.trim()) m.push({ label: 'Alasan terlambat lapor', to: STEP_ROUTES.temuan, msg: 'Isi alasan terlambat lapor.' });
+  if (d.kind === 'insiden' && !d.statusAwal) m.push({ label: 'Status saat melapor', to: STEP_ROUTES.kejadian, msg: 'Pilih status saat melapor.' });
   if (!d.date || !d.time) m.push({ label: 'Waktu kejadian', to: STEP_ROUTES.temuan });
   if (!d.locationName.trim()) m.push({ label: 'Lokasi kejadian', to: STEP_ROUTES.temuan });
   if (!d.category) m.push({ label: 'Kategori', to: STEP_ROUTES.kejadian });
@@ -231,7 +235,9 @@ export function ReportStep4Page() {
             {draft.jenis && <span className="p-cap" style={{ display: 'block' }}>Jenis: {draft.jenis === 'Lainnya' && draft.jenisOther ? draft.jenisOther : draft.jenis}</span>}
           </dd>
           <dt>Apa yang terjadi?</dt><dd>{draft.story || '—'}</dd>
-          <dt>Sumber informasi</dt><dd>{draft.infoSource ? INFO_SOURCE_LABEL[draft.infoSource] : '—'}</dd>
+          <dt>Sumber informasi</dt><dd>{draft.infoSource ? sourceText(draft.infoSource, draft.reportedBy) : '—'}</dd>
+          <dt>Status saat melapor</dt><dd>{draft.statusAwal ? STATUS_AWAL_LABEL[draft.statusAwal] : '—'}</dd>
+          {draft.lateReason.trim() && <><dt>Alasan terlambat lapor</dt><dd>{draft.lateReason}</dd></>}
         </dl>
         <div className="stats">
           <div><span className="k">Operasi</span><b>{opsText(draft)}</b></div>

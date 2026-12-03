@@ -17,6 +17,8 @@ export const alreadyFilled = (k: SuggestionKey, d: ReportDraft): boolean => {
     case 'wkt': return !!d.date && !!d.time;
     case 'jdl': return !!d.title.trim();
     case 'ptk': return !!d.patokan.trim();
+    case 'smb': return !!d.infoSource;
+    case 'sta': return !!d.statusAwal;
     case 'trd': return d.axes.length > 0;
     case 'dmp': return !!d.securityImpact.trim();
     case 'ops': return d.ops !== null;

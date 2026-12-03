@@ -31,6 +31,8 @@ export const ExtractionSchema = z.object({
   handledBy: found(z.enum(['belum', 'int', 'bujp', 'tni', 'polri'])),
   axes: found(z.array(z.enum(['prop', 'man', 'ling', 'data']))),
   chronology: found(z.string()),
+  reportedBy: found(z.string()).optional(),
+  statusAwal: found(z.enum(['tertangani', 'belum'])).optional(),
   initialAction: found(z.string()),
   locationName: z.string().nullable(),
   locationMention: z.string().nullable(),

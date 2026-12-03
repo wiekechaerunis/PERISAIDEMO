@@ -166,7 +166,7 @@ export function draftFromIncident(i: Incident): ReportDraft {
     ongoing: d.ongoing, casualties: d.casualties, severity: d.reporterSeverity ?? i.severity,
     severityManual: !!d.reporterSeverity && d.reporterSeverity !== d.suggestedSeverity, severityReason: d.severityReason,
     handledBy: d.handledBy, handledOther: d.handledOther ?? null, initialAction: d.initialAction ?? '',
-    infoSource: d.infoSource ?? null, lossUnknown: !!d.lossUnknown, opsUnknown: !!d.opsUnknown, envNote: d.envNote ?? '', dataNote: d.dataNote ?? '',
+    infoSource: d.infoSource ?? null, reportedBy: d.reportedBy ?? '', statusAwal: d.statusAwal ?? null, lateReason: d.lateReason ?? '', lossUnknown: !!d.lossUnknown, opsUnknown: !!d.opsUnknown, envNote: d.envNote ?? '', dataNote: d.dataNote ?? '',
     locationName: d.locationName ?? i.location,
     attachments: d.attachments.map((a, n) => ({ id: `att-${i.no}-${n}`, name: a.name, sizeKb: a.sizeKb, caption: a.caption, kind: a.kind, takenAt: a.takenAt, lat: a.lat, lng: a.lng, durationSec: a.durationSec })),
     origin: d.origin,

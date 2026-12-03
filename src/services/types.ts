@@ -82,6 +82,14 @@ export interface IncidentDetail {
   jenis: string | null;
   /** B-3: Temuan langsung / Laporan pihak lain */
   infoSource?: 'langsung' | 'pihak-lain';
+  /** ADJ2-02: Dilaporkan oleh (Laporan pihak lain) */
+  reportedBy?: string;
+  /** ADJ2-07 (usulan): Status saat melapor */
+  statusAwal?: 'tertangani' | 'belum';
+  /** ADJ2-07 (usulan): alasan terlambat lapor (> 24 jam) */
+  lateReason?: string;
+  /** WA (ADJ2-10): isian "Apa yang terjadi?" dari ringkasan kronologi AI */
+  storyAi?: { messages: number; confidence: 'hi' | 'md' };
   /** B-11: dampak yang ditandai Belum diketahui saat melapor */
   lossUnknown?: boolean;
   opsUnknown?: boolean;

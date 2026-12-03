@@ -3,7 +3,8 @@
 // B-19: "Sudah menangani" dan "Pelapor" hanya di kartu ini, tidak di Ringkasan.
 import type { Incident } from '@/services/types';
 import { SEV_LABEL, isHighOrCritical } from '@/lib/severity';
-import { INFO_SOURCE_LABEL } from '../../logic/draft';
+import { STATUS_AWAL_LABEL, sourceText } from '../../logic/draft';
+import { durText, hoursBetween, reportedLate, submittedAt } from '../../logic/late';
 import { formatWibFull } from '@/lib/format';
 import { Ic } from './Ic';
 import { areaLine, casualtyText, detailOf, handledText, lossText, opsText, registeredAt, submittedEntry } from './detailLogic';
@@ -89,10 +90,29 @@ export function IncidentSummaryCard({ incident: i, withLocation = false, onUpdat
         <div style={field}>
           <dt className="p-lbl">Sumber informasi</dt>
           <dd style={dd}>
-            <span>{i.source === 'wa' ? `WhatsApp · ${WA_SOURCE.group} · ${WA_SOURCE.sender}` : d.infoSource ? INFO_SOURCE_LABEL[d.infoSource] : 'Temuan langsung'}</span>
+            <span>{i.source === 'wa' ? `WhatsApp · ${WA_SOURCE.group} · ${WA_SOURCE.sender}` : d.infoSource ? sourceText(d.infoSource, d.reportedBy) : 'Temuan langsung'}</span>
           </dd>
         </div>
+        {d.statusAwal && (
+          <div style={field}>
+            <dt className="p-lbl">Status saat melapor</dt>
+            <dd style={dd}><span>{STATUS_AWAL_LABEL[d.statusAwal]}</span></dd>
+          </div>
+        )}
       </dl>
+      {reportedLate(i) && (
+        <div style={{ padding: '0 24px 16px 24px' }}>
+          <div className="in-bn caution" role="note" style={{ display: 'flex' }}>
+            <div className="body">
+              <b>Dilaporkan &gt; 24 jam</b>
+              <span style={{ display: 'block' }}>Selisih: {durText(hoursBetween(i.occurredAt, submittedAt(i)!))} <span className="p-cap">(waktu registrasi dikurangi waktu kejadian)</span></span>
+              {d.lateReason && <span style={{ display: 'block' }}>Alasan: {d.lateReason}</span>}
+              {d.statusAwal && <span style={{ display: 'block' }}>Saat melapor: {STATUS_AWAL_LABEL[d.statusAwal]}</span>}
+              <span className="p-cap" style={{ display: 'block' }}>Tanda ini tidak menghalangi pemeriksaan. Tercatat untuk analitik kepatuhan lapor 1×24 jam.</span>
+            </div>
+          </div>
+        </div>
+      )}
       {(onUpdateImpact || i.impactProvisional) && (
         <div style={{ padding: '0 24px 8px 24px', display: 'flex', alignItems: 'center', gap: 8 }}>
           <h3 className="p-lbl" style={{ margin: 0 }}>Dampak saat ini</h3>

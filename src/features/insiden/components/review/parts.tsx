@@ -1,4 +1,5 @@
 // Bagian kecil layar Review (board V12): ikon bebas, kolom pilih (combobox), kartu isi, lampiran, toast.
+import { LATE_TAG, reportedLate } from '../../logic/late';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import type { Incident } from '@/services/types';
@@ -6,6 +7,7 @@ import { SEV_LABEL } from '@/lib/severity';
 import { formatNumber, formatRupiah, formatWibFull } from '@/lib/format';
 import { KB } from '../step2Data';
 import { adaPeringatan, cekFoto, pembanding, tagOf } from '../../lapor-cepat/logic/cekFoto';
+import { sourceText } from '../../logic/draft';
 
 /** Ikon dengan path langsung dari board (viewBox 24). */
 export function Ic({ d, size = 16 }: { d: string; size?: number }) {
@@ -134,7 +136,9 @@ export function IncidentContentCard({ incident: i }: { incident: Incident }) {
               Keparahan awal: {SEV_LABEL[sev]}
             </span>
           )}
+          {reportedLate(i) && <span className="p-tag t-caution" title="Waktu registrasi lebih dari 24 jam setelah waktu kejadian">{LATE_TAG}</span>}
         </div>
+        {i.detail?.lateReason && <span className="p-cap">Alasan terlambat lapor: {i.detail.lateReason}</span>}
       </header>
       <div style={{ padding: '20px 24px 4px 24px', display: 'flex', flexDirection: 'column', gap: 6 }}>
         <h3 className="p-lbl" style={{ margin: 0 }}>Dampak keamanan</h3>
@@ -167,7 +171,7 @@ export function IncidentContentCard({ incident: i }: { incident: Incident }) {
         </div>
         <div style={cell}>
           <dt className="p-lbl">Sumber informasi</dt>
-          <dd style={dt}><span>{i.source === 'wa' ? 'WhatsApp' : 'Temuan langsung'}</span></dd>
+          <dd style={dt}><span>{sourceText(i.detail?.infoSource ?? (i.source === 'wa' ? 'pihak-lain' : 'langsung'), i.detail?.reportedBy)}{i.source === 'wa' ? ' (WhatsApp)' : ''}</span></dd>
         </div>
       </dl>
       <div style={{ padding: '0 24px 24px 24px', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>

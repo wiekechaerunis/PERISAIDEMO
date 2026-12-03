@@ -3,7 +3,7 @@ import type { ReportDraft } from '../logic/draft';
 import { formatRupiah, formatWibFull } from '@/lib/format';
 
 export type CopilotStep = 1 | 2;
-export type SuggestionKey = 'jns' | 'wkt' | 'jdl' | 'ptk' | 'kat' | 'dmp' | 'ops' | 'krb' | 'rug' | 'mtr' | 'trd' | 'krn' | 'tdk';
+export type SuggestionKey = 'jns' | 'wkt' | 'jdl' | 'smb' | 'ptk' | 'kat' | 'dmp' | 'ops' | 'krb' | 'rug' | 'mtr' | 'sta' | 'trd' | 'krn' | 'tdk';
 
 export interface Suggestion {
   key: SuggestionKey;
@@ -29,6 +29,8 @@ export function buildSuggestions(step: CopilotStep, x: Extraction): Suggestion[]
     add('jns', 'JENIS LAPORAN', fmt(x.kind, (v) => (v === 'insiden' ? 'Insiden' : 'Kerawanan')));
     add('wkt', 'WAKTU KEJADIAN', fmt(x.time, (v) => formatWibFull(`${v.date}T${v.time}:00`)));
     add('jdl', 'JUDUL', x.title);
+    // ADJ2-02 (board I12): Sumber informasi + Dilaporkan oleh dari cerita
+    add('smb', 'DILAPORKAN OLEH', fmt(x.reportedBy ?? null, (v) => `Laporan pihak lain · ${v}`));
     add('ptk', 'PATOKAN LOKASI', x.patokan);
   } else {
     add('kat', 'KATEGORI · JENIS', x.category);
@@ -37,6 +39,7 @@ export function buildSuggestions(step: CopilotStep, x: Extraction): Suggestion[]
     add('krb', 'KORBAN', fmt(x.casualty, (v) => (v.kind === 'none' ? 'Tidak ada' : `${CAS_LABEL[v.kind]} · ${v.count} orang`)));
     add('rug', 'PERKIRAAN KERUGIAN', fmt(x.lossIdr, formatRupiah));
     add('mtr', 'SUDAH MENANGANI', fmt(x.handledBy, (v) => HANDLED_LABEL[v]));
+    add('sta', 'STATUS SAAT MELAPOR', fmt(x.statusAwal ?? null, (v) => (v === 'tertangani' ? 'Sudah tertangani' : 'Belum selesai')));
   }
   return out;
 }
@@ -75,6 +78,8 @@ export function applySuggestion(key: SuggestionKey, x: Extraction, d: ReportDraf
     case 'wkt': return { patch: { date: x.time!.value.date, time: x.time!.value.time }, ai: 'time' };
     case 'jdl': return { patch: { title: x.title!.value }, ai: 'title' };
     case 'ptk': return { patch: { patokan: x.patokan!.value }, ai: 'patokan' };
+    case 'smb': return { patch: { infoSource: 'pihak-lain', reportedBy: x.reportedBy!.value }, ai: 'reportedBy' };
+    case 'sta': return { patch: { statusAwal: x.statusAwal!.value }, ai: 'statusAwal' };
     case 'kat': return { patch: { category: x.category!.value }, ai: 'category' };
     case 'dmp': return { patch: { securityImpact: x.securityImpact!.value, axes: withAxis('prop') }, ai: 'securityImpact' };
     case 'ops': {
@@ -102,6 +107,8 @@ export function revertSuggestion(key: SuggestionKey): Partial<ReportDraft> {
     case 'wkt': return { date: '', time: '' };
     case 'jdl': return { title: '' };
     case 'ptk': return { patokan: '' };
+    case 'smb': return { infoSource: null, reportedBy: '' };
+    case 'sta': return { statusAwal: null };
     case 'kat': return { category: null };
     case 'dmp': return { securityImpact: '' };
     case 'ops': return { ops: null, opsHours: null };
@@ -115,7 +122,7 @@ export function revertSuggestion(key: SuggestionKey): Partial<ReportDraft> {
 }
 
 export const SUGGESTION_FIELD: Record<SuggestionKey, string> = {
-  jns: 'kind', wkt: 'time', jdl: 'title', ptk: 'patokan', kat: 'category', dmp: 'securityImpact',
+  jns: 'kind', wkt: 'time', jdl: 'title', smb: 'reportedBy', sta: 'statusAwal', ptk: 'patokan', kat: 'category', dmp: 'securityImpact',
   ops: 'ops', krb: 'casualties', rug: 'lossIdr', mtr: 'handledBy', trd: 'axes', krn: 'story', tdk: 'initialAction',
 };
 

@@ -20,6 +20,7 @@ import { WithdrawDialog } from '../components/detail/WithdrawDialog';
 import { useWaSource } from '@/features/whatsapp/logic/source';
 import { LoadFailedView, LoadingView, RestrictedView } from '../components/detail/StateViews';
 import { A0 } from '@/data/dashboard';
+import { LATE_TAG, reportedLate } from '../logic/late';
 import {
   accessOf, buildTimeline, detailOf, isOwner, similarTo,
 } from '../components/detail/detailLogic';
@@ -100,8 +101,8 @@ export function IncidentDetailPage() {
     ) : (
       <span className={`p-tag ${STATUS_TAG[i.status]}`}>{STATUS_LABEL[i.status]}</span>
     );
-  // B-18: header hanya menampilkan status
-  const tags = statusTag;
+  // B-18: header hanya menampilkan status; ADJ2-07 (usulan): tag Dilaporkan > 24 jam
+  const tags = reportedLate(i) ? <>{statusTag}<span className="p-tag t-caution">{LATE_TAG}</span></> : statusTag;
 
   let acts = null;
   if (owner && inReview) {

@@ -8,6 +8,16 @@ import type { HandledBy } from '@/services/ai/types';
 export type Axis = 'prop' | 'man' | 'ling' | 'data';
 export type InfoSource = 'langsung' | 'pihak-lain';
 export const INFO_SOURCE_LABEL: Record<InfoSource, string> = { langsung: 'Temuan langsung', 'pihak-lain': 'Laporan pihak lain' };
+/** ADJ2-02 (DL-268): "Dilaporkan oleh" untuk Laporan pihak lain, maks. 100 karakter */
+export const MAX_REPORTED_BY = 100;
+/** Teks Sumber informasi untuk Ringkasan, Review, dan Detail: "Laporan pihak lain · Danru BUJP" */
+export const sourceText = (src: InfoSource | null | undefined, by?: string | null) =>
+  src ? INFO_SOURCE_LABEL[src] + (src === 'pihak-lain' && by?.trim() ? ' · ' + by.trim() : '') : '';
+/** ADJ2-07 (usulan): Status saat melapor, wajib di langkah Dampak bagian Penanganan */
+export type StatusAwal = 'tertangani' | 'belum';
+export const STATUS_AWAL_LABEL: Record<StatusAwal, string> = { tertangani: 'Sudah tertangani', belum: 'Belum selesai' };
+/** ADJ2-07 (usulan): alasan terlambat lapor, maks. 300 karakter */
+export const MAX_LATE_REASON = 300;
 /** Nilai "Belum diketahui" untuk Sebaran dampak dan Data & informasi (B-11). */
 export const UNKNOWN = 'Belum diketahui';
 
@@ -49,6 +59,12 @@ export interface ReportDraft {
   story: string;
   /** Sumber informasi (B-3): Temuan langsung / Laporan pihak lain; dari WhatsApp otomatis pihak lain */
   infoSource: InfoSource | null;
+  /** ADJ2-02: nama atau jabatan pelapor pihak lain (opsional) */
+  reportedBy: string;
+  /** ADJ2-07 (usulan): Status saat melapor */
+  statusAwal: StatusAwal | null;
+  /** ADJ2-07 (usulan): alasan bila waktu kejadian > 24 jam sebelum melapor */
+  lateReason: string;
   /** langkah 2 · Kejadian & dampak (insiden) / Detail (kerawanan) */
   category: string | null;
   categoryOther: string;
@@ -90,7 +106,7 @@ export interface ReportDraft {
 
 export const emptyDraft = (): ReportDraft => ({
   hasImpact: null, kind: 'insiden', date: '', time: '', title: '', locationName: '', lat: null, lng: null,
-  wk: '', patokan: '', story: '', infoSource: null, category: null, categoryOther: '', jenis: null, jenisOther: '', securityImpact: '',
+  wk: '', patokan: '', story: '', infoSource: null, reportedBy: '', statusAwal: null, lateReason: '', category: null, categoryOther: '', jenis: null, jenisOther: '', securityImpact: '',
   axes: [], lossIdr: null, lossUnknown: false, ops: null, opsUnknown: false, opsHours: null, ongoing: false, casualties: {}, envNote: '', dataNote: '',
   severity: null, severityManual: false, severityReason: '', handledBy: [], handledOther: null, initialAction: '', reviewers: null, attachments: [], aiFilled: [],
 });
