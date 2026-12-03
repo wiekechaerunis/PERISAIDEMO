@@ -76,7 +76,7 @@ export function LcFileRow({ m, r, onMenu, caption = true }: { m: LcMedia; r: Cek
   const retry = useLcStore((s) => s.retry);
   const st = m.up.status;
   const err = st === 'terlalu-besar' || st === 'gagal';
-  const meta = st === 'selesai' ? `${mb(m.sizeMb)}${m.kind === 'video' ? ` · ${durText(m.durationSec ?? 0)}` : ''} · Terunggah` : st === 'terlalu-besar' ? '' : statusText(m.up);
+  const meta = st === 'selesai' ? `${mb(m.sizeMb)}${m.kind === 'video' && m.durationSec ? ` · ${durText(m.durationSec)}` : ''} · Terunggah` : st === 'terlalu-besar' ? '' : statusText(m.up);
   return (
     <div className={'p-file' + (err ? ' err' : '')}>
       <span className="fi">{extOf(m)}</span>

@@ -136,7 +136,7 @@ describe('Asisten PERISAI · wawancara sampai semua isian wajib terisi', () => {
     expect(within(active()).getByText('JENIS LAPORAN')).toBeInTheDocument();
     expect(screen.queryByText('KORBAN')).not.toBeInTheDocument();
     expect(screen.queryByText(/Ini terdengar seperti kecelakaan kerja/)).not.toBeInTheDocument();
-    expect(header()).toBe('Terisi 0 dari 6 isian wajib');
+    expect(header()).toBe('Terisi 0 dari 7 isian wajib');
 
     fireEvent.click(screen.getByRole('button', { name: /Pakai semua yang tersisa/ }));
     expect(screen.queryByText(/^✓ Kategori/)).not.toBeInTheDocument();
@@ -146,7 +146,7 @@ describe('Asisten PERISAI · wawancara sampai semua isian wajib terisi', () => {
     expect(draft()).toMatchObject({ kind: 'insiden', hasImpact: 'ya', time: '09:00', axes: ['man'], casualties: { klinik: 1 } });
     expect(draft().date).toBe(localIso().slice(0, 10));
     expect(draft().ongoing).toBe(false);
-    expect(header()).toBe('Terisi 5 dari 7 isian wajib');
+    expect(header()).toBe('Terisi 6 dari 8 isian wajib');
 
     chip('Ya');
     expect(draft().category).toBe('Lainnya');
@@ -159,7 +159,7 @@ describe('Asisten PERISAI · wawancara sampai semua isian wajib terisi', () => {
     expect(await screen.findByText('Cerita menyebut Blok Rokan, titik di peta masuk WK Andalas Darat. Mana yang benar?')).toBeInTheDocument();
     chip('Pakai titik peta');
 
-    expect(header()).toBe('Terisi 7 dari 7 isian wajib');
+    expect(header()).toBe('Terisi 8 dari 8 isian wajib');
     expect(screen.getByText('Semua isian wajib sudah terisi.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Periksa form' })).toBeInTheDocument();
     expect(screen.getByText('Lainnya')).toBeInTheDocument();
@@ -183,7 +183,7 @@ describe('Asisten PERISAI · wawancara sampai semua isian wajib terisi', () => {
     expect(draft().casualties).toEqual({ berat: 1 });
     expect(screen.getByText('Semua isian wajib sudah terisi atau Anda lewati.')).toBeInTheDocument();
     expect(screen.getByText('Dilewati')).toBeInTheDocument();
-    expect(header()).toBe('Terisi 6 dari 7 isian wajib');
+    expect(header()).toBe('Terisi 7 dari 8 isian wajib');
   });
 
   it('jawaban diketik untuk pertanyaan terbuka (jam) mengisi waktu', async () => {

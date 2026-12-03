@@ -6,7 +6,7 @@ import type { SuggestionKey } from './suggestions';
 
 /** Kartu saran yang menjawab isian wajib tertentu: selama kartunya belum diputuskan, isian itu tidak ditanyakan lagi. */
 export const CARD_SLOT: Partial<Record<SuggestionKey, SlotKey>> = {
-  jns: 'kind', kat: 'category', wkt: 'time', trd: 'axes', ops: 'ops', krb: 'casualty', rug: 'rug', krn: 'chronology', tdk: 'action',
+  jns: 'kind', kat: 'category', wkt: 'time', trd: 'axes', dmp: 'impact', ops: 'ops', krb: 'casualty', rug: 'rug', krn: 'chronology', tdk: 'action',
 };
 
 /** Isian yang sudah terisi di form tidak diusulkan lagi. */

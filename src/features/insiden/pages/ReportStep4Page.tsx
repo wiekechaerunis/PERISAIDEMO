@@ -379,8 +379,11 @@ export function ReportStep4Page() {
               {draft.aiFilled.length > 0 && (
                 <li><span className="ok"><Icon name="check" size={13} /></span>{draft.aiFilled.length} isian dari saran AI sudah Anda pakai</li>
               )}
-              {draft.attachments.length > 0 && (
+              {withCaption > 0 && (
                 <li><span className="ok"><Icon name="check" size={13} /></span>{withCaption} lampiran dengan keterangan</li>
+              )}
+              {draft.attachments.length - withCaption > 0 && (
+                <li className="w"><span className="wr"><Icon name="warn" size={12} /></span><span>{draft.attachments.length - withCaption} lampiran belum berketerangan</span></li>
               )}
             </ul>
           </AiMsg>

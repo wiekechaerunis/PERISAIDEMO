@@ -16,7 +16,7 @@ export const LI = {
   edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
 } as const;
 
-const label = (m: LcMedia, idx: number) => (m.kind === 'video' ? `Video ${durText(m.durationSec ?? 0)}` : `Foto ${idx}`);
+const label = (m: LcMedia, idx: number) => (m.kind === 'video' ? (m.durationSec ? `Video ${durText(m.durationSec)}` : 'Video') : `Foto ${idx}`);
 
 export function thumbAria(m: LcMedia, idx: number): string {
   const p = Math.round(m.up.progress);
@@ -70,7 +70,7 @@ export function Thumb({ m, idx, onTap, size, style, plain }: { m: LcMedia; idx: 
         <span className="x" aria-hidden="true"><Pi d={D.close} size={10} /></span>
       )}
       {m.kind === 'video' && (
-        <span className="du"><Pi d={LI.play} size={10} />{durText(m.durationSec ?? 0)}</span>
+        <span className="du"><Pi d={LI.play} size={10} />{m.durationSec ? durText(m.durationSec) : null}</span>
       )}
     </button>
   );
@@ -90,7 +90,7 @@ export function MediaViewer({ media, start, onClose, onDelete }: { media: LcMedi
   const playable = m.kind === 'video' && !!m.url && !bad[m.id];
   const meta =
     m.kind === 'video'
-      ? `${sizeText(m.sizeMb)} · ${durText(m.durationSec ?? 0)}`
+      ? `${sizeText(m.sizeMb)}${m.durationSec ? ` · ${durText(m.durationSec)}` : ''}`
       : sizeText(m.sizeMb) + (m.takenAt ? ` · diambil ${formatWibFull(m.takenAt)}` : '');
   return (
     <div

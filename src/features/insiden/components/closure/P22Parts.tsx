@@ -2,6 +2,8 @@
 // Isi dari data mock insiden; teks contoh board hanya acuan bentuk. ADJ-13: ringkasan dibuka atas permintaan, tanpa panel AI lain;
 // "Perlu dicek" kosong menulis "Tidak ada yang perlu dicek"; temuan AI menempel di Ringkasan penanganan ("AI · Belum cocok").
 import { ClosureExtraRows } from './ClosureExtraRows';
+import { lossLine, opsLine } from '@/services/mock/workflow.impact';
+import { FileRows } from '@/components/ui/FileViewer';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { FollowUp, Incident } from '@/services/types';
@@ -13,7 +15,6 @@ import { useFollowUps } from '@/features/tindak-lanjut/logic/useFollowUps';
 import { closureSummary } from '@/services/mock/workflow.handling';
 import { detailOf, registeredAt } from '../detail/detailLogic';
 import { closureFilled, dueRemaining, jt, mismatches, reviewDeadline, timeShort } from '../../logic/closure';
-import { extLabel } from '../../logic/attachments';
 import { lpoCalc } from '../handling/LpoSection';
 import { approvedAt, approvedBy } from './SyncParts';
 import { Ic } from '../review/parts';
@@ -245,15 +246,7 @@ export function InitialFilesCard({ i }: { i: Incident }) {
         </span>
       </button>
       {open && (
-        <div className="p-files">
-          {files.map((f) => (
-            <div className="p-file" key={f.name}>
-              <span className="fi">{extLabel(f.name)}</span>
-              <div className="grow"><b>{f.name}</b><span className="p-cap">{(f.sizeKb / 1024).toLocaleString('id-ID', { maximumFractionDigits: 1 })} MB{f.caption ? ` · ${f.caption}` : ''}</span></div>
-              <button type="button" className="p-ibtn ghost" style={{ width: 28, height: 28 }} aria-label={`Pratinjau ${f.name}`}><Ic d={I.eye} size={15} /></button>
-            </div>
-          ))}
-        </div>
+        <FileRows files={files.map((f) => ({ ...f, at: registeredAt(i), by: i.reporter }))} label="Lampiran laporan awal" />
       )}
     </section>
   );
@@ -367,20 +360,16 @@ export function HandlingResultCard({ i, hl, setHl, grupFrom, onCorrect, closed =
         <dl className="s2-kv">
           <dt>Tim terlibat</dt><dd>{(c.partnerNames ?? []).map((p) => <span key={p} style={{ display: 'block' }}>{p.replace(' · ', ' (').replace(/\(([^)]*)$/, '($1)')}</span>)}{!(c.partnerNames ?? []).length && '—'}</dd>
           <dt>Operasi pulih</dt><dd className={hlc('op')}>{restored ? `${formatWib(restored.length === 16 ? restored + ':00' : restored)} WIB` : '—'}</dd>
-          {closed ? <ClosureExtraRows c={{ ...c, restoredAt: undefined }} action={legalAction} /> : c.legal?.lpNo && (<><dt>Nomor LP</dt><dd><span className="p-mono">{c.legal.lpNo}</span></dd></>)}
+          {/* gladi 3 Des F2: Menunggu penutupan dan Ditutup sama: Hasil pengamanan, Proses hukum + LP, Dampak akhir */}
+          <ClosureExtraRows c={{ ...c, restoredAt: undefined }} action={closed ? legalAction : undefined} />
+          <dt>Dampak akhir</dt>
+          <dd>Operasi {opsLine(d).toLowerCase()} · Kerugian {lossLine(d)}{Object.keys(d.casualties).length ? ` · Korban ${Object.values(d.casualties).reduce((x, y) => x + (y ?? 0), 0)} orang` : ''}</dd>
         </dl>
       </div>
       <div className={'s2-grp' + (hl === 'bk' ? ' in-hl' : '')}>
         <span className="h">Bukti</span>
-        <div className="p-files">
-          {files.map((f) => (
-            <div className="p-file" key={f.name}>
-              <span className="fi">{extLabel(f.name)}</span>
-              <div className="grow"><b>{f.name}</b>{f.caption && <span className="p-cap">{f.caption}</span>}</div>
-              <button type="button" className="p-ibtn ghost" style={{ width: 28, height: 28 }} aria-label={`Pratinjau ${f.name}`}><Ic d={I.eye} size={15} /></button>
-            </div>
-          ))}
-        </div>
+        {/* D12 (gladi 3 Des D): bukti penutupan bisa dipratinjau */}
+        <FileRows files={files.map((f) => ({ ...f, at: c.requestedAt, by: c.requestedBy ?? i.pic ?? undefined }))} label="Bukti penutupan" />
       </div>
     </section>
   );

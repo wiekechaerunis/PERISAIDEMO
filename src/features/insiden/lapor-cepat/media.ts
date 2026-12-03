@@ -41,6 +41,19 @@ export async function readMeta(file: File): Promise<{ takenAt: string | null; la
 /** objectURL untuk pratinjau; tidak tersedia di semua lingkungan (mis. jsdom). */
 const objectUrl = (f: File) => (typeof URL.createObjectURL === 'function' ? URL.createObjectURL(f) : undefined);
 
+/** gladi 3 Des C4: durasi video dari metadata file; undefined bila tidak terbaca (≤ 1,5 detik), lalu durasi disembunyikan. */
+function videoDuration(url: string | undefined): Promise<number | undefined> {
+  if (!url || typeof document === 'undefined') return Promise.resolve(undefined);
+  return new Promise((done) => {
+    const v = document.createElement('video');
+    const t = setTimeout(() => done(undefined), 1500);
+    v.preload = 'metadata';
+    v.onloadedmetadata = () => { clearTimeout(t); done(Number.isFinite(v.duration) && v.duration > 0 ? Math.round(v.duration) : undefined); };
+    v.onerror = () => { clearTimeout(t); done(undefined); };
+    v.src = url;
+  });
+}
+
 /** File pilihan pengguna → item media (dan yang ditolak: format / PDF > 10 MB). */
 export async function itemsFromFiles(files: File[]): Promise<{ items: NewMedia[]; rejected: Rejected[] }> {
   const items: NewMedia[] = [];
@@ -57,8 +70,10 @@ export async function itemsFromFiles(files: File[]): Promise<{ items: NewMedia[]
       continue;
     }
     const meta = kind === 'foto' ? await readMeta(f) : { takenAt: null, lat: null, lng: null };
+    const url = objectUrl(f);
+    const durationSec = kind === 'video' ? await videoDuration(url) : undefined;
     items.push({
-      kind, name: f.name, ...meta, url: objectUrl(f), mime: f.type, tone: kind === 'video' ? 'c' : TONES[toneSeq++ % 3],
+      kind, name: f.name, ...meta, url, mime: f.type, durationSec, tone: kind === 'video' ? 'c' : TONES[toneSeq++ % 3],
       sizeMb: kind === 'video' ? rawMb * LC_CONFIG.videoCompressRatio : kind === 'foto' ? compressedPhotoMb(rawMb) : rawMb,
     });
   }

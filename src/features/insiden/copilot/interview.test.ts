@@ -14,7 +14,7 @@ const rokan = STORY_FIXTURES.find((f) => f.id === 'k3-wellpad-rokan')!.story;
 
 describe('wawancara Copilot · isian wajib', () => {
   it('urutan isian insiden: jenis laporan → kategori → waktu → lokasi → terdampak → kronologi', () => {
-    expect(slotsFor(d())).toEqual(['kind', 'category', 'time', 'location', 'axes', 'chronology']);
+    expect(slotsFor(d())).toEqual(['kind', 'category', 'time', 'location', 'axes', 'impact', 'chronology']);
   });
 
   it('kerawanan tidak menanyakan yang terdampak', () => {
@@ -23,7 +23,7 @@ describe('wawancara Copilot · isian wajib', () => {
 
   it('isian per sumbu mengikuti yang terdampak, kategori berjenis menambah isian jenis', () => {
     expect(slotsFor(d({ axes: ['prop', 'man', 'ling', 'data'] }))).toEqual(
-      ['kind', 'category', 'time', 'location', 'axes', 'ops', 'rug', 'casualty', 'env', 'data', 'chronology'],
+      ['kind', 'category', 'time', 'location', 'axes', 'ops', 'rug', 'casualty', 'env', 'data', 'impact', 'chronology'],
     );
     expect(slotsFor(d({ category: 'Pencurian Minyak' }))).toContain('jenis');
   });
@@ -31,8 +31,8 @@ describe('wawancara Copilot · isian wajib', () => {
   it('progres menghitung isian terisi dan menyisakan yang belum terisi atau ditolak', () => {
     const draft = d({ hasImpact: 'ya', category: 'Ancaman', date: '2026-11-18', time: '09:00' });
     const p = progress(draft, ['location']);
-    expect(p).toMatchObject({ filled: 3, total: 6 });
-    expect(p.open).toEqual<SlotKey[]>(['axes', 'chronology']);
+    expect(p).toMatchObject({ filled: 3, total: 7 });
+    expect(p.open).toEqual<SlotKey[]>(['axes', 'impact', 'chronology']);
   });
 
   it('operasi non-"tidak" belum terisi sebelum jam atau "masih berlangsung" diisi', () => {

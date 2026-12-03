@@ -2,6 +2,7 @@
 // Tampilan mengikuti status dan peran: PIC mengerjakan, pemberi tugas memeriksa dan mengelola, SKK hanya membaca yang final.
 // `?aksi=setujui|kembalikan` membuka dialog (dipakai menu Pindahkan di Papan).
 import { useEffect, useState, type ReactNode } from 'react';
+import { FileRows } from '@/components/ui/FileViewer';
 import { tickWorkDay } from '@/services/mock/clock';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useDemoStore } from '@/services/mock/store';
@@ -46,11 +47,8 @@ function Files({ f, label }: { f: FollowUp; label: string }) {
   return (
     <>
       <span className="p-lbl">{f.evidence.length} bukti</span>
-      <div className="tl-files">
-        {f.evidence.map((e) => (
-          <div key={e.name} className="tl-file"><Ic d={D.img} size={16} /><span className="n">{e.name}</span><span className="s">{label}</span></div>
-        ))}
-      </div>
+      {/* D12 (gladi 3 Des D): bukti TL bisa dipratinjau (draf, diajukan, resmi) */}
+      <FileRows files={f.evidence.map((e) => ({ ...e, by: f.pic }))} label={`Bukti ${label.toLowerCase()}`} extra={() => <span className="p-cap">{label}</span>} />
     </>
   );
 }

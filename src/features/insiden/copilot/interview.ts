@@ -11,10 +11,10 @@ import { formatRupiah, formatWibFull } from '@/lib/format';
 
 export type SlotKey =
   | 'kind' | 'category' | 'jenis' | 'time' | 'location' | 'axes'
-  | 'ops' | 'rug' | 'casualty' | 'env' | 'data' | 'chronology' | 'action';
+  | 'impact' | 'ops' | 'rug' | 'casualty' | 'env' | 'data' | 'chronology' | 'action';
 
 export const SLOT_LABEL: Record<SlotKey, string> = {
-  kind: 'Jenis laporan', category: 'Kategori', jenis: 'Jenis', time: 'Waktu kejadian', location: 'Lokasi', axes: 'Yang terdampak',
+  kind: 'Jenis laporan', category: 'Kategori', jenis: 'Jenis', time: 'Waktu kejadian', location: 'Lokasi', axes: 'Yang terdampak', impact: 'Dampak keamanan',
   ops: 'Kondisi operasi', rug: 'Perkiraan kerugian', casualty: 'Kondisi korban', env: 'Sebaran lingkungan', data: 'Data dan informasi',
   chronology: 'Kronologi', action: 'Tindakan awal',
 };
@@ -61,8 +61,10 @@ export function slotsFor(d: ReportDraft): SlotKey[] {
   if (jenisOf(d.category).length) out.push('jenis');
   out.push('time', 'location');
   if (d.kind === 'insiden') {
+    // gladi 3 Des C2: hitungan Asisten = validasi form; Dampak keamanan wajib untuk Insiden
     out.push('axes');
     AXES.forEach(([a]) => { if (d.axes.includes(a)) out.push(...AXIS_SLOTS[a]); });
+    out.push('impact');
   }
   out.push('chronology'); // Tindakan awal tidak ada di board I13 (D6)
   return out;
@@ -76,6 +78,7 @@ export function isFilled(slot: SlotKey, d: ReportDraft): boolean {
     case 'time': return !!d.date && !!d.time;
     case 'location': return d.lat !== null && d.lng !== null;
     case 'axes': return d.axes.length > 0;
+    case 'impact': return d.securityImpact.trim().length > 0;
     case 'ops': return d.ops !== null && (d.ops === 'tidak' || d.opsHours !== null || d.ongoing);
     case 'rug': return d.lossIdr !== null;
     case 'casualty': return Object.keys(d.casualties).length > 0;
@@ -229,6 +232,12 @@ export function nextQuestion(c: Ctx): Question | null {
         text: 'Seberapa besar data atau informasi yang terdampak?',
         chips: [...DATA_OPTS.map((x) => ({ id: x, label: x })), SKIP],
       };
+    case 'impact':
+      return {
+        slot, typed: true,
+        text: 'Apa dampak keamanannya? Mis. akses tidak sah, aset dicuri atau rusak, operasi terhenti.',
+        chips: [SKIP],
+      };
     case 'chronology':
       return {
         slot, typed: true,
@@ -356,6 +365,7 @@ export function summaryOf(d: ReportDraft, skipped: SlotKey[]): SummaryRow[] {
       case 'casualty': return KB.filter(([k]) => k in d.casualties).map(([k, l]) => (d.casualties[k] ? `${l} · ${d.casualties[k]} orang` : l)).join(', ');
       case 'env': return d.envNote;
       case 'data': return d.dataNote;
+      case 'impact': return cut(d.securityImpact.trim());
       case 'chronology': return cut(d.story.trim());
       case 'action': return cut(d.initialAction.trim());
     }
@@ -389,6 +399,8 @@ export function answerText(q: Question, text: string, c: Ctx, parseTime: (t: str
       const v = parseFloat(m[1].replace(/\./g, '').replace(',', '.')) * (unit === 'miliar' ? 1e9 : unit === 'juta' || unit === 'jt' ? 1e6 : unit ? 1e3 : 1);
       return { patch: { lossIdr: Math.round(v) } };
     }
+    case 'impact':
+      return { patch: { securityImpact: t } };
     case 'chronology':
       return { patch: { story: t } };
     case 'action':

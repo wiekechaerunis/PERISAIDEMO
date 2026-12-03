@@ -2,6 +2,7 @@
 // dengan status, peringatan waktu/lokasi foto dari metadata (FR-INS-164, 170, 174, 175). Panel AI = Asisten PERISAI yang tidak
 // membaca isi gambar (FR-INS-196): hanya memeriksa file (siap, ditolak, ditandai cek metadata) dan menanyakan keterangan kosong.
 import { demoNow } from '@/services/mock/clock';
+import { useDraftStore } from '../logic/draft';
 import { useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 
@@ -19,6 +20,15 @@ const BTN_ICO = { width: 36, height: 36 } as const;
 /** Chip "Ini foto apa?" (FR-INS-196 butir 3). */
 const CAP_CHIPS = ['Kondisi setelah kejadian', 'Barang bukti', 'Lokasi sekitar', 'Lainnya'];
 
+/** Saran foto Asisten di langkah Lampiran (mock deterministik per kategori/dampak). */
+function photoHint(d: { category: string | null; securityImpact: string; story: string; title: string }): string | null {
+  const t = [d.category, d.securityImpact, d.story, d.title].join(' ').toLowerCase();
+  if (/kabel|panel|pompa/.test(t) && /curi|potong|hilang/.test(t)) return 'Belum ada foto titik kabel terpotong atau panel. Bila ada, tambahkan supaya pemeriksa bisa melihat kerusakannya.';
+  if (/pencurian|curi|hilang/.test(t)) return 'Belum ada foto lokasi aset yang hilang. Bila ada, tambahkan supaya pemeriksa bisa melihat kondisinya.';
+  if (/trespass|penyusup|masuk tanpa izin|pagar|akses/.test(t)) return 'Belum ada foto akses masuk atau pagar. Bila ada, tambahkan supaya pemeriksa bisa melihat titik masuk.';
+  return null;
+}
+
 export function ReportStep3Page() {
   const { media, cek, rejected, addFiles, removeRejected, warned } = useLcAttachments();
   const remove = useLcStore((s) => s.remove);
@@ -29,6 +39,7 @@ export function ReportStep3Page() {
   const [viewer, setViewer] = useState<number | null>(null);
   const [capAns, setCapAns] = useState<string | null>(null);
   const time = useMemo(hhmm, []);
+  const draft = useDraftStore((s) => s.draft);
 
   const pick = () => inputRef.current?.click();
   const ready = media.filter((m) => m.up.status === 'selesai');
@@ -155,9 +166,8 @@ export function ReportStep3Page() {
             </AiMsg>
           )}
           {capAns && <MeMsg>{capAns}</MeMsg>}
-          <AiMsg>
-            Belum ada foto akses masuk atau pagar. Bila ada, tambahkan supaya pemeriksa bisa melihat titik masuk.
-          </AiMsg>
+          {/* gladi 3 Des C3: saran foto mengikuti kategori dan dampak; tanpa aturan yang cocok tidak ditampilkan */}
+          {photoHint(draft) && <AiMsg>{photoHint(draft)}</AiMsg>}
         </div>
         <div className="cp-cm">
           <div className="in">Ketik ceritamu di sini…</div>

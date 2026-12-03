@@ -1,5 +1,5 @@
 import type { IncidentDetail } from '@/services/types';
-import { extLabel, formatSize } from '../../logic/attachments';
+import { FileRows } from '@/components/ui/FileViewer';
 import { Ic } from './Ic';
 
 /** Kartu Lampiran (I15, I32, V14). `locked` = teks "Terkunci sampai diverifikasi" (PA-13, B-20) (hanya Pelapor, sebelum pemeriksaan). */
@@ -15,27 +15,8 @@ export function AttachmentsCard({ files, locked }: { files: IncidentDetail['atta
           </span>
         )}
       </div>
-      <div className="p-files">
-        {files.map((f) => (
-          <div className="p-file" key={f.name}>
-            <span className="fi">{extLabel(f.name)}</span>
-            <div className="grow">
-              <b style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={f.name}>{f.name}</b>
-              <span className="p-row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="p-cap">{formatSize(f.sizeKb)}</span></span>
-              {f.caption && (
-                <span className="p-cap" style={{ color: 'var(--ink-subtle)' }}>
-                  <span style={{ color: 'var(--ink-muted)', fontWeight: 600 }}>Keterangan:</span> {f.caption}
-                </span>
-              )}
-            </div>
-            <span className="p-row" style={{ gap: 2, flex: 'none' }}>
-              <button type="button" className="p-ibtn ghost" style={{ width: 28, height: 28 }} aria-label="Pratinjau">
-                <Ic d="eye" size={15} />
-              </button>
-            </span>
-          </div>
-        ))}
-      </div>
+      {/* D12 (gladi 3 Des D): lampiran bisa dipratinjau lewat FileViewer */}
+      <FileRows files={files} label="Lampiran" />
     </section>
   );
 }

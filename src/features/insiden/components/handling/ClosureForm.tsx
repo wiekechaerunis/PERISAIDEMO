@@ -1,5 +1,6 @@
 // Formulir Data penutupan (board P14 langkah 2, P16, PS6). Isian disimpan sebagai draf tiap perubahan (dipanggil dari halaman).
 import { useRef, useState, type ReactNode } from 'react';
+import { rememberFile } from '@/services/mock/fileUrls';
 import { useDismiss } from '@/components/ui/useDismiss';
 import type { Closure } from '@/services/types';
 import { CLOSURE_REQUIRED, causeDetailRequired, closureDone, closureTotal } from '@/services/mock/workflow.handling';
@@ -121,7 +122,11 @@ export function ClosureForm({ form, onChange, showErrors, hasMan, reportedLoss, 
   const file = useRef<HTMLInputElement>(null);
   const addFiles = (list: FileList | null) => {
     if (!list?.length) return;
-    const add = Array.from(list).map((f) => ({ name: f.name, sizeKb: Math.max(1, Math.round(f.size / 1024)), caption: '' }));
+    const add = Array.from(list).map((f) => {
+      const x = { name: f.name, sizeKb: Math.max(1, Math.round(f.size / 1024)), caption: '' };
+      rememberFile(x, f);
+      return x;
+    });
     onChange({ evidence: [...(form.evidence ?? []), ...add] });
   };
   const names = form.partnerNames ?? [];

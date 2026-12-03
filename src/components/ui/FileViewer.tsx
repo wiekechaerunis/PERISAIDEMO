@@ -1,0 +1,128 @@
+// Pratinjau berkas (keputusan D12; gladi 3 Des D): lightbox satu komponen untuk lampiran insiden, bukti tindak lanjut, bukti penutupan.
+// Gambar: zoom 100–400 % + Reset; PDF: tampil di bingkai; DOCX/XLSX: tanpa pratinjau, tombol Unduh.
+// Prototype: berkas yang diunggah saat demo disimpan sebagai object URL (fileUrls); berkas contoh seed tampil sebagai gambar contoh.
+// Setelah muat ulang object URL hilang → "Pratinjau tidak tersedia di prototype setelah halaman dimuat ulang" (ASSUMPTIONS A161).
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Icon } from './Icon';
+import { fileUrl, wasUploaded } from '@/services/mock/fileUrls';
+
+export interface ViewFile {
+  name: string;
+  sizeKb: number;
+  caption?: string;
+  /** waktu unggah (ISO lokal) */
+  at?: string;
+  /** pengunggah */
+  by?: string;
+}
+
+const ext = (n: string) => (n.split('.').pop() ?? '').toLowerCase();
+export const isImage = (n: string) => ['jpg', 'jpeg', 'png', 'heic', 'webp', 'gif'].includes(ext(n));
+const isPdf = (n: string) => ext(n) === 'pdf';
+const ZOOMS = [100, 150, 200, 300, 400];
+
+/** Gambar contoh untuk berkas seed (tanpa file asli): bidang abu dengan nama berkas. */
+export function sampleImage(name: string): string {
+  const h = [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},18%,78%)"/><stop offset="1" stop-color="hsl(${(h + 40) % 360},14%,58%)"/></linearGradient></defs><rect width="640" height="420" fill="url(#g)"/><path d="M0 330 L170 220 L290 300 L420 190 L640 330 L640 420 L0 420Z" fill="rgba(0,0,0,.18)"/><circle cx="500" cy="110" r="38" fill="rgba(255,255,255,.55)"/><text x="24" y="398" font-family="sans-serif" font-size="18" fill="#fff">${name.replace(/[<&>]/g, '')} · contoh berkas demo</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+export function FileViewer({ files, start, onClose }: { files: ViewFile[]; start: number; onClose: () => void }) {
+  const [i, setI] = useState(Math.min(start, files.length - 1));
+  const [zoom, setZoom] = useState(100);
+  const f = files[i];
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') { setI((x) => Math.min(files.length - 1, x + 1)); setZoom(100); }
+      if (e.key === 'ArrowLeft') { setI((x) => Math.max(0, x - 1)); setZoom(100); }
+    };
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, [files.length, onClose]);
+  if (!f) return null;
+  const url = fileUrl(f);
+  const lost = !url && wasUploaded(f);
+  const src = url ?? (isImage(f.name) && !lost ? sampleImage(f.name) : null);
+  const step = (d: number) => setZoom((z) => ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(z) + d))]);
+  return createPortal(
+    <div className="fv" role="dialog" aria-modal="true" aria-label={`Pratinjau ${f.name}`}>
+      <div className="fv-top">
+        <div className="fv-ttl">
+          <b title={f.name}>{f.name}</b>
+          <span>{files.length > 1 ? `${i + 1} dari ${files.length} · ` : ''}{metaLine(f)}</span>
+        </div>
+        {isImage(f.name) && src && (
+          <div className="fv-zoom" role="group" aria-label="Perbesar">
+            <button type="button" aria-label="Perkecil" onClick={() => step(-1)} disabled={zoom === 100}>−</button>
+            <span aria-live="polite">{zoom}%</span>
+            <button type="button" aria-label="Perbesar" onClick={() => step(1)} disabled={zoom === 400}>+</button>
+            <button type="button" onClick={() => setZoom(100)} disabled={zoom === 100}>Reset</button>
+          </div>
+        )}
+        {url && <a className="fv-btn" href={url} download={f.name}>Unduh</a>}
+        <button type="button" className="fv-btn" aria-label="Tutup pratinjau" onClick={onClose}><Icon name="close" size={16} /></button>
+      </div>
+      <div className="fv-body">
+        {lost ? (
+          <p className="fv-msg">Pratinjau tidak tersedia di prototype setelah halaman dimuat ulang.</p>
+        ) : isImage(f.name) && src ? (
+          <div className="fv-scroll"><img src={src} alt={f.caption || f.name} style={{ width: `${zoom}%`, maxWidth: zoom === 100 ? '100%' : 'none' }} /></div>
+        ) : isPdf(f.name) && url ? (
+          <iframe title={f.name} src={url} className="fv-pdf" />
+        ) : (
+          <p className="fv-msg">Tidak ada pratinjau untuk berkas {ext(f.name).toUpperCase() || 'ini'}.{url ? ' Unduh untuk membukanya.' : ' Berkas contoh demo tidak punya isi.'}</p>
+        )}
+        {files.length > 1 && (
+          <>
+            <button type="button" className="fv-nav l" aria-label="Berkas sebelumnya" disabled={i === 0} onClick={() => { setI(i - 1); setZoom(100); }}>‹</button>
+            <button type="button" className="fv-nav r" aria-label="Berkas berikutnya" disabled={i === files.length - 1} onClick={() => { setI(i + 1); setZoom(100); }}>›</button>
+          </>
+        )}
+      </div>
+      {f.caption && <div className="fv-cap">{f.caption}</div>}
+    </div>,
+    document.body,
+  );
+}
+
+const sizeTxt = (kb: number) => (kb >= 1024 ? `${(kb / 1024).toFixed(1).replace('.', ',')} MB` : `${kb} KB`);
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const when = (iso: string) => `${Number(iso.slice(8, 10))} ${MON[Number(iso.slice(5, 7)) - 1]} ${iso.slice(11, 16)}`;
+/** "2,0 MB · 5 Des 09:12 · Rudi Hartono" */
+export const metaLine = (f: ViewFile) => [sizeTxt(f.sizeKb), f.at ? when(f.at) : null, f.by ?? null].filter(Boolean).join(' · ');
+
+/** Daftar berkas: thumbnail 40 px (gambar) atau label format, nama, baris kedua ukuran · waktu unggah · pengunggah, tombol Pratinjau. */
+export function FileRows({ files, label = 'Berkas', extra }: { files: ViewFile[]; label?: string; extra?: (f: ViewFile) => React.ReactNode }) {
+  const [open, setOpen] = useState<number | null>(null);
+  if (!files.length) return null;
+  return (
+    <>
+      <ul className="fv-rows" aria-label={label}>
+        {files.map((f, n) => {
+          const url = fileUrl(f);
+          const thumb = isImage(f.name) ? url ?? (wasUploaded(f) ? null : sampleImage(f.name)) : null;
+          return (
+            <li key={f.name + n} className="fv-row">
+              <button type="button" className="fv-th" aria-label={`Pratinjau ${f.name}`} onClick={() => setOpen(n)}>
+                {thumb ? <img src={thumb} alt="" /> : <span>{ext(f.name).toUpperCase().slice(0, 4) || 'FILE'}</span>}
+              </button>
+              <div className="fv-tx">
+                <b title={f.name}>{f.name}</b>
+                <span className="p-cap">{metaLine(f)}</span>
+                {f.caption && <span className="p-cap" style={{ color: 'var(--ink-subtle)' }}>{f.caption}</span>}
+              </div>
+              {extra?.(f)}
+              <button type="button" className="p-ibtn ghost" style={{ width: 28, height: 28 }} aria-label="Pratinjau" title="Pratinjau" onClick={() => setOpen(n)}>
+                <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 15, height: 15 }}><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" /></svg>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {open !== null && <FileViewer files={files} start={open} onClose={() => setOpen(null)} />}
+    </>
+  );
+}
