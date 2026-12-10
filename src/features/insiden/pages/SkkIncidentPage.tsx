@@ -1,7 +1,6 @@
 // Detail insiden disetujui untuk SKK (Pengawas/Pimpinan). Board: P31 (dieskalasi, Beri arahan), P32 (dialog), P35 (ditutup, hanya baca),
 // P36 (persetujuan penutupan SKK bila dikonfigurasi; `?persetujuan=skk`, DL-74), PS1 (bagian SKK: eskalasi otomatis lewat tenggat).
 // SKK hanya membaca selain arahan dan persetujuan penutupan; tanpa tombol Setujui/Tutup bawaan Pejabat.
-import { penangananOf } from '@/features/konfigurasi/logic/values';
 import { KeadaanPicCard } from '../components/handling/KeadaanPicCard';
 import { useState } from 'react';
 import { useFollowUps } from '@/features/tindak-lanjut/logic/useFollowUps';
@@ -180,7 +179,7 @@ export function SkkIncidentPage() {
           <RequestCard
             tone="caution" title="Diminta arahan dari Anda" quote={esc.reason || 'Tanpa keterangan.'} cite={`${esc.by} (PIC) · ${formatWib(esc.at)} WIB`}
             rows={[dueRow(i.handleDueAt, demoNow()), { k: 'Penanganan', v: 'Tetap di KKKS' }]}
-            action={penangananOf(useDemoStore.getState().config).arahanSkk ? 'Beri arahan' : undefined} actionIcon="M4 22V4a1 1 0 0 1 1-1h12l-2 4 2 4H5" onAction={() => setDialog('arahan')}
+            action="Beri arahan" actionIcon="M4 22V4a1 1 0 0 1 1-1h12l-2 4 2 4H5" onAction={() => setDialog('arahan')}
           />
           <LocationCard incident={i} />
           <ReportInfoCard i={i} full me={me} krwTitle={kerawanan.find((k) => k.no === i.fromKrw)?.title} />
