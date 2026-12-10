@@ -9,7 +9,7 @@ export function Pdf1() {
 <h1>Laporan Insiden Keamanan Hulu Migas</h1>
 <p style={{ color: "var(--ink-subtle)" }}>Semester I 2026 (1 Jan – 30 Jun 2026) · Seluruh wilayah SKK</p>
 </div>
-<div className="meta">Data per 25 Nov 2026, 08.00 WIB<br />Diunduh oleh Hendra Wijaya (Pengawas SKK)<br />Filter: semua KKKS, semua kategori, semua level<br />DTT tidak dihitung</div>
+<div className="meta">Data per 25 Nov 2026, 08.00 WIB<br />Filter: semua KKKS, semua kategori, semua level<br />DTT tidak dihitung</div>
 </div>
 <div className="ai">
 <span className="tg">Ringkasan dibuat AI · dicek ulang sebelum dibagikan</span>
@@ -27,7 +27,7 @@ export function Pdf1() {
 <i>▲ 28% vs Sem. I 2025 (Rp1,10 M)</i>
 </div>
 <div>
-<span>{"Tinggi & Kritis"}</span>
+<span>{"Darurat & Krisis"}</span>
 <b>16</b>
 <i>5 masih terbuka · 4 insiden lewat tenggat</i>
 </div>
