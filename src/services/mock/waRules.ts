@@ -55,7 +55,7 @@ export const condIsEmpty = (c: WaRuleCond): boolean =>
 
 /** Evaluasi satu pesan terhadap semua aturan aktif. */
 export function evaluate(m: WaIncoming, rules: WaRule[], groups: WaGroup[] = []): RuleVerdict {
-  if (m.fromOwnNumber) return { captured: false, ruleIds: [], priority: false, reason: 'Pesan dari nomor sendiri tidak ditangkap.' };
+  // WA 10 Des K1–K2: pesan dari nomor organisasi yang memantau grup ikut ditangkap, tetap kena daftar Abaikan
   const group = groups.find((g) => g.id === m.groupId);
   if (group && !group.monitored) return { captured: false, ruleIds: [], priority: false, reason: 'Grup tidak dipantau.' };
   const hit: WaRule[] = [];

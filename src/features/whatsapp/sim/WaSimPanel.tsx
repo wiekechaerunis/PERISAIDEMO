@@ -13,7 +13,7 @@ export const useWaSimUi = create<SimUi>((set) => ({ open: false, toggle: () => s
 const OTHER_PHONE = '0812 7000 9999';
 const PERSONAS = [
   { name: 'Joko', role: 'Danru BUJP', own: false }, { name: 'Brigadir Tama', role: 'Polsek', own: false },
-  { name: 'Dika', role: 'Satpam internal', own: false }, { name: 'Nomor organisasi sendiri', role: 'Posko', own: true },
+  { name: 'Dika', role: 'Satpam internal', own: false }, { name: 'Posko Pengamanan SEN', role: 'Nomor organisasi', own: true },
 ];
 const SAMPLES: { label: string; bubbles: { text: string; foto?: boolean; lokasi?: boolean }[] }[] = [
   { label: '1 · LAPSIT rutin', bubbles: [{ text: 'LAPSIT Pos 3 06.00 aman terkendali' }] },
@@ -77,7 +77,7 @@ export function WaSimPanel() {
     for (const b of bubbles) {
       const kinds: WaKind[] = ['teks', ...(b.foto ? (['foto'] as WaKind[]) : []), ...(b.lokasi ? (['lokasi'] as WaKind[]) : [])];
       const at = nextAt(n++);
-      const r = apply((s) => ingest(s, { groupId: gid, sender: p.own ? number?.label ?? 'Posko' : p.name, senderRole: p.role, text: b.text, kinds, photos: b.foto ? ['foto-contoh.jpg'] : undefined, fromOwnNumber: p.own, at }));
+      const r = apply((s) => ingest(s, { groupId: gid, sender: p.name, senderRole: p.role, text: b.text, kinds, photos: b.foto ? ['foto-contoh.jpg'] : undefined, fromOwnNumber: p.own, at }));
       if (r.err) { setToast({ text: r.err, err: true }); return; }
       const v = r.res && 'verdict' in r.res ? r.res.verdict : undefined;
       const tag = v?.captured ? `Tertangkap · ${rules.filter((x) => v.ruleIds.includes(x.id)).map((x) => x.name).join(', ')}` : `Tidak ditangkap · ${v?.reason ?? ''}`;

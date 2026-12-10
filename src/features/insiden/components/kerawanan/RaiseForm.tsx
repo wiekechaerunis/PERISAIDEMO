@@ -338,7 +338,7 @@ export function RaiseFormView({ k, mode, cfg, initial, nextNo, onCancel, onSubmi
                 <div className="body"><b>SKK Migas langsung diberi tahu</b> {c.skk}</div>
               </div>
             ) : (
-              <span className="p-cap">SKK Migas langsung diberi tahu hanya bila Tinggi atau Kritis.</span>
+              <span className="p-cap">SKK Migas diberi tahu bila keadaan insiden Darurat atau Krisis.</span>
             )}
           </section>
 
@@ -399,13 +399,13 @@ export function RaiseFormView({ k, mode, cfg, initial, nextNo, onCancel, onSubmi
                     <>Jadi insiden <span className="p-mono" style={{ fontSize: 12 }}>{nextNo}</span>, langsung <b>Dalam penanganan</b>.</>,
                     <>{grup ? f.group : f.person} dan pelapor diberi tahu.</>,
                     <>Tenggat dihitung dari keparahan <b>{SEV_LABEL[level]}</b>.</>,
-                    <>Bila Tinggi atau Kritis, SKK Migas langsung diberi tahu.</>,
+                    <>Bila keadaannya Darurat atau Krisis, SKK Migas diberi tahu setelah disetujui.</>,
                     <>Pindah ke tab Insiden. <span className="p-mono" style={{ fontSize: 12 }}>{k.no}</span> tetap tercatat sebagai asal.</>,
                   ]
                 : [
                     <>Jadi insiden <span className="p-mono" style={{ fontSize: 12 }}>{nextNo}</span>, menunggu pemeriksaan Pejabat Berwenang.</>,
                     <>Pejabat menetapkan keparahan resmi dan PIC.</>,
-                    <>Bila Tinggi atau Kritis, SKK Migas langsung diberi tahu.</>,
+                    <>Bila keadaannya Darurat atau Krisis, SKK Migas diberi tahu setelah disetujui.</>,
                     <>Pindah ke tab Insiden. <span className="p-mono" style={{ fontSize: 12 }}>{k.no}</span> tetap tercatat sebagai asal.</>,
                   ]
               ).map((t, i) => (

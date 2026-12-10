@@ -1,4 +1,5 @@
 // Banner "Sepertinya sudah dilaporkan" di Ringkasan draf WhatsApp (board I22): tiga pilihan. Ajukan nonaktif sampai Pelapor memilih.
+import { useDemoStore } from '@/services/mock/store';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/ui/Icon';
@@ -24,6 +25,9 @@ export function WaDuplicateBanner({ candidates, initiallyClosed, onLink, onKeep,
   const dis = sel === null;
   const btn = { background: 'var(--surface)', ...(dis ? { opacity: 0.45, pointerEvents: 'none' as const } : {}) };
   const first = candidates[0];
+  // INS-09 PR-06: pagar Tautkan bila insiden terpilih berkeadaan Darurat/Krisis (menggantikan pagar keparahan)
+  const selInc = useDemoStore((st) => st.incidents.find((x) => x.no === sel));
+  const dk = !!selInc && (selInc.keadaan === 'darurat' || selInc.keadaan === 'krisis') && !selInc.keadaanBerakhir;
   return (
     <div className="in-bn caution" role="region" aria-label="Kemungkinan laporan ganda">
       <Icon name="warn" size={18} />
@@ -69,6 +73,7 @@ export function WaDuplicateBanner({ candidates, initiallyClosed, onLink, onKeep,
           {open && !more && n > 3 && <button type="button" className="in-dmore" style={{ display: 'inline-flex' }} onClick={() => setMore(true)}>Lihat {n - 3} lainnya</button>}
           <span>Bila salah satunya kejadian yang sama, pilih lalu tautkan: pesan dan foto masuk ke kronologinya, draf ini dihapus.</span>
         </div>
+        {dk && <span style={{ color: 'var(--ink)' }}><b>{sel} berkeadaan {selInc!.keadaan === 'krisis' ? 'Krisis' : 'Darurat'}.</b> Pastikan ini kejadian yang sama; kabar yang ditautkan ikut terlihat SKK Migas.</span>}
         <div className="acts">
           <button type="button" className="p-btn p-btn-secondary p-btn-sm" style={btn} aria-disabled={dis} disabled={dis} onClick={() => sel && onLink(sel)}>
             {sel ? `Tautkan pesan ke ${sel}` : 'Tautkan pesan'}

@@ -182,7 +182,7 @@ export function MobileReportStep1Page() {
           <div className="body">
             <b>{isIns ? 'Insiden dipilih.' : 'Kerawanan dipilih. Laporan ini masuk ke tab Kerawanan di menu Insiden.'}</b>{' '}
             {isIns
-              ? 'Langkah 2 menanyakan dampak, keparahan, dan siapa yang sudah menangani. Bila Tinggi atau Kritis, SKK Migas langsung diberi tahu.'
+              ? 'Langkah 2 menanyakan dampak, keparahan, keadaan, dan siapa yang sudah menangani. Bila keadaan Darurat atau Krisis, SKK Migas diberi tahu setelah disetujui.'
               : 'Langkah 2 hanya menanyakan jenis kerawanan. Kerawanan langsung tercatat tanpa pemeriksaan, keparahan, atau PIC, dan tidak dihitung sebagai insiden.'}
           </div>
         </div>

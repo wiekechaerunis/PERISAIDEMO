@@ -32,8 +32,8 @@ describe('mesin aturan WhatsApp', () => {
     expect(evaluate({ ...base, text: 'pendek' }, [len], groups).captured).toBe(false);
     expect(evaluate({ ...base, text: 'x'.repeat(40) }, [len], groups).captured).toBe(true);
   });
-  it('nomor sendiri dan grup tidak dipantau tidak ditangkap', () => {
-    expect(evaluate({ ...base, text: 'LAPSIT pos 1 aman', fromOwnNumber: true }, rules, groups).captured).toBe(false);
+  it('nomor organisasi sendiri ikut ditangkap (WA 10 Des K1); grup tidak dipantau tidak ditangkap', () => {
+    expect(evaluate({ ...base, text: 'LAPSIT pos 1 aman', fromOwnNumber: true }, rules, groups).captured).toBe(true);
     expect(evaluate({ ...base, groupId: 'G2', text: 'LAPSIT pos 1 aman' }, rules, groups).captured).toBe(false);
   });
   it('pesan lanjutan dalam N pesan dan M menit', () => {

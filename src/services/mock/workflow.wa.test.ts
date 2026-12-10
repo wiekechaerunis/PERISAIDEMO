@@ -61,13 +61,13 @@ describe('workflow.wa · draf', () => {
 });
 
 describe('workflow.wa · tautan', () => {
-  it('linkMessageToIncident: entri Dari WhatsApp di Riwayat, foto masuk, pesan Diproses', () => {
+  it('linkMessageToIncident: entri Dari WhatsApp di Riwayat, foto pesan tidak masuk Lampiran insiden (K5), pesan Diproses', () => {
     const s = slice();
     const before = s.incidents.find((i) => i.no === 'INS-SEN-2026-0007')!;
     const s1 = ok(linkMessageToIncident(s, 'WAM-002', 'INS-SEN-2026-0007', 'Budi Santoso')).state;
     const i = s1.incidents.find((x) => x.no === 'INS-SEN-2026-0007')!;
     expect(i.timeline!.at(-1)!.text.startsWith('Pesan ditautkan: Rizal (BUJP) di grup SITREP PAM ADR')).toBe(true);
-    expect(i.detail!.attachments.length).toBe(before.detail!.attachments.length + 1);
+    expect(i.detail!.attachments.length).toBe(before.detail!.attachments.length);
     expect(msgOf(s1, 'WAM-002').status).toBe('diproses');
     expect(activeLink(msgOf(s1, 'WAM-002'))).toMatchObject({ incidentNo: 'INS-SEN-2026-0007', kind: 'tautan' });
   });
@@ -91,7 +91,7 @@ describe('workflow.wa · tautan', () => {
     const i = s2.incidents.find((x) => x.no === 'INS-SEN-2026-0007')!;
     expect(i.timeline!.some((t) => t.text.startsWith('Pesan ditautkan'))).toBe(true);
     expect(i.timeline!.at(-1)!.text.startsWith('Tautan pesan WhatsApp dilepas')).toBe(true);
-    expect(i.detail!.attachments.some((a) => a.name === 'IMG-20261028-WA0031.jpg')).toBe(true);
+    expect(i.detail!.attachments.some((a) => a.name === 'IMG-20261028-WA0031.jpg')).toBe(false);
   });
 
   it('unlinkMessage: pesan sumber laporan tidak bisa dilepas', () => {

@@ -242,10 +242,9 @@ export function CancelDupDialog({ onClose, onConfirm }: { incident: Incident; on
   );
 }
 
-export function KerawananDialog({ incident: i, onClose, onConfirm }: { incident: Incident; onClose: () => void; onConfirm: (reason: string) => void }) {
+export function KerawananDialog({ onClose, onConfirm }: { incident: Incident; onClose: () => void; onConfirm: (reason: string) => void }) {
   const [reason, setReason] = useState('');
   const [tried, setTried] = useState(false);
-  const high = isHighOrCritical(i.severity);
   const submit = () => (reason.trim() ? onConfirm(reason.trim()) : setTried(true));
   return (
     <Modal title="Jadikan kerawanan?" width={480} onClose={onClose} footer={<><Btn onClick={onClose}>Batal</Btn><Btn kind="primary" onClick={submit}>Jadikan kerawanan</Btn></>}>
@@ -256,12 +255,6 @@ export function KerawananDialog({ incident: i, onClose, onConfirm }: { incident:
         options={[{ key: 'Kejadian tanpa dampak', label: 'Kejadian tanpa dampak' }]}
       />
       <Reason label="Alasan" value={reason} onChange={setReason} help="Tercatat di jejak audit dan terlihat oleh SKK Migas." error={tried && !reason.trim() ? 'Tulis alasan.' : undefined} placeholder="mis. Pompa tetap menyala; kabel yang putus cadangan, tidak ada kerugian." />
-      {high && (
-        <div className="in-bn caution">
-          <Ic d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" size={16} />
-          <div className="body"><b>Insiden ini {SEV_LABEL[i.severity!]}.</b> SKK Migas akan diberi tahu bahwa insiden diturunkan menjadi kerawanan.</div>
-        </div>
-      )}
       <div className="in-bn info sm">
         <Ic d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM12 11v6M12 7.5v.5" size={16} /><span>Laporan keluar dari hitungan insiden.</span>
       </div>

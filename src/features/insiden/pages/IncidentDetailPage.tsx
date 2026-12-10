@@ -208,6 +208,15 @@ export function IncidentDetailPage() {
                 <div className="bub">{WA_SOURCE.text}</div>
                 <span className="who">{formatWibFull(WA_SOURCE.at)} · {WA_SOURCE.photos} foto ikut dilampirkan</span>
               </div>
+              {(() => {
+                // WA 10 Des K5: kabar lanjutan dari pesan yang ditautkan, membuka tab Riwayat
+                const lanjut = (i.timeline ?? []).filter((e) => e.text.startsWith('Pesan ditautkan'));
+                return lanjut.length > 0 ? (
+                  <Link to={`/insiden/${i.no}?tab=riwayat&dari=wa`} className="lk-alink">
+                    +{lanjut.length} kabar lanjutan dari WhatsApp · terakhir {formatWibFull(lanjut[lanjut.length - 1].at)}
+                  </Link>
+                ) : null;
+              })()}
               <a href="#whatsapp" className="lk-alink" onClick={(e) => e.preventDefault()}>Buka di Pemantauan WhatsApp</a>
             </section>
           )}

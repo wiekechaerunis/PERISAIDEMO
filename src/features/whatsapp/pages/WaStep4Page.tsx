@@ -5,7 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '@/components/ui/Icon';
 import { formatRupiah, formatWibFull } from '@/lib/format';
 import { DEMO_USERS } from '@/lib/rbac';
-import { SEV_LABEL, SEV_TAG_CLS, isHighOrCritical } from '@/lib/severity';
+import { SEV_LABEL, SEV_TAG_CLS } from '@/lib/severity';
 import { useDemoStore } from '@/services/mock/store';
 import { deleteWaDraft, linkMessageToIncident, submitWaDraft } from '@/services/mock/workflow.wa';
 import { extLabel, formatSize } from '@/features/insiden/logic/attachments';
@@ -42,7 +42,8 @@ export function WaStep4Page() {
   const me = DEMO_USERS[role].name;
   const f = form;
   const sev = f.severity ?? suggestedSeverityOf(f, config);
-  const fast = isHighOrCritical(sev);
+  // INS-09: tanpa jalur cepat; SKK diberi tahu setelah disetujui bila keadaan Darurat/Krisis
+  const fast = false;
   const sevLbl = sev ? SEV_LABEL[sev] : 'Belum ditentukan';
   const missing = missingOf(f);
   const pending = candidates.length > 0 && wa.dupChoice === null;
@@ -65,7 +66,7 @@ export function WaStep4Page() {
       return;
     }
     const no = r.state.incidents[0].no;
-    navigate(`/insiden/${no}`, { state: { toast: fast ? 'Insiden diajukan. SKK Migas sudah diberi tahu.' : 'Insiden diajukan.' } });
+    navigate(`/insiden/${no}`, { state: { toast: 'Insiden diajukan.' } });
   };
   const link = (no: string) => {
     const r = useDemoStore.getState().decide((s) => linkMessageToIncident(s, message.id, no, me));
@@ -200,7 +201,7 @@ export function WaStep4Page() {
           ) : (
             <div className="r">
               <span className="ic"><Icon name="user" size={15} /></span>
-              <span><b>Pejabat Berwenang diberi tahu</b>Laporan masuk ke Pejabat Berwenang untuk diperiksa. Keparahan <b style={{ display: 'inline', margin: 0 }}>{sevLbl}</b> tidak langsung dikirim ke SKK Migas.</span>
+              <span><b>Pejabat Berwenang diberi tahu</b>Laporan masuk ke Pejabat Berwenang untuk diperiksa. SKK Migas melihatnya setelah disetujui.</span>
             </div>
           )}
         </div>

@@ -169,7 +169,6 @@ export function raiseToIncident(s: Slice, krwNo: string, a: RaiseInput): Decisio
   const inc = buildIncident(s, krw, a, no, {
     status: 'dalam-penanganan', pic: a.pic, picKind: a.picKind, priority: isHighOrCritical(a.severity) ? 'tinggi' : 'normal',
     handleDueAt: handlingDeadline(KRW_NOW, a.severity, s.config.deadlines), verifiedBy: a.by, verifiedAt: KRW_NOW,
-    skkNotified: isHighOrCritical(a.severity),
     timeline: [
       registered(r),
       stamp(a.by, `Dinaikkan jadi insiden dan disetujui. Alasan: ${a.reason.trim()}`),
@@ -178,7 +177,8 @@ export function raiseToIncident(s: Slice, krwNo: string, a: RaiseInput): Decisio
   });
   const kr: Kerawanan = { ...krw, raisedTo: no };
   return {
-    ok: true, skkNotified: isHighOrCritical(a.severity),
+    // INS-09: SKK diberi tahu menurut keadaan (Darurat/Krisis); kerawanan yang dinaikkan belum berkeadaan
+    ok: true, skkNotified: false,
     state: { ...s, incidents: [inc, ...s.incidents], kerawanan: s.kerawanan.map((k) => (k.no === krwNo ? kr : k)) },
   };
 }

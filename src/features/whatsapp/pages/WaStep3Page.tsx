@@ -1,4 +1,6 @@
 // Board: I21b (Form dari WhatsApp · langkah 3 Lampiran, foto dari pesan). Foto pesan terlampir otomatis; boleh dilepas dari laporan.
+import { FileViewer } from '@/components/ui/FileViewer';
+import { rememberFile } from '@/services/mock/fileUrls';
 import { useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { AiMsg, CopilotFrame, MeMsg, QuickReplies } from '@/features/insiden/copilot/parts';
@@ -24,6 +26,7 @@ export function WaStep3Page() {
   const input = useRef<HTMLInputElement>(null);
   const blobs = useRef(new Map<string, File>());
   const [over, setOver] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [rejected, setRejected] = useState<RejectedFile[]>([]);
   const [cap, setCap] = useState<Record<string, 'on' | 'off'>>({});
@@ -115,8 +118,9 @@ export function WaStep3Page() {
               </span>
             </div>
             <button type="button" className="p-ibtn ghost" style={ICO} aria-label="Pratinjau" disabled={!blobs.current.has(a.id)} onClick={() => {
+              // WA 10 Des K6: pratinjau di halaman (panel), bukan tab baru
               const f = blobs.current.get(a.id);
-              if (f) window.open(URL.createObjectURL(f), '_blank', 'noopener');
+              if (f) { rememberFile(a, f); setPreview(a.id); }
             }}><Icon name="eye" size={16} /></button>
             <button type="button" className="p-ibtn ghost" style={ICO} aria-label="Lepas dari laporan" onClick={() => remove(a.id)}><Icon name="trash" size={16} /></button>
           </div>
@@ -198,8 +202,10 @@ export function WaStep3Page() {
     </>
   );
 
+  const pvList = preview ? files.filter((x) => blobs.current.has(x.id)) : [];
   return (
     <>
+      {preview && pvList.length > 0 && <FileViewer files={pvList} start={Math.max(0, pvList.findIndex((x) => x.id === preview))} onClose={() => setPreview(null)} />}
       <WaFormShell
         step={3}
         top={

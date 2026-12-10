@@ -78,14 +78,6 @@ export function submitWaDraft(s: Slice, draftId: string, by: string): DecisionRe
   return { ok: true, state: putMsg(state, { ...m, status: 'diproses', draftId: undefined, links: [...m.links, link] }) };
 }
 
-const withPhotos = (i: Incident, m: WaMessage): Incident['detail'] => {
-  if (!i.detail || m.photos.length === 0) return i.detail;
-  const have = new Set(i.detail.attachments.map((a) => a.name));
-  const add = m.photos
-    .filter((p) => !have.has(p.name))
-    .map((p) => ({ name: p.name, sizeKb: p.sizeKb, caption: `Dari WhatsApp · ${m.sender}, ${m.at.slice(11, 16)}` }));
-  return { ...i.detail, attachments: [...i.detail.attachments, ...add] };
-};
 
 /**
  * Tautkan pesan ke insiden (I24; opsi A di I22): isi dan foto pesan masuk ke Riwayat insiden sebagai entri "Dari WhatsApp".
@@ -98,7 +90,8 @@ export function linkMessageToIncident(s: Slice, messageId: string, incidentNo: s
   const i = s.incidents.find((x) => x.no === incidentNo);
   if (!i) return { ok: false, reason: 'Insiden tidak ditemukan.' };
   if (!isLinkable(i)) return { ok: false, reason: 'Insiden ini sudah tidak bisa ditautkan.' };
-  const next: Incident = { ...i, detail: withPhotos(i, m), timeline: [...(i.timeline ?? []), stamp(by, `Pesan ditautkan: ${quoteOf(m)}`)] };
+  // WA 10 Des K5: lampiran pesan tertaut tidak masuk Lampiran insiden; tetap terlihat di Riwayat "Dari WhatsApp"
+  const next: Incident = { ...i, timeline: [...(i.timeline ?? []), stamp(by, `Pesan ditautkan: ${quoteOf(m)}`)] };
   const link: WaLinkRecord = { incidentNo, kind: 'tautan', by, at: demoNow() };
   const state: Slice = {
     ...s, incidents: s.incidents.map((x) => (x.no === incidentNo ? next : x)),

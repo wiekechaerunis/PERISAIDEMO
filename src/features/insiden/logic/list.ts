@@ -156,9 +156,10 @@ export function quickFilters(role: Role): QuickDef[] {
   }
   return [
     all,
-    { key: 'fast', label: 'Tinggi & Kritis', test: (i) => i.severity === 'tinggi' || i.severity === 'kritis' },
+    // INS-09 FR-INS-270 / K7: Darurat & Krisis · Mendesak · Dieskalasi (keadaan yang masih aktif)
+    { key: 'fast', label: 'Darurat & Krisis', test: (i) => (i.keadaan === 'darurat' || i.keadaan === 'krisis') && !i.keadaanBerakhir },
+    { key: 'mdk', label: 'Mendesak', test: (i) => i.keadaan === 'mendesak' && !i.keadaanBerakhir },
     { key: 'esc', label: 'Dieskalasi ke saya', test: (i) => !!i.escalated },
-    { key: 'nv', label: 'Belum diperiksa', test: (i) => i.status === 'review-internal' },
   ];
 }
 
