@@ -129,7 +129,7 @@ export function validateStep2(d: ReportDraft, differs: boolean, noLevel = false,
     if (!d.evakuasi) e.evakuasi = 'Pilih evakuasi personel.';
     if (askTumpahan(d.category) && !d.tumpahan) e.tumpahan = 'Pilih tumpahan minyak, gas, atau bahan kimia.';
     // Paritas D-2 (board I13): "Penanganan awal *" wajib, menggantikan "Tindakan awal · opsional"
-    if (!d.initialAction.trim()) e.initialAction = 'Isi penanganan awal.';
+    if (!(d.initialAction ?? '').trim()) e.initialAction = 'Isi penanganan awal.';
   }
   if (differs && d.severityReason.trim().length < MIN_ALASAN) e.severityReason = 'Tulis alasan memilih level ini (min. 10 karakter).';
   if (keadaanReason && d.keadaanAlasan.trim().length < MIN_ALASAN) e.keadaanAlasan = 'Tulis alasan memilih keadaan ini (min. 10 karakter).';

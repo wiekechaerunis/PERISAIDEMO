@@ -309,6 +309,7 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
   const [noteErr, setNoteErr] = useState(st === 'catatan-gagal');
   // Paritas D-8 (board P14): "Hasil tindakan sebelumnya" dihapus; diganti "Ada perkembangan proses hukum?" (tersimpan di teks catatan)
   const [tahap, setTahap] = useState<string | null>(null);
+  const [impEdit, setImpEdit] = useState(false);
   const [thOpen, setThOpen] = useState(false);
   const thRef = useRef<HTMLDivElement>(null);
   useDismiss(thOpen, thRef, () => setThOpen(false));
@@ -421,7 +422,7 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
     decide((s) => respondStep(s, i.no, step, as));
   };
   const now = lastTahap(h.notes);
-  const toDampak = () => { setOpen(true); setTimeout(() => document.getElementById('dampak-akhir')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0); };
+  const toDampak = () => { setOpen(true); setImpEdit(true); setTimeout(() => document.getElementById('dampak-akhir')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0); };
   const acts = <button type="button" className="p-btn p-btn-secondary" onClick={() => setDlg(true)}><P d={D.esc} size={16} />Eskalasi</button>;
   const sev = i.severity;
   const handledLabel = d.handledBy.length ? d.handledBy.map((x) => ({ belum: 'Belum ada', int: 'Security internal', bujp: 'BUJP', tni: 'TNI', polri: 'Polri' }[x] ?? x)).join(', ') : '';
@@ -513,7 +514,7 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
               </div>
             ) : (
               <ClosureForm teamFromSection form={form} onChange={update} showErrors={showErrors} hasMan={d.axes.includes('man')} reportedLoss={d.lossIdr} reportedHandled={handledLabel} occurredAt={i.occurredAt} opsReported={!!d.ops && d.ops !== 'tidak'} severity={i.severity} stopHours={d.ops === 'berhenti' ? d.opsHours : null} kurs={useDemoStore.getState().config.kursIdrPerUsd}
-                impact={{ incident: i, value: imp, onChange: (p) => setImp((v) => ({ ...v, ...p })), changed: impChanged, reasonError: impErr }} />
+                impact={{ incident: i, value: imp, onChange: (p) => setImp((v) => ({ ...v, ...p })), changed: impChanged, reasonError: impErr, edit: impEdit }} />
             )}
           </section>
 
@@ -547,7 +548,7 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
               <dt>Korban</dt><dd>{Object.keys(imp.casualties).length ? Object.entries(imp.casualties).map(([k, n]) => (k === 'belum' ? 'Belum diketahui' : `${n} orang`)).join(', ') : 'Tidak ada'}</dd>
               <dt>Kerugian</dt><dd>{lossLine(imp)}{imp.lossIdr && !imp.lossUnknown ? ' · perkiraan' : ''}</dd>
             </dl>
-            <button type="button" className="p-btn p-btn-secondary p-btn-sm" style={{ alignSelf: 'flex-start' }} onClick={toDampak}>Ubah dampak</button>
+            <button type="button" className="p-btn p-btn-secondary p-btn-sm" style={{ alignSelf: 'flex-start' }} onClick={toDampak}>Perbarui dampak</button>
             <div className="in-bn caution sm"><P d={D.info} size={16} /><div className="body">Keadaan naik ke Darurat/Krisis: SKK Migas langsung diberi tahu.</div></div>
           </section>
           <SaranCard i={i} onStep={doStep} />

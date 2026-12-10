@@ -117,7 +117,7 @@ interface Props {
   /** kelompok Dampak akhir (menggantikan Rincian korban, Kerugian akhir, Waktu operasi pulih) */
   /** paritas D-8: Tim terlibat diisi di bagian 2 Tangani insiden; di sini hanya ringkasan */
   teamFromSection?: boolean;
-  impact?: { incident: Incident; value: ImpactPatch; onChange: (p: Partial<ImpactPatch>) => void; changed: boolean; reasonError?: string | null };
+  impact?: { incident: Incident; value: ImpactPatch; onChange: (p: Partial<ImpactPatch>) => void; changed: boolean; reasonError?: string | null; edit?: boolean };
 }
 
 export function ClosureForm({ form, onChange, showErrors, hasMan, reportedLoss, reportedHandled, occurredAt, opsReported, severity, stopHours, kurs = 16500, impact, teamFromSection }: Props) {
@@ -209,7 +209,7 @@ export function ClosureForm({ form, onChange, showErrors, hasMan, reportedLoss, 
         <>
         <DampakAkhir
           incident={impact.incident} value={impact.value} onChange={impact.onChange} restoredAt={form.restoredAt} onRestored={(v) => onChange({ restoredAt: v })}
-          changed={impact.changed} reasonError={impact.reasonError} showErrors={showErrors} compact={teamFromSection}
+          changed={impact.changed} reasonError={impact.reasonError} showErrors={showErrors} compact={teamFromSection} forceEdit={impact.edit}
         />
         <KeadaanClosureField incident={impact.incident} form={form} onChange={onChange} showErrors={showErrors} />
         </>

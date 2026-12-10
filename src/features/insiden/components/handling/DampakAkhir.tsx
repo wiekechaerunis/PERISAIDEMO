@@ -34,12 +34,14 @@ interface Props {
   showErrors?: boolean;
   /** paritas D-8 (board P16): tampil ringkas dulu; "Ubah dampak" membuka semua isian */
   compact?: boolean;
+  /** buka semua isian dari luar (tombol Perbarui dampak di panel kanan) */
+  forceEdit?: boolean;
 }
 
-export function DampakAkhir({ incident: i, value: v, onChange, restoredAt, onRestored, changed, reasonError, showErrors, compact }: Props) {
+export function DampakAkhir({ incident: i, value: v, onChange, restoredAt, onRestored, changed, reasonError, showErrors, compact, forceEdit }: Props) {
   const [edit, setEdit] = useState(false);
   const blocked = !!showErrors && (v.opsUnknown || v.lossUnknown);
-  if (compact && !edit && !changed && !blocked) return <DampakRingkas i={i} v={v} onEdit={() => setEdit(true)} />;
+  if (compact && !edit && !forceEdit && !changed && !blocked) return <DampakRingkas i={i} v={v} onEdit={() => setEdit(true)} />;
   const now = demoNow();
   const [rd, rt] = (restoredAt ?? '').split('T');
   const setRestored = (d: string, t: string) => onRestored(d ? `${d}T${t || '00:00'}` : undefined);
