@@ -4,7 +4,7 @@ import { approve } from './workflow';
 import { closureDone, escalate, requestClosure, respondStep, saveClosure, saveNote, takeOver } from './workflow.handling';
 
 const NO = 'INS-SEN-2026-0007';
-const A = { by: 'Sari Wulandari', category: 'Pencurian', severity: 'tinggi' as const, priority: 'tinggi' as const, pic: 'Andi Pratama', picKind: 'perorangan' as const, steps: ['Ganti kabel dan pastikan pengamanan panel.'] };
+const A = { by: 'Sari Wulandari', category: 'Pencurian', severity: 'sangat-rendah' as const, priority: 'tinggi' as const, pic: 'Andi Pratama', picKind: 'perorangan' as const, steps: ['Ganti kabel dan pastikan pengamanan panel.'] };
 
 function handling(kind: 'perorangan' | 'grup' = 'perorangan') {
   const r = approve(seedState(), NO, { ...A, picKind: kind, pic: kind === 'grup' ? 'Tim Pengamanan ADR Area 2' : 'Andi Pratama' });
@@ -63,13 +63,18 @@ describe('workflow penanganan PIC', () => {
     expect(get(s).status).toBe('dalam-penanganan');
   });
 
-  it('Minta ditutup lengkap: status minta-ditutup dan requestedAt terisi', () => {
-    const a = saveClosure(handling(), NO, 'Andi Pratama', full);
+  it('Minta ditutup lengkap: status minta-ditutup, requestedAt terisi, keadaan Mendesak diakhiri', () => {
+    const a0 = saveClosure(handling(), NO, 'Andi Pratama', full);
+    if (!a0.ok) throw new Error(a0.reason);
+    // INS-09 FR-INS-250: 0007 berkeadaan Mendesak; penutupan wajib mengisi waktu berakhir dan keterangan
+    expect(requestClosure(a0.state, NO, 'Andi Pratama')).toEqual({ ok: false, reason: 'Isi Keadaan berakhir pada dan Keterangan sebelum mengajukan penutupan.' });
+    const a = saveClosure(a0.state, NO, 'Andi Pratama', { ...full, keadaanBerakhirAt: '2026-10-28T12:00', keadaanKeterangan: 'Situasi sudah terkendali.' });
     if (!a.ok) throw new Error(a.reason);
     const r = requestClosure(a.state, NO, 'Andi Pratama');
     if (!r.ok) throw new Error(r.reason);
     const i = get(r.state);
     expect(i.status).toBe('minta-ditutup');
+    expect(i.keadaanBerakhir).toBe('2026-10-28T12:00:00');
     expect(i.handling?.closure?.requestedAt).toBe('2026-10-28T13:00:00');
     expect(requestClosure(r.state, NO, 'Andi Pratama').ok).toBe(false);
   });

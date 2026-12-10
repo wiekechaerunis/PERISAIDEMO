@@ -24,8 +24,8 @@ describe('Alur 0007 (skenario 2–7)', () => {
     resetDemoClock();
     s = seedState();
 
-    // 2. Sari menyetujui dengan 3 hari kerja (bawaan Tinggi)
-    run(approve(s, NO, { by: 'Sari Wulandari', category: 'Pencurian', severity: 'tinggi', priority: 'tinggi', pic: 'Andi Pratama', picKind: 'perorangan', steps: ['Ganti kabel dan pastikan pengamanan panel.', 'Lakukan patroli tambahan.'], dueDays: 3 }));
+    // 2. Sari menyetujui dengan 3 hari kerja (bawaan Tinggi); pelapor memilih Sangat rendah, jadi naik ke Tinggi wajib beralasan
+    run(approve(s, NO, { by: 'Sari Wulandari', category: 'Pencurian', severity: 'tinggi', severityReason: 'Panel pompa termasuk aset vital.', priority: 'tinggi', pic: 'Andi Pratama', picKind: 'perorangan', steps: ['Ganti kabel dan pastikan pengamanan panel.', 'Lakukan patroli tambahan.'], dueDays: 3 }));
     expect(inc().status).toBe('dalam-penanganan');
     expect(inc().handleDays).toBe(3);
     expect(inc().handleDueAt).toBe('2026-11-02T07:00:00');
@@ -38,6 +38,8 @@ describe('Alur 0007 (skenario 2–7)', () => {
     for (const p of [
       { actions: 'Kabel 40 m diganti dan pompa menyala.' }, { partners: ['bujp' as const] }, { cause: 'Pencurian kabel', causeDetail: 'Panel di luar jangkauan CCTV.' },
       { factors: ['Celah pagar'] }, { evidence: [{ name: 'a.jpg', sizeKb: 1, caption: '' }] }, { result: 'tidak-ada' as const },
+      // INS-09: keadaan Mendesak 0007 diakhiri saat penutupan diajukan
+      { keadaanBerakhirAt: '2026-10-28T12:00', keadaanKeterangan: 'Situasi sudah terkendali.' },
     ]) run(saveClosure(s, NO, 'Andi Pratama', p as never));
     // ADJ-14: 5 isian wajib; Penjelasan penyebab wajib karena Tinggi
     expect(closureCompleteness(inc())).toMatchObject({ done: 6, total: 6, complete: true });

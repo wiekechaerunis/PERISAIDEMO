@@ -12,10 +12,10 @@ describe('turnMarks', () => {
     expect(turnMarks(inc({ status: 'draf' }), []).pelapor).toEqual({ kind: 'next', text: 'Lanjutkan draf INS-SEN-2026-0042' });
     expect(turnMarks(inc({ status: 'perlu-perbaikan' }), []).pelapor?.text).toBe('Perbaiki INS-SEN-2026-0042');
   });
-  it('Menunggu pemeriksaan: Sari Berikutnya; Tinggi → Hendra Diberi tahu', () => {
-    const m = turnMarks(inc({ status: 'review-internal', severity: 'tinggi' }), []);
+  it('Menunggu pemeriksaan: Sari Berikutnya; SKK tidak diberi tahu meski Tinggi atau Darurat (jalur cepat dihapus)', () => {
+    const m = turnMarks(inc({ status: 'review-internal', severity: 'tinggi', keadaan: 'darurat' }), []);
     expect(m.pejabat).toEqual({ kind: 'next', text: 'Periksa INS-SEN-2026-0042' });
-    expect(m.pengawas).toEqual({ kind: 'notified', text: 'Lihat INS-SEN-2026-0042 · belum diperiksa' });
+    expect(m.pengawas).toBeUndefined();
     expect(turnMarks(inc({ status: 'review-internal' }), []).pengawas).toBeUndefined();
     expect(turnMarks(inc({ status: 'review-internal', reviewers: ['Dewi Anggraini'] }), []).pejabat).toBeUndefined();
   });

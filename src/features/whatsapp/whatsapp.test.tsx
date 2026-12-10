@@ -186,7 +186,9 @@ describe('Insiden dari WhatsApp (INS-05)', () => {
     const r = renderAt(`/insiden/wa/kejadian?d=${id}`);
     expect(screen.getByText('3 isian perlu dicek:')).toBeInTheDocument();
     expect(screen.getByText('Kategori, Dampak keamanan, Sudah menangani')).toBeInTheDocument();
-    expect(screen.getByText('Tinggi')).toBeInTheDocument();
+    // PTK: "Pompa mati" (operasi berhenti) tidak menaikkan keparahan; tanpa aspek lain → Sangat rendah
+    expect(screen.getByText('Sangat rendah')).toBeInTheDocument();
+    expect(screen.queryByText('Tinggi')).toBeNull();
     r.unmount();
     renderAt(`/insiden/wa/lampiran?d=${id}`);
     expect(screen.getByText('IMG-20261028-WA0021.jpg')).toBeInTheDocument();

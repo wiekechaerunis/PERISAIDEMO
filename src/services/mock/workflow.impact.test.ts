@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { seedState } from './seed';
 import { correctClosedData, resolveLevelChange, updateImpact, type ImpactPatch } from './workflow.impact';
 
-const NO = 'INS-SEN-2026-0010'; // Dalam penanganan, Sedang
+const NO = 'INS-SEN-2026-0010'; // Dalam penanganan, Sangat rendah, tanpa keadaan
 const s0 = seedState();
 const inc = (s: typeof s0) => s.incidents.find((i) => i.no === NO)!;
 const base = (): ImpactPatch => {
@@ -16,13 +16,20 @@ describe('Perbarui dampak (ADJ-07)', () => {
     const r = updateImpact(s0, NO, 'Andi Pratama', { ...base(), casualties: { meninggal: 1 }, reason: 'singkat' }, false);
     expect(r.ok).toBe(false);
   });
-  it('PIC menambah korban meninggal: level naik ke Kritis langsung, SKK diberi tahu, tenggat tidak lebih lama', () => {
+  it('PIC menambah 2 korban meninggal: level naik ke Kritis langsung, saran keadaan Darurat wajib dipilih, SKK diberi tahu karena keadaan, tenggat tidak lebih lama', () => {
     const before = inc(s0);
-    const r = updateImpact(s0, NO, 'Andi Pratama', { ...base(), casualties: { meninggal: 1 } }, false);
+    const p = { ...base(), casualties: { meninggal: 2 } };
+    // INS-09 FR-INS-246: saran keadaan naik (tanpa keadaan → Darurat) wajib dijawab Pakai atau Tetap
+    expect(updateImpact(s0, NO, 'Andi Pratama', p, false)).toEqual({ ok: false, reason: 'Pilih: pakai Darurat atau tetap tanpa keadaan.' });
+    expect(updateImpact(s0, NO, 'Andi Pratama', { ...p, keadaanPilih: 'tetap', keadaanAlasan: 'pendek' }, false).ok).toBe(false);
+    const r = updateImpact(s0, NO, 'Andi Pratama', { ...p, keadaanPilih: 'pakai' }, false);
     if (!r.ok) throw new Error(r.reason);
     const i = inc(r.state as typeof s0);
     expect(i.severity).toBe('kritis');
-    expect(i.skkNotified).toBe(true);
+    expect(i.keadaan).toBe('darurat');
+    expect(i.skkKeadaanNotifiedAt).toBe('2026-10-28T13:00:00');
+    expect(i.timeline!.some((t) => t.text === 'SKK Migas diberi tahu: keadaan naik ke Darurat.')).toBe(true);
+    expect(i.timeline!.some((t) => t.text.startsWith('Keparahan:') && t.text.includes('SKK'))).toBe(false);
     expect(i.levelChange).toMatchObject({ dir: 'up', from: before.severity, to: 'kritis' });
     expect(i.handleDueAt! <= before.handleDueAt!).toBe(true);
     expect(i.timeline!.some((t) => t.text.startsWith('Memperbarui dampak') && t.text.includes('→'))).toBe(true);

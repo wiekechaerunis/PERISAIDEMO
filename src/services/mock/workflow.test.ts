@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { seedState } from './seed';
 import { approve, cancelIncident, makeKerawanan, mergeInto, requestRevision, withdraw } from './workflow';
 
-const A = { by: 'Sari Wulandari', category: 'Pencurian', severity: 'tinggi' as const, priority: 'tinggi' as const, pic: 'Andi Pratama', picKind: 'perorangan' as const, steps: [] };
+const A = { by: 'Sari Wulandari', category: 'Pencurian', severity: 'tinggi' as const, severityReason: 'Aset vital terdampak langsung.', priority: 'tinggi' as const, pic: 'Andi Pratama', picKind: 'perorangan' as const, steps: [] };
 
 describe('workflow insiden', () => {
   it('Setujui: status, PIC, dan tenggat dari konfigurasi', () => {
@@ -22,7 +22,7 @@ describe('workflow insiden', () => {
     expect(r.state.incidents.find((x) => x.no === 'INS-SEN-2026-0007')!.handleDueAt).toBe('2026-11-04T07:00:00');
   });
   it('keparahan beda dari pelapor wajib beralasan', () => {
-    const r = approve(seedState(), 'INS-SEN-2026-0007', { ...A, severity: 'sedang' });
+    const r = approve(seedState(), 'INS-SEN-2026-0007', { ...A, severity: 'sedang', severityReason: undefined });
     expect(r.ok).toBe(false);
   });
   it('sudah diputus penyetuju lain', () => {
@@ -43,11 +43,11 @@ describe('workflow insiden', () => {
     expect(i.status).toBe('dibatalkan');
     expect(i.mergedInto).toBe('INS-SEN-2026-0007');
   });
-  it('Jadikan kerawanan: alasan wajib, SKK diberi tahu bila Tinggi', () => {
+  it('Jadikan kerawanan: alasan wajib, SKK tidak diberi tahu (insiden belum disetujui)', () => {
     expect(makeKerawanan(seedState(), 'INS-SEN-2026-0007', 'x', '').ok).toBe(false);
     const r = makeKerawanan(seedState(), 'INS-SEN-2026-0007', 'x', 'Tidak ada kerugian');
     if (!r.ok) throw new Error();
-    expect(r.skkNotified).toBe(true);
+    expect(r.skkNotified).toBe(false);
     expect(r.state.incidents.some((i) => i.no === 'INS-SEN-2026-0007')).toBe(false);
     expect(r.state.kerawanan[0].no).toBe('KRW-SEN-2026-0048');
   });

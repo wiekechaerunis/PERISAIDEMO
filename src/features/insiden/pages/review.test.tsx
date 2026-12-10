@@ -44,7 +44,8 @@ describe('Review insiden · Pejabat Berwenang', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Setujui' }));
     const dlg = screen.getByRole('dialog', { name: 'Setujui insiden ini?' });
     expect(within(dlg).getByText('Dedi Kurniawan')).toBeInTheDocument();
-    expect(within(dlg).getByText('Tenggat 2 Nov 2026')).toBeInTheDocument();
+    // 0007 Sangat rendah: bawaan 14 hari kerja
+    expect(within(dlg).getByText('Tenggat 17 Nov 2026')).toBeInTheDocument();
     fireEvent.click(within(dlg).getByRole('button', { name: /Setujui insiden/ }));
     const i = inc('INS-SEN-2026-0007');
     expect(i.status).toBe('dalam-penanganan');
@@ -99,7 +100,9 @@ describe('Review insiden · Pejabat Berwenang', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Aksi lain' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /Jadikan kerawanan/ }));
     const dlg = screen.getByRole('dialog', { name: 'Jadikan kerawanan?' });
-    expect(within(dlg).getByText(/Insiden ini Tinggi\./)).toBeInTheDocument();
+    // INS-09: SKK belum pernah melihat insiden yang belum disetujui; 0007 Sangat rendah tanpa banner Tinggi/Kritis
+    expect(within(dlg).queryByText(/SKK Migas akan diberi tahu/)).toBeNull();
+    expect(within(dlg).queryByText(/Insiden ini Tinggi\./)).toBeNull();
     fireEvent.click(within(dlg).getByRole('button', { name: 'Jadikan kerawanan' }));
     expect(inc('INS-SEN-2026-0007').status).toBe('review-internal');
     fireEvent.change(within(dlg).getByLabelText('Alasan'), { target: { value: 'Tidak ada kerugian.' } });
@@ -179,14 +182,14 @@ describe('logika review', () => {
 });
 
 describe('V13 · tenggat hari kerja di dialog Setujui', () => {
-  it('bawaan 3 hari kerja sampai 2 Nov; 10 hari kerja = 11 Nov dan wajib beralasan', () => {
+  it('bawaan Sangat rendah 14 hari kerja sampai 17 Nov; 10 hari kerja = 11 Nov dan wajib beralasan', () => {
     renderReview('INS-SEN-2026-0007');
     pick('PIC penanganan', 'Dedi Kurniawan');
     fireEvent.click(screen.getByRole('button', { name: 'Setujui' }));
     const dlg = screen.getByRole('dialog', { name: 'Setujui insiden ini?' });
     const field = within(dlg).getByLabelText('Tenggat penanganan (hari kerja)');
-    expect(field).toHaveValue('3');
-    expect(within(dlg).getByText(/sampai/)).toHaveTextContent('2 Nov 2026');
+    expect(field).toHaveValue('14');
+    expect(within(dlg).getByText(/sampai/)).toHaveTextContent('17 Nov 2026');
     fireEvent.change(field, { target: { value: '10' } });
     expect(within(dlg).getByText(/sampai/)).toHaveTextContent('11 Nov 2026');
     fireEvent.click(within(dlg).getByRole('button', { name: /Setujui insiden/ }));

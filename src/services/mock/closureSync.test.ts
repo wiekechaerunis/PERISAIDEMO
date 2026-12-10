@@ -14,6 +14,8 @@ const base = (sev: 'tinggi' | 'sedang') => {
 const filled: Partial<Closure> = {
   actions: 'Kabel diganti.', partners: ['bujp'], cause: 'Celah pengamanan fisik', factors: [],
   evidence: [{ name: 'a.jpg', sizeKb: 1, caption: '' }], result: 'tidak-ada',
+  // INS-09 FR-INS-250: 0007 berkeadaan Mendesak, diakhiri saat penutupan diajukan
+  keadaanBerakhirAt: '2026-10-28T12:00', keadaanKeterangan: 'Situasi sudah terkendali.',
 };
 const fill = (sev: 'tinggi' | 'sedang', p: Partial<Closure> = {}) => {
   const r = saveClosure(base(sev), NO, 'Andi Pratama', { ...filled, ...p });

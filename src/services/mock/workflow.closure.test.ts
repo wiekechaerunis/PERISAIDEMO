@@ -12,14 +12,19 @@ const get = (r: DecisionResult) => {
 const ok = { confirmedContracts: true, at: CLOSURE_NOW };
 
 describe('workflow penutupan', () => {
-  it('Tutup: status Ditutup, closedAt/closedBy, tindak lanjut dilanjutkan, SKK diberi tahu', () => {
+  it('Tutup: status Ditutup, closedAt/closedBy, tindak lanjut dilanjutkan; SKK diberi tahu hanya bila keadaan Darurat/Krisis', () => {
     const r = closeIncident(base(), NO, 'Sari Wulandari', ok);
     const i = get(r);
     expect(i.status).toBe('ditutup');
     expect(i.handling?.closure?.closedAt).toBe(CLOSURE_NOW);
     expect(i.handling?.closure?.closedBy).toBe('Sari Wulandari');
     expect(i.handling?.followUps?.every((f) => f.status !== 'dibatalkan')).toBe(true);
-    expect(r.ok && r.skkNotified).toBe(true);
+    // INS-09: tanpa keadaan Darurat/Krisis, penutupan tidak memberi tahu SKK
+    expect(r.ok && r.skkNotified).toBe(false);
+    const s = base();
+    const darurat = { ...s, incidents: s.incidents.map((x) => (x.no === NO ? { ...x, keadaan: 'darurat' as const } : x)) };
+    const r2 = closeIncident(darurat, NO, 'Sari Wulandari', ok);
+    expect(r2.ok && r2.skkNotified).toBe(true);
   });
   it('Tutup: kontrak harus dikonfirmasi; membatalkan tindak lanjut butuh alasan', () => {
     expect(closeIncident(base(), NO, 'x', { ...ok, confirmedContracts: false }).ok).toBe(false);

@@ -11,7 +11,7 @@ const st = (r: DecisionResult) => {
 };
 
 describe('B1 · ringkasan penanganan satu sumber', () => {
-  it('isian PIC (actions) terbaca sebagai 6/6 dan Ringkasan oleh semua layar', () => {
+  it('isian PIC (actions) terbaca sebagai 5/5 (0007 Sangat rendah, tanpa Penjelasan penyebab wajib) dan Ringkasan oleh semua layar', () => {
     let s: ReturnType<typeof seedState> = seedState();
     const no = 'INS-SEN-2026-0007';
     s = { ...s, incidents: s.incidents.map((i) => (i.no === no ? { ...i, status: 'dalam-penanganan' as const, pic: 'Andi Pratama' } : i)) };
@@ -25,7 +25,7 @@ describe('B1 · ringkasan penanganan satu sumber', () => {
     for (const p of patches) s = { ...s, ...st(saveClosure(s, no, 'Andi Pratama', p as never)) };
     const i = s.incidents.find((x) => x.no === no)!;
     // ADJ-14: isian wajib 5 (Faktor pendukung opsional)
-    expect(closureCompleteness(i)).toMatchObject({ done: 6, total: 6, complete: true, missing: [] });
+    expect(closureCompleteness(i)).toMatchObject({ done: 5, total: 5, complete: true, missing: [] });
     expect(closureSummary(i.handling?.closure)).toBe('Kabel diganti dan pompa menyala.');
   });
 });
@@ -112,7 +112,7 @@ describe('Data penutupan 5 isian (ADJ-14) · proses hukum', () => {
     for (const p of [{ actions: 'Kabel diganti.' }, { partners: ['bujp' as const] }, { cause: 'Pencurian kabel', causeDetail: 'Panel di luar jangkauan CCTV.' }, { factors: ['Celah pagar'] }, { evidence: [{ name: 'a.jpg', sizeKb: 1, caption: '' }] }]) {
       s = { ...s, ...st(saveClosure(s, no, 'Andi Pratama', p as never)) };
     }
-    expect(closureCompleteness(s.incidents.find((i) => i.no === no)!)).toMatchObject({ done: 5, total: 6, complete: false, missing: ['Hasil pengamanan'] });
+    expect(closureCompleteness(s.incidents.find((i) => i.no === no)!)).toMatchObject({ done: 4, total: 5, complete: false, missing: ['Hasil pengamanan'] });
     s = { ...s, ...st(saveClosure(s, no, 'Andi Pratama', { result: 'tidak-ada' })) };
     expect(closureCompleteness(s.incidents.find((i) => i.no === no)!).complete).toBe(true);
   });

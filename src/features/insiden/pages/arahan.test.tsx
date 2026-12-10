@@ -38,7 +38,7 @@ describe('Arahan SKK', () => {
     expect(within(card).getByText(/\(PIC\) · .* WIB/)).toBeInTheDocument();
     expect(within(card).getByRole('button', { name: /Beri arahan/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Info laporan' })).toBeInTheDocument();
-    expect(screen.getByText(/keparahan resmi Kritis/)).toBeInTheDocument();
+    expect(screen.getByText(/keparahan resmi Rendah/)).toBeInTheDocument();
   });
 
   it('P33: Pejabat melihat kartu "Arahan baru dari SKK" dan Jadikan tindak lanjut menandai arahan', () => {

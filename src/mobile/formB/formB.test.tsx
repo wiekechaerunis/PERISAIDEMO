@@ -14,6 +14,8 @@ const base = {
   title: 'Pencurian kabel listrik sumur ADR-07', date: '2026-10-28', time: '01:00', locationName: 'Sumur ADR-07',
   patokan: 'Sumur ADR-07, sisi panel listrik', wk: 'WK Andalas Darat', category: 'Pencurian',
   securityImpact: 'Sekitar 40 m kabel hilang.', axes: ['prop' as const], handledBy: ['bujp' as const],
+  // INS-09: Evakuasi personel wajib untuk insiden
+  evakuasi: 'tidak' as const,
 };
 
 const renderAt = (path: string) =>
@@ -55,18 +57,22 @@ describe('Mobile langkah 3 · Lampiran', () => {
 });
 
 describe('Mobile langkah 4 · Ringkasan', () => {
-  it('Tinggi: banner jalur cepat tampil dan Ajukan menambah insiden review-internal', () => {
-    useDraftStore.getState().patch({ ...base, ops: 'berhenti', opsHours: 6 });
+  it('Tinggi + Darurat: banner "SKK Migas diberi tahu setelah disetujui" tampil dan Ajukan menambah insiden review-internal tanpa memberi tahu SKK', () => {
+    // kerugian Rp200 miliar = USD 12,5 juta → Tinggi; evakuasi sebagian → Darurat
+    useDraftStore.getState().patch({ ...base, ops: 'berhenti', opsHours: 6, lossIdr: 200_000_000_000, evakuasi: 'sebagian' });
     const expected = nextNumber('INS-SEN', useDemoStore.getState().incidents.map((i) => i.no));
     const before = useDemoStore.getState().incidents.length;
     renderAt('/insiden/baru/ringkasan');
-    expect(screen.getByText('SKK Migas langsung diberi tahu')).toBeInTheDocument();
+    expect(screen.getByText('SKK Migas diberi tahu setelah disetujui')).toBeInTheDocument();
+    expect(screen.queryByText('SKK Migas langsung diberi tahu')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan' }));
     const { incidents } = useDemoStore.getState();
     expect(incidents).toHaveLength(before + 1);
     expect(incidents[0].no).toBe(expected);
     expect(incidents[0].status).toBe('review-internal');
     expect(incidents[0].severity).toBe('tinggi');
+    expect(incidents[0].keadaan).toBe('darurat');
+    expect(incidents[0].skkNotified).toBeFalsy();
     expect(useDraftStore.getState().draft.title).toBe('');
   });
 
@@ -114,10 +120,12 @@ describe('Mobile detail insiden', () => {
     expect(screen.getByRole('button', { name: 'Lanjutkan draf' })).toBeInTheDocument();
   });
 
-  it('SKK: belum diperiksa, tanpa Batalkan pengajuan', () => {
+  // INS-09 FR-INS-270: SKK tidak melihat insiden yang belum disetujui, termasuk lewat tautan langsung
+  it('SKK tidak bisa membuka insiden Menunggu pemeriksaan, tanpa Batalkan pengajuan', () => {
     useDemoStore.getState().setRole('pengawas');
     renderAt('/insiden/INS-SEN-2026-0007');
-    expect(screen.getByText('Belum diperiksa Pejabat Berwenang KKKS.')).toBeInTheDocument();
+    expect(screen.getByText('Anda tidak punya akses ke insiden ini.')).toBeInTheDocument();
+    expect(screen.queryByText('Belum diperiksa Pejabat Berwenang KKKS.')).toBeNull();
     expect(screen.queryByRole('button', { name: /Batalkan pengajuan/ })).toBeNull();
   });
 

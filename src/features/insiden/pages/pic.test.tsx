@@ -27,7 +27,8 @@ const renderAt = (path: string) =>
 function approveAs(kind: 'perorangan' | 'grup' = 'perorangan') {
   useDemoStore.getState().decide((s) =>
     approve(s, NO, {
-      by: 'Sari Wulandari', category: 'Pencurian', severity: 'tinggi', priority: 'tinggi', picKind: kind, steps: [],
+      // pelapor memilih Sangat rendah; Pejabat menaikkan ke Tinggi dengan alasan (keparahan beda wajib beralasan)
+      by: 'Sari Wulandari', category: 'Pencurian', severity: 'tinggi', severityReason: 'Panel pompa termasuk aset vital.', priority: 'tinggi', picKind: kind, steps: [],
       pic: kind === 'grup' ? 'Tim Pengamanan ADR Area 2' : 'Andi Pratama',
     }),
   );
@@ -71,6 +72,8 @@ describe('Halaman kerja PIC', () => {
       saveClosure(s, NO, 'Andi Pratama', {
         actions: 'Kabel diganti.', partners: ['bujp'], partnerNames: ['PT Garda Nusantara Sejahtera · BUJP'], cause: 'Celah pengamanan fisik',
         causeDetail: 'Panel di luar jangkauan CCTV.', factors: [], evidence: [{ name: 'a.jpg', sizeKb: 10, caption: '' }], result: 'tidak-ada',
+        // INS-09 FR-INS-250: keadaan Mendesak 0007 diakhiri saat penutupan diajukan
+        keadaanBerakhirAt: '2026-10-28T12:00', keadaanKeterangan: 'Situasi sudah terkendali.',
       }),
     );
     renderAt(`/insiden/${NO}/tangani`);

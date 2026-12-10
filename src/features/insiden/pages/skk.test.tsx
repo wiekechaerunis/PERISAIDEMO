@@ -22,11 +22,11 @@ beforeEach(() => {
 });
 
 describe('Detail SKK insiden disetujui', () => {
-  it('P31: INS-SEN-2026-0005 menampilkan keparahan Kritis dan tanda dieskalasi', () => {
+  it('P31: INS-SEN-2026-0005 menampilkan keparahan Rendah dan tanda dieskalasi', () => {
     renderSkk('INS-SEN-2026-0005');
     expect(screen.getByRole('heading', { name: 'Penghadangan truk logistik oleh warga' })).toBeInTheDocument();
     expect(screen.getAllByText('Dieskalasi').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Kritis').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Rendah').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Beri arahan/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Setujui|Tutup insiden/ })).toBeNull();
   });

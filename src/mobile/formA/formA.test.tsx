@@ -79,7 +79,7 @@ describe('form lapor mobile · langkah 1', () => {
 });
 
 describe('form lapor mobile · langkah 2', () => {
-  it('sumbu dampak menampilkan grup sesuai dan operasi berhenti memberi keparahan Tinggi', () => {
+  it('sumbu dampak menampilkan grup sesuai; operasi berhenti tidak menaikkan keparahan (Sangat rendah) tapi menyarankan keadaan Mendesak', () => {
     renderPage(<MobileReportStep2Page />);
     expect(screen.queryByText('Kondisi operasi')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Properti atau operasi' }));
@@ -88,9 +88,11 @@ describe('form lapor mobile · langkah 2', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Berhenti' }));
     fireEvent.change(screen.getByLabelText('Berapa lama operasi berhenti?'), { target: { value: '6' } });
     const sev = document.querySelector('.in-sevauto')!;
-    expect(sev).toHaveTextContent('Tinggi');
+    expect(sev).toHaveTextContent('Sangat rendah');
     expect(sev).toHaveTextContent('Otomatis');
-    expect(screen.getByText('SKK Migas langsung diberi tahu')).toBeInTheDocument();
+    // INS-09: jalur cepat dihapus; Mendesak tidak memberi tahu SKK
+    expect(screen.getAllByText('Mendesak').length).toBeGreaterThan(0);
+    expect(screen.queryByText('SKK Migas langsung diberi tahu')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Manusia' }));
     expect(screen.getByText('Kondisi korban')).toBeInTheDocument();
   });

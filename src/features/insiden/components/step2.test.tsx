@@ -31,12 +31,12 @@ describe('langkah 2', () => {
   it('"Belum diketahui" menghapus pilihan korban lain, dan sebaliknya', () => {
     render(<Axes />);
     fireEvent.click(screen.getByRole('button', { name: 'Manusia' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Luka ringan (P3K)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Luka ringan atau gejala ringan (P3K)' }));
     fireEvent.click(screen.getByRole('button', { name: 'Meninggal' }));
     expect(Object.keys(useDraftStore.getState().draft.casualties).sort()).toEqual(['meninggal', 'p3k']);
     fireEvent.click(screen.getByRole('button', { name: 'Belum diketahui' }));
     expect(Object.keys(useDraftStore.getState().draft.casualties)).toEqual(['belum']);
-    fireEvent.click(screen.getByRole('button', { name: 'Luka ringan (P3K)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Luka ringan atau gejala ringan (P3K)' }));
     expect(Object.keys(useDraftStore.getState().draft.casualties)).toEqual(['p3k']);
   });
 

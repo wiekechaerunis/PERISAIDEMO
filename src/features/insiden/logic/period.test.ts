@@ -107,11 +107,13 @@ describe('data demo per preset', () => {
   const count = (role: Parameters<typeof scopedIncidents>[1], p: PeriodPreset) =>
     scopedIncidents(s.incidents, role).filter((i) => inRange(i.occurredAt, periodRange(p, NOW))).length;
   it('Pejabat: 7 hari < 30 hari = bulan ini < 3 bulan < tahun berjalan < semua waktu', () => {
-    expect(PRESETS.map((p) => count('pejabat', p))).toEqual([7, 8, 8, 9, 10, 11]);
+    expect(PRESETS.map((p) => count('pejabat', p))).toEqual([9, 10, 10, 11, 12, 13]); // + 0013 dan 0014 (28 Okt)
   });
   it('Pelapor dan Pengawas SKK', () => {
-    expect(PRESETS.map((p) => count('pelapor', p))).toEqual([4, 5, 5, 6, 7, 8]);
-    expect(PRESETS.map((p) => count('pengawas', p))).toEqual([6, 8, 8, 9, 10, 11]);
+    expect(PRESETS.map((p) => count('pelapor', p))).toEqual([6, 7, 7, 8, 9, 10]); // + 0013 dan 0014 (pelapor Budi)
+    // SKK hanya melihat insiden yang sudah disetujui (tanpa Menunggu pemeriksaan); + 0013 Darurat
+    expect(PRESETS.map((p) => count('pengawas', p))).toEqual([5, 7, 7, 8, 9, 10]);
+    expect(scopedIncidents(s.incidents, 'pengawas').some((i) => i.status === 'review-internal')).toBe(false);
   });
   it('7 hari terakhir hanya berisi insiden 21–28 Okt', () => {
     const r = periodRange('7h', NOW);

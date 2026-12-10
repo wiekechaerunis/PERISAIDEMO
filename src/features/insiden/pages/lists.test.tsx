@@ -27,8 +27,8 @@ describe('daftar insiden dan Tugas saya per peran', () => {
   it('Pejabat: pintasan menunggu pemeriksaan punya hitungan benar dan kolom Batas pemeriksaan', () => {
     asRole('pejabat');
     renderList();
-    // V11: pintasan tindakan Pejabat = insiden Menunggu pemeriksaan (0007, 0009) + eskalasi (0005)
-    expect(quick(/Perlu tindakan saya/)).toHaveTextContent('3');
+    // V11: pintasan tindakan Pejabat = insiden Menunggu pemeriksaan (0007, 0009, 0014) + eskalasi (0005)
+    expect(quick(/Perlu tindakan saya/)).toHaveTextContent('4');
     expect(quick(/Perlu tindakan saya/)).toHaveAttribute('aria-checked', 'true');
     // board V11 (canvas 24 Nov): label pintasan "Terlambat" dan "Dieskalasi ke saya"
     expect(quick(/Terlambat/)).toHaveTextContent('2');
@@ -36,30 +36,25 @@ describe('daftar insiden dan Tugas saya per peran', () => {
     expect(screen.getByText('Batas pemeriksaan')).toBeInTheDocument();
     expect(screen.getByText('Lewat 5 jam')).toBeInTheDocument();
     expect(screen.getByText('sisa 20 jam')).toBeInTheDocument();
-    expect(screen.getByText('3 insiden')).toBeInTheDocument();
+    expect(screen.getByText('4 insiden')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Pencurian kabel listrik sumur ADR-07' })).toHaveAttribute(
       'href',
       '/insiden/INS-SEN-2026-0007',
     );
   });
 
-  it('SKK: pintasan Tinggi & Kritis menyaring benar', () => {
+  it('SKK: pintasan Tinggi & Kritis menyaring benar (keparahan PTK; tanpa insiden Menunggu pemeriksaan)', () => {
     asRole('pengawas');
     renderList();
     expect(screen.getByRole('link', { name: 'Penembakan pos jaga oleh OTK' })).toBeInTheDocument();
+    // INS-09 FR-INS-213: SKK tidak melihat insiden Menunggu pemeriksaan (jalur cepat dihapus)
+    expect(within(screen.getAllByRole('table')[0]).queryByText('Belum diperiksa')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Pencurian kabel listrik sumur ADR-07' })).toBeNull();
     fireEvent.click(quick(/Tinggi & Kritis/));
     const titles = bodyRows().map((r) => within(r).getAllByRole('link')[0].textContent);
-    expect(titles.sort()).toEqual(
-      [
-        'Kabel pompa ADR-07 dipotong',
-        'Pencurian kabel listrik sumur ADR-07',
-        'Penembakan pos jaga oleh OTK',
-        'Penghadangan truk logistik oleh warga',
-      ].sort(),
-    );
+    // seed KKKS ini kini Sangat rendah/Rendah (PTK); tersisa insiden KKKS lain
+    expect(titles).toEqual(['Penembakan pos jaga oleh OTK']);
     expect(screen.queryByText('Pencurian solar di tangki T-02')).not.toBeInTheDocument();
-    // status SKK untuk Menunggu pemeriksaan
-    expect(screen.getAllByText('Belum diperiksa').length).toBeGreaterThan(0);
   });
 
   it('SKK: filter terbuka memuat 11 kategori ADJ2-01 di dropdown Kategori (Main-Filter, B-16)', () => {
@@ -74,7 +69,7 @@ describe('daftar insiden dan Tugas saya per peran', () => {
     expect(within(dlg).getByText('Periode kejadian')).toBeInTheDocument();
     fireEvent.click(within(dlg).getByRole('checkbox', { name: 'Blokade' }));
     expect(screen.getByText('Kategori: Blokade')).toBeInTheDocument();
-    expect(within(dlg).getByRole('button', { name: /Tampilkan 1 insiden/ })).toBeInTheDocument();
+    expect(within(dlg).getByRole('button', { name: /Tampilkan 2 insiden/ })).toBeInTheDocument();
   });
 
   it('?state=kosong menampilkan empty state', () => {
@@ -139,7 +134,7 @@ describe('daftar insiden dan Tugas saya per peran', () => {
     expect(screen.getByText('Lewat batas')).toBeInTheDocument();
     const { incidents, role } = useDemoStore.getState();
     const n = taskCount(incidents, role);
-    expect(n).toBe(3);
+    expect(n).toBe(4); // 0007, 0009, 0014 Menunggu pemeriksaan + 0005 eskalasi
     expect(screen.getByText(`${n} tugas · urut dari yang paling lama menunggu`)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Tugas saya/ })).toHaveTextContent(String(n));
   });

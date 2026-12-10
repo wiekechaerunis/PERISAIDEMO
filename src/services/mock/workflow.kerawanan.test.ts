@@ -9,7 +9,7 @@ const NO = 'KRW-SEN-2026-0047';
 const base: SubmitInput = {
   by: 'Sari Wulandari', category: 'Pencurian', securityImpact: 'Pagar dijebol dan kabel panel pompa ±10 m hilang. Pompa masih menyala.',
   axes: ['prop'], ops: 'tidak', opsHours: null, ongoing: false, lossIdr: 4_500_000, casualties: {}, envNote: 'Setempat', dataNote: 'Data terbatas',
-  severity: 'rendah', reason: 'Saat dicek ulang pukul 09:50, pagar ternyata dijebol dan kabel panel pompa ±10 m hilang.',
+  severity: 'sangat-rendah', reason: 'Saat dicek ulang pukul 09:50, pagar ternyata dijebol dan kabel panel pompa ±10 m hilang.',
 };
 const raise: RaiseInput = { ...base, picKind: 'perorangan', pic: 'Andi Pratama', title: 'Pagar sisi barat sumur ADR-07 roboh, kabel panel hilang' };
 
@@ -23,10 +23,11 @@ describe('workflow kerawanan · setelah tercatat', () => {
     expect(r.kind).toBe('Kondisi rawan');
   });
 
-  it('saran keparahan: properti tanpa gangguan = Rendah, operasi berhenti = Tinggi, tanpa dampak = Sangat rendah', () => {
+  it('saran keparahan PTK: kerugian di bawah USD 100 ribu = Sangat rendah, operasi berhenti tidak menaikkan, USD 1–10 juta = Sedang, tanpa dampak = Sangat rendah', () => {
     const cfg = seedState().config;
-    expect(suggestRaiseSeverity(base, cfg)).toBe('rendah');
-    expect(suggestRaiseSeverity({ ...base, ops: 'berhenti' }, cfg)).toBe('tinggi');
+    expect(suggestRaiseSeverity(base, cfg)).toBe('sangat-rendah');
+    expect(suggestRaiseSeverity({ ...base, ops: 'berhenti' }, cfg)).toBe('sangat-rendah');
+    expect(suggestRaiseSeverity({ ...base, lossIdr: 32_000_000_000 }, cfg)).toBe('sedang');
     expect(suggestRaiseSeverity({ ...base, axes: [] }, cfg)).toBe('sangat-rendah');
   });
 
@@ -38,8 +39,8 @@ describe('workflow kerawanan · setelah tercatat', () => {
     expect(i.pic).toBe('Andi Pratama');
     expect(i.fromKrw).toBe(NO);
     expect(i.title).toBe('Pagar sisi barat sumur ADR-07 roboh, kabel panel hilang');
-    expect(i.severity).toBe('rendah');
-    expect(i.handleDueAt).toBe('2026-12-08T10:42:00'); // Rendah = 14 hari dari 18 Nov 10:42
+    expect(i.severity).toBe('sangat-rendah');
+    expect(i.handleDueAt).toBe('2026-12-08T10:42:00'); // Sangat rendah = 14 hari dari 18 Nov 10:42
     expect(i.verifiedBy).toBe('Sari Wulandari');
     expect(i.skkNotified).toBeFalsy();
     expect(r.state.kerawanan.find((k) => k.no === NO)!.raisedTo).toBe('INS-SEN-2026-0042');

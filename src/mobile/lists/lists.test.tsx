@@ -70,8 +70,10 @@ describe('daftar insiden mobile per peran', () => {
     asRole('pejabat');
     renderList();
     expect(screen.getByRole('button', { name: 'Filter · 1' })).toBeInTheDocument();
-    expect(screen.getByText('2 menunggu pemeriksaan')).toBeInTheDocument();
-    expect(screen.getAllByText('Tinggi · awal')).toHaveLength(2);
+    // 0007, 0009 (Sangat rendah) dan 0014 (Rendah, Darurat)
+    expect(screen.getByText('3 menunggu pemeriksaan')).toBeInTheDocument();
+    expect(screen.getAllByText('Sangat rendah · awal')).toHaveLength(2);
+    expect(screen.getAllByText('Rendah · awal')).toHaveLength(1);
     expect(screen.getByText('Batas 29 Okt, 08:34 · sisa 20 jam')).toBeInTheDocument();
     expect(screen.getByText('Lewat batas · 5 jam')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Buat laporan' })).toBeInTheDocument();
@@ -113,7 +115,12 @@ describe('daftar insiden mobile per peran', () => {
     renderList();
     expect(screen.queryByRole('link', { name: 'Buat laporan' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Filter · 1' })).toBeInTheDocument();
-    expect(screen.getAllByText('Belum diperiksa').length).toBeGreaterThan(0);
+    // INS-09 FR-INS-213: SKK tidak melihat insiden Menunggu pemeriksaan (jalur cepat dihapus)
+    expect(screen.queryAllByText('Belum diperiksa')).toHaveLength(0);
+    // filter bawaan "belum diperiksa" kini selalu kosong untuk SKK (lihat laporan bug SkkList); lepas filter untuk melihat kartu
+    fireEvent.click(screen.getByRole('button', { name: 'Filter · 1' }));
+    expect(screen.queryAllByText('Belum diperiksa')).toHaveLength(0);
+    expect(screen.queryByText('Pencurian kabel listrik sumur ADR-07')).toBeNull();
     expect(screen.getAllByText('PT Samudra Energi Nusantara').length).toBeGreaterThan(0);
   });
 

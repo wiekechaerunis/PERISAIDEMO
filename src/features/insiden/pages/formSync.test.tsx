@@ -63,7 +63,8 @@ describe('Dampak belum diketahui (B-11, ADJ-07)', () => {
     expect(unknownImpacts(d)).toEqual(['kerugian', 'kondisi operasi', 'kondisi korban']);
     expect(suggestedSeverityOf(d, useDemoStore.getState().config)).toBeNull();
     renderIn(<ReportStep2Page />);
-    expect(screen.getByText('Belum bisa disarankan')).toBeInTheDocument();
+    // kartu Keparahan dan kartu Keadaan sama-sama belum bisa disarankan
+    expect(screen.getAllByText('Belum bisa disarankan').length).toBeGreaterThan(0);
     expect(screen.getByText('Wajib dipilih')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Berikutnya' }));
     expect(screen.getByText('Pilih tingkat keparahan dulu sebelum lanjut.')).toBeInTheDocument();
@@ -73,18 +74,20 @@ describe('Dampak belum diketahui (B-11, ADJ-07)', () => {
   });
 
   it('sebagian belum diketahui: saran dari yang diketahui, tag "Otomatis · sementara" + kalimat saran sementara', () => {
-    useDraftStore.getState().patch({ ...base, ops: 'berhenti', opsHours: 6, lossUnknown: true, casualties: { belum: 0 } });
+    // kondisi operasi tidak menyumbang keparahan (PTK); kerugian diketahui, korban belum diketahui → saran sementara
+    useDraftStore.getState().patch({ ...base, ops: 'berhenti', opsHours: 6, lossIdr: 4_500_000, casualties: { belum: 0 } });
     renderIn(<ReportStep2Page />);
-    expect(screen.getByText('Otomatis · sementara')).toBeInTheDocument();
+    expect(screen.getAllByText('Otomatis · sementara').length).toBeGreaterThan(0);
     expect(screen.getByText(/Saran sementara: bisa naik setelah dampak yang belum diketahui diperbarui selama penanganan\./)).toBeInTheDocument();
     expect(screen.queryByText(/setara/)).not.toBeInTheDocument();
   });
 
-  it('keempat isian punya pilihan Belum diketahui', () => {
+  it('isian dampak punya pilihan Belum diketahui (termasuk Perhatian media, gangguan sistem, dan Evakuasi personel)', () => {
     useDraftStore.getState().patch({ ...base, axes: ['prop', 'man', 'ling', 'data'] });
     renderIn(<ReportStep2Page />);
     expect(screen.getByRole('checkbox', { name: 'Belum diketahui, masih dihitung' })).toBeInTheDocument();
-    expect(screen.getAllByRole('radio', { name: 'Belum diketahui' })).toHaveLength(3);
+    // Dampak operasional, Perhatian media, Data dan informasi, gangguan jaringan/sistem, Evakuasi personel
+    expect(screen.getAllByRole('radio', { name: 'Belum diketahui' })).toHaveLength(5);
     expect(screen.getByRole('button', { name: 'Belum diketahui' })).toBeInTheDocument();
   });
 });

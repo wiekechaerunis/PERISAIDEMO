@@ -43,7 +43,7 @@ describe('Review insiden mobile · Pejabat Berwenang', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Setujui' }));
     const sheet = screen.getByRole('dialog', { name: 'Setujui insiden ini?' });
     expect(within(sheet).getByText('Dedi Kurniawan')).toBeInTheDocument();
-    expect(within(sheet).getByText(/Tenggat 2 Nov 2026/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Tenggat 17 Nov 2026/)).toBeInTheDocument();
     fireEvent.click(within(sheet).getByRole('button', { name: 'Setujui insiden' }));
     const i = inc('INS-SEN-2026-0007');
     expect(i.status).toBe('dalam-penanganan');

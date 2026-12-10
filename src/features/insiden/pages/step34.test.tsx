@@ -13,6 +13,8 @@ const base = {
   securityImpact: 'Sekitar 40 m kabel hilang.', axes: ['prop' as const], handledBy: ['bujp' as const],
   // B-3: Apa yang terjadi? dan Sumber informasi kini wajib di langkah 1
   story: 'Kabel listrik pompa sumur ADR-07 dipotong orang tak dikenal.', infoSource: 'pihak-lain' as const, statusAwal: 'belum' as const,
+  // INS-09: Evakuasi personel wajib untuk insiden
+  evakuasi: 'tidak' as const,
 };
 
 function renderStep4() {
@@ -33,15 +35,16 @@ beforeEach(() => {
 });
 
 describe('Langkah 4 · Ringkasan & Ajukan', () => {
-  it('keparahan Tinggi: Ajukan membuka modal (B-14), Ajukan laporan menambah insiden review-internal', () => {
-    useDraftStore.getState().patch({ ...base, ops: 'berhenti', opsHours: 6 });
+  it('keparahan Tinggi + keadaan Darurat: Ajukan membuka modal (B-14), SKK baru diberi tahu setelah disetujui, Ajukan laporan menambah insiden review-internal tanpa memberi tahu SKK', () => {
+    // kerugian Rp200 miliar = USD 12,5 juta → Tinggi; evakuasi sebagian → Darurat
+    useDraftStore.getState().patch({ ...base, ops: 'berhenti', opsHours: 6, lossIdr: 200_000_000_000, evakuasi: 'sebagian' });
     const expected = nextNumber('INS-SEN', useDemoStore.getState().incidents.map((i) => i.no));
     const before = useDemoStore.getState().incidents.length;
     renderStep4();
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan' }));
     const dlg = screen.getByRole('dialog', { name: 'Ajukan laporan?' });
-    expect(within(dlg).getByText('SKK Migas langsung diberi tahu')).toBeInTheDocument();
-    expect(within(dlg).getByText(/Isi dan lampiran terkunci sampai diverifikasi./)).toBeInTheDocument();
+    expect(within(dlg).getByText('SKK Migas langsung diberi tahu setelah Pejabat Berwenang menyetujui, karena keadaan Darurat.')).toBeInTheDocument();
+    expect(within(dlg).getByText(/Isi dan lampiran terkunci sampai diperiksa./)).toBeInTheDocument();
     expect(useDemoStore.getState().incidents).toHaveLength(before);
     fireEvent.click(within(dlg).getByRole('button', { name: 'Ajukan laporan' }));
     const { incidents } = useDemoStore.getState();
@@ -49,6 +52,10 @@ describe('Langkah 4 · Ringkasan & Ajukan', () => {
     expect(incidents[0].no).toBe(expected);
     expect(incidents[0].status).toBe('review-internal');
     expect(incidents[0].severity).toBe('tinggi');
+    expect(incidents[0].keadaan).toBe('darurat');
+    // jalur cepat dihapus: tidak ada pemberitahuan SKK saat diajukan
+    expect(incidents[0].skkNotified).toBeFalsy();
+    expect(incidents[0].skkKeadaanNotifiedAt).toBeUndefined();
     expect(screen.getByText('detail')).toBeInTheDocument();
     expect(useDraftStore.getState().draft.title).toBe('');
   });
