@@ -141,20 +141,6 @@ export function Pdf5() {
 <td>Ditutup</td>
 </tr>
 <tr>
-<td className="mono">INS-SUE-2026-0005</td>
-<td>3 Feb</td>
-<td>Pencurian kabel instrumen di area sumur<br />
-<span style={{ color: "var(--ink-muted)", fontSize: "10px" }}>Serambi Utara Energi · Aceh Timur</span>
-</td>
-<td>Pencurian/Perampokan</td>
-<td>
-<span className="sv" style={{ background: "var(--sev-high-bg)", color: "var(--sev-high-ink)" }}>
-<i style={{ background: "var(--sev-high-dot)" }} />Tinggi</span>
-</td>
-<td className="r">Rp13 jt</td>
-<td>Ditutup</td>
-</tr>
-<tr>
 <td className="mono">INS-CTE-2026-0003</td>
 <td>28 Feb</td>
 <td>Pencurian baterai di stasiun pengumpul<br />

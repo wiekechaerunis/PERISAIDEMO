@@ -71,6 +71,7 @@ describe('answer', () => {
   });
 
   it('lokasi memberi zoom ke area', () => {
-    expect(answer(parseQuery('Aceh Timur', 'skk'), 'skk').zoom).toEqual({ w: 'sbu', area: 'ace' });
+    // Aceh daratan (BPMA) bukan wilayah SKK; contoh lokasi memakai Langkat
+    expect(answer(parseQuery('Langkat', 'skk'), 'skk').zoom).toEqual({ w: 'sbu', area: 'lgk' });
   });
 });

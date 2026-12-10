@@ -446,3 +446,13 @@ Board TLS2-DetailSKKBerjalan, TLS1-DetailSKK, T14N-PengerjaanSatuKartu (ditarik 
 | A321 | Penanda status di kartu Pengerjaan PIC | Stepper kecil `pg-steps` dan tag status di "2 · Pengajuan selesai" dihapus; status ada di Alur kartu atas. Aksi PIC tidak berubah. |
 | A322 | Tombol unduh bukti | `FileRows` mendapat opsi `download` (bawaan mati, hanya Detail tindak lanjut) untuk tombol unduh per file di samping pratinjau. |
 | A323 | Mobile | Bagian baru hanya untuk desktop (≥ 768 px); tampilan mobile Detail tindak lanjut tidak diubah kecuali kartu Sumber insiden dan "Tindak lanjut insiden ini" di bawah isi. |
+
+## Peta Dashboard: Aceh daratan dikeluarkan (BPMA) · 11 Des 2026
+
+| ID | Topik | Asumsi / keputusan |
+|---|---|---|
+| A324 | Aceh daratan di luar cakupan SKK | [FAKTA PRD INS-10 Tabel P-1, KD-ANI-05] Area `ace` (WK Serambi Timur, PT Serambi Utara Energi) dihapus dari data contoh: 13 insiden data dasar di `src/data/dashboard.ts`, 11 insiden Jul–Okt hasil generator, hitungan kategori Sumbagut, dan KKKS pemiliknya (Sumbagut 24 → 23 KKKS, 4 → 3 melapor). Tidak dipindah ke WK lain. `extendDashboard` tetap membuang `AREA_KELUAR` bila data dasar dibuat ulang dari board. |
+| A325 | Data area lain tidak bergeser | Generator Jul–Okt memakai satu nomor urut untuk semua area; nomor urut dimulai dari 11 (jumlah baris Aceh dulu) supaya 223 baris area lain sama persis dengan sebelumnya (dicek baris per baris). |
+| A326 | KKKS melapor nasional | Tidak lagi angka tetap 14 dari 131, tetapi jumlah per wilayah (sekarang 13 dari 130 sebelum data store). |
+| A327 | Sisa teks Aceh | Baris contoh Upaya digagalkan diganti "INS-LAP-2026-0031 · Jalan akses · WK Lintas Selatan" (board 11 Des). Baris Serambi di halaman PDF statis `/laporan` (Pdf4, Pdf5) dan titik "Aceh Timur" di `analitik.ts` (tidak dipakai) dihapus. Uji Tanya data memakai Langkat. Aset `public/peta/l-ace.svg` dan `wk-ace.svg` dibiarkan (tidak dirender); label basemap "ACEH" tetap. |
+| A328 | Peta Sumbagut | `public/peta/reg-sbu.svg` = versi desain (path daratan Aceh dihapus, sha256 7e6137f2…). WK abu-abu Bedagai Pesisir dan Meranti Selat (tanpa laporan) tetap seperti board, jadi kepala peta zoom Sumbagut menulis 3 Waspada + 2 Belum ada data. |

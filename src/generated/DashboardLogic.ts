@@ -225,7 +225,7 @@ export class DashboardLogic extends DCLogic {
       { label: 'Insiden terverifikasi', val: String(ALL.n), unit: 'insiden', tr: up(ALL.n, prevN), trCls: ALL.n > prevN ? 'tr-bad' : 'tr-good', cmp: PCMP + ' (' + prevN + ')', link: 'Lihat daftar', href: listHref },
       { label: 'Kerugian', val: rp(ALL.r), unit: '', tr: up(ALL.r, prevR), trCls: ALL.r > prevR ? 'tr-bad' : 'tr-good', cmp: PCMP + ' (' + rp(prevR) + ')', link: 'Rincian per wilayah', href: '#' },
       { label: 'Darurat & Krisis', val: String(incS.filter((r) => r[4] < 2 && (r[13] === 'darurat' || r[13] === 'krisis')).length), unit: 'insiden', tr: 'keadaan masih aktif', trCls: 'tr-bad', cmp: 'Darurat atau Krisis yang belum berakhir', link: 'Lihat yang terbuka', href: listHref },
-      skk ? { label: 'KKKS melapor (Okt 2026)', val: String(lvl === 'nat' ? 14 : W[z].rep), unit: 'dari ' + (lvl === 'nat' ? 131 : W[z].kk) + ' KKKS', tr: '7–14 per bulan', trCls: 'tr-flat', cmp: 'mengirim laporan insiden atau kerawanan', link: 'Lihat per KKKS', href: '#' }
+      skk ? { label: 'KKKS melapor (Okt 2026)', val: String(lvl === 'nat' ? WO.reduce((x, w) => x + W[w].rep, 0) : W[z].rep), unit: 'dari ' + (lvl === 'nat' ? WO.reduce((x, w) => x + W[w].kk, 0) : W[z].kk) + ' KKKS', tr: '7–14 per bulan', trCls: 'tr-flat', cmp: 'mengirim laporan insiden atau kerawanan', link: 'Lihat per KKKS', href: '#' }
           : { label: 'Median lama penanganan', val: DASH_LIVE.empty ? (closed.length ? durDays(med) : '—') : String(med).replace('.', ','), unit: DASH_LIVE.empty ? '' : 'hari', tr: '▼ 1 hari', trCls: 'tr-good', cmp: PCMP + ' (' + String(med + 1).replace('.', ',') + ' hari)', link: 'Lihat yang lewat tenggat', href: listHref }
     ];
 
@@ -399,7 +399,7 @@ export class DashboardLogic extends DCLogic {
       { no: 'KRW-LAP-2026-0044', jenis: 'K', t: 'Percobaan tapping pipa dihentikan', d: 'Jalur pipa RMB km 4 · WK Rimau · 28 Nov', w: 'sbs', kk: 'x', h: 'Aksi digagalkan' },
       { no: 'INS-SEN-2026-0039', jenis: 'I', t: 'Pencurian solar di tangki T-02', d: 'Tangki T-02 · WK Batu Ampar · 26 Nov', w: 'sbs', kk: SEN, h: 'Pelaku tertangkap', hk: 'Penyidikan', lp: 'LP/B/388/XI/2026' },
       { no: 'KRW-DRH-2026-0057', jenis: 'K', t: 'Penyusup di area sumur diamankan satpam', d: 'Sumur LGK-03 · WK Deli Hilir · 24 Nov', w: 'sbu', kk: 'x', h: 'Keduanya' },
-      { no: 'INS-SUE-2026-0021', jenis: 'I', t: 'Perampokan peralatan kerja kontraktor', d: 'Jalan akses · WK Serambi Timur · 20 Nov', w: 'sbu', kk: 'x', h: 'Pelaku tertangkap', hk: 'Penuntutan atau sidang', lp: 'LP/B/301/X/2026' },
+      { no: 'INS-LAP-2026-0031', jenis: 'I', t: 'Perampokan peralatan kerja kontraktor', d: 'Jalan akses · WK Lintas Selatan · 20 Nov', w: 'sbu', kk: 'x', h: 'Pelaku tertangkap', hk: 'Penuntutan atau sidang', lp: 'LP/B/301/X/2026' },
       { no: 'INS-SEN-2026-0035', jenis: 'I', t: 'Pencurian kabel instrumen, sebagian digagalkan', d: 'Sumur ADR-07 · WK Andalas Darat · 18 Nov', w: 'sbs', kk: SEN, h: 'Keduanya', hk: 'Dilaporkan ke polisi', lp: 'LP/B/412/X/2026' },
       { no: 'KRW-CTE-2026-0019', jenis: 'K', t: 'Pencurian besi grating digagalkan', d: 'Jalur pipa · WK Pantura Tengah · 15 Nov', w: 'pst', kk: 'x', h: 'Aksi digagalkan' },
       { no: 'INS-TMH-2026-0004', jenis: 'I', t: 'Perusakan pagar area sumur', d: 'WK Bengawan Utara · 12 Nov', w: 'jbn', kk: 'x', h: 'Pelaku tertangkap', hk: 'Putusan', lp: 'LP/B/250/IX/2026' },

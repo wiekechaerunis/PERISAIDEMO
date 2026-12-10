@@ -61,7 +61,7 @@ r.trendRing = await page.evaluate(() => [...document.querySelectorAll('.db-col .
 await page.getByRole('button', { name: 'Hapus semua' }).click().catch(() => {}); await page.waitForTimeout(400);
 // lokasi
 await toAi();
-await ask('Aceh Timur');
+await ask('Langkat'); // Aceh daratan (BPMA) dikeluarkan 11 Des
 await page.waitForTimeout(500);
 r.lokasi = { crumb: (await page.locator('.db-crumb').innerText()).replace(/\n/g, ' '), mapTop: Math.round(await page.evaluate(() => document.querySelector('.db-mapc').getBoundingClientRect().top)) };
 // tidak dikenali
@@ -98,7 +98,7 @@ assert.match(r.applied.af, /Level: Kritis/);
 assert.match(r.applied.af, /Wilayah: Sumbagsel/);
 assert.match(r.rankApplied, /KKKS: PT Samudra Energi Nusantara/);
 assert.ok(r.trendRing >= 2, 'bulan disorot di Tren');
-assert.match(r.lokasi.crumb, /Aceh Timur/);
+assert.match(r.lokasi.crumb, /Langkat/);
 assert.match(r.unknown, /^Belum bisa menjawab pertanyaan itu\. Coba:/);
 assert.match(r.zero, /^Tidak ada insiden yang cocok dengan Kebakaran · Jabanusa\.$/);
 assert.ok(r.escClosed, 'Esc menutup popover');

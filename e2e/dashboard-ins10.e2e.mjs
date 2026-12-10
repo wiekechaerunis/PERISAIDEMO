@@ -29,7 +29,7 @@ const asRole = async (role) => {
 const shot = (n) => page.screenshot({ path: `${OUT}/dashboard-ins10-${n}.png` });
 const noBad = async (where) => { const t = await text(); const m = t.match(/.{0,30}(NaN|Infinity|–%).{0,10}/); assert.ok(!m, `${where}: ${m?.[0]}`); };
 const pill = (w) => page.locator('.db-wcard', { hasText: w });
-const OTHER_KKKS = ['PT Serambi Utara Energi', 'PT Deli Raya Hulu', 'PT Lintas Andalas Petro', 'PT Lembayung Petro', 'PT Bara Jambi Energi', 'PT Pantura Gas Hulu', 'PT Citarum Energi', 'PT Mahakam Delta Energi', 'WK Deli Hilir', 'WK Lembayung Hulu'];
+const OTHER_KKKS = ['PT Deli Raya Hulu', 'PT Lintas Andalas Petro', 'PT Lembayung Petro', 'PT Bara Jambi Energi', 'PT Pantura Gas Hulu', 'PT Citarum Energi', 'PT Mahakam Delta Energi', 'WK Deli Hilir', 'WK Lembayung Hulu'];
 const dlText = async (click) => {
   const [d] = await Promise.all([page.waitForEvent('download'), click()]);
   const p = await d.path();

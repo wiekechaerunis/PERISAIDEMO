@@ -46,8 +46,8 @@ describe('parseQuery', () => {
     expect(parseQuery('tren illegal tapping', 'skk')).toMatchObject({ intent: 'banding', filters: { cat: 3 } });
   });
   it('lokasi: hanya nama area', () => {
-    const p = parseQuery('Aceh Timur', 'skk');
-    expect(p).toMatchObject({ intent: 'lokasi', filters: { area: 'ace' } });
+    const p = parseQuery('Langkat', 'skk');
+    expect(p).toMatchObject({ intent: 'lokasi', filters: { area: 'lgk' } });
   });
   it('lokasi lewat nama WK', () => {
     expect(parseQuery('WK Andalas Darat', 'skk')).toMatchObject({ intent: 'lokasi', filters: { area: 'mub' } });

@@ -28,7 +28,7 @@ const SKK_DATA: Data = {
   mn: [14, 11, 16, 12, 18, 15, 13, 19, 17, 21], mr: [420, 310, 580, 290, 760, 510, 380, 890, 640, 1120],
   cat: [['Pencurian/Perampokan', 48, 1840], ['Pencurian minyak', 27, 2150], ['Unjuk rasa', 18, 120], ['Blokade area', 14, 980], ['Perusakan material', 12, 310], ['Ancaman', 10, 0], ['Kasus tanah', 8, 60], ['Lainnya', 7, 90], ['Pemerasan', 4, 85], ['Kebakaran', 3, 180], ['Penghentian kegiatan/operasi', 2, 40], ['Serangan fisik (usulan)', 2, 25], ['Kecelakaan lalu lintas', 1, 20]],
   sn: [31, 52, 46, 21, 6], sr: [40, 610, 1950, 2300, 1000],
-  dots: [['Musi Banyuasin', 196, 200, 21, 910], ['Banyuasin', 214, 186, 13, 510], ['Mimika', 913, 252, 28, 1960], ['Kutai Kartanegara', 478, 150, 22, 640], ['Siak', 141, 126, 19, 710], ['Bojonegoro', 380, 306, 15, 390], ['Aceh Timur', 40, 36, 9, 240], ['Natuna', 289, 48, 6, 190], ['Luwu', 548, 214, 8, 150], ['Indramayu', 272, 292, 7, 110], ['Tabalong', 446, 186, 8, 90]],
+  dots: [['Musi Banyuasin', 196, 200, 21, 910], ['Banyuasin', 214, 186, 13, 510], ['Mimika', 913, 252, 28, 1960], ['Kutai Kartanegara', 478, 150, 22, 640], ['Siak', 141, 126, 19, 710], ['Bojonegoro', 380, 306, 15, 390], ['Natuna', 289, 48, 6, 190], ['Luwu', 548, 214, 8, 150], ['Indramayu', 272, 292, 7, 110], ['Tabalong', 446, 186, 8, 90]],
   kr: [14, 16, 19, 15, 21, 18, 17, 22, 20, 24], prevN: 139, prevR: 4800, prevTK: 24,
 };
 const KKKS_DATA: Data = {
@@ -181,7 +181,6 @@ export function analitik({ skk, period: P, measure, sort, dir, customLabel }: An
         { n: 'PT Pesisir Raya Energi', sub: '1 WK · Kalimantan Timur', cnt: 22, rp: 640, tk: 3, dur: 4.8, kep: 10 },
         { n: 'PT Lintas Andalas Petro', sub: '1 WK · Riau', cnt: 19, rp: 710, tk: 2, dur: 5.5, kep: 7 },
         { n: 'PT Tanjung Mas Hulu', sub: '1 WK · Jawa Timur', cnt: 15, rp: 390, tk: 2, dur: 7.1, kep: 6 },
-        { n: 'PT Serambi Utara Energi', sub: '1 WK · Aceh', cnt: 9, rp: 240, tk: 1, dur: 8.3, kep: 4 },
       ]
     : [
         { n: 'WK Andalas Darat', sub: 'Musi Banyuasin', cnt: 21, rp: 910, tk: 4, dur: 5.8, last: 'Sumur ADR-07 (3)' },

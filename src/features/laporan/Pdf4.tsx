@@ -79,23 +79,6 @@ export function Pdf4() {
 </tr>
 <tr>
 <td>
-<b>PT Serambi Utara Energi</b>
-<br />
-<span style={{ color: "var(--ink-muted)", fontSize: "10px" }}>Sumbagut · WK Serambi Timur</span>
-</td>
-<td className="r">13</td>
-<td className="r">Rp40 jt</td>
-<td>
-<span className="sv" style={{ background: "var(--sev-high-bg)", color: "var(--sev-high-ink)" }}>
-<i style={{ background: "var(--sev-high-dot)" }} />Tinggi</span>
-</td>
-<td className="r">1</td>
-<td className="r">0</td>
-<td className="r">0</td>
-<td className="r">6 hari</td>
-</tr>
-<tr>
-<td>
 <b>PT Lembayung Petro</b>
 <br />
 <span style={{ color: "var(--ink-muted)", fontSize: "10px" }}>Sumbagsel · WK Lembayung Hulu</span>

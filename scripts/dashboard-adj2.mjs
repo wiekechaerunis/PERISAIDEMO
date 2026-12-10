@@ -28,6 +28,9 @@ export const ADJ2_PATCHES = [
   ['const prevN0 = isNat ? (dttOn ? 455 : 92) : (isOwn ? 21 :', 'const prevN0 = isNat ? (dttOn ? DASH_LIVE.prev.nat + Math.round(DTT_TOT * 0.9) : DASH_LIVE.prev.nat) : (isOwn ? DASH_LIVE.prev.own :'],
   ['prevR0 = isNat ? 1100 : (isOwn ? 600 :', 'prevR0 = isNat ? DASH_LIVE.prev.rNat : (isOwn ? DASH_LIVE.prev.rOwn :'],
   ["label: 'KKKS melapor (Jun 2026)'", "label: 'KKKS melapor (Okt 2026)'"],
+  // Aceh daratan = BPMA (11 Des): KKKS melapor nasional = jumlah per wilayah, bukan 14 dari 131 tetap
+  ["val: String(lvl === 'nat' ? 14 : W[z].rep), unit: 'dari ' + (lvl === 'nat' ? 131 : W[z].kk) + ' KKKS'",
+    "val: String(lvl === 'nat' ? WO.reduce((x, w) => x + W[w].rep, 0) : W[z].rep), unit: 'dari ' + (lvl === 'nat' ? WO.reduce((x, w) => x + W[w].kk, 0) : W[z].kk) + ' KKKS'"],
   // ===== Temuan AI (kalimat) dihitung dari data =====
   [/\] : skk \? \[\n *seg\(PL \+ ' mencatat '[\s\S]*?\n *\];\n/,
     () => String.raw`] : skk ? (() => {

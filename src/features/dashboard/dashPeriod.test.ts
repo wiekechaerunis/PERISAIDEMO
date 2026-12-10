@@ -95,6 +95,6 @@ describe('logika dashboard per periode', () => {
   it('Tanya data memakai periode yang sama', () => {
     const range = { from: '2026-10-01', to: '2026-10-28', label: 'Bulan ini' };
     expect(matchInc({ range }, 'skk')).toHaveLength(countIn('2026-10-01', '2026-10-28'));
-    expect(matchInc({}, 'skk')).toHaveLength(247);
+    expect(matchInc({}, 'skk')).toHaveLength(223); // 11 Des: 24 baris Aceh daratan (BPMA) dikeluarkan
   });
 });

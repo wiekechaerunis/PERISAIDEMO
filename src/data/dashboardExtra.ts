@@ -88,7 +88,26 @@ export const MONTH_MOVES: Record<string, string> = {
 
 /** Pasang tambahan ke data desain: area, insiden, hitungan kategori per wilayah, dan status wilayah Kalsul. */
 type Cat = [string, Record<string, number>, Record<string, number>];
-export function extendDashboard({ A0, INC, CAT, W, MO, DTT }: { A0: unknown[][]; INC: unknown[][]; CAT: Cat[]; W: Record<string, { none?: boolean; rep: number }>; MO?: string[]; DTT?: Record<string, number> }) {
+/** Area yang dikeluarkan: daratan Aceh dikelola BPMA, di luar cakupan SKK Migas (PRD INS-10 Tabel P-1, KD-ANI-05; board Dashboard
+ *  `A.filter((r) => r[1] !== 'ace')`, 9 Des). Insiden, hitungan kategori, dan KKKS pemiliknya dibuang; tidak dipindah ke WK lain. */
+export const AREA_KELUAR = ['ace'];
+function buangArea({ A0, INC, CAT, W }: { A0: unknown[][]; INC: unknown[][]; CAT: Cat[]; W: Record<string, { rep: number; kk?: number }> }) {
+  for (const id of AREA_KELUAR) {
+    const ai = A0.findIndex((a) => a[0] === id);
+    if (ai < 0) continue;
+    const w = String(A0[ai][1]);
+    A0.splice(ai, 1);
+    for (let i = INC.length - 1; i >= 0; i--) {
+      if (INC[i][1] !== id) continue;
+      const c = CAT[INC[i][2] as number]?.[1];
+      if (c && c[w]) c[w] = Math.max(0, c[w] - 1);
+      INC.splice(i, 1);
+    }
+    if (W[w]) { W[w].rep = Math.max(0, W[w].rep - 1); if (typeof W[w].kk === 'number') W[w].kk! -= 1; }
+  }
+}
+export function extendDashboard({ A0, INC, CAT, W, MO, DTT }: { A0: unknown[][]; INC: unknown[][]; CAT: Cat[]; W: Record<string, { none?: boolean; rep: number; kk?: number }>; MO?: string[]; DTT?: Record<string, number> }) {
+  buangArea({ A0, INC, CAT, W });
   if (A0.some((a) => a[0] === EXTRA_AREAS[0][0])) return;
   INC.forEach((r) => {
     const t = MONTH_MOVES[String(r[0])];
@@ -189,7 +208,9 @@ function julNovRows(INC: unknown[][], A0: unknown[][]): unknown[][] {
     codeOf[String(r[1])] ??= m[1];
   });
   const rows: unknown[][] = [];
-  let k = 0;
+  // Aceh daratan dikeluarkan (11 Des): urutan generator dimulai setelah 11 baris yang dulu dibuat untuk area 'ace' (area pertama di A0),
+  // supaya insiden Jul–Okt area lain tetap sama persis dan hanya baris Aceh yang hilang.
+  let k = 11;
   A0.forEach((a) => {
     const id = String(a[0]);
     const own = INC.filter((r) => r[1] === id);
