@@ -18,10 +18,12 @@ interface Props {
   toast?: ToastMsg | null;
   onToastClose?: () => void;
   overlay?: ReactNode;
+  /** tab "Detail | Riwayat {n}" yang menempel di header (D-02) */
+  tabs?: ReactNode;
   children: ReactNode;
 }
 
-export function TlShell({ title, tags, crumbNo, acts, toast, onToastClose, overlay, children }: Props) {
+export function TlShell({ title, tags, crumbNo, acts, toast, onToastClose, overlay, tabs, children }: Props) {
   const role = useDemoStore((s) => s.role);
   const tasks = useTaskCount();
   const routeToast = (useLocation().state as { toast?: string } | null)?.toast ?? null;
@@ -59,6 +61,7 @@ export function TlShell({ title, tags, crumbNo, acts, toast, onToastClose, overl
               <NotifBell tasks={tasks} />
             </div>
           </div>
+          {tabs}
         </header>
         <main className="lk-content">{children}</main>
       </div>

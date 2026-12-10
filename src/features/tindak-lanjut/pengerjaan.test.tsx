@@ -7,7 +7,7 @@ import { addEvidence, addFollowUpNote, removeEvidence, submitDone, withdrawSubmi
 import type { FollowUp } from '@/services/types';
 import { FollowUpWorkCard } from './components/FollowUpWorkCard';
 
-const NO = 'TL-SEN-2026-0041'; // Belum dimulai, PIC Rudi Hartono
+const NO = 'TL-SEN-2026-0035'; // Belum dimulai, PIC Rudi Hartono (TL-0041 kini Diperiksa sendiri, K6)
 const RUDI = 'Rudi Hartono';
 const st = (r: DecisionResult) => {
   if (!r.ok) throw new Error(r.reason);
@@ -90,6 +90,6 @@ describe('FollowUpWorkCard (PgKartu)', () => {
     expect(sub.querySelector('textarea')).toBeNull();
     expect(within(sub).getByRole('button', { name: 'Tarik pengajuan' })).toBeTruthy();
     expect(container.querySelector('.pg-done')).toBeNull();
-    expect(screen.getByText('hanya dibaca selama diperiksa')).toBeTruthy();
+    expect(screen.getByText('boleh ditambah selama diperiksa')).toBeTruthy();
   });
 });
