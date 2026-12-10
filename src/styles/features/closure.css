@@ -107,3 +107,35 @@
 .th-o{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;font-size:13px;cursor:pointer}
 .th-o:hover,.th-o[aria-selected="true"]{background:var(--surface-subtle)}
 .th-now{font-size:11px;font-weight:600;color:var(--ink-muted);padding:0 6px;border-radius:9px;background:var(--surface-sunken);line-height:18px}
+/* Tim terlibat: nama + jenis di kiri, jumlah personel di kanan (TimList) */
+.tim-list{list-style:none;margin:0;padding:0;border:1px solid var(--border-subtle);border-radius:var(--radius-md);overflow:hidden}
+.tim-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:10px 14px}
+.tim-row+.tim-row{border-top:1px solid var(--border-subtle)}
+.tim-who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tim-nm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--ink)}
+.tim-nm b{font-weight:600}
+.tim-sub{font-size:12px;line-height:17px;color:var(--ink-muted)}
+.tim-n{display:flex;align-items:baseline;gap:4px;justify-content:flex-end;white-space:nowrap}
+.tim-n b{font-size:18px;line-height:22px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.tim-n span{font-size:12px;color:var(--ink-muted)}
+.tim-n .p-tag{margin-left:6px;align-self:center}
+.tim-tot{background:var(--surface-subtle);font-size:12px;color:var(--ink-muted);padding-top:8px;padding-bottom:8px}
+.tim-tot .tim-n b{font-size:14px}
+.hr-kv2>.hr-full{grid-column:1/-1}
+/* Rincian › Hasil & penanganan: baris label · isi seperti .hr-tb; Tim terlibat jadi daftar ringan tanpa kotak */
+.hr-rows{margin:0;font-size:13px;line-height:19px}
+.hr-rows>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;padding:10px;border-top:1px solid var(--border-subtle)}
+.hr-rows>div:first-child{border-top:0;padding-top:2px}
+.hr-rows dt{font-weight:600;color:var(--ink-muted)}
+.hr-rows dd{margin:0;color:var(--ink);min-width:0}
+.hr-rows dd b{font-weight:600}
+.hr-rows .s{display:block;font-size:12px;line-height:17px;color:var(--ink-muted)}
+.hr-rows .tim-list{border:0;border-radius:0;max-width:560px}
+.hr-rows .tim-row{padding:0 0 8px;gap:12px;align-items:baseline}
+.hr-rows .tim-row+.tim-row{padding-top:8px}
+.hr-rows .tim-n b{font-size:13px;line-height:19px}
+.hr-rows .tim-nm .p-tag{height:20px;font-size:11px}
+.hr-rows .tim-tot{background:none;padding:8px 0 0;font-size:12px}
+.hr-rows .tim-tot .tim-n b{font-size:13px}
+@media (max-width:767px){.hr-rows>div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.tim-sub .p-mono{font-size:12px}

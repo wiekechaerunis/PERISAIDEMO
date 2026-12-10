@@ -2,12 +2,13 @@
 // 1) kepala (PIC · disetujui Pejabat, catatan penutup, Koreksi data) + 4 angka; 2) Ringkasan penanganan dari PIC + Bukti yang bisa
 // dipratinjau; 3) "Rincian" (dibuka-tutup): Catatan penanganan, Perubahan dari laporan (menggantikan baris "Dampak akhir"),
 // Penyebab, Hasil & penanganan (Tim terlibat satu sumber dengan Dashboard), Operasi pulih.
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Incident } from '@/services/types';
 import { LEGAL_STATUS_LABEL, SECURITY_OUTCOME_LABEL } from '@/services/types';
 import { formatWib, formatDateShort } from '@/lib/format';
 import { KEADAAN_LABEL, SEV_LABEL } from '@/lib/severity';
+import { TimList } from '../detail/TimList';
 import { FileRows } from '@/components/ui/FileViewer';
 import { closureSummary } from '@/services/mock/workflow.handling';
 import { opsLine } from '@/services/mock/workflow.impact';
@@ -129,18 +130,19 @@ export function HandlingResultClosed({ i, onCorrect, legalAction }: { i: Inciden
           </dl>
         </Acc>
         <Acc title="Hasil & penanganan" sum={timRingkas(i)}>
-          <dl className="hr-kv2">
-            <div><dt>Hasil pengamanan</dt><dd>{c.result ? SECURITY_OUTCOME_LABEL[c.result] : '—'}{c.result && <span className="s">{RESULT_SUB[c.result]}</span>}</dd></div>
-            <div><dt>Proses hukum</dt><dd>{legal ? <>{LEGAL_STATUS_LABEL[legal.status]}{legal.lpNo && <> · <span className="p-mono">{legal.lpNo}</span></>}</> : 'Tidak diproses'}{legalAction && <span className="s">{legal?.updatedAt ? `Diperbarui ${tm(legal.updatedAt)}${legal.updatedBy ? ` oleh ${legal.updatedBy}` : ''} · ` : ''}{legalAction}</span>}</dd></div>
-            <div><dt>Tim terlibat</dt><dd>{tim.length ? tim.map((m, k) => (
-              <Fragment key={m.nama + k}>
-                <span style={{ display: 'block', marginTop: k ? 4 : 0 }}>{m.nama}{m.jenis !== m.nama ? ` (${m.jenis})` : ''} · {m.personel} personel
-                  {m.ref && <span className="s p-mono">{m.ref}</span>}
-                  {m.bantuan && <span className="s">Bantuan mendadak · surat {formatDateShort(m.bantuan.suratAt)}{m.bantuan.status === 'disetujui' ? ` · disetujui ${formatDateShort(m.bantuan.disetujuiAt ?? m.bantuan.suratAt)}` : ' · menunggu balasan'}</span>}
-                </span>
-              </Fragment>
-            )) : '—'}</dd></div>
+          {/* Baris label kiri · isi kanan dengan garis tipis, sama dengan tabel "Perubahan dari laporan" */}
+          <dl className="hr-rows">
+            <div><dt>Hasil pengamanan</dt><dd>{c.result ? <b>{SECURITY_OUTCOME_LABEL[c.result]}</b> : '—'}{c.result && <span className="s">{RESULT_SUB[c.result]}</span>}</dd></div>
+            <div>
+              <dt>Proses hukum</dt>
+              <dd>
+                {legal ? <b>{LEGAL_STATUS_LABEL[legal.status]}</b> : 'Tidak diproses'}
+                {legal?.lpNo && <span className="s">No. laporan polisi <span className="p-mono">{legal.lpNo}</span></span>}
+                {legalAction && <span className="s">{legal?.updatedAt ? `Diperbarui ${tm(legal.updatedAt)}${legal.updatedBy ? ` oleh ${legal.updatedBy}` : ''} · ` : ''}{legalAction}</span>}
+              </dd>
+            </div>
             <div><dt>Operasi pulih</dt><dd>{restored ? `${formatWib(restored)} WIB` : d.ops ? '—' : 'Operasi tidak terganggu'}</dd></div>
+            <div><dt>Tim terlibat</dt><dd><TimList tim={tim} /></dd></div>
           </dl>
         </Acc>
       </div>
