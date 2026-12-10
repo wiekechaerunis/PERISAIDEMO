@@ -16,6 +16,7 @@ import { D } from './parts';
 import { TidyBar } from './TidyBar';
 import { ClosureExtraFields } from './ClosureExtraFields';
 import { DampakAkhir } from './DampakAkhir';
+import { teamOf, teamSummary } from '../../logic/team';
 import { KeadaanClosureField } from './KeadaanClosureField';
 import type { ImpactPatch } from '@/services/mock/workflow.impact';
 import type { Incident } from '@/services/types';
@@ -114,10 +115,12 @@ interface Props {
   stopHours?: number | null;
   kurs?: number;
   /** kelompok Dampak akhir (menggantikan Rincian korban, Kerugian akhir, Waktu operasi pulih) */
+  /** paritas D-8: Tim terlibat diisi di bagian 2 Tangani insiden; di sini hanya ringkasan */
+  teamFromSection?: boolean;
   impact?: { incident: Incident; value: ImpactPatch; onChange: (p: Partial<ImpactPatch>) => void; changed: boolean; reasonError?: string | null };
 }
 
-export function ClosureForm({ form, onChange, showErrors, hasMan, reportedLoss, reportedHandled, occurredAt, opsReported, severity, stopHours, kurs = 16500, impact }: Props) {
+export function ClosureForm({ form, onChange, showErrors, hasMan, reportedLoss, reportedHandled, occurredAt, opsReported, severity, stopHours, kurs = 16500, impact, teamFromSection }: Props) {
   const done = closureDone(form, severity);
   const total = closureTotal(severity);
   const detailReq = causeDetailRequired(severity);
@@ -146,9 +149,15 @@ export function ClosureForm({ form, onChange, showErrors, hasMan, reportedLoss, 
         <TidyBar label="Ringkasan penanganan" value={form.actions} counter={`${formatNumber(form.actions.length)}/1.000`} onApply={(t) => onChange({ actions: t })} />
       </Req>
 
+      {teamFromSection ? (
+        <Req label="Tim terlibat" error={miss('partners')} help="Dari bagian 2. Ubah di sana.">
+          <span>{teamSummary(teamOf(form))}</span>
+        </Req>
+      ) : (
       <Req label="Tim terlibat" error={miss('partners')} help={`Siapa saja yang ikut menangani. Pilih mitranya, tanpa nama personel.${reportedHandled ? ` Menurut pelapor: ${reportedHandled}.` : ''} Kontraknya dikonfirmasi Pejabat saat pemeriksaan penutupan.`}>
         <MultiPick label="Tim terlibat" placeholder="Tambah mitra atau Security internal" options={PARTNER_OPTS.map((p) => p.name)} value={names} error={!!miss('partners')} onChange={(v) => onChange({ partnerNames: v, partners: typesOf(v) })} />
       </Req>
+      )}
 
       <Req label="Penyebab utama" error={miss('cause')} help="Pilih satu yang paling menentukan terjadinya insiden. Daftar dari Konfigurasi Insiden (KIN-01).">
         <SinglePick label="Penyebab utama" placeholder="Pilih dari daftar" options={CAUSE_OPTS} value={form.cause} error={!!miss('cause')} onChange={(v) => onChange({ cause: v })} />
@@ -200,7 +209,7 @@ export function ClosureForm({ form, onChange, showErrors, hasMan, reportedLoss, 
         <>
         <DampakAkhir
           incident={impact.incident} value={impact.value} onChange={impact.onChange} restoredAt={form.restoredAt} onRestored={(v) => onChange({ restoredAt: v })}
-          changed={impact.changed} reasonError={impact.reasonError} showErrors={showErrors}
+          changed={impact.changed} reasonError={impact.reasonError} showErrors={showErrors} compact={teamFromSection}
         />
         <KeadaanClosureField incident={impact.incident} form={form} onChange={onChange} showErrors={showErrors} />
         </>

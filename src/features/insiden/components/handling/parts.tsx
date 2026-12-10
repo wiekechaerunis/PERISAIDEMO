@@ -177,21 +177,21 @@ const stepMeta = (text: string) => {
 };
 
 export function NextStepCard({
-  i, mode, due, escalatedLine, notesCount, closure, returned, onTake, onStep, onTangani,
+  i, mode, due, escalatedLine, notesCount, closure, returned, onTake, onStep, onTangani, saran = true, title,
 }: {
   i: Incident; mode: PicMode; due?: string; escalatedLine: string; notesCount: number; closure?: Closure;
   returned?: { text: string; by: string; at: string } | null;
   onTake: () => void; onStep: (step: string, as: 'done' | 'ignored' | null) => void; onTangani: ReactNode;
+  /** false: saran tampil di kartu sendiri (SaranCard) */
+  saran?: boolean;
+  /** judul kartu bila sudah diambil alih (paritas D-7: "Tenggat penanganan") */
+  title?: string;
 }) {
   const [ask, setAsk] = useState(false);
-  const h = handlingOf(i);
   const G = mode !== 'solo';
   const notTaken = mode === 'grup-belum';
   const done = closureDone(closure, i.severity);
   const sev = i.severity;
-  const steps = i.forwardedSteps ?? [];
-  const answered = (s: string) => (h.stepsDone?.includes(s) ? 'done' : h.stepsIgnored?.includes(s) ? 'ignored' : null);
-  const pending = steps.filter((s) => !answered(s)).length;
   const badge = due ? dueBadge(due) : null;
   const regIso = registeredAt(i);
   return (
@@ -199,7 +199,7 @@ export function NextStepCard({
       <div className="pk">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span className="lk-acc-ic" style={{ background: 'var(--caution-bg)', color: 'var(--caution-ink)', boxShadow: 'inset 0 0 0 1px color-mix(in srgb, var(--caution-ink) 30%, var(--caution-bg))' }}><P d={D.warn} size={15} /></span>
-          <h2 className="p-h2">{notTaken ? 'Butuh penanganan dari tim Anda' : 'Butuh penanganan dari Anda'}</h2>
+          <h2 className="p-h2">{notTaken ? 'Butuh penanganan dari tim Anda' : (title ?? 'Butuh penanganan dari Anda')}</h2>
         </div>
         {G && (
           <div className="grp">
@@ -233,34 +233,7 @@ export function NextStepCard({
             </div>
           </div>
         )}
-        {steps.length > 0 && !notTaken && (
-          <div className="in-sar">
-            <div className="sarh"><b>Saran dari pemeriksa</b><span className="p-tag t-caution" style={{ height: 22, fontSize: 11 }}>{pending ? `${pending} perlu ditanggapi` : 'Semua sudah ditanggapi'}</span></div>
-            <span className="p-cap" style={{ marginTop: -4 }}>{PEJABAT_NAME} memilih langkah ini dari insiden serupa yang sudah ditutup. Tidak wajib.</span>
-            <div className="rows">
-              {steps.map((s) => {
-                const a = answered(s);
-                return (
-                  <div key={s} className={'r' + (a ? ' done' : '')}>
-                    <b>{s}</b>
-                    <span className="m">{stepMeta(s)}</span>
-                    {!a && (
-                      <span className="a" style={{ display: 'flex' }}>
-                        <button type="button" className="p-btn p-btn-secondary p-btn-sm" onClick={() => onStep(s, 'done')}><P d={D.plus} size={14} />Jadikan tindak lanjut</button>
-                        <button type="button" className="p-btn p-btn-ghost p-btn-sm" onClick={() => onStep(s, 'ignored')}>Abaikan</button>
-                      </span>
-                    )}
-                    {a && (
-                      <span className="st" style={{ display: 'block' }}>
-                        {a === 'done' && h.stepsTl?.[s] ? (<>✓ Dijadikan <Link to={`/tindak-lanjut/${h.stepsTl[s]}`} className="lk-alink">{h.stepsTl[s]}</Link></>) : (<>{a === 'done' ? '✓ Form tindak lanjut dibuka dengan isi terisi' : '✕ Diabaikan'} · <button type="button" onClick={() => onStep(s, null)}>Batalkan</button></>)}
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        {saran && !notTaken && <SaranBlock i={i} onStep={onStep} />}
         {notTaken && <span className="wait">Anggota pertama yang mengambil alih menjadi PIC; anggota lain hanya bisa melihat. Tenggat tetap berjalan.</span>}
         {ask && (
           <div className="cf" style={{ display: 'flex' }}>
@@ -281,6 +254,50 @@ export function NextStepCard({
       </div>
     </section>
   );
+}
+
+
+/** Daftar "Saran dari pemeriksa" (Jadikan tindak lanjut / Abaikan). Dipakai di kartu tugas dan sebagai kartu sendiri (board P12, P14). */
+export function SaranBlock({ i, onStep }: { i: Incident; onStep: (step: string, as: 'done' | 'ignored' | null) => void }) {
+  const h = handlingOf(i);
+  const steps = i.forwardedSteps ?? [];
+  const answered = (s: string) => (h.stepsDone?.includes(s) ? 'done' : h.stepsIgnored?.includes(s) ? 'ignored' : null);
+  const pending = steps.filter((s) => !answered(s)).length;
+  if (steps.length === 0) return null;
+  return (
+      <div className="in-sar">
+        <div className="sarh"><b>Saran dari pemeriksa</b><span className="p-tag t-caution" style={{ height: 22, fontSize: 11 }}>{pending ? `${pending} perlu ditanggapi` : 'Semua sudah ditanggapi'}</span></div>
+        <span className="p-cap" style={{ marginTop: -4 }}>{PEJABAT_NAME} memilih langkah ini dari insiden serupa yang sudah ditutup. Tidak wajib.</span>
+        <div className="rows">
+          {steps.map((s) => {
+            const a = answered(s);
+            return (
+              <div key={s} className={'r' + (a ? ' done' : '')}>
+                <b>{s}</b>
+                <span className="m">{stepMeta(s)}</span>
+                {!a && (
+                  <span className="a" style={{ display: 'flex' }}>
+                    <button type="button" className="p-btn p-btn-secondary p-btn-sm" onClick={() => onStep(s, 'done')}><P d={D.plus} size={14} />Jadikan tindak lanjut</button>
+                    <button type="button" className="p-btn p-btn-ghost p-btn-sm" onClick={() => onStep(s, 'ignored')}>Abaikan</button>
+                  </span>
+                )}
+                {a && (
+                  <span className="st" style={{ display: 'block' }}>
+                    {a === 'done' && h.stepsTl?.[s] ? (<>✓ Dijadikan <Link to={`/tindak-lanjut/${h.stepsTl[s]}`} className="lk-alink">{h.stepsTl[s]}</Link></>) : (<>{a === 'done' ? '✓ Form tindak lanjut dibuka dengan isi terisi' : '✕ Diabaikan'} · <button type="button" onClick={() => onStep(s, null)}>Batalkan</button></>)}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+  );
+}
+
+/** Kartu terpisah "Saran dari pemeriksa" (paritas D-7/D-8). */
+export function SaranCard({ i, onStep }: { i: Incident; onStep: (step: string, as: 'done' | 'ignored' | null) => void }) {
+  if (!(i.forwardedSteps ?? []).length) return null;
+  return <section className="p-card in-sec" aria-label="Saran dari pemeriksa"><SaranBlock i={i} onStep={onStep} /></section>;
 }
 
 const shortDate = (iso: string) => {
