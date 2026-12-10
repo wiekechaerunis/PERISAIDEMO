@@ -1,12 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { DashboardLogic } from '@/generated/DashboardLogic';
-import { DASH_LIVE, countPrestasi, syncPrestasi } from '@/data/dashboardLive';
+import { DASH_LIVE, countPrestasi, syncDashboard, syncPrestasi } from '@/data/dashboardLive';
+import { DEMO_START } from '@/services/mock/clock';
+import { upayaOf } from './Dashboard';
+import type { Kerawanan } from '@/services/types';
 import { seedState } from '@/services/mock/seed';
 import { SHOW_AI_FINDINGS } from './flags';
 import type { Incident } from '@/services/types';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const logic = (peran: 'skk' | 'kkks' = 'skk', p: Record<string, unknown> = {}): any => new DashboardLogic({ peran, ...p });
+
+const x10Of = (incidents: Incident[], kerawanan: Kerawanan[]) => ({
+  ref: DEMO_START, st: {}, waspadaHari: 30, staleH: { mendesak: 12, darurat: 12, krisis: 6, tanpa: 72 }, kurs: 16000, periode: {}, place: {}, krw: [],
+  fus: seedState().followUps.map((f) => ({ no: f.no, incidentNo: f.incidentNo, tujuan: f.tujuan, status: f.status, dueAt: f.dueAt, action: f.action })),
+  upaya: upayaOf(incidents, kerawanan), range: { from: '2026-01-01', to: DEMO_START.slice(0, 10) },
+});
 
 describe('Dashboard board 3 Des', () => {
   it('Temuan AI disembunyikan lewat bendera', () => expect(SHOW_AI_FINDINGS).toBe(false));
@@ -42,16 +51,26 @@ describe('Dashboard board 3 Des', () => {
     expect(v.hint).toBe('Klik wilayah untuk melihat area insiden di dalamnya');
   });
 
-  it('Upaya & mitigasi: tiga kartu (TL pencegahan, Personel TNI/Polri, Upaya digagalkan), per wilayah, KKKS', () => {
-    const d = logic();
+  // jalur demo 11 Des D0-2: angka Upaya & mitigasi dihitung dari store; angka kartu = jumlah baris rincian
+  it('Upaya & mitigasi: tiga kartu dari store, angka kartu = jumlah baris rincian, per wilayah, KKKS', () => {
+    const sd = seedState();
+    syncDashboard(sd.incidents, []);
+    const d = logic('skk', { x10: x10Of(sd.incidents, sd.kerawanan) });
     const ks = d.renderVals().prK;
     expect(ks.map((k: { l: string }) => k.l)).toEqual(['Tindak lanjut pencegahan', 'Personel TNI/Polri', 'Upaya digagalkan']);
-    expect(ks[2]).toMatchObject({ v: '78', s: '29 pelaku tertangkap · 69 proses hukum' });
-    expect(d.renderVals().prRows.map((r: { n: string }) => r.n)).toContain('Kantor Pusat');
-    d.setState({ z: 'sbs' });
-    expect(d.renderVals().prK[2].v).toBe('27');
+    d.setState({ prOpen: 'ps' });
+    const ps = d.renderVals().prItems;
+    expect(ks[1].s).toMatch(new RegExp('^membantu ' + ps.length + ' insiden'));
+    expect(ps.map((r: { no: string }) => r.no)).toEqual(expect.arrayContaining(['INS-SEN-2026-0004', 'INS-SEN-2026-0013']));
+    expect(ps.find((r: { no: string }) => r.no === 'INS-SEN-2026-0004').t).toBe('Polsek Musi Banyuasin · 6 personel');
+    d.setState({ prOpen: 0 });
+    expect(d.renderVals().prItems).toHaveLength(Number(ks[2].v));
+    expect(Number(ks[2].v)).toBeGreaterThan(0);
+    d.setState({ prOpen: 'tl' });
+    expect(d.renderVals().prItems).toHaveLength(Number(ks[0].v));
+    d.setState({ prOpen: null, z: 'sbs' });
     expect(d.renderVals().prHasRows).toBe(false);
-    expect(logic('kkks').renderVals().prK[2].v).toBe('15');
+    expect(logic('kkks', { x10: x10Of(sd.incidents, sd.kerawanan) }).renderVals().prK).toHaveLength(3);
   });
 
   it('Grafik: baris terbanyak di atas, tanpa baris 0, klik kembali ke Peta dan zoom', () => {
@@ -76,8 +95,17 @@ describe('Dashboard board 3 Des', () => {
     expect(countPrestasi(incidents, kerawanan).own.map((v, i) => v - countPrestasi(sd.incidents, sd.kerawanan).own[i])).toEqual([2, 1, 1]);
     syncPrestasi(incidents, kerawanan, () => ({ incidents: sd.incidents, kerawanan: sd.kerawanan }));
     expect(DASH_LIVE.pres.own).toEqual([2, 1, 1]);
-    expect(logic('kkks').renderVals().prK[2]).toMatchObject({ v: '17', s: '7 pelaku tertangkap · 19 proses hukum' });
+    // kartu Upaya digagalkan dihitung dari store: +2 baris (insiden Keduanya + kerawanan), +1 tertangkap, +1 proses hukum
+    syncDashboard(sd.incidents, []);
+    const k0 = logic('kkks', { x10: x10Of(sd.incidents, sd.kerawanan) }).renderVals().prK[2];
+    syncDashboard(incidents, []);
+    const k1 = logic('kkks', { x10: x10Of(incidents, kerawanan) }).renderVals().prK[2];
+    expect(Number(k1.v) - Number(k0.v)).toBe(2);
+    const n = (s: string) => s.match(/\d+/g)!.map(Number);
+    expect(n(k1.s)[0] - n(k0.s)[0]).toBe(1);
+    expect(n(k1.s)[1] - n(k0.s)[1]).toBe(1);
     syncPrestasi(sd.incidents, sd.kerawanan, () => sd);
+    syncDashboard(sd.incidents, []);
     expect(DASH_LIVE.pres.own).toEqual([0, 0, 0]);
   });
 });

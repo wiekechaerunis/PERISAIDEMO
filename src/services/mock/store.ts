@@ -50,7 +50,8 @@ export const useDemoStore = create<DemoStore>()(
       ...seedState(),
       mode: demoMode(),
       setRole: (role) => set({ role }),
-      addIncident: (i) => { tickAction(); set((s) => ({ incidents: [i, ...s.incidents.filter((x) => x.no !== i.no)], demoBaru: i.fromDash ? s.demoBaru : withBaru(s.demoBaru, [i.no]) })); },
+      // jalur demo 11 Des: insiden yang dibuat dari data dashboard (membuka detail) bukan aksi demo, jadi jam demo tidak maju
+      addIncident: (i) => { if (!i.fromDash) tickAction(); set((s) => ({ incidents: [i, ...s.incidents.filter((x) => x.no !== i.no)], demoBaru: i.fromDash ? s.demoBaru : withBaru(s.demoBaru, [i.no]) })); },
       markNotifRead: (id) => set((s) => ({ notifRead: withBaru(s.notifRead, [id]) })),
       addKerawanan: (k) => set((s) => ({ kerawanan: [k, ...s.kerawanan] })),
       decide: (fn) => {

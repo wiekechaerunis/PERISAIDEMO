@@ -13,13 +13,45 @@ import { A0, INC } from '@/data/dashboard';
 import { demoNow } from '@/services/mock/clock';
 import { penangananOf, keadaanWaktuOf } from '@/features/konfigurasi/logic/values';
 import { wkStatuses } from '@/features/analitik/logic/ins10';
-import type { X10Ctx } from '@/features/analitik/logic/ins10View';
+import type { UpayaCtx, X10Ctx } from '@/features/analitik/logic/ins10View';
+import { aparatOf, personelAparat, suratStatus } from '@/features/insiden/logic/tim';
+import { LEGAL_STATUS_LABEL, SECURITY_OUTCOME_LABEL, type Incident, type Kerawanan } from '@/services/types';
 import '@/styles/dashboard-ins10.css';
 
 /** "Hari ini" dashboard = jam demo bersama DEMO_NOW (jalur demo 11 Des; sebelumnya minimal 3 Des 2026 08.00). */
 export const dashRef = () => demoNow();
 
 export type { DashboardProps };
+
+/** status yang dihitung dashboard (insiden disetujui) */
+const COUNTED = new Set(['dalam-penanganan', 'minta-ditutup', 'ditutup']);
+const areaIdOf = (wk: string, org: string) => {
+  const a = (A0 as unknown as unknown[][]).find((x) => x[8] === wk && x[7] === org) ?? (A0 as unknown as unknown[][]).find((x) => x[8] === wk);
+  return a ? String(a[0]) : '';
+};
+/**
+ * Upaya & mitigasi dari store (jalur demo 11 Des D0-2, INS-10 FR-ANI-41, 42): Bantuan TNI/Polri dari Tim terlibat; upaya digagalkan =
+ * kerawanan berjenis Upaya digagalkan + insiden ditutup dengan Hasil pengamanan Aksi digagalkan/Keduanya; pelaku tertangkap = Hasil
+ * pengamanan Pelaku tertangkap/Keduanya; proses hukum = status Proses hukum selain Tidak diproses.
+ */
+export function upayaOf(incidents: Incident[], kerawanan: Kerawanan[]): UpayaCtx {
+  const inc = incidents.filter((i) => COUNTED.has(i.status));
+  const ps = inc.filter((i) => aparatOf(i).length).map((i) => {
+    const s = suratStatus(i);
+    return { no: i.no, personel: personelAparat(i), instansi: aparatOf(i).map((m) => m.nama).join(' · '), surat: s.teks, belum: s.belum };
+  });
+  const res = (i: Incident) => i.handling?.closure?.result;
+  const dgI = inc.filter((i) => i.status === 'ditutup' && (res(i) === 'digagalkan' || res(i) === 'keduanya')).map((i) => {
+    const lg = i.handling?.closure?.legal;
+    return { no: i.no, jenis: 'I' as const, t: i.title, area: areaIdOf(i.wk, i.org), tgl: i.occurredAt, wk: i.wk, hasil: SECURITY_OUTCOME_LABEL[res(i)!], lp: lg && lg.status !== 'tidak-diproses' ? lg.lpNo || LEGAL_STATUS_LABEL[lg.status] : undefined };
+  });
+  const dgK = kerawanan.filter((k) => k.kind === 'Upaya digagalkan').map((k) => ({ no: k.no, jenis: 'K' as const, t: k.title, area: areaIdOf(k.wk, k.org), tgl: k.observedAt, wk: k.wk, hasil: 'Upaya digagalkan' }));
+  return {
+    ps, dg: [...dgI, ...dgK].sort((a, b) => b.tgl.localeCompare(a.tgl)),
+    tangkap: inc.filter((i) => res(i) === 'tertangkap' || res(i) === 'keduanya').map((i) => i.no),
+    hukum: inc.filter((i) => { const s = i.handling?.closure?.legal?.status; return !!s && s !== 'tidak-diproses'; }).map((i) => i.no),
+  };
+}
 
 /**
  * Dashboard insiden. Logika di useDashboard; tampilan per bagian (S1-S17) di ./components.
@@ -64,6 +96,8 @@ export function Dashboard(props: DashboardProps) {
     fus: followUps.map((f) => ({ no: f.no, incidentNo: f.incidentNo, tujuan: f.tujuan, status: f.status, dueAt: f.dueAt, action: f.action })),
     krw: [], kurs: config.kursIdrPerUsd, periode: periodeQs,
     place: Object.fromEntries(incidents.map((i) => [i.no, i.detail?.patokan || i.location])),
+    upaya: upayaOf(incidents, kerawanan),
+    range: { from: periode.from, to: periode.to },
     openInc: (info: IncInfo) => openInc(info),
     newTl: (info: IncInfo) => { ensureInc(info); navigate(`/tindak-lanjut/baru?insiden=${info.id}&tujuan=pencegahan`); },
   };

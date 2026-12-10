@@ -78,7 +78,11 @@ function ListBody({ state }: { state: ListState | null }) {
   const flagMatch = (r: Incident) =>
     f.flags.every((x) => (x === 'Lewat tenggat' ? r.late : x === 'Dieskalasi' ? r.escalated : r.possibleDuplicate));
   const text = search.trim().toLowerCase();
+  // Tautan Upaya & mitigasi di Dashboard (jalur demo 11 Des D0-2): ?nomor= berisi nomor insiden yang sama dengan rincian kartu
+  const nomorQ = params.get('nomor');
+  const nomorSet = nomorQ ? new Set(nomorQ.split(',').map((x) => x.trim()).filter(Boolean)) : null;
   const matches = (r: Incident) =>
+      (!nomorSet || nomorSet.has(r.no)) &&
       quick.test(r) &&
       (f.kd.length === 0 || f.kd.includes(r.keadaan && !r.keadaanBerakhir ? r.keadaan : 'tanpa')) &&
       (f.sev.length === 0 || (r.severity !== null && f.sev.includes(r.severity))) &&
@@ -94,8 +98,11 @@ function ListBody({ state }: { state: ListState | null }) {
   const draftRange = draftPeriod ? rangeOf(draftPeriod, now) : range;
   const previewCount = scoped.filter((r) => inRange(r.occurredAt, draftRange) && matches(r)).length;
 
-  const toggle = (key: FilterKey, v: string) =>
+  const dropNomor = () => setParams((p) => { const n = new URLSearchParams(p); n.delete('nomor'); return n; }, { replace: true });
+  const toggle = (key: FilterKey, v: string) => {
+    if ((key as string) === 'nomor') { dropNomor(); return; }
     setF((p) => ({ ...p, [key]: p[key].includes(v) ? p[key].filter((x) => x !== v) : [...p[key], v] }));
+  };
   const applied = [
     ...f.pic.map((l) => ({ label: 'PIC: ' + l, key: 'pic' as FilterKey, v: l })),
     ...f.st.map((l) => ({ label: 'Status: ' + STATUS_LABEL[l as Incident['status']], key: 'st' as FilterKey, v: l })),
@@ -104,6 +111,7 @@ function ListBody({ state }: { state: ListState | null }) {
     ...f.flags.map((l) => ({ label: l, key: 'flags' as FilterKey, v: l })),
     ...f.kat.map((l) => ({ label: 'Kategori: ' + l, key: 'kat' as FilterKey, v: l })),
     ...f.wk.map((l) => ({ label: 'WK: ' + l, key: 'wk' as FilterKey, v: l })),
+    ...(nomorSet ? [{ label: `Dari Dashboard: ${nomorSet.size} insiden`, key: 'nomor' as FilterKey, v: '' }] : []),
   ];
   const periodOn = !isAllTime(period);
   const activeCount = applied.length + (periodOn ? 1 : 0);
@@ -117,6 +125,7 @@ function ListBody({ state }: { state: ListState | null }) {
     setFilterOpen(false);
   };
   const clearAll = () => {
+    if (nomorSet) dropNomor();
     setF(EMPTY_FILTERS);
     setQState({ role, key: 'all' });
     setSearch('');

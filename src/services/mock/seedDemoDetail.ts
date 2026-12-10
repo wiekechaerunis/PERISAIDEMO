@@ -5,7 +5,8 @@ import { CLOSED_AT } from './seedExtra';
 
 const RUNNING = ['dalam-penanganan', 'minta-ditutup', 'ditutup'];
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24);
+// jalur demo 11 Des: potongan 24 karakter tidak boleh berakhir dengan tanda hubung (kondisi-akhir-terminal-arunika-tangki-.jpg)
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24).replace(/-+$/, '');
 
 /** "2026-10-19T03:30:00" + n hari, jam tetap `hh:mm`. */
 const plusDays = (iso: string, n: number, hm: string) => {

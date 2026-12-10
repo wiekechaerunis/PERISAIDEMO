@@ -19,6 +19,7 @@ import {
 } from '@/services/mock/workflow.handling';
 import { DetailShell, useDetailTab, type ToastMsg } from '../components/detail/DetailShell';
 import { LocationCard } from '../components/detail/LocationCard';
+import { TimCard } from '../components/detail/TimCard';
 import { ClosureStatusCard } from '../components/closure/SyncParts';
 import { lpoMissing } from '../components/handling/LpoSection';
 import { MIN_IMPACT_REASON, lossLine, opsLine, updateImpact, type ImpactPatch } from '@/services/mock/workflow.impact';
@@ -255,6 +256,7 @@ function DetailView({ i, st, clearState }: { i: Incident; st: HandlingState | nu
           )}
           {(i.keadaan || working) && <KeadaanPicCard i={i} me={me} canEdit={working && (mode === 'solo' || mode === 'grup-saya')} onToast={(text, err) => setToast(err ? { text, tone: 'err' } : { text })} />}
           {mode !== 'grup-lain' && mode !== 'grup-belum' && <TlCard i={i} canAdd={(i.status as string) === 'dalam-penanganan' || (i.status as string) === 'minta-ditutup'} />}
+          <TimCard i={i} />
           <PicSummaryCard i={i} mode={mode} closureNames={returnedReason ? (closure ?? stored)?.partnerNames : undefined} />
           {escalated && mode !== 'grup-lain' && <EscalationCard i={i} due={due} auto={!manual} />}
           {krw && (

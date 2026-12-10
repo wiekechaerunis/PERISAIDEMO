@@ -202,6 +202,8 @@ export const CONTRACT_OPTIONS: Record<string, string[]> = {
 
 export const partnerLabel = (i: Incident): string[] => {
   const c = i.handling?.closure;
+  // jalur demo 11 Des D0-3: isian Tim terlibat (detail.tim) jadi sumber yang sama dengan Dashboard
+  if (i.detail?.tim?.length) return i.detail.tim.map((m) => `${m.nama} (${m.jenis})`);
   return c?.partnerNames?.length ? c.partnerNames : (c?.partners ?? []).map((p) => TIMS.find(([k]) => k === p)?.[1] ?? p);
 };
 

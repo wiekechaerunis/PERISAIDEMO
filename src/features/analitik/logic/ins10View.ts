@@ -6,7 +6,7 @@
 import { demoNow } from '@/services/mock/clock';
 import { downloadXlsx } from '@/lib/xlsx';
 import {
-  ACTIVE_ST, ST_DEF, ST_ORDER, ST_RULE, STATUS_ID, attention, bantuanOf, countBy, countText, dataPer, fuStatusText, isDK, kursUsd, listUrl,
+  ACTIVE_ST, ST_DEF, ST_ORDER, ST_RULE, STATUS_ID, attention, countBy, countText, dataPer, fuStatusText, isDK, kursUsd, listUrl,
   pct, rActive, rArea, rIso, rKd, rNo, repeatGroups, ringkasan, sinceText, tglPendek, tlPencegahan, trendText, usd, worst,
   type AttnRow, type FuLite, type Krw, type ListBase, type WkKey, type WkSt,
 } from './ins10';
@@ -30,6 +30,19 @@ export interface X10Ctx {
   openInc?: (info: any) => void;
   newTl?: (info: any) => void;
   nav?: (to: string) => void;
+  /**
+   * Upaya & mitigasi dari store (jalur demo 11 Des D0-2): satu baris per insiden/kerawanan yang bisa dibuka, jadi angka kartu =
+   * jumlah baris rincian = jumlah di Daftar insiden tersaring. Bantuan TNI/Polri dari Tim terlibat; digagalkan dari data penutupan.
+   */
+  upaya?: UpayaCtx;
+  /** rentang periode dashboard (untuk kerawanan) */
+  range?: { from: string; to: string };
+}
+export interface UpayaCtx {
+  ps: { no: string; personel: number; instansi: string; surat: string; belum: boolean }[];
+  dg: { no: string; jenis: 'I' | 'K'; t: string; area: string; tgl: string; hasil: string; lp?: string; wk: string }[];
+  tangkap: string[];
+  hukum: string[];
 }
 
 const IC = {
@@ -41,9 +54,17 @@ const tint = (c: string, a: number) => 'color-mix(in srgb, ' + c + ' ' + a + '%,
 const ST_TXT = ['Dalam penanganan', 'Menunggu penutupan', 'Ditutup'];
 
 export function ins10Vals(L: any) {
-  const { skk, s, set, lvl, z, loc, A, SC, incS, AREA, W, WO, WKX, CAT, LV, prT, PRW, krT, upN, kpis, ALL, NAT, prevR, PL, go, catIdx } = L;
+  const { skk, s, set, lvl, z, loc, A, SC, incS, AREA, W, WO, WKX, CAT, LV, krT, upN, kpis, ALL, NAT, prevR, PL, go, catIdx } = L;
   const X: X10Ctx = L.props.x10 ?? { ref: demoNow(), st: {}, waspadaHari: 30, staleH: { mendesak: 12, darurat: 12, krisis: 6, tanpa: 72 }, fus: [], krw: [], kurs: 16000, periode: {}, place: {} };
   const INC: any[] = L.INC;
+  /* ---- Upaya & mitigasi dari store, dalam cakupan dan periode (D0-2) ---- */
+  const U: UpayaCtx = X.upaya ?? { ps: [], dg: [], tangkap: [], hukum: [] };
+  const incNos = new Set<string>(incS.map((r: any[]) => r[0]));
+  const scAreas = new Set<string>(SC.map((a: any) => a.id));
+  const krwIn = (d: UpayaCtx['dg'][number]) => scAreas.has(d.area) && (!X.range || (d.tgl.slice(0, 10) >= X.range.from && d.tgl.slice(0, 10) <= X.range.to));
+  const psL = U.ps.filter((p) => incNos.has(p.no));
+  const dgL = U.dg.filter((d) => (d.jenis === 'I' ? incNos.has(d.no) : krwIn(d)));
+  const pr3 = [dgL.length, U.tangkap.filter((n) => incNos.has(n)).length, U.hukum.filter((n) => incNos.has(n)).length];
   const stOf = (id: string): WkSt => X.st[id] ?? { k: 'a', since: null, days: null, n30: 0, n30p: 0, last: null };
   const areaLite = (id: string) => { const a = AREA[id]; return a ? { id, w: a[1], name: a[2], kk: a[7], wk: a[8] } : undefined; };
   const scopeL = loc ? loc.wk + (skk ? ' · ' + loc.name : '') : skk ? (lvl === 'nat' ? 'Seluruh wilayah' : 'Wilayah ' + W[z].n) : 'Wilayah kerja Anda';
@@ -74,15 +95,15 @@ export function ins10Vals(L: any) {
   const kpi5 = s.jenis === 'kerawanan'
     ? [
       { l: 'Kerawanan', v: String(krT), tr: '', tc: '', s: 'indikator awal, tanpa kerugian', sc: '' },
-      { l: 'Upaya digagalkan', v: String(prT[0]), tr: '', tc: '', s: 'aksi dihentikan petugas', sc: '' },
+      { l: 'Upaya digagalkan', v: String(pr3[0]), tr: '', tc: '', s: 'aksi dihentikan petugas', sc: '' },
       { l: 'Naik jadi insiden', v: String(upN), tr: '', tc: '', s: pct(upN, krT) + '% dari kerawanan', sc: '' },
-      { l: 'Pelaku tertangkap', v: String(prT[1]), tr: '', tc: '', s: 'kerawanan + insiden ditutup', sc: '' },
+      { l: 'Pelaku tertangkap', v: String(pr3[1]), tr: '', tc: '', s: 'kerawanan + insiden ditutup', sc: '' },
     ]
     : [
       { l: 'Insiden', v: kpis[0].val, tr: kpis[0].tr, tc: kpis[0].trCls, s: kpis[0].cmp, sc: '', to: to() },
       { l: 'Kerawanan', v: kr ? '–' : String(krT), tr: '', tc: '', s: kr ? 'disembunyikan oleh filter' : 'indikator awal, tanpa kerugian', sc: '', to: '/kerawanan' },
       { l: 'Kerugian (USD)', v: usd(usdNow), tr: noCmp ? '' : kpis[1].tr, tc: kpis[1].trCls, s: noCmp ? 'Belum ada pembanding' : kpis[1].cmp.replace(/\(([^)]*)\)$/, () => '(' + usd(usdPrev) + ')'), sc: '', to: to() },
-      { l: 'Upaya digagalkan', v: String(prT[0]), tr: '', tc: '', s: prT[1] + ' pelaku tertangkap · ' + prT[2] + ' proses hukum', sc: '' },
+      { l: 'Upaya digagalkan', v: String(pr3[0]), tr: '', tc: '', s: pr3[1] + ' pelaku tertangkap · ' + pr3[2] + ' proses hukum', sc: '' },
     ];
   if (skk) kpi5.push({ l: 'KKKS mengirim laporan', v: noCmp ? '0' : kpis[3].val, tr: '', tc: '', s: kpis[3].unit + ' · tanpa pembanding', sc: '' });
 
@@ -123,9 +144,9 @@ export function ins10Vals(L: any) {
   /* ---- Upaya & mitigasi (FR-ANI-40..44, 95, 96) ---- */
   const nos = new Set<string>(incS.map((r: any[]) => r[0]));
   const tl = tlPencegahan(X.fus, nos, X.ref);
-  const ps = incS.filter((r: any[]) => Array.isArray(r[19]) && (r[19].includes('tni') || r[19].includes('polri'))).map((r: any[]) => ({ r, b: bantuanOf(r[0], r[19], AREA[r[1]][2]) }));
-  const psN = ps.reduce((x: number, p: any) => x + p.b.personel, 0);
-  const psBelum = ps.filter((p: any) => p.b.belum).length;
+  const ps = psL;
+  const psN = ps.reduce((x: number, p) => x + p.personel, 0);
+  const psBelum = ps.filter((p) => p.belum).length;
   const prOpen = s.prOpen == null ? null : s.prOpen;
   const ICK = {
     tl: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
@@ -135,7 +156,7 @@ export function ins10Vals(L: any) {
   const prK = [
     { v: String(tl.total), l: 'Tindak lanjut pencegahan', s: tl.berjalan + ' berjalan · ' + tl.selesai + ' selesai · ' + tl.lewat + ' lewat tenggat', ic: ICK.tl, x: 'tl' },
     { v: String(psN), l: 'Personel TNI/Polri', s: 'membantu ' + ps.length + ' insiden · ' + psBelum + ' surat belum disetujui', ic: ICK.ps, x: 'ps' },
-    { v: String(prT[0]), l: 'Upaya digagalkan', s: prT[1] + ' pelaku tertangkap · ' + prT[2] + ' proses hukum', ic: ICK.dg, x: 0 },
+    { v: String(pr3[0]), l: 'Upaya digagalkan', s: pr3[1] + ' pelaku tertangkap · ' + pr3[2] + ' proses hukum', ic: ICK.dg, x: 0 },
   ].map((k) => ({ ...k, openStr: String(prOpen === k.x), rot: prOpen === k.x ? 'rotate(180deg)' : 'none', go: () => set({ prOpen: prOpen === k.x ? null : k.x }) }));
   const grp = groups.find((g) => g.key === s.repK) ?? groups[0] ?? null;
   const latestInfo = grp ? incInfo(grp.latest) : null;
@@ -144,17 +165,26 @@ export function ins10Vals(L: any) {
     pr = {
       ...pr, prHasHk: false, prDEmpty: tl.total === 0,
       prDHd: 'Tindak lanjut pencegahan · ' + tl.total,
-      prItems: tl.list.slice(0, 5).map((f) => { const r = rowByNo[f.incidentNo]; return { no: f.no, t: f.action, d: 'Dari insiden: ' + (r ? r[7] : f.incidentNo) + ' · ' + (r ? AREA[r[1]][8] : ''), jenis: 'Pencegahan', tc: 'i', st: fuStatusText(f, tl.lewatOf(f)), href: '/tindak-lanjut/' + f.no }; }),
-      prDFoot: tl.total ? 'Menampilkan ' + Math.min(5, tl.total) + ' dari ' + tl.total + '. Lewat tenggat di atas.' : 'Belum ada tindak lanjut pencegahan pada filter ini.',
-      prDMore: 'Lihat semua tindak lanjut', prMoreHref: '/tindak-lanjut',
+      prItems: tl.list.map((f) => { const r = rowByNo[f.incidentNo]; return { no: f.no, t: f.action, d: 'Dari insiden: ' + (r ? r[7] : f.incidentNo) + ' · ' + (r ? AREA[r[1]][8] : ''), jenis: 'Pencegahan', tc: 'i', st: fuStatusText(f, tl.lewatOf(f)), href: '/tindak-lanjut/' + f.no }; }),
+      prDFoot: tl.total ? tl.total + ' tindak lanjut pencegahan. Lewat tenggat di atas dan termasuk berjalan.' : 'Belum ada tindak lanjut pencegahan pada filter ini.',
+      prDMore: 'Lihat semua tindak lanjut', prMoreHref: '/tindak-lanjut?tujuan=pencegahan',
     };
   } else if (prOpen === 'ps') {
     pr = {
       ...pr, prHasHk: false, prDEmpty: ps.length === 0,
       prDHd: 'Bantuan TNI/Polri · ' + psN + ' personel di ' + ps.length + ' insiden',
-      prItems: ps.slice(0, 5).map((p: any) => ({ no: p.r[0], t: p.b.instansi + ' · ' + p.b.personel + ' personel', d: AREA[p.r[1]][8] + ' · ' + p.r[6], jenis: 'Insiden', tc: 'i', st: p.b.surat, href: '/insiden/' + p.r[0], info: incInfo(p.r[0]) })),
+      prItems: ps.map((p) => { const r = rowByNo[p.no]; return { no: p.no, t: p.instansi + ' · ' + p.personel + ' personel', d: (r ? AREA[r[1]][8] + ' · ' + r[6] : ''), jenis: 'Insiden', tc: 'i', st: p.surat, href: '/insiden/' + p.no, info: incInfo(p.no) }; }),
       prDFoot: 'Dari isian Tim terlibat di laporan insiden. Status surat bantuan dari laporan insiden.',
-      prDMore: 'Lihat semua di Daftar insiden', prMoreHref: to(),
+      prDMore: 'Lihat semua di Daftar insiden', prMoreHref: to({ nomor: ps.map((p) => p.no).join(',') }),
+    };
+  } else if (prOpen === 0) {
+    const nI = dgL.filter((d) => d.jenis === 'I').length;
+    pr = {
+      ...pr, prHasHk: false, prDEmpty: dgL.length === 0,
+      prDHd: 'Upaya digagalkan · ' + dgL.length,
+      prItems: dgL.map((d) => ({ no: d.no, t: d.t, d: d.wk + ' · ' + tglPendek(d.tgl), jenis: d.jenis === 'K' ? 'Kerawanan' : 'Insiden', tc: d.jenis === 'K' ? 'k' : 'i', st: d.hasil + (d.lp ? ' · ' + d.lp : ''), href: d.jenis === 'K' ? '/kerawanan/' + d.no : '/insiden/' + d.no, info: d.jenis === 'I' ? incInfo(d.no) : null })),
+      prDFoot: dgL.length ? nI + ' insiden ditutup dengan Hasil pengamanan Aksi digagalkan atau Keduanya, ' + (dgL.length - nI) + ' kerawanan Upaya digagalkan.' : 'Belum ada upaya digagalkan pada filter ini.',
+      prDMore: 'Lihat ' + nI + ' insiden di Daftar insiden', prMoreHref: to({ nomor: dgL.filter((d) => d.jenis === 'I').map((d) => d.no).join(',') }),
     };
   } else if (prOpen === 'b') {
     pr = {
@@ -169,11 +199,14 @@ export function ins10Vals(L: any) {
   }
   const tlByW: Record<string, number> = {}, psByW: Record<string, number> = {};
   tl.list.forEach((f) => { const r = rowByNo[f.incidentNo]; if (r) { const w = AREA[r[1]][1]; tlByW[w] = (tlByW[w] || 0) + 1; } });
-  ps.forEach((p: any) => { const w = AREA[p.r[1]][1]; psByW[w] = (psByW[w] || 0) + p.b.personel; });
+  ps.forEach((p) => { const r = rowByNo[p.no]; if (r) { const w = AREA[r[1]][1]; psByW[w] = (psByW[w] || 0) + p.personel; } });
+  const dgByW: Record<string, number> = {};
+  dgL.forEach((d) => { const r = d.jenis === 'I' ? rowByNo[d.no] : null; const a = AREA[r ? r[1] : d.area]; if (a) dgByW[a[1]] = (dgByW[a[1]] || 0) + 1; });
   const mtMax = Math.max(1, ...WO.map((w: string) => tlByW[w] || 0));
-  const prRows = WO.filter((w: string) => (tlByW[w] || 0) + (psByW[w] || 0) + PRW[w][0] > 0)
-    .sort((a: string, b: string) => (tlByW[b] || 0) - (tlByW[a] || 0) || PRW[b][0] - PRW[a][0])
-    .map((w: string) => ({ n: W[w].n, w: Math.round(((tlByW[w] || 0) * 100) / mtMax) + '%', tl: String(tlByW[w] || 0), ps: String(psByW[w] || 0), dg: String(PRW[w][0]), aria: W[w].n + ': ' + (tlByW[w] || 0) + ' tindak lanjut pencegahan, ' + (psByW[w] || 0) + ' personel, ' + PRW[w][0] + ' digagalkan', go: go(w) }));
+  const dgW = (w: string) => dgByW[w] || 0;
+  const prRows = WO.filter((w: string) => (tlByW[w] || 0) + (psByW[w] || 0) + dgW(w) > 0)
+    .sort((a: string, b: string) => (tlByW[b] || 0) - (tlByW[a] || 0) || dgW(b) - dgW(a))
+    .map((w: string) => ({ n: W[w].n, w: Math.round(((tlByW[w] || 0) * 100) / mtMax) + '%', tl: String(tlByW[w] || 0), ps: String(psByW[w] || 0), dg: String(dgW(w)), aria: W[w].n + ': ' + (tlByW[w] || 0) + ' tindak lanjut pencegahan, ' + (psByW[w] || 0) + ' personel, ' + dgW(w) + ' digagalkan', go: go(w) }));
   const flag = grp
     ? {
       flagOn: true,
@@ -257,8 +290,8 @@ export function ins10Vals(L: any) {
       handling: { dalam: L.stA[0], tunggu: L.stA[1], tutup: L.stA[2], late: L.lateList.length, median: L.stMed },
       upaya: {
         tl: { total: tl.total, berjalan: tl.berjalan, selesai: tl.selesai, lewat: tl.lewat, rows: tl.list.map((f) => [f.no, f.action, rowByNo[f.incidentNo] ? AREA[rowByNo[f.incidentNo][1]][8] : '', fuStatusText(f, tl.lewatOf(f))]) },
-        ps: { personel: psN, insiden: ps.length, belum: psBelum, rows: ps.map((p: any) => [p.r[0], AREA[p.r[1]][8], p.b.instansi, p.b.personel, p.b.surat]) },
-        dg: { digagalkan: prT[0], tertangkap: prT[1], hukum: prT[2] },
+        ps: { personel: psN, insiden: ps.length, belum: psBelum, rows: ps.map((p) => [p.no, rowByNo[p.no] ? AREA[rowByNo[p.no][1]][8] : '', p.instansi, p.personel, p.surat]) },
+        dg: { digagalkan: pr3[0], tertangkap: pr3[1], hukum: pr3[2] },
         rep: groups.map((g) => [g.aset, AREA[g.areaId]?.[8] ?? '', g.n, g.nos.join(', ')]),
         wil: prRows.map((r: any) => [r.n, Number(r.tl), Number(r.ps), Number(r.dg)]),
       },

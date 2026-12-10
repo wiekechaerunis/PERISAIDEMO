@@ -47,6 +47,7 @@ import { WaStep4Page } from '@/features/whatsapp/pages/WaStep4Page';
 import { WaMessagePage } from '@/features/whatsapp/pages/WaMessagePage';
 import { WaLinksPage } from '@/features/whatsapp/pages/WaLinksPage';
 import { WaDetailPage } from '@/features/whatsapp/pages/WaDetailPage';
+import { useEnsureIncident } from '@/features/dashboard/useEnsureIncident';
 
 /** Halaman yang belum dibangun: tetap di dalam shell, menunjuk ke board padanannya. */
 function Pending() {
@@ -69,6 +70,9 @@ function IncidentRoute() {
   const role = useDemoStore((s) => s.role);
   const inc = useDemoStore((s) => s.incidents.find((i) => i.no === no));
   const location = useLocation();
+  // jalur demo 11 Des D0-1: nomor dari data Dashboard dibuat dulu di store (tanpa halaman akses ditolak)
+  const pending = useEnsureIncident(no);
+  if (pending) return null;
   const status = inc?.status;
   const running = status === 'dalam-penanganan' || status === 'minta-ditutup' || status === 'ditutup';
   // ?detail=1: Detail insiden (mis. tujuan Gabung, ADJ2-09) tanpa dialihkan ke layar pemeriksaan

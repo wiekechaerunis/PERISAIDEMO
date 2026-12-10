@@ -64,6 +64,11 @@ export function keadaanSeedIncidents(): Incident[] {
         story: 'Sekitar 80 warga menutup jalan akses SP-3 sejak subuh menuntut kompensasi lahan. Truk minyak tertahan, wartawan media lokal meliput di lokasi.',
         securityImpact: 'Akses ke SP-3 tertutup, pengiriman minyak tertahan.', axes: ['prop', 'ling'], ops: 'berhenti', opsHours: 4, ongoing: true,
         lossIdr: 96_000_000, handledBy: ['bujp', 'polri'], patokan: 'Jalan akses SP-3', lat: -2.62, lng: 104.62, envNote: 'Sedikit diliput media setempat',
+        // Tim terlibat (A-9): sama dengan Dashboard · Bantuan TNI/Polri (jalur demo 11 Des D0-3)
+        tim: [
+          { nama: 'PT Garda Nusantara Sejahtera', jenis: 'BUJP', personel: 8, ref: 'KTR-2026-0014' },
+          { nama: 'Polsek Banyuasin', jenis: 'Polri', personel: 6, ref: 'PKS-2025-0031', bantuan: { suratAt: '2026-10-28T06:30:00', status: 'disetujui', disetujuiAt: '2026-10-28T07:30:00' } },
+        ],
         evakuasi: 'tidak', reporterSeverity: 'rendah', suggestedSeverity: 'rendah', infoSource: 'langsung', statusAwal: 'belum',
         initialAction: 'Negosiasi awal dengan koordinator massa, Polsek dihubungi.', locationName: 'Jalan akses SP-3 Batu Ampar',
       }),

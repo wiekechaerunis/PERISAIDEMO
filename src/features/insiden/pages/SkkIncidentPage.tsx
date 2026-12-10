@@ -14,6 +14,7 @@ import { SEV_LABEL } from '@/lib/severity';
 import { STATUS_LABEL, STATUS_TAG } from '@/services/types';
 import { DetailShell, useDetailTab, type ToastMsg } from '../components/detail/DetailShell';
 import { LocationCard } from '../components/detail/LocationCard';
+import { TimCard } from '../components/detail/TimCard';
 import { RequestCard, dueRow } from '../components/closure/RequestCard';
 import { ClosedCard, DecisionSummaryCard, HandlingResultCard, InitialFilesCard, ReportInfoCard, SkkFollowUpsCard, type P22Hl } from '../components/closure/P22Parts';
 import { IncidentSummaryCard } from '../components/detail/IncidentSummaryCard';
@@ -181,6 +182,7 @@ export function SkkIncidentPage() {
             rows={[dueRow(i.handleDueAt, demoNow()), { k: 'Penanganan', v: 'Tetap di KKKS' }]}
             action="Beri arahan" actionIcon="M4 22V4a1 1 0 0 1 1-1h12l-2 4 2 4H5" onAction={() => setDialog('arahan')}
           />
+          <TimCard i={i} />
           <LocationCard incident={i} />
           <ReportInfoCard i={i} full me={me} krwTitle={kerawanan.find((k) => k.no === i.fromKrw)?.title} />
         </aside>
@@ -202,6 +204,7 @@ export function SkkIncidentPage() {
         <aside className="c4 lk-stack">
           {i.keadaan && <KeadaanPicCard i={i} me="" canEdit={false} />}
           <DueCard incident={i} />
+          <TimCard i={i} />
           <LocationCard incident={i} />
           <SkkSummaryCard incident={i} kerawanan={kerawanan} />
           {esc && <EscalationCard e={esc} />}

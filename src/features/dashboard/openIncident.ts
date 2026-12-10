@@ -1,5 +1,6 @@
 import type { Incident, IncidentStatus, Kerawanan, LegalStatus, SecurityOutcome } from '@/services/types';
-import { A0 } from '@/data/dashboard';
+import { A0, CAT, INC, LV } from '@/data/dashboard';
+import { ORG } from '@/services/mock/seed';
 import type { Severity } from '@/lib/severity';
 import { DASH_CASUALTIES, jamKejadian } from '@/data/dashboardIncidentMeta';
 
@@ -48,6 +49,32 @@ const addMinutes = (iso: string, m: number) => {
   return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}T${p(t.getHours())}:${p(t.getMinutes())}:00`;
 };
 
+const ST_TXT = ['Dalam penanganan', 'Menunggu penutupan', 'Ditutup'];
+/**
+ * Data dashboard untuk satu nomor insiden (baris INC + area A0), atau null bila nomor tidak ada di data dashboard.
+ * Dipakai resolver rute /insiden/:no supaya tautan dari Dashboard tidak pernah jatuh ke "tidak punya akses" (jalur demo 11 Des D0-1).
+ */
+export function dashInfoOf(no: string): (IncInfo & { id: string }) | null {
+  const r = (INC as unknown as unknown[][]).find((x) => x[0] === no);
+  if (!r) return null;
+  const a = (A0 as unknown as unknown[][]).find((x) => x[0] === r[1]);
+  const cat = (CAT as unknown as unknown[][])[r[2] as number];
+  return {
+    id: no, t: String(r[7]), lv: (LV as unknown as string[][])[r[3] as number][0], st: ST_TXT[r[4] as number] ?? 'Dalam penanganan',
+    cat: cat ? String(cat[0]) : '', tgl: String(r[6]), late: !!r[5], area: a ? String(a[2]) : undefined, wk: a ? String(a[8]) : undefined, kk: a ? String(a[7]) : undefined,
+  };
+}
+const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24).replace(/-+$/, '');
+const KAT_KALIMAT: Record<string, string> = {
+  Pencurian: 'Barang milik perusahaan hilang; dugaan pelaku masuk dari sisi pagar yang tidak terpantau.',
+  'Pencurian Minyak': 'Ditemukan bekas pengambilan minyak tanpa izin; volume yang hilang masih dihitung.',
+  Perampokan: 'Pelaku membawa barang dengan ancaman terhadap petugas di lokasi.',
+  Blokade: 'Akses ke lokasi tertutup sementara oleh sekelompok warga.',
+  'Unjuk Rasa': 'Sekelompok warga berkumpul di depan gerbang menyampaikan tuntutan.',
+  'Perusakan Material': 'Fasilitas ditemukan rusak dan perlu diganti.',
+  Trespassing: 'Orang tak berizin terlihat di dalam area operasi.',
+};
+
 /** Insiden aplikasi untuk ID dashboard: yang sudah ada dipakai apa adanya, selain itu dibuat dari data dashboard. */
 export function incidentFromDashboard(info: IncInfo & { id: string }, all: Incident[]): Incident | null {
   const status = statusOf(info.st);
@@ -57,8 +84,16 @@ export function incidentFromDashboard(info: IncInfo & { id: string }, all: Incid
   const at = dateOf(info.tgl, jamKejadian(info.id)) ?? tpl.occurredAt;
   const kb = DASH_CASUALTIES[info.id];
   const place = info.site ?? info.area ?? tpl.location;
+  // jalur demo 11 Des D0-1/D0-3: isi dibuat dari baris dashboard sendiri (bukan meminjam cerita, PIC, mitra, dan bukti insiden lain)
+  const own = (info.kk ?? tpl.org) === ORG;
+  const pic = own ? 'Andi Pratama' : 'Petugas keamanan KKKS';
+  const reporter = own ? 'Budi Santoso' : 'Petugas KKKS';
+  const story = `${info.t} di ${place}. ${KAT_KALIMAT[info.cat ?? ''] ?? 'Kejadian dicatat petugas keamanan dan diteruskan ke PIC.'}`;
+  const s = slugOf(info.t);
   return {
     ...tpl,
+    pic, reporter, picKind: 'perorangan', verifiedBy: own ? 'Sari Wulandari' : 'Pejabat Berwenang KKKS',
+    keadaan: null, keadaanSaran: null, keadaanMulai: undefined, keadaanBerakhir: undefined, skkKeadaanNotifiedAt: undefined,
     no: info.id,
     title: info.t,
     category: info.cat || tpl.category,
@@ -81,20 +116,44 @@ export function incidentFromDashboard(info: IncInfo & { id: string }, all: Incid
       ? {
           ...tpl.detail,
           securityImpact: info.t,
-          story: info.t,
+          story,
           patokan: place,
+          // tanpa TNI/Polri: angka Upaya & mitigasi di Dashboard tidak berubah hanya karena detail dibuka
+          handledBy: ['bujp'],
+          tim: [{ nama: 'PT Garda Nusantara Sejahtera', jenis: 'BUJP', personel: 4, ref: 'KTR-2026-0014' }],
+          attachments: [{ name: `${s}-1.jpg`, sizeKb: 2860, caption: `Kondisi ${place} saat kejadian` }],
           reporterSeverity: SEV[info.lv] ?? tpl.detail.reporterSeverity,
           suggestedSeverity: SEV[info.lv] ?? tpl.detail.suggestedSeverity,
           casualties: kb ? { ...kb.pelapor } : {},
           axes: kb ? [...new Set([...tpl.detail.axes, 'man' as const])] : tpl.detail.axes.filter((a) => a !== 'man'),
         }
       : tpl.detail,
-    handling: tpl.handling?.closure
-      ? { ...tpl.handling, closure: { ...tpl.handling.closure, casualtiesFinal: kb ? { ...(kb.pic ?? kb.pelapor) } : {} } }
+    handling: tpl.handling
+      ? {
+        ...tpl.handling,
+        notes: [{ at: addMinutes(at, 240), by: pic, text: 'Lokasi diperiksa bersama BUJP, kondisi diamankan dan patroli ditambah.' }],
+        followUps: [],
+        closure: tpl.handling.closure
+          ? {
+            ...tpl.handling.closure,
+            casualtiesFinal: kb ? { ...(kb.pic ?? kb.pelapor) } : {},
+            partners: ['bujp'], partnerNames: ['PT Garda Nusantara Sejahtera (BUJP)'], contracts: [{ partner: 'PT Garda Nusantara Sejahtera', ref: 'KTR-2026-0014' }],
+            result: 'tidak-ada', legal: { status: 'tidak-diproses' }, lpo: undefined,
+            lossFinalIdr: tpl.handling.closure.lossFinalIdr,
+            evidence: [
+              { name: `kondisi-akhir-${s}.jpg`, sizeKb: 2240, caption: 'Kondisi akhir setelah ditangani' },
+              { name: `berita-acara-${s}.pdf`, sizeKb: 612, caption: 'Berita acara penanganan' },
+            ],
+            requestedBy: pic, closedBy: own ? 'Sari Wulandari' : 'Pejabat Berwenang KKKS',
+            closedAt: addDays(at, 6), requestedAt: addDays(at, 5),
+          }
+          : undefined,
+      }
       : tpl.handling,
     timeline: [
-      { at: addMinutes(at, 40), by: tpl.reporter, text: 'Draf dibuat' },
-      { at: addMinutes(at, 60), by: tpl.reporter, text: 'Mengajukan laporan.' },
+      { at: addMinutes(at, 40), by: reporter, text: 'Draf dibuat' },
+      { at: addMinutes(at, 60), by: reporter, text: 'Mengajukan laporan.' },
+      { at: addMinutes(at, 120), by: own ? 'Sari Wulandari' : 'Pejabat Berwenang KKKS', text: `Menyetujui insiden. PIC penanganan: ${pic}.` },
     ],
   };
 }

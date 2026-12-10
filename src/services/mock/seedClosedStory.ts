@@ -5,7 +5,7 @@
 // - Isi laporan awal berupa kalimat (bukan salinan judul); Sudah menangani + Tindakan awal; Yang terdampak sesuai sumbu;
 //   perkiraan kerugian terisi bila kerugian akhir > 0.
 // - Kategori ADJ2-01/ADJ2-05: 0001 → Trespassing · Onshore; 2025-0098 → Lainnya · Memotret area sumur (ASSUMPTIONS A136).
-import type { Closure, Incident } from '../types';
+import type { Closure, Incident, TimMember } from '../types';
 import { SEV_LABEL } from '@/lib/severity';
 import { formatWibFull } from '@/lib/format';
 
@@ -27,6 +27,10 @@ interface Story {
   legal: Closure['legal'];
   note: string;
   closeNote: string;
+  /** Tim terlibat (A-9): satu sumber untuk Detail dan Dashboard (jalur demo 11 Des D0-3) */
+  tim?: TimMember[];
+  /** keadaan dan waktu berakhirnya (INS-09 R-1) */
+  keadaan?: { level: 'mendesak' | 'darurat' | 'krisis'; berakhir: string; ket: string };
 }
 
 const STORIES: Record<string, Story> = {
@@ -35,6 +39,11 @@ const STORIES: Record<string, Story> = {
     story: 'Pukul 03.30 patroli BUJP menemukan katup pembuangan tangki T-02 terbuka dan jeriken tertinggal di sisi pagar. Dua pelaku diamankan di jalan kebun.',
     handledBy: ['bujp', 'polri'], initialAction: 'Katup ditutup, area dipasangi garis pembatas, dua pelaku diserahkan ke Polsek.', axes: ['prop'],
     lossIdr: 7_500_000, lossFinalIdr: 6_800_000, result: 'tertangkap', legal: { status: 'dilaporkan', lpNo: 'LP/B/388/X/2026' },
+    tim: [
+      { nama: 'PT Garda Nusantara Sejahtera', jenis: 'BUJP', personel: 4, ref: 'KTR-2026-0014' },
+      { nama: 'Polsek Musi Banyuasin', jenis: 'Polri', personel: 6, ref: 'PKS-2025-0031', bantuan: { suratAt: '2026-10-19T04:10:00', status: 'disetujui', disetujuiAt: '2026-10-19T09:00:00' } },
+    ],
+    keadaan: { level: 'mendesak', berakhir: '2026-10-19T11:30:00', ket: 'Pelaku diserahkan ke Polsek, katup disegel ulang, area tangki kembali normal.' },
     note: 'Katup tangki disegel ulang dan dipasang gembok tambahan. Patroli malam area tangki ditambah menjadi tiap 2 jam.',
     closeNote: 'Data penutupan lengkap; proses hukum dipantau dari Detail.',
   },
@@ -102,17 +111,24 @@ export function withClosedStory(i: Incident): Incident {
     { at: requestedAt, by: PIC, text: 'Penutupan diajukan ke Pejabat Berwenang.' },
     { at: closedAt, by: PEJABAT, text: st.closeNote ? `Ditutup. ${st.closeNote}` : 'Ditutup.' },
   ];
+  const tim = st.tim;
   const closure: Closure = {
     ...c, result: st.result, legal: st.legal, lossFinalIdr: st.lossFinalIdr, requestedAt, requestedBy: PIC, closedAt, closedBy: PEJABAT,
+    ...(tim ? {
+      partnerNames: tim.map((m) => `${m.nama} (${m.jenis})`),
+      contracts: tim.filter((m) => m.ref).map((m) => ({ partner: m.nama, ref: m.ref! })),
+    } : {}),
     ...(st.lossFinalIdr === 0 ? { cause: 'Akses tanpa izin', causeDetail: 'Area sumur tanpa pagar penuh; pelintas masuk dari jalan kebun.' } : {}),
   };
   return {
     ...i,
     ...(st.category ? { category: st.category } : {}),
     pic: PIC, verifiedBy: PEJABAT, verifiedAt: approvedAt, handleDueAt: dueAt,
+    ...(st.keadaan ? { keadaan: st.keadaan.level, keadaanSaran: st.keadaan.level, keadaanMulai: i.occurredAt, keadaanBerakhir: st.keadaan.berakhir, keadaanKeteranganAkhir: st.keadaan.ket } : {}),
     detail: {
       ...i.detail, securityImpact: st.securityImpact, story: st.story, handledBy: st.handledBy, initialAction: st.initialAction, axes: st.axes,
       lossIdr: st.lossIdr, jenis: st.jenis ?? i.detail.jenis, ops: st.axes.includes('prop') ? (i.detail.ops ?? 'tidak') : null,
+      ...(tim ? { tim } : {}),
     },
     handling: {
       ...i.handling,

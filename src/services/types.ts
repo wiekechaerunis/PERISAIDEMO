@@ -57,6 +57,17 @@ export interface AttachmentMeta {
   durationSec?: number;
 }
 
+/** Satu anggota Tim terlibat (A-9). */
+export interface TimMember {
+  nama: string;
+  jenis: 'Security internal' | 'BUJP' | 'Polri' | 'TNI AD' | 'Lainnya';
+  personel: number;
+  /** nomor kontrak (BUJP) atau PKS (aparat) */
+  ref?: string;
+  /** bantuan mendadak aparat: tanggal surat dan statusnya */
+  bantuan?: { suratAt: string; status: 'disetujui' | 'menunggu' | 'ditolak'; disetujuiAt?: string };
+}
+
 export interface IncidentDetail {
   story: string;
   securityImpact: string;
@@ -67,6 +78,11 @@ export interface IncidentDetail {
   lossIdr: number | null;
   casualties: Partial<Record<import('@/lib/severity').CasualtyKind, number>>;
   handledBy: import('@/services/ai/types').HandledBy[];
+  /**
+   * Tim terlibat (A-9): mitra, jenis, jumlah personel, nomor kontrak/PKS, surat bantuan. Satu sumber untuk Detail insiden dan
+   * Dashboard (Upaya & mitigasi · Bantuan TNI/Polri). Laporan lama tanpa isian ini memakai `timOf()` (diturunkan dari handledBy).
+   */
+  tim?: TimMember[];
   /** tindakan awal yang sudah dilakukan (laporan lama belum punya) */
   initialAction?: string;
   patokan: string;
