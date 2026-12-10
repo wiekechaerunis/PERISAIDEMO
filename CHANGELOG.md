@@ -1,5 +1,9 @@
 # Changelog
 
+## 10 Des 2026 · Adjustment ke PRD baru 8–10 Des (INS-09, TLJ-01, INS-10, KIN-02, WhatsApp)
+
+- Keparahan PTK + Keadaan, jalur cepat dihapus, Tindak lanjut TLJ-01 v1.5, Dashboard INS-10, Konfigurasi Insiden 5 halaman, WhatsApp 10 Des. Rincian lengkap: CHANGELOG-10DES.md; asumsi A173–A231; inventaris GAP-10DES.md.
+
 ## 3 Des 2026 · Asisten Lapor cepat membaca cerita dengan benar
 
 - Satu pengurai cerita untuk form web dan Lapor cepat (`services/mock/ceritaParser.ts`): kategori sesuai P0-5 ("dipotong" + kabel = Pencurian), judul tanpa "Kejadian", waktu dari ungkapan seperti "jam 1 malam tadi", kerugian dan durasi operasi.
