@@ -48,7 +48,7 @@ describe('Dashboard board 3 Des', () => {
     const sbs = v.pills.find((p: { hid: string }) => p.hid === 'sbs');
     expect(sbs.wm).toMatch(/^insiden · Rp/);
     expect(sbs.stk).toHaveLength(5);
-    expect(v.hint).toBe('Klik wilayah untuk melihat area insiden di dalamnya');
+    expect(v.hint).toBe('Klik wilayah untuk melihat status tiap WK di dalamnya');
   });
 
   // jalur demo 11 Des D0-2: angka Upaya & mitigasi dihitung dari store; angka kartu = jumlah baris rincian

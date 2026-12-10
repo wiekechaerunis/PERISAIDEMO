@@ -22,6 +22,7 @@ import { DEMO_USERS } from '@/lib/rbac';
 import { addFollowUp } from '@/services/mock/workflow.followup';
 import { AddFollowUpDialog, type AddValues } from '@/features/tindak-lanjut/components/AddFollowUpDialog';
 import { markTlBaru } from '@/features/tindak-lanjut/logic/tlBaru';
+import { setTdKurs } from '@/analytics/tabelDrill';
 
 /** "Hari ini" dashboard = jam demo bersama DEMO_NOW (jalur demo 11 Des; sebelumnya minimal 3 Des 2026 08.00). */
 export const dashRef = () => demoNow();
@@ -83,6 +84,7 @@ export function Dashboard(props: DashboardProps) {
   const navigate = useNavigate();
   // INS-10 (P2): warna status WK (Tabel W-1), jendela Waspada dari Konfigurasi, TL Pencegahan, tautan ke Daftar insiden
   const config = useDemoStore((s) => s.config);
+  setTdKurs(config.kursIdrPerUsd);
   const followUps = useDemoStore((s) => s.followUps);
   const [sp] = useSearchParams();
   const ref = dashRef();

@@ -137,11 +137,6 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
   };
   const ezRef = useRef(ez);
   ezRef.current = ez;
-  const zoomBest = () => {
-    if (v.lvl === 'loc') return ezIn();
-    const h = [...(v.heat ?? [])].sort((a: any, b: any) => b.area.n - a.area.n)[0];
-    h?.go();
-  };
 
   // C4: scroll naik = masuk satu tingkat, turun = keluar. Debounce 250ms; halaman tidak ikut bergulir.
   useEffect(() => {
@@ -270,6 +265,11 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
                 ))}
               </svg>
             )}
+            {/* jalur demo 11 Des D1: 6 wilayah diwarnai status WK + garis batas antarwilayah (board Dashboard 9 Des) */}
+            {v.lvl === 'nat' && (v.regs10 ?? []).map((m: any) => (
+              <span key={m.w} className="db-msk" style={{ WebkitMaskImage: m.mask, maskImage: m.mask, background: m.bg, pointerEvents: 'none' }} />
+            ))}
+            {v.lvl === 'nat' && <img src="/peta/reg-lines.svg" alt="" aria-hidden="true" draggable={false} style={{ inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />}
             {v.lvl === 'nat' && hovW && (
               <span className="db-msk db-msk-hov" style={{ WebkitMaskImage: `url(/peta/reg-${hovW}.svg)`, maskImage: `url(/peta/reg-${hovW}.svg)` }} />
             )}
@@ -353,9 +353,7 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
                   {(p.stk ?? []).map((st: any, j: number) => <i key={j} style={{ width: st.w, background: st.c }} />)}
                 </span>
               )}
-              <span className="ws">{p.wm ?? p.m}</span>
-              {p.stN && <span className="wsn">{p.stN}</span>}
-              {p.kb && <span className="wk"><i />{p.kbT}</span>}
+              <span className="ws">{p.wl ?? p.wm ?? p.m}</span>
             </button>
           ))}
         </div>
@@ -370,9 +368,7 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
             <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 18, height: 18 }}><path d="M3 11l9-8 9 8M5 10v10h14V10" /></svg>
           </button>
         )}
-        <button type="button" aria-label={v.lvl === 'loc' ? 'Perbesar peta' : 'Perbesar ke area dengan insiden terbanyak'} onClick={zoomBest} disabled={v.lvl === 'loc' ? ez >= EZ_MAX : !(v.heat ?? []).length}>
-          <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 18, height: 18 }}><path d="M12 5v14M5 12h14" /></svg>
-        </button>
+        {/* jalur demo 11 Des D1 (board 9 Des): kontrol −, rumah, lapisan; tanpa "+" (zoom lewat klik wilayah/WK dan gulir) */}
         {/* Iterasi 3: tombol Lapisan */}
         <button type="button" className="db-laybtn" aria-label="Lapisan peta" aria-expanded={v.layOpen} onClick={v.toggleLay}>
           <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 18, height: 18 }}><path d="m12 3 9 5-9 5-9-5 9-5zM3 13l9 5 9-5" /></svg>

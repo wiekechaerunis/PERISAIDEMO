@@ -288,6 +288,13 @@ export function listUrl(b: ListBase, extra: Record<string, string> = {}): string
 /* ---------------- angka aman (mode kosong: tanpa NaN, Infinity, "–%") ---------------- */
 export const pct = (a: number, b: number) => (b > 0 && Number.isFinite(a) ? Math.round((a / b) * 100) : 0);
 export const kursUsd = (jt: number, kurs: number) => (kurs > 0 ? (jt * 1_000_000) / kurs : 0);
+/** Ringkas untuk KPI, kartu peta, panel, dan Tabel insiden (jalur demo 11 Des D1): "US$860", "US$86 rb", "US$1,25 jt" */
+export function usdS(v: number): string {
+  if (!Number.isFinite(v) || v <= 0) return 'US$0';
+  if (v >= 1_000_000) return 'US$' + (v / 1_000_000).toFixed(2).replace('.', ',') + ' jt';
+  if (v >= 1_000) return 'US$' + Math.round(v / 1_000) + ' rb';
+  return 'US$' + Math.round(v);
+}
 /** "US$12.500", "US$1,25 jt" */
 export function usd(v: number): string {
   if (!Number.isFinite(v) || v <= 0) return 'US$0';

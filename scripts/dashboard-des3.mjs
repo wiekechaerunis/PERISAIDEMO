@@ -40,7 +40,7 @@ export const DES3_LOGIC_PATCHES = [
   // §4 keterangan peta nasional: kartu wilayah menggantikan area panas (board masih menyebut area panas, lihat ASSUMPTIONS)
   ["mapCap: lvl === 'nat' ? 'Area panas di lokasi insiden. Warna mengikuti level tertinggi di area itu; makin pekat makin banyak insiden.'", "mapCap: lvl === 'nat' ? 'Kartu = wilayah SKK: jumlah insiden, sebaran level, dan kerugian. Klik kartu untuk melihat area insidennya.'"],
   // §4 petunjuk tingkat nasional
-  ["const hint = lvl === 'nat' ? 'Klik area panas atau nama wilayah untuk zoom'", "const hint = lvl === 'nat' ? 'Klik wilayah untuk melihat area insiden di dalamnya'"],
+  ["const hint = lvl === 'nat' ? 'Klik area panas atau nama wilayah untuk zoom'", "const hint = lvl === 'nat' ? 'Klik wilayah untuk melihat status tiap WK di dalamnya'"],
   // §7 "jenis terbanyak/teratas" -> "kategori"
   ["'% dari jenis teratas", "'% dari kategori teratas"],
   ["cats.length + ' jenis teratas'", "cats.length + ' kategori teratas'"],

@@ -142,7 +142,7 @@ assert.match(r.kpi0[2].s, /masih terbuka/);
 assert.deepEqual(r.oldCat, [], 'tanpa nama kategori lama');
 assert.equal(r.cards, 6);
 assert.equal(r.heat0, 0, 'nasional tanpa area panas');
-assert.equal(r.hint, 'Klik wilayah untuk melihat area insiden di dalamnya');
+assert.equal(r.hint, 'Klik wilayah untuk melihat status tiap WK di dalamnya');
 assert.equal(r.panel0, 0, 'Ringkasan tertutup saat dibuka');
 assert.equal(r.panel1, 1);
 assert.equal(r.panel2, 0);

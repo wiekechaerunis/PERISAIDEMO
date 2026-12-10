@@ -55,7 +55,7 @@ export function MapPanel({ v, hl, setHl, onHide }: { v: any; hl: Hl; setHl: (h: 
       {v.zLoc && v.locSt && (
         <div className="wide">
           <span className="p-cap">Status WK</span>
-          <span className="pn-stx"><Sev r={v.locSt} />{[v.locSt.stSej, v.locSt.stTr].filter(Boolean).join(' · ')}</span>
+          <span className="pn-stx"><Sev r={v.locSt} />{[v.locSt.stTr].filter(Boolean).join(' · ')}</span>
         </div>
       )}
       {v.zLoc && (
@@ -89,7 +89,7 @@ export function MapPanel({ v, hl, setHl, onHide }: { v: any; hl: Hl; setHl: (h: 
               </div>
               {r.note && <span className="p-cap">{r.note}</span>}
               {/* INS-10 FR-ANI-25..27: jumlah WK per status, ▲▼ 30 hari, warna sejak */}
-              {r.stN && <span className="pn-stx">{[r.stN, r.stTr, r.stSej].filter(Boolean).join(' · ')}</span>}
+              {r.stN && <span className="pn-stx">{[r.stN, r.stTr].filter(Boolean).join(' · ')}</span>}
               <div className="pn-m">
                 <div>
                   <span className="p-cap">Insiden</span>
@@ -121,7 +121,7 @@ export function MapPanel({ v, hl, setHl, onHide }: { v: any; hl: Hl; setHl: (h: 
                   <Sev r={r} />
                 </div>
                 <span className="p-cap">{r.sub}</span>
-                {(r.stSej || r.stTr) && <span className="pn-stx">{[r.stSej, r.stTr].filter(Boolean).join(' · ')}</span>}
+                {r.stTr && <span className="pn-stx">{r.stTr}</span>}
                 <div className="pn-m two">
                   <div>
                     <span className="p-cap">Insiden</span>

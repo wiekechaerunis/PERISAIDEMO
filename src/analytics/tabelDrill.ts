@@ -87,7 +87,19 @@ const WIL_ORD = ['Kantor Pusat', 'Sumbagut', 'Sumbagsel', 'Kalsul', 'Jabanusa', 
 export const MAXR = 3;
 export const MAXC = 2;
 
-export const rp = (jt: number) => (!jt ? 'Rp0' : jt >= 1000 ? 'Rp' + (jt / 1000).toFixed(2).replace('.', ',') + ' M' : 'Rp' + String(Math.round(jt * 10) / 10).replace('.', ',') + ' jt');
+/** Rupiah (dipakai ekspor CSV "juta Rp" dan uji lama). */
+export const rpIdr = (jt: number) => (!jt ? 'Rp0' : jt >= 1000 ? 'Rp' + (jt / 1000).toFixed(2).replace('.', ',') + ' M' : 'Rp' + String(Math.round(jt * 10) / 10).replace('.', ',') + ' jt');
+/** Kurs dari Konfigurasi (diset Dashboard tiap render); jalur demo 11 Des D1: semua uang di dashboard dalam US$. */
+let tdKurs = 16_000;
+export const setTdKurs = (k: number) => { if (k > 0) tdKurs = k; };
+/** Tampilan kerugian di Tabel insiden: "US$86 rb" (nilai dalam juta Rp). */
+export const rp = (jt: number) => {
+  const v = (jt * 1_000_000) / tdKurs;
+  if (!jt || !Number.isFinite(v) || v <= 0) return 'US$0';
+  if (v >= 1_000_000) return 'US$' + (v / 1_000_000).toFixed(2).replace('.', ',') + ' jt';
+  if (v >= 1_000) return 'US$' + Math.round(v / 1_000) + ' rb';
+  return 'US$' + Math.round(v);
+};
 
 export const DIM: Record<Dim, { l: string; f: (i: DrillInc) => string; ord?: string[] }> = {
   kat: { l: 'Kategori', f: (i) => i.kat },

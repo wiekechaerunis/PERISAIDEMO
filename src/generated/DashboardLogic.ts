@@ -158,7 +158,7 @@ export class DashboardLogic extends DCLogic {
     if (loc) crumb.push({ t: loc.wk + (skk ? ' · ' + loc.name : ''), go: () => {}, link: false, cur: true });
     const zoomOut = () => { if (loc) this.setState({ loc: null }); else if (skk && z !== 'nat') this.setState({ z: 'nat' }); };
     const outDis = (!loc && (!skk || z === 'nat')) ? 'true' : null;
-    const hint = lvl === 'nat' ? 'Klik wilayah untuk melihat area insiden di dalamnya' : (lvl === 'area' ? 'Klik WK untuk melihat titik insiden' : 'Titik = satu insiden, warna = level');
+    const hint = lvl === 'nat' ? 'Klik wilayah untuk melihat status tiap WK di dalamnya' : (lvl === 'area' ? 'Klik WK untuk melihat titik insiden' : 'Titik = satu insiden, warna = level');
 
     // ===== strip =====
     const tot = (list) => ({ n: sum(list.map((a) => a.n)), r: sum(list.map((a) => a.rp)), lv: addLv(list) });

@@ -61,7 +61,7 @@ describe('Tabel insiden: baris Total = kartu angka (satu sumber)', () => {
     const { v, inc } = dash(peran, patch);
     const view = drillView(inc, INIT, peran === 'kkks');
     expect(view.foot[0]).toBe(v.kpis[0].val); // Insiden terverifikasi
-    expect(view.foot[2]).toBe(v.kpis[1].val); // Kerugian
+    expect(view.foot[2]).toBe(v.kpi5.find((k: { l: string }) => k.l === 'Kerugian (USD)').v); // Kerugian (US$, jalur demo 11 Des)
     expect(view.foot[3]).toBe(v.kpis[2].val); // Darurat & Krisis (K7, juga dengan filter Kategori)
   });
 });
@@ -304,7 +304,7 @@ describe('Tabel insiden: susunan Baris · Kolom · Nilai (TD9–TD20)', () => {
   it('Nilai: Kerugian; Total = KPI Kerugian (TD13/TD15)', () => {
     const { v: dv } = dash('skk');
     const v = go(setMeasure({ ...INIT, rows: ['kat', 'tw'], cols: ['wil'] }, 'rp'));
-    expect(v.pv.foot.at(-1)!.v).toBe(dv.kpis[1].val);
+    expect(v.pv.foot.at(-1)!.v).toBe(dv.kpi5.find((k: { l: string }) => k.l === 'Kerugian (USD)').v);
     expect(v.ctl[2].chips[0].v).toBe('Kerugian');
     expect(v.cap).toContain('Kategori › Triwulan × Wilayah SKK');
   });

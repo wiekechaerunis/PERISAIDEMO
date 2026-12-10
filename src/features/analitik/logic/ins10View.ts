@@ -6,8 +6,8 @@
 import { demoNow } from '@/services/mock/clock';
 import { downloadXlsx } from '@/lib/xlsx';
 import {
-  ACTIVE_ST, ST_DEF, ST_ORDER, ST_RULE, STATUS_ID, attention, countBy, countText, dataPer, fuStatusText, isDK, kursUsd, listUrl,
-  pct, rActive, rArea, rIso, rKd, rNo, repeatGroups, ringkasan, sinceText, tglPendek, tlPencegahan, trendText, usd, worst,
+  ACTIVE_ST, ST_DEF, ST_ORDER, ST_RULE, STATUS_ID, attention, countBy, countText, dataPer, fuStatusText, isDK, kursUsd, listUrl, usdS,
+  pct, rActive, rArea, rIso, rKd, rNo, repeatGroups, ringkasan, sinceText, tglPendek, tlPencegahan, trendText, worst,
   type AttnRow, type FuLite, type Krw, type ListBase, type WkKey, type WkSt,
 } from './ins10';
 import { buildSheets, saveSnapshot, type Snapshot } from './ins10Report';
@@ -100,9 +100,10 @@ export function ins10Vals(L: any) {
       { l: 'Pelaku tertangkap', v: String(pr3[1]), tr: '', tc: '', s: 'kerawanan + insiden ditutup', sc: '' },
     ]
     : [
-      { l: 'Insiden', v: kpis[0].val, tr: kpis[0].tr, tc: kpis[0].trCls, s: kpis[0].cmp, sc: '', to: to() },
+      // jalur demo 11 Des D1: pembanding "Periode sama 2025: {nilai}", kerugian ringkas US$
+      { l: 'Insiden', v: kpis[0].val, tr: kpis[0].tr, tc: kpis[0].trCls, s: noCmp ? 'Belum ada pembanding' : 'Periode sama 2025: ' + (kpis[0].cmp.match(/\(([^)]*)\)$/)?.[1] ?? ''), sc: '', to: to() },
       { l: 'Kerawanan', v: kr ? '–' : String(krT), tr: '', tc: '', s: kr ? 'disembunyikan oleh filter' : 'indikator awal, tanpa kerugian', sc: '', to: '/kerawanan' },
-      { l: 'Kerugian (USD)', v: usd(usdNow), tr: noCmp ? '' : kpis[1].tr, tc: kpis[1].trCls, s: noCmp ? 'Belum ada pembanding' : kpis[1].cmp.replace(/\(([^)]*)\)$/, () => '(' + usd(usdPrev) + ')'), sc: '', to: to() },
+      { l: 'Kerugian (USD)', v: usdS(usdNow), tr: noCmp ? '' : kpis[1].tr, tc: kpis[1].trCls, s: noCmp ? 'Belum ada pembanding' : 'Periode sama 2025: ' + usdS(usdPrev), sc: '', to: to() },
       { l: 'Upaya digagalkan', v: String(pr3[0]), tr: '', tc: '', s: pr3[1] + ' pelaku tertangkap · ' + pr3[2] + ' proses hukum', sc: '' },
     ];
   if (skk) kpi5.push({ l: 'KKKS mengirim laporan', v: noCmp ? '0' : kpis[3].val, tr: '', tc: '', s: kpis[3].unit + ' · tanpa pembanding', sc: '' });
@@ -233,7 +234,25 @@ export function ins10Vals(L: any) {
     return { k, c, tr: trendText(n30, n30p), n: all.length ? all.length + ' WK: ' + parts.join(', ') : 'Belum ada laporan di PERISAI', sejak };
   };
   const stF = (k: WkKey) => ({ stK: k, stL: ST_DEF[k].l, stDot: ST_DEF[k].dot, stBg: ST_DEF[k].bg, stInk: ST_DEF[k].ink, sn: ST_DEF[k].l, sc: ST_DEF[k].dot, sbg: ST_DEF[k].bg, sink: ST_DEF[k].ink });
-  const pills = (L.pills ?? []).map((p: any) => { const ws = wilSt(p.hid); return { ...p, ...stF(ws.k), stTr: ws.tr, stN: ws.n, stSej: ws.sejak, kb: false, aria: p.aria + ' · status ' + ST_DEF[ws.k].l }; });
+  // jalur demo 11 Des D1 (board Dashboard 9 Des): posisi kartu wilayah, satu baris "{n} WK · kerugian US$…" / "Tidak ada insiden" / "{a} dari {b} KKKS melapor"
+  const PILL9: Record<string, [number, number]> = { pst: [262, 318], sbu: [195, 62], sbs: [150, 200], kls: [470, 130], jbn: [430, 318], pml: [800, 120] };
+  const pills = (L.pills ?? []).map((p: any) => {
+    const ws = wilSt(p.hid);
+    const list = A.filter((a: any) => a.w === p.hid);
+    const n = list.reduce((x: number, a: any) => x + a.n, 0);
+    const nr = !!W[p.hid]?.nr;
+    const wl = nr ? W[p.hid].rep + ' dari ' + W[p.hid].kk + ' KKKS melapor' : n ? list.length + ' WK · kerugian ' + usdS(kursUsd(list.reduce((x: number, a: any) => x + a.rp, 0), X.kurs)) : 'Tidak ada insiden';
+    const pp = PILL9[p.hid];
+    return { ...p, ...stF(ws.k), stTr: ws.tr, stN: '', stSej: ws.sejak, kb: false, wl, ...(pp ? { px: (pp[0] / 10).toFixed(2) + '%', py: (pp[1] / 4).toFixed(2) + '%' } : {}), aria: p.aria + ' · status ' + ST_DEF[ws.k].l };
+  });
+  // bidang 6 wilayah diwarnai status WK terburuk (FR-ANI-21, 22; board: color-mix 18%, Normal 12%, Normal tanpa insiden abu .10, Belum ada data diarsir)
+  const HATCH = 'repeating-linear-gradient(135deg, rgba(142,146,157,.24) 0 3px, transparent 3px 7px)';
+  const regs10 = skk && lvl === 'nat' ? WO.map((w: string) => {
+    const ws = wilSt(w);
+    const n = A.filter((a: any) => a.w === w).reduce((x: number, a: any) => x + a.n, 0);
+    const bg = W[w].nr || ws.k === 'a' ? HATCH : ws.k === 'h' && n === 0 ? 'rgba(142,146,157,.10)' : tint(ST_DEF[ws.k].dot, ws.k === 'h' ? 12 : 18);
+    return { w, mask: 'url(/peta/reg-' + w + '.svg)', bg };
+  }) : [];
   const maxN = Math.max(1, ...(L.heat ?? []).map((h: any) => h.area.n));
   const heat = (L.heat ?? []).map((h: any) => {
     const ws = stOf(h.area.id); const c = ST_DEF[ws.k].dot; const r = Math.sqrt(h.area.n / maxN); const al = Math.round(35 + 55 * r);
@@ -241,6 +260,7 @@ export function ins10Vals(L: any) {
       ...h, c, mxL: ST_DEF[ws.k].l, stL: ST_DEF[ws.k].l, stK: ws.k, stSej: sinceText(ws), stTr: trendText(ws.n30, ws.n30p),
       bg: 'radial-gradient(circle closest-side, ' + tint(c, al) + ' 0%, ' + tint(c, Math.round(al * 0.55)) + ' 55%, transparent 100%)',
       tip: h.area.name + ' · ' + h.area.wk + ': ' + h.area.n + ' insiden, status ' + ST_DEF[ws.k].l,
+      rpS: usdS(kursUsd(h.area.rp, X.kurs)),
     };
   });
   const wkm = (L.wkm ?? []).map((m: any) => {
@@ -248,8 +268,11 @@ export function ins10Vals(L: any) {
     const k = stOf(m.id).k; const sel = loc && m.id === loc.id;
     return { ...m, bg: tint(ST_DEF[k].dot, loc ? (sel ? 16 : 6) : 22), hov: tint(ST_DEF[k].dot, 34) };
   });
-  const wRows = (L.wRows ?? []).map((r: any) => { const ws = wilSt(r.hid); return { ...r, ...stF(ws.k), stTr: ws.tr, stN: ws.n, stSej: ws.sejak, note: ws.k === 'a' ? 'Belum ada laporan di PERISAI' : r.note }; });
-  const subRows = (L.subRows ?? []).map((r: any) => { const ws = stOf(r.hid); return { ...r, ...stF(ws.k), stTr: trendText(ws.n30, ws.n30p), stSej: sinceText(ws) }; });
+  // uang di panel Ringkasan dalam US$ (jalur demo 11 Des D1)
+  const usdJt = (jt: number) => usdS(kursUsd(jt, X.kurs));
+  const wRows = (L.wRows ?? []).map((r: any) => { const ws = wilSt(r.hid); const rr = A.filter((a: any) => a.w === r.hid).reduce((x: number, a: any) => x + a.rp, 0); return { ...r, ...stF(ws.k), rL: W[r.hid]?.nr ? r.rL : usdJt(rr), stTr: ws.tr, stN: ws.n, stSej: ws.sejak, note: ws.k === 'a' ? 'Belum ada laporan di PERISAI' : r.note }; });
+  const subRows = (L.subRows ?? []).map((r: any) => { const ws = stOf(r.hid); const a = A.find((x: any) => x.id === r.hid); return { ...r, ...stF(ws.k), rL: a ? usdJt(a.rp) : r.rL, stTr: trendText(ws.n30, ws.n30p), stSej: sinceText(ws) }; });
+  const aR = usdJt(SC.reduce((x: number, a: any) => x + a.rp, 0));
   const locSt = loc ? (() => { const ws = stOf(loc.id); return { ...stF(ws.k), stSej: sinceText(ws), stTr: trendText(ws.n30, ws.n30p) }; })() : null;
   const stLeg = ST_ORDER.map((k) => ({ n: ST_DEF[k].l, c: ST_DEF[k].dot, d: ST_RULE[k](X.waspadaHari) }));
 
@@ -317,7 +340,7 @@ export function ins10Vals(L: any) {
     stSum, stCntT: countText(cnt), stLeg,
     prCap: 'Tindak lanjut, bantuan TNI/Polri, dan hasil pengamanan · ' + (!skk ? 'wilayah kerja Anda' : (lvl === 'nat' ? 'seluruh Indonesia' : W[z].n)),
     prK, ...pr, prHasRows: skk && lvl === 'nat', prRows, prRowsEmpty: skk && lvl === 'nat' && prRows.length === 0, ...flag,
-    pills, heat, wkm, wRows, subRows, locSt,
+    pills, regs10, heat, wkm, wRows, subRows, locSt, aR,
     stOpts, af, hasAf: af.length > 0,
     clearAll: () => set({ kk: null, kat: null, stF: null, lv: [1, 1, 1, 1, 1], z: skk ? 'nat' : 'own', loc: null }),
     dlScope, dlXlsGo, dlPdfGo, snapshot,
