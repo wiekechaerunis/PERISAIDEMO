@@ -43,4 +43,4 @@ Dikerjakan di branch `p1-tlj01` lalu digabung. Lihat `docs/prd-10des/notes-P1.md
 - K5: baris "+{n} kabar lanjutan dari WhatsApp · terakhir {waktu}" di kartu Sumber WhatsApp; lampiran pesan tertaut tidak lagi masuk Lampiran insiden.
 - K6: pratinjau lampiran di langkah 3 draf WhatsApp memakai panel pratinjau, bukan tab baru.
 - Pagar Tautkan kemungkinan ganda: peringatan bila insiden terpilih berkeadaan Darurat/Krisis.
-- P4-2 Asisten membaca dokumen (mock, desktop): PDF/DOCX ≤ 10 MB, maks. 3, jadi lampiran, progres baca, saran lewat kartu yang sama, kasus tepi dari nama file; contoh di . Belum: sumber per kartu, nilai berdampingan, Lapor cepat/mobile (A217).  tidak tersedia: hanya teks prompt.
+- P4-2 Asisten membaca dokumen (mock, desktop): PDF/DOCX ≤ 10 MB, maks. 3, jadi lampiran, progres baca, saran lewat kartu yang sama, kasus tepi dari nama file; contoh di public/contoh/. Belum: sumber per kartu, nilai berdampingan, Lapor cepat/mobile (A217). WA-10des.md tidak tersedia: hanya teks prompt.
