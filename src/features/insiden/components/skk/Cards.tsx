@@ -1,4 +1,6 @@
 // Kartu-kartu detail SKK untuk insiden disetujui (board P31, P35, P36). Semua dari store; hanya baca.
+import { useDemoStore } from '@/services/mock/store';
+import { penangananOf } from '@/features/konfigurasi/logic/values';
 import { ClosureExtraRows } from '../closure/ClosureExtraRows';
 import { useFollowUps } from '@/features/tindak-lanjut/logic/useFollowUps';
 import { handleDaysOf } from '@/lib/deadline';
@@ -20,6 +22,9 @@ import { closedInfo, dueLine, escalationOf, type EscalationInfo } from './skkLog
 const PRIORITY = { tinggi: 'Tinggi', normal: 'Normal', rendah: 'Rendah' } as const;
 
 export function NextStep({ meta, onGive }: { meta: string; onGive: () => void }) {
+  // KIN-02 FR-KIN-45: sakelar Arahan SKK; dimatikan → tombol Beri arahan hilang
+  const arahan = useDemoStore((s) => penangananOf(s.config).arahanSkk);
+  if (!arahan) return null;
   return (
     <section className="in-next" aria-label="Langkah berikutnya">
       <span className="ic" aria-hidden="true"><SIc d="up" size={18} /></span>

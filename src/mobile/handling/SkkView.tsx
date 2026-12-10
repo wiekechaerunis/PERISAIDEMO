@@ -1,5 +1,6 @@
 // Tampilan baca-saja SKK (Pengawas/Pimpinan) untuk insiden berjalan, paling dekat dengan board MP2; aksi tunggal: Beri arahan (board P32).
 // Logika = SkkIncidentPage desktop: giveDirective (teks wajib, maks 1.000), status/PIC/tenggat tidak berubah.
+import { penangananOf } from '@/features/konfigurasi/logic/values';
 import { useState } from 'react';
 import { useDemoStore } from '@/services/mock/store';
 import { DEMO_USERS } from '@/lib/rbac';
@@ -35,7 +36,7 @@ export function SkkView({ i }: { i: Incident }) {
   return (
     <MobileShell
       title="Detail insiden" backTo="/insiden" bodyStyle={{ paddingBottom: running ? 96 : undefined }}
-      footer={running ? <button type="button" className="p-btn p-btn-primary" style={{ flex: 1, justifyContent: 'center' }} onClick={() => setOpen(true)}><Ic d={P.up} size={16} />Beri arahan</button> : undefined}
+      footer={running && penangananOf(useDemoStore.getState().config).arahanSkk ? <button type="button" className="p-btn p-btn-primary" style={{ flex: 1, justifyContent: 'center' }} onClick={() => setOpen(true)}><Ic d={P.up} size={16} />Beri arahan</button> : undefined}
       overlay={
         <>
           {open && (
