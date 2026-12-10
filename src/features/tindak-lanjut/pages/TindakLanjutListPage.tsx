@@ -292,7 +292,7 @@ export function TindakLanjutListPage() {
                   {shown.map((f) => (
                     <tr key={f.no} data-no={f.no} onClick={() => navigate(`/tindak-lanjut/${f.no}`)} style={{ cursor: 'pointer' }}>
                       {skk && <td style={{ paddingLeft: 20 }}>{orgOf(f, incidents)}</td>}
-                      <td style={skk ? undefined : { paddingLeft: 20 }}><Link to={`/tindak-lanjut/${f.no}`} className="p-mono" style={{ fontSize: 12 }} onClick={(e) => e.stopPropagation()}>{f.no}</Link></td>
+                      <td style={skk ? undefined : { paddingLeft: 20 }}><Link to={`/tindak-lanjut/${f.no}`} className="p-mono tl-no" style={{ fontSize: 12 }} onClick={(e) => e.stopPropagation()}>{f.no}</Link></td>
                       <td><Link to={`/tindak-lanjut/${f.no}`} className="ttl tl-act2" onClick={(e) => e.stopPropagation()}>{f.action}</Link></td>
                       <td><SourceCell f={f} link={!skk} /></td>
                       {skk ? (

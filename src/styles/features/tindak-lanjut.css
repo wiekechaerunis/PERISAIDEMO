@@ -80,3 +80,8 @@ button.tl-drop{cursor:pointer;border:0;font:inherit;width:100%}
   .tl-fp{position:fixed;left:12px;right:12px;top:64px;width:auto;max-height:calc(100vh - 80px);overflow:auto}
   .tl-dur{flex-wrap:wrap}
 }
+/* toast tidak menutupi tombol utama/bar keputusan di kaki layar mobile */
+@media (max-width:767px){ .lk-app:has(.tl-mfoot) .dt-toastpos, .lk-app:has(.tl-decide) .dt-toastpos{bottom:calc(84px + env(safe-area-inset-bottom));left:12px;right:12px} }
+/* tombol ⋯ (Aksi lain) di bar atas mobile tetap ringkas di baris judul */
+@media (max-width:767px){ .p-appbar .hdr > .acts:has(> .p-ibtn:only-child){flex:none;order:0} .p-appbar .hdr > .acts > .p-ibtn:only-child{flex:none} }
+.tl-no{white-space:nowrap}
