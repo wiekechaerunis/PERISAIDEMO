@@ -308,6 +308,64 @@ perisaidemo (3 Des 2026)". Bila board dan prompt berbeda, prompt yang dipakai. I
 | A233 | Label peran di kartu profil (X-1) | Persona PIC dan teknisi KKKS (Andi, Rudi) tampil "Pelapor KKKS" di kartu profil sidebar; menu ganti peran (demo) tetap menulis jabatan supaya persona bisa dibedakan. Dedi Kurniawan bukan persona demo (hanya pilihan PIC). |
 | A234 | Panah kembali form (X-4) | Saat dicek di 1366 px, panah kembali sudah memunculkan "Tinggalkan halaman ini?" bila ada perubahan (sama dengan klik menu). Tidak ada perubahan perilaku; bila temuan audit berasal dari layar lain, perlu contoh langkahnya. |
 | A235 | Bar tombol form (X-3) | Bar Sebelumnya/Simpan draf/Berikutnya menempel di bawah viewport lewat kelas tata letak yang sudah ada (`rf-sticky`), juga saat konten pendek. |
+| A236 | "Hari ini" dashboard | Data per 9 Des 2026 08.00 WIB seperti board (sebelumnya 3 Des). Preset periode (7 hari, 30 hari, Bulan ini, 3 bulan) dihitung sampai 9 Des. |
+| A237 | Data dasar = board | `src/data/dashboardBoard.ts` memangkas data dasar ke jumlah board per area (lgk 17, bkl 6, sik 15, mub 10, bny 7, mre 8, tjb 6, idm 7, krw 7, bjn 2, grs 1 = 86) + 7 insiden seed Daftar (Sumbagsel) = 93. Tanggal disebar Jan–9 Des mengikuti tren board (7, 5, 6, 7, 9, 7, 8, 10, 8, 7, 11, 8). Baris lewat tenggat dan aset insiden berulang dipertahankan. Nomor SEN ≤ 0014 tidak dipakai (dipakai seed Daftar). |
+| A238 | Aceh, Kalsul, area tambahan | Aceh Timur (BPMA) dibuang dari data dashboard. Area tambahan Kalsul (5 WK) tetap ada tetapi tanpa insiden dan dianggap melapor nihil → Normal (input `nihil` di `wkStatuses`). Area tambahan lain (Batanghari, Lampung Timur, Sumenep, Sidoarjo) tanpa insiden → Belum ada data. |
+| A239 | Kerugian | Total US$86 rb (1.372 jt pada kurs 16.000) dicapai dengan kerugian data dasar Sumbagut 199 jt dan Kantor Pusat 245 jt; kerugian Sumbagsel seluruhnya dari insiden seed (927,5 jt). Per wilayah: Sumbagsel US$58 rb (board 56), Kantor Pusat US$15 rb (board 18). Pembanding 2025: 92 insiden, 1.100 jt (US$69 rb) seperti board. |
+| A240 | Status WK | Tetap dihitung dari data (P2-A4). Untuk mencocokkan `STW` board: satu insiden data dasar di WK Deli Hilir diberi keadaan Darurat sejak 5 Des (aktif), satu insiden Jabanusa dipindah ke 2 Des. ▲▼ 30 hari dan jumlah WK per status di kepala peta (2 · 6 · 8 · 10) mengikuti data, tidak sama dengan board (12%, 2 · 4 · 5 · 15). |
+| A241 | KPI "KKKS melapor ({bulan} {tahun})" | Bulan = bulan data per (Des 2026). Board menulis "Jun 2026" (sisa data lama). |
+| A242 | Panel Ringkasan dan ukuran peta | Peta tetap diperkecil saat panel terbuka (Iterasi 2, disetujui PM 25 Nov); kartu wilayah yang menimpa digeser ke bawah, bukan disembunyikan. |
+| A243 | Lokasi bertingkat | Popover Lokasi: SKK = "Semua wilayah" + 5 wilayah (Pamalu tidak bisa dipilih karena belum ada laporan); WK muncul di bawah wilayah yang sedang dibuka. KKKS = "Semua wilayah kerja" + WK sendiri. Pilih KKKS sebagai tingkat tersendiri belum ada (board hanya menulis tooltip "lalu KKKS atau WK"). Filter KKKS lama (dropdown) dihapus. |
+| A244 | Format US$ | Fungsi `rp()` board: "US$86 rb", "US$1,25 jt", "US$0"; nilai < US$500 tampil "US$0 rb" seperti board. Kurs dari Konfigurasi Modul. CSV Tabel insiden kolom "Kerugian (US$)". PDF/Excel unduhan belum diubah (tetap juta Rupiah di sheet/tabel PDF, di luar halaman). |
+| A245 | Kalimat penanda tren | Dihitung dari data: bulan dengan kenaikan terbesar, lalu wilayah (SKK nasional) atau WK (zoom/KKKS) dengan kenaikan terbesar di bulan itu dan kategori terbanyaknya. Data contoh: "Nov: insiden naik dari 7 jadi 11. Kenaikan terbesar di Sumbagut, kebanyakan Pencurian." (board: Sumbagsel, Pencurian/Perampokan; kategori board gabungan, prototype memakai kategori ADJ2-01). |
+| A246 | Bar bawah selalu tampil | Board menampilkan bar `lk-ffoot` juga saat bersih ("Terakhir diubah {nama} · {waktu}", Simpan nonaktif). Diikuti; Admin KKKS tanpa bar. |
+| A247 | Kartu Riwayat perubahan | Prompt B-1 minta kartu di bawah kartu terakhir tab Pengaturan (Pemeriksaan laporan, Waktu penanganan); board hanya di tab Riwayat. Keduanya dipasang. Matriks: riwayat versi hanya di tab Riwayat. |
+| A248 | Teks riwayat | Satu entri per simpan, perubahan digabung " · " (board CFG-Tenggat). Matriks: "{dasar}: {perubahan; …}" karena kalimat ringkas board ("ambang Rendah naik ke …") tidak bisa diturunkan otomatis. Label versi: terbaru "· aktif", versi 1 "· arsip". |
+| A249 | Matriks: model sel | Satu jawaban di satu sel. Memilih jawaban di sel lain memindahkannya; jawaban yang kehilangan sel = galat "{Aspek}: "{jawaban}" belum punya level." dan dihitung di bar bawah. Urutan terbalik (mis. Media nasional di level lebih tinggi dari Media internasional) tidak diblok karena tidak ada di Tabel V-1; dicatat sebagai kombinasi yang belum divalidasi. |
+| A250 | Matriks: operator | Kotak "≥" di level 2–5 tampil seperti board, tidak bisa diubah (FR-KIN-25 menyebut ≥/>, board hanya ≥). |
+| A251 | Contoh tenggat | Dihitung dari Rabu 18 Nov 2026 + n hari kerja Senin–Jumat, cocok dengan semua contoh board. |
+| A252 | Akibat di dialog | Tenggat: jumlah insiden keparahan itu berstatus Dalam penanganan/Menunggu penutupan. Buka kembali: jumlah insiden Ditutup yang status bisa-dibuka-kembalinya berubah. Nilai lain: kalimat "Berlaku …" kartunya. Toast Waktu penanganan dirangkai per jenis perubahan. |
+| A253 | Jendela status Waspada (P6) | Baris "Jendela status Waspada · Hari kalender untuk status Waspada di Analitik" paling bawah kartu Setelah ditutup; catatan kaki kartu tetap teks board. |
+| A254 | Riwayat Kategori/Penyebab awal | Board memuat entri bertanggal 12 dan 20 Jan 2027 (sesudah jam demo). Prototype hanya memuat entri "Isi awal" 3 Des 2026; entri lain muncul dari aksi nyata. |
+| A255 | Jumlah jenis isi awal | Teks board "11 kategori dan 6 jenis" tidak cocok dengan data `KAT` board (7 jenis). Dipakai "7 jenis". |
+| A256 | Kode di layar | Kode internal dihapus dari teks: "(INS-ADJ2 ADJ2-01)" dan "menunggu K-05" di riwayat; tag "ISI DAFTAR = CONTOH, MENUNGGU K-05" tampil sebagai Tag DS "Isi daftar = contoh, menunggu keputusan". Kode data (KI01, PN01, FP01) tetap tampil karena kolom board. Penanda "USULAN"/"USULAN COPY" board tidak ditampilkan (anotasi desain). |
+| A257 | Urutan | Urutan awal kategori = abjad, Lainnya terakhir (sama dengan tabel board dan ADJ2-03). Tabel Daftar menampilkan urutan tersimpan. Jenis tetap abjad di dalam kategori (board menampilkan urutan kode). Penyebab/faktor ditampilkan abjad, Lainnya terakhir (board `sortL`). |
+| A258 | Tombol Atur urutan | Board punya mode urutan tetapi tidak punya tombolnya; ditambah tombol sekunder "Atur urutan" di sebelah "Tambah kategori". Setelah Simpan urutan tercatat di riwayat "Urutan diubah ({n} kategori berpindah)". |
+| A259 | Dipakai di | Isi awal memakai angka board (`KAT`, `PN`, `FP`); butir baru dihitung dari insiden di store. Hapus hanya bila 0 (kategori: termasuk semua jenisnya). |
+| A260 | Dialog Nonaktifkan | Kategori, penyebab, faktor: selalu lewat dialog. Jenis: langsung (board). Draf = insiden berstatus Draf (kategori) atau Dalam penanganan (penyebab/faktor, penutupan belum diajukan). Aktifkan kembali langsung. |
+| A261 | Ganti nama | Nama di data insiden (kategori, jenis, penyebab, faktor) dan kerawanan ikut diganti; kode tetap di daftar. Analitik: nama di larik `CAT` diganti di tempat menurut kode. |
+| A262 | Daftar hidup | Store menyimpan `config.daftar` (opsional, bawaan = isi board; tanpa naik versi persist). `daftarSync.ts` mengisi ulang larik `KATEGORI`/`KAT` (aktif, berurutan), `KATEGORI_NAMES`/`KATEGORI_OPTIONS` (termasuk nonaktif, untuk filter dan insiden lama), `CAUSE_OPTS`/`FACTOR_OPTS` (aktif). Pemakai lama tidak diubah impornya. |
+| A263 | Isi Penyebab/Faktor | Diganti data contoh board. Insiden seed yang sudah ditutup dengan penyebab lama tetap menampilkan nama lamanya. |
+| A264 | Dialog subjudul | Modal bersama hanya punya judul; subjudul board (kode · nama, "Berlaku untuk semua KKKS · kode … dibuat otomatis") tampil sebagai baris pertama isi dialog. |
+| A265 | Galat ganti nama | Selain galat saat simpan, galat duplikat langsung muncul saat mengetik di dialog Ganti nama. |
+| A266 | Tombol "Tambah dari arahan SKK" | Tampil di bar atas hanya di pintasan Semua bagi pemegang izin (Pejabat, PIC insiden, Admin KKKS). Dasar: TLD3 (Sari, Semua) menampilkannya, TLD2 (Andi, Saya tugaskan) tidak. Tautan `?tambah=arahan` tetap membuka dialog dari pintasan mana pun. |
+| A267 | Sel strip disorot (`.on`) | Disorot bila filter sel itu sedang aktif, dan sel Menunggu pemeriksaan di Saya tugaskan (board TLD2 menyorotnya tanpa filter). |
+| A268 | Paginasi | "Tampilkan [25]" berupa select 25/50/100 (`?per=`). Board tidak menyebut pilihan lain. |
+| A269 | Label "Perpanjangan diminta" | Menggantikan "Perlu Anda periksa" untuk pemberi tugas bila ada permintaan perpanjangan menunggu (TLD2). Tugas saya tidak berubah. |
+| A270 | Baris meta Detail | PIC dan peran KKKS lain: "Tenggat … · {n} hari lagi/Terlambat {n} hari · dari {Sumber} {nomor}"; Selesai/Dibatalkan: "Selesai {tgl} · dari …". Pemeriksa (T17) dan SKK (TLS1) memakai meta + chip seperti board. SKK saat Menunggu pemeriksaan: "menunggu pemeriksaan PIC insiden" bila pemberi tugas = PIC insiden, selain itu nama pemberi tugas. |
+| A271 | Peran pemberi tugas di Rincian | "PIC insiden" bila pemberi tugas = PIC insiden sumber, "Pejabat Berwenang" untuk Sari, selain itu jabatan dari daftar pengguna. "· juga pemeriksa" tampil bagi selain pemberi tugas; SKK hanya nama. |
+| A272 | Unggah bukti | Input file sungguhan (`accept` foto, MP4/MOV/WEBM, PDF, DOCX, XLSX) + tarik-lepas. Ditolak dengan toast: format lain, > 10 MB, nama file yang sudah ada. File disimpan sebagai object URL (pratinjau di tab yang sama). |
+| A273 | Galat di dialog | Gagal simpan saat dialog terbuka tampil sebagai banner di dalam dialog: Minta perpanjangan "Permintaan belum terkirim. Coba lagi beberapa saat lagi." (TLP1); dialog keputusan lain "Keputusan gagal disimpan." + alasan dari workflow (board memakai "Periksa koneksi lalu coba lagi."; demo tanpa jaringan sehingga alasan sebenarnya lebih berguna). |
+| A274 | Kalender di dialog | DateField di dialog TL tampil menyatu (tidak melayang) agar tidak terpotong isi dialog yang bisa digulir. Kalender dibuka di bulan jam demo TL. |
+| A275 | Tanggal di dialog Ubah tenggat / Setujui perpanjangan / Tambah tindak lanjut | Ikut memakai DateField dengan format "Jumat, 6 Nov 2026" (board T25 menulis "11 Nov 2026" tanpa hari untuk Ubah tenggat; diseragamkan). |
+| A276 | Foto progres | Baris ringkas "JPG nama 1,4 MB [mata]" (board T14N) menggantikan FileRows bergambar kecil; caption "{n} foto progres" dihapus. |
+| A277 | Tautan Buka insiden untuk SKK | Mengikuti TLS1 (tautan tampil). Tautan sumber di kolom tabel SKK tetap tanpa tautan (perilaku lama). |
+| A278 | Banner sumber ditutup | Tetap memakai banner info (biru) yang sudah ada; board TLS1 memakai `p-banner` netral-kuning. |
+| A279 | Nomor TL di kriteria | TL-SEN-2026-0030, -0043, -0038 ada di seed; isi seed berbeda dari board (mis. TL-0030 di seed asal Ditugaskan langsung, PIC Rudi; board PIC Dedi asal Arahan SKK). Data seed tidak diubah. |
+| A280 | Letak Keadaan di langkah 2 | Board I13 menaruh "Keadaan saat ini" sebagai kartu sendiri tepat setelah kartu Penanganan. Diikuti board; Evakuasi dan Penanganan awal ada di dalam kartu Penanganan. |
+| A281 | Label chip evakuasi | Chip form memakai label board ("Sebagian personel", "Seluruh personel"); label ringkas `EVAKUASI_LABEL` tetap dipakai di Ringkasan, Detail, dan data penutupan. |
+| A282 | Data mitra Tim terlibat | Nomor kontrak/PKS BUJP dan Polres dari board P14; Kodim 0402 (PKS 2025-0047) dan Security internal (Tim sendiri) adalah contoh. Personel bawaan 4/2/2/2. |
+| A283 | Penyimpanan Tim terlibat | Disimpan di `Closure.team` (tipe baru `TeamMember` di `services/types.ts`). `partnerNames`/`partners` diturunkan dari tim supaya layar Pejabat/SKK dan validasi isian wajib tetap sama. Bantuan yang Ditolak/Tidak ada balasan tidak dihitung sebagai mitra. |
+| A284 | Notifikasi Minta bantuan aparat | Prototype tanpa backend: tercatat sebagai catatan penanganan di Riwayat ("… Pejabat Berwenang dan SKK Migas diberi tahu.") + toast. Tidak ada notifikasi lonceng. |
+| A285 | Proses hukum di Catatan | Tahap (8 pilihan board) disimpan di teks catatan sebagai baris "Proses hukum: {tahap}"; "Saat ini" = tahap terakhir dari catatan. Tidak dipetakan ke `closure.legal` (taksonomi berbeda, FR-INS-281). |
+| A286 | Aksi baris Tim terlibat | Board memakai tombol ⋯; prototype memakai tombol hapus langsung dan isian jumlah personel di baris (paling sederhana). |
+| A287 | Bagian 3 Data penutupan | Board P14 menutup bagian 3 di awal ("Sudah selesai ditangani?"); prototype tetap terbuka sejak awal (keputusan P16 sebelumnya, tes lama). Subjudul diganti teks board. |
+| A288 | Tombol Dampak di panel kanan | Board: "Perbarui dampak" di kartu Dampak. Di prototype tombol itu membuka Dampak akhir (bagian 3) dalam mode ubah, bukan dialog terpisah, agar dampak diperbarui di satu tempat (A155). |
+| A289 | Eskalasi otomatis di Detail SKK | Kartu "Diminta arahan dari Anda" juga dipakai untuk eskalasi otomatis; kutipan = alasan eskalasi otomatis, sumber "Sistem (eskalasi otomatis)". Kartu Ringkasan SKK dan Eskalasi digantikan kartu ini + Info laporan. |
+| A290 | Subjudul Tugas saya | Mengikuti prompt per peran: hanya Pejabat Berwenang memakai teks K11; PIC insiden (Andi) dan PIC TL (Rudi) memakai teks K12. Board K11 sebenarnya memakai persona Andi. |
+| A291 | Kolom Menunggu | Hari kerja sejak `at` tugas (masuk); 0 → "Hari ini". Kolom Masuk tetap. |
+| A292 | Mikrofon (P8) | Tombol Rekam suara dihapus dari kotak Asisten desktop, AI sheet mobile, dan kartu Asisten langkah 1 mobile; kalimat "Ketik atau rekam suara" diganti "Ketik ceritamu.". Logika rekam tetap ada tetapi tidak bisa dipicu. Kotak Asisten WhatsApp (`features/whatsapp`) di luar cakupan, belum diubah. |
+| A293 | Penanganan awal di draf lama | Validasi memakai `initialAction ?? ''` supaya draf tersimpan tanpa isian ini tidak error. |
 
 ### Menunggu PM
 
@@ -317,3 +375,36 @@ perisaidemo (3 Des 2026)". Bila board dan prompt berbeda, prompt yang dipakai. I
 4. **Kartu "Butuh penanganan dari Anda" (D-7)** vs susunan P12 (kartu Tenggat penanganan dan Saran dari pemeriksa terpisah) — lihat GAP-PARITAS-10DES.md.
 5. **Board yang perlu diperbarui desainer:** CFG-Tenggat (baris Jendela status Waspada), TLF1 (satuan Minggu/Bulan).
 6. **Status saat melapor (P4/K3):** dipertahankan mengikuti INS-09 walau tidak ada di board I13/I14 terbaru.
+
+**A · Analitik**
+
+- Kartu ke-5 KPI: bulan acuan "KKKS melapor" (bulan berjalan yang baru 9 hari, atau bulan penuh terakhir).
+- Lokasi bertingkat: apakah tingkat KKKS (wilayah → KKKS → WK) perlu ada di popover, atau cukup wilayah → WK.
+- Kalsul "Normal · Tidak ada insiden": aturan W-1 (FR-ANI-21) menulis Hijau = "WK punya laporan"; laporan nihil dianggap laporan (A238) perlu dikonfirmasi.
+- PDF/Excel unduhan masih menulis kerugian dalam juta Rupiah; apakah ikut US$ (A-8 hanya menyebut halaman).
+
+**B · Konfigurasi Modul**
+
+- Kategori baru belum masuk Analitik sebagai baris sendiri (larik data dasar memakai indeks tetap; insiden dengan kategori baru dihitung "Lainnya"). Kategori yang dihapus tetap ada di larik Analitik dengan 0 insiden.
+- Kategori kosong (CFG-KategoriJenis-Kosong): tampilan keadaan kosong ada, tetapi tidak bisa dicapai lewat UI karena Lainnya tidak bisa dihapus; form lapor belum menampilkan "Kategori insiden belum disiapkan Admin SKK" (berkas form milik agen lain).
+- Ganti nama "Pencurian Minyak", "Sabotase", "Perusakan Material" memutus pertanyaan Tumpahan (`TUMPAHAN_KATEGORI` memakai nama).
+- Daftar kategori mobile Pelapor (`PelaporList`) menyalin opsi saat modul dimuat; ganti nama baru tampil setelah muat ulang.
+- Isi daftar Penyebab/Faktor masih contoh (menunggu keputusan daftar resmi).
+- Hak Admin KKKS melihat menu Konfigurasi di sidebar (P7) tidak diubah.
+
+**C · Tindak lanjut**
+
+- Board TLS1 berisi kalimat ganda "Klik foto atau video untuk melihat ukuran penuh. Unduh semua tersedia di pratinjau." di luar kartu (tampak sisa); tidak dipasang, hanya dua kalimat yang disebut prompt.
+- Board T17 tidak punya tombol Ubah tenggat/Ganti PIC/Batalkan di header saat pemeriksaan; prototype tetap menampilkannya (hak akses tidak diubah).
+- Tombol "Buat tindak lanjut" di kartu Tindak lanjut Detail insiden (TlCard) belum diganti "Tambah tindak lanjut" (TLF1 langkah 1): kartu itu bagian D-7 agen Insiden.
+- TLD1–TLD3 menulis label sumber "Rencana mitigasi" dengan ikon perisai, sama dengan prototype; ikon Arahan SKK board = panah kirim, prototype = dokumen (tidak diubah).
+
+**D · Insiden dan Tugas saya**
+
+1. **D-7 kartu gabungan.** Prompt meminta kartu "Tenggat penanganan" dan "Saran dari pemeriksa" terpisah, tetapi board P12 (ditarik ulang 10 Des) masih kartu gabungan "Butuh penanganan dari Anda" berisi Tenggat, Sebelum ajukan penutupan, dan Saran. FR-INS-272 hanya mengatur mobile. Detail PIC dibiarkan gabungan (= board); di Tangani insiden Saran sudah kartu sendiri (= board P14). Perlu keputusan mana yang berlaku untuk Detail desktop.
+2. **P5 batas pemeriksaan** 1 jam (prototype) vs sehari (board). Logika tidak diubah; hanya format label "Lewat {n} hari kerja".
+3. **D-5 "Buat laporan" untuk penyetuju.** Board V11 menampilkan tombol untuk Sari, tetapi hak akses prototype (`canCreateReport` = pelapor dan PIC) melarang Pejabat membuat laporan. Aturan "hak akses tidak diubah" menang; tombol tidak ditambahkan.
+4. **D-4 kartu "Yang terjadi saat Anda menekan Ajukan" dan "Diperiksa oleh *" di Ringkasan.** Prompt menyebut keduanya di halaman, tetapi board I14 menyembunyikannya (`hidden`, "Dipindah ke modal Ajukan (I14m)"). Diikuti board: isinya ada di modal Ajukan.
+5. **D-1 atribusi peta.** Board InsLokasi masih menulis "© OpenStreetMap contributors" di minimap skematik; dibiarkan seperti board.
+6. **D-7 teks kartu Tindak lanjut** ("Tindak lanjut · {n} · opsional · Tambah" + kalimat) ada di `features/tindak-lanjut/components/TlCard.tsx`, di luar cakupan agen ini. Di layar Tangani insiden saat ini judulnya "Tindak lanjut" + "Buat tindak lanjut".
+7. **D-6 tag "Lewat batas" di header Review.** Board V12 tidak punya tag ini; varian VS5 punya. Dibiarkan (muncul hanya saat lewat batas).
