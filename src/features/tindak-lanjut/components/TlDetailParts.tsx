@@ -22,6 +22,7 @@ const IC = {
   lines: 'M4 6h16M4 12h16M4 18h10',
   img: 'M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5',
   ok: 'M9 12l2 2 4-4M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z',
+  x: 'M18 6 6 18M6 6l12 12',
 };
 const Svg = ({ d, size = 14, sw }: { d: string; size?: number; sw?: number }) => (
   <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: size, height: size, ...(sw ? { strokeWidth: sw } : {}) }}><path d={d} /></svg>
@@ -32,53 +33,64 @@ export const startedAtOf = (f: FollowUp): string | undefined => [...f.history].r
 
 /* ---------------- 1. Kartu atas: penanda + Alur tindak lanjut ---------------- */
 
-const LANGKAH = ['Dibuat', 'Dikerjakan', 'Diajukan', 'Diperiksa', 'Selesai'];
-/** Tabel §1: indeks langkah terakhir yang selesai dan langkah sekarang (-1 = tidak ada). Dikembalikan: Dikerjakan bertanda err. */
+/** TLJ-01 v1.6 FR-TL-18: empat langkah = Tabel S-1. "Menunggu pemeriksaan" lebih lebar (flex 1.5, board TLS1/TLS2/T14N). */
+const LANGKAH = ['Belum dimulai', 'Dikerjakan', 'Menunggu pemeriksaan', 'Selesai'];
+/** Tabel §1: indeks langkah terakhir yang selesai (-1 = belum ada) dan langkah sekarang (-1 = tidak ada).
+ *  Dikembalikan = Dikerjakan dengan langkah sekarang bertanda err (usulan, ASSUMPTIONS). */
 function langkahOf(f: FollowUp): { done: number; on: number; err: boolean } {
   switch (f.status) {
-    case 'belum-dimulai': return { done: 0, on: -1, err: false };
-    case 'menunggu-pemeriksaan': return { done: 2, on: 3, err: false };
-    case 'selesai': return { done: 4, on: -1, err: false };
+    case 'belum-dimulai': return { done: -1, on: 0, err: false };
+    case 'menunggu-pemeriksaan': return { done: 1, on: 2, err: false };
+    case 'selesai': return { done: 3, on: -1, err: false };
     case 'dikembalikan': return { done: 0, on: 1, err: true };
     default: return { done: 0, on: 1, err: false };
   }
 }
 
-/** Satu baris keterangan di bawah stepper: tanggal langkah yang sudah lewat, lalu "Berikutnya: {siapa} {melakukan apa}". */
-export function alurCaption(f: FollowUp, giver: string): ReactNode[] {
+/** Satu baris keterangan di bawah stepper: tanggal langkah yang sudah lewat, lalu "Berikutnya: {siapa} {melakukan apa}".
+ *  PIC membaca kalimat untuk dirinya (board T14N); peran lain menyebut nama PIC (board TLS1/TLS2). */
+export function alurCaption(f: FollowUp, giver: string, pic = false): ReactNode[] {
   const start = startedAtOf(f);
   const sub = f.submittedAt;
-  const fin = f.finishedAt ?? f.submittedAt;
   const B = (t: string, rest: string) => <><b style={{ color: 'var(--ink)', fontWeight: 600 }}>{t}</b> {rest}</>;
   switch (f.status) {
     case 'belum-dimulai':
-      return [B('Dibuat', formatDate(f.createdAt)), `Berikutnya: ${f.pic} mulai mengerjakan, lalu mengajukan selesai`];
+      return [B('Dibuat', formatDate(f.createdAt)), pic ? 'Berikutnya: mulai kerjakan, lalu ajukan selesai dengan bukti' : `Berikutnya: ${f.pic} mulai mengerjakan, lalu mengajukan selesai`];
     case 'berjalan':
     case 'dikembalikan':
       return [
         B('Dibuat', formatDate(f.createdAt)),
         ...(start ? [B('Dikerjakan', `sejak ${formatDate(start)}`)] : []),
         ...(f.status === 'dikembalikan' && f.returnedAt ? [B('Dikembalikan', formatDate(f.returnedAt))] : []),
-        `Berikutnya: ${f.pic} mengajukan selesai, lalu ${giver} memeriksa`,
+        pic ? `Berikutnya: ajukan selesai dengan bukti, lalu ${giver} memeriksa` : `Berikutnya: ${f.pic} mengajukan selesai, lalu ${giver} memeriksa`,
       ];
     case 'menunggu-pemeriksaan':
-      return [...(sub ? [B('Diajukan', formatDate(sub))] : []), `Berikutnya: ${giver} memeriksa bukti, lalu tindak lanjut selesai`];
+      return [...(sub ? [B('Diajukan', formatDate(sub))] : []), pic ? `Berikutnya: ${giver} memeriksa bukti` : `Berikutnya: ${giver} memeriksa bukti, lalu tindak lanjut selesai`];
     case 'selesai':
       return [
         ...(sub ? [B('Diajukan', formatDate(sub))] : []),
         ...(f.verifiedAt ? [B('Diperiksa', formatDate(f.verifiedAt))] : []),
         isOnTime(f) ? `Selesai sebelum tenggat ${formatDate(f.dueAt)}` : `Selesai terlambat ${lateAtFinish(f)} hari kerja dari tenggat ${formatDate(f.dueAt)}`,
-      ].filter(Boolean) as ReactNode[];
+      ];
     default:
-      return fin ? [formatDate(fin)] : [];
+      return [];
   }
 }
 
-/** Stepper DS lima langkah sama lebar (p-stepper/p-step); Dibatalkan tidak menampilkan stepper. */
-export function TlAlur({ f, giver }: { f: FollowUp; giver: string }) {
-  if (f.status === 'dibatalkan') return null;
+/** Stepper DS empat langkah (p-stepper/p-step). Dibatalkan: stepper diganti banner alasan pembatalan (FR-TL-18). */
+export function TlAlur({ f, giver, pic = false }: { f: FollowUp; giver: string; pic?: boolean }) {
+  if (f.status === 'dibatalkan') {
+    return (
+      <div className="tl-alur">
+        <div className="in-bn err tl-batal" role="note" aria-label="Alasan pembatalan">
+          <Svg d={IC.x} size={18} />
+          <div className="body"><b>Dibatalkan oleh {f.cancelledBy === 'Sistem' ? 'sistem' : f.cancelledBy}{f.cancelledAt ? ` · ${formatWibFull(f.cancelledAt)}` : ''}</b><br />{f.cancelReason}<br /><span className="p-cap">Tidak dihitung terlambat.</span></div>
+        </div>
+      </div>
+    );
+  }
   const s = langkahOf(f);
-  const cap = alurCaption(f, giver);
+  const cap = alurCaption(f, giver, pic);
   return (
     <div className="tl-alur">
       <span className="p-lbl">Alur tindak lanjut</span>
@@ -87,7 +99,7 @@ export function TlAlur({ f, giver }: { f: FollowUp; giver: string }) {
           const done = i <= s.done;
           const on = i === s.on;
           return (
-            <li key={l} className={'p-step' + (done ? ' done' : '') + (on ? ' on' : '') + (on && s.err ? ' err' : '')} aria-current={on ? 'step' : undefined}>
+            <li key={l} className={'p-step' + (done ? ' done' : '') + (on ? ' on' : '') + (on && s.err ? ' err' : '') + (l.length > 12 ? ' wide' : '')} aria-current={on ? 'step' : undefined}>
               <span className="n" aria-hidden={done || undefined}>{done ? <Svg d={IC.check} size={12} sw={3} /> : i + 1}</span>{l}
             </li>
           );

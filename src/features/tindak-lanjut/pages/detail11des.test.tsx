@@ -94,20 +94,20 @@ describe('Detail tindak lanjut 11 Des · SKK (TLS2/TLS1)', () => {
     expect(document.querySelector('.lk-meta.urg')).toHaveTextContent('Terlambat 2 hari');
   });
 
-  it('TLS1 menunggu: TL-0028 stepper di Diperiksa, bukti "Belum diperiksa"', () => {
+  it('TLS1 menunggu: TL-0028 stepper di Menunggu pemeriksaan, bukti "Belum diperiksa"', () => {
     renderDetail('TL-SEN-2026-0028', 'pengawas');
-    expect(current()).toBe('4Diperiksa');
-    expect(doneCount()).toBe(3);
+    expect(current()).toBe('3Menunggu pemeriksaan');
+    expect(doneCount()).toBe(2);
     const kerja = screen.getByRole('region', { name: 'Pengerjaan' });
     expect(within(kerja).getAllByText('Belum diperiksa').length).toBeGreaterThan(0);
     expect(within(kerja).getAllByRole('button', { name: /^Pratinjau/ }).length).toBeGreaterThan(0);
     expect(within(kerja).getAllByRole('link', { name: /^Unduh / }).length).toBeGreaterThan(0);
   });
 
-  it('TLS1 selesai: TL-0030 Hasil pemeriksaan, bukti Resmi, Tanggal selesai, semua langkah tercentang', () => {
+  it('TLS1 selesai: TL-0030 Hasil pemeriksaan, bukti Resmi, Tanggal selesai, 4 langkah tercentang', () => {
     renderDetail('TL-SEN-2026-0030', 'pengawas');
     expect(current()).toBeNull();
-    expect(doneCount()).toBe(5);
+    expect(doneCount()).toBe(4);
     const hasil = screen.getByRole('group', { name: 'Hasil pemeriksaan' });
     expect(within(hasil).getByText(/^Selesai · /)).toBeInTheDocument();
     expect(within(hasil).getByText(/^Diperiksa oleh /)).toBeInTheDocument();
@@ -117,10 +117,10 @@ describe('Detail tindak lanjut 11 Des · SKK (TLS2/TLS1)', () => {
 });
 
 describe('Detail tindak lanjut 11 Des · PIC (T14N)', () => {
-  it('Rudi: Belum dimulai → stepper Dibuat saja; kolom kanan tanpa Beri arahan; PIC Anda', () => {
+  it('Rudi: Belum dimulai → langkah sekarang Belum dimulai (Tabel S-1); kolom kanan tanpa Beri arahan; PIC Anda', () => {
     renderDetail('TL-SEN-2026-0035', 'pic-tl');
-    expect(current()).toBeNull();
-    expect(doneCount()).toBe(1);
+    expect(current()).toBe('1Belum dimulai');
+    expect(doneCount()).toBe(0);
     expect(screen.queryByRole('link', { name: 'Beri arahan di insiden' })).toBeNull();
     const ini = screen.getByRole('region', { name: 'Tindak lanjut insiden ini' });
     expect(within(ini).getAllByText(/PIC Anda/).length).toBeGreaterThan(0);
@@ -132,7 +132,7 @@ describe('Detail tindak lanjut 11 Des · PIC (T14N)', () => {
     expect(current()).toBe('2Dikerjakan');
     unmount();
     renderDetail('TL-SEN-2026-0043', 'pic-tl');
-    expect(current()).toBe('4Diperiksa');
+    expect(current()).toBe('3Menunggu pemeriksaan');
   });
   it('Dikembalikan: langkah Dikerjakan bertanda err', () => {
     dikerjakan();
@@ -152,5 +152,27 @@ describe('riwayatVisible (A-6)', () => {
     ];
     expect(riwayatVisible(h, true).map((e) => e.at)).toEqual(['1']);
     expect(riwayatVisible(h, false)).toHaveLength(3);
+  });
+});
+
+describe('Alur 4 langkah (TLJ-01 v1.6 FR-TL-18, Tabel S-1)', () => {
+  it('label langkah = Tabel S-1; "Menunggu pemeriksaan" lebar', () => {
+    dikerjakan();
+    renderDetail('TL-SEN-2026-0035', 'pengawas');
+    expect(steps().map((li) => li.textContent!.replace(/^\d/, ''))).toEqual(['Belum dimulai', 'Dikerjakan', 'Menunggu pemeriksaan', 'Selesai']);
+    expect(steps()[2].className).toMatch(/\bwide\b/);
+  });
+  it('PIC membaca keterangan untuk dirinya (board T14N)', () => {
+    dikerjakan();
+    renderDetail('TL-SEN-2026-0035', 'pic-tl');
+    expect(screen.getByText('Berikutnya: ajukan selesai dengan bukti, lalu Andi Pratama memeriksa')).toBeInTheDocument();
+  });
+  it('Dibatalkan: stepper diganti banner alasan pembatalan', () => {
+    patchFu('TL-SEN-2026-0035', { status: 'dibatalkan', cancelledBy: 'Andi Pratama', cancelledAt: '2026-10-27T10:00:00', cancelReason: 'Lampu sorot dipasang lewat kontrak vendor.' });
+    renderDetail('TL-SEN-2026-0035', 'pengawas');
+    expect(screen.queryByRole('list', { name: 'Alur tindak lanjut' })).toBeNull();
+    const b = screen.getByRole('note', { name: 'Alasan pembatalan' });
+    expect(b).toHaveTextContent('Dibatalkan oleh Andi Pratama');
+    expect(b).toHaveTextContent('Lampu sorot dipasang lewat kontrak vendor.');
   });
 });

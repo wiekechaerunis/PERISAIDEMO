@@ -79,7 +79,8 @@ console.log('e2e · Detail tindak lanjut 11 Des (TLS2, TLS1, T14N)');
 // ---- PIC Rudi (T14N): Belum dimulai → Mulai kerjakan → Dikerjakan → Ajukan selesai → Menunggu pemeriksaan ----
 await open('TL-SEN-2026-0035', 'rudi');
 let st = await stepper();
-assert.deepEqual([st.on, st.done], [null, 1], 'T14N belum: hanya Dibuat tercentang');
+assert.deepEqual([st.on, st.done], ['1Belum dimulai', 0], 'T14N belum: langkah sekarang Belum dimulai (Tabel S-1)');
+assert.match(await page.locator('main').innerText(), /Berikutnya: mulai kerjakan, lalu ajukan selesai dengan bukti/);
 assert.equal(await page.getByRole('link', { name: 'Beri arahan di insiden' }).count(), 0, 'PIC tanpa Beri arahan');
 assert.match(await page.getByRole('region', { name: 'Tindak lanjut insiden ini' }).innerText(), /PIC Anda/);
 assert.equal(await page.getByRole('region', { name: 'Riwayat terakhir' }).count(), 1);
@@ -88,7 +89,7 @@ await shot('t14n-belum');
 await page.getByRole('button', { name: 'Mulai kerjakan' }).first().click(); await wait(500);
 st = await stepper();
 assert.equal(st.on, '2Dikerjakan', 'Mulai kerjakan memindah Alur ke Dikerjakan');
-step('Rudi · Belum dimulai: Alur Dibuat; Mulai kerjakan jalan → Dikerjakan; kolom kanan tanpa Beri arahan, "PIC Anda"');
+step('Rudi · Belum dimulai: Alur di Belum dimulai + kalimat T14N; Mulai kerjakan jalan → Dikerjakan; kolom kanan tanpa Beri arahan, "PIC Anda"');
 
 await open('TL-SEN-2026-0035', 'rudi', DIKERJAKAN('2026-11-06T17:00:00'));
 st = await stepper();
@@ -102,13 +103,13 @@ await wait(300);
 await page.getByRole('button', { name: 'Ajukan selesai' }).first().click(); await wait(300);
 await page.getByRole('dialog').getByRole('button', { name: 'Ajukan selesai' }).click(); await wait(600);
 st = await stepper();
-assert.deepEqual([st.on, st.done], ['4Diperiksa', 3], 'setelah Ajukan: langkah Diperiksa');
+assert.deepEqual([st.on, st.done], ['3Menunggu pemeriksaan', 2], 'setelah Ajukan: langkah Menunggu pemeriksaan');
 await layout('T14N menunggu');
 await shot('t14n-menunggu');
 await page.getByRole('button', { name: 'Tarik pengajuan' }).first().click(); await wait(300);
 await page.getByRole('dialog').getByRole('button', { name: 'Tarik pengajuan' }).click(); await wait(500);
 assert.equal((await stepper()).on, '2Dikerjakan', 'Tarik pengajuan kembali ke Dikerjakan');
-step('Rudi · Dikerjakan → unggah bukti + Ajukan selesai → Diperiksa → Tarik pengajuan → Dikerjakan');
+step('Rudi · Dikerjakan → unggah bukti + Ajukan selesai → Menunggu pemeriksaan → Tarik pengajuan → Dikerjakan');
 
 // ---- SKK Hendra (TLS2): normal, dekat, terlambat ----
 const TLS2 = [
@@ -148,7 +149,7 @@ step('klik TL-0028 di "Tindak lanjut insiden ini" membuka Detail-nya');
 
 // ---- TLS1 menunggu: TL-0028 ----
 st = await stepper();
-assert.deepEqual([st.on, st.done], ['4Diperiksa', 3]);
+assert.deepEqual([st.on, st.done], ['3Menunggu pemeriksaan', 2]);
 const kerja = page.getByRole('region', { name: 'Pengerjaan' });
 assert.ok((await kerja.getByText('Belum diperiksa').count()) > 0, 'bukti bertag Belum diperiksa');
 await layout('TLS1 menunggu');
@@ -157,18 +158,18 @@ await kerja.getByRole('button', { name: /^Pratinjau / }).first().click(); await 
 assert.equal(await page.getByRole('dialog', { name: /^Pratinjau / }).count(), 1, 'pratinjau membuka panel');
 await page.screenshot({ path: `${OUT}/tl-detail-tls1-menunggu-pratinjau.png` });
 await page.keyboard.press('Escape'); await wait(300);
-step('Hendra · TL-0028 Menunggu pemeriksaan: Alur di Diperiksa, bukti "Belum diperiksa", pratinjau panel samping');
+step('Hendra · TL-0028 Menunggu pemeriksaan: Alur di Menunggu pemeriksaan, bukti "Belum diperiksa", pratinjau panel samping');
 
 // ---- TLS1 selesai: TL-0030 ----
 await go('/tindak-lanjut/TL-SEN-2026-0030');
 st = await stepper();
-assert.deepEqual([st.on, st.done], [null, 5], 'Selesai: semua langkah tercentang');
+assert.deepEqual([st.on, st.done], [null, 4], 'Selesai: 4 langkah tercentang');
 assert.equal(await page.getByRole('group', { name: 'Hasil pemeriksaan' }).count(), 1);
 assert.ok((await page.getByText('Resmi', { exact: true }).count()) > 0, 'bukti Resmi');
 assert.match(await page.getByRole('region', { name: 'Rincian' }).innerText(), /Tanggal selesai/);
 await layout('TLS1 selesai');
 await shot('tls1-selesai');
-step('Hendra · TL-0030 Selesai: Hasil pemeriksaan, bukti Resmi, Tanggal selesai, 5 langkah tercentang');
+step('Hendra · TL-0030 Selesai: Hasil pemeriksaan, bukti Resmi, Tanggal selesai, 4 langkah tercentang');
 
 assert.deepEqual(errors, [], 'console bersih');
 step('console bersih');

@@ -40,7 +40,7 @@
               <span class="p-lbl">Alur tindak lanjut</span>
               <ol class="p-stepper" aria-label="Alur tindak lanjut" style="display: flex; flex-wrap: nowrap; width: 100%; box-sizing: border-box">
                 <sc-for list="{{steps}}" as="st" hint-placeholder-count="5">
-                  <li class="{{st.cls}}" style="flex: 1 1 0; min-width: 0"><span class="n"><sc-if value="{{st.done}}" hint-placeholder-val="{{true}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; stroke-width: 3"><path d="M20 6 9 17l-5-5"/></svg></sc-if><sc-if value="{{st.num}}" hint-placeholder-val="{{false}}">{{st.n}}</sc-if></span>{{st.l}}</li>
+                  <li class="{{st.cls}}" style="flex: {{st.fx}} 1 0; min-width: 0"><span class="n"><sc-if value="{{st.done}}" hint-placeholder-val="{{true}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; stroke-width: 3"><path d="M20 6 9 17l-5-5"/></svg></sc-if><sc-if value="{{st.num}}" hint-placeholder-val="{{false}}">{{st.n}}</sc-if></span>{{st.l}}</li>
                 </sc-for>
               </ol>
               <span class="p-cap" style="color: var(--ink-subtle)">{{stepCap}}</span>
@@ -120,13 +120,13 @@
 class Component extends DCLogic {
   renderVals() {
     const sel = (this.props.status ?? 'menunggu') === 'selesai';
-    const labels = ['Dibuat', 'Dikerjakan', 'Diajukan', 'Diperiksa', 'Selesai'];
-    const onIdx = sel ? -1 : 3;
-    const doneUpTo = sel ? 4 : 2;
+    const labels = ['Belum dimulai', 'Dikerjakan', 'Menunggu pemeriksaan', 'Selesai'];
+    const onIdx = sel ? -1 : 2;
+    const doneUpTo = sel ? 3 : 1;
     const steps = labels.map((l, i) => {
       const done = i <= doneUpTo;
       const on = i === onIdx;
-      return { l: l, n: String(i + 1), done: done, num: !done, cls: 'p-step' + (done ? ' done' : '') + (on ? ' on' : '') };
+      return { l: l, fx: l.length > 12 ? '1.5' : '1', n: String(i + 1), done: done, num: !done, cls: 'p-step' + (done ? ' done' : '') + (on ? ' on' : '') };
     });
     const base = [
       { t: 'Diajukan selesai oleh Dedi Kurniawan', s: '7 Nov 2026, 15:20 WIB · 2 bukti' },

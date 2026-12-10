@@ -361,7 +361,7 @@ export function TindakLanjutDetailPage() {
   const penanda = (
     <>
       <TlPenanda f={f} org={skk ? orgOf(f, incidents) : undefined} src={<><SrcIc k={kind} size={14} />{kind === 'insiden' ? `Insiden ${f.incidentNo}` : srcText}</>} />
-      <TlAlur f={f} giver={giver} />
+      <TlAlur f={f} giver={giver} pic={isPic} />
     </>
   );
   const started = startedAtOf(f);
@@ -446,9 +446,10 @@ export function TindakLanjutDetailPage() {
       <Evidence f={f} tag={{ text: 'Resmi', cls: 't-neutral' }} />
     </section>
   );
-  const batal = f.status === 'dibatalkan' && (
+  // FR-TL-18 (v1.6): alasan pembatalan tampil sebagai banner di kartu atas (pengganti stepper, desktop); mobile tetap di kartu ini
+  const batal = f.status === 'dibatalkan' && (mobile || f.evidence.length > 0) && (
     <section className="p-card in-sec" aria-label="Pembatalan">
-      <div className="in-bn err" role="note"><Ic d={D.close} size={18} /><div className="body"><b>Dibatalkan oleh {f.cancelledBy === 'Sistem' ? 'sistem' : f.cancelledBy} · {f.cancelledAt ? formatWibFull(f.cancelledAt) : ''}</b><br />{f.cancelReason}<br /><span className="p-cap">Tidak dihitung terlambat.</span></div></div>
+      {mobile && <div className="in-bn err" role="note"><Ic d={D.close} size={18} /><div className="body"><b>Dibatalkan oleh {f.cancelledBy === 'Sistem' ? 'sistem' : f.cancelledBy} · {f.cancelledAt ? formatWibFull(f.cancelledAt) : ''}</b><br />{f.cancelReason}<br /><span className="p-cap">Tidak dihitung terlambat.</span></div></div>}
       {f.evidence.length > 0 && <Evidence f={f} tag={{ text: 'Tidak diajukan', cls: 't-neutral' }} />}
     </section>
   );

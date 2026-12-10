@@ -60,7 +60,7 @@
               <span class="p-lbl">Alur tindak lanjut</span>
               <ol class="p-stepper" aria-label="Alur tindak lanjut" style="display: flex; flex-wrap: nowrap; width: 100%; box-sizing: border-box">
                 <sc-for list="{{steps}}" as="st" hint-placeholder-count="5">
-                  <li class="{{st.cls}}" style="flex: 1 1 0; min-width: 0"><span class="n"><sc-if value="{{st.done}}" hint-placeholder-val="{{true}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; stroke-width: 3"><path d="M20 6 9 17l-5-5"/></svg></sc-if><sc-if value="{{st.num}}" hint-placeholder-val="{{false}}">{{st.n}}</sc-if></span>{{st.l}}</li>
+                  <li class="{{st.cls}}" style="flex: {{st.fx}} 1 0; min-width: 0"><span class="n"><sc-if value="{{st.done}}" hint-placeholder-val="{{true}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; stroke-width: 3"><path d="M20 6 9 17l-5-5"/></svg></sc-if><sc-if value="{{st.num}}" hint-placeholder-val="{{false}}">{{st.n}}</sc-if></span>{{st.l}}</li>
                 </sc-for>
               </ol>
               <span class="p-cap" style="color: var(--ink-subtle)">{{stepCap}}</span>
@@ -141,9 +141,9 @@
 class Component extends DCLogic {
   renderVals() {
     const b = this.props.status === 'belum'; const m = this.props.status === 'menunggu';
-    const labels = ['Dibuat', 'Dikerjakan', 'Diajukan', 'Diperiksa', 'Selesai'];
-    const doneUpTo = b ? 0 : m ? 2 : 0; const onIdx = b ? -1 : m ? 3 : 1;
-    const steps = labels.map((l, i) => { const done = i <= doneUpTo; return { l: l, n: String(i + 1), done: done, num: !done, cls: 'p-step' + (done ? ' done' : '') + (i === onIdx ? ' on' : '') }; });
+    const labels = ['Belum dimulai', 'Dikerjakan', 'Menunggu pemeriksaan', 'Selesai'];
+    const doneUpTo = b ? -1 : m ? 1 : 0; const onIdx = b ? 0 : m ? 2 : 1;
+    const steps = labels.map((l, i) => { const done = i <= doneUpTo; return { l: l, fx: l.length > 12 ? '1.5' : '1', n: String(i + 1), done: done, num: !done, cls: 'p-step' + (done ? ' done' : '') + (i === onIdx ? ' on' : '') }; });
     const r0 = { t: 'Dibuat oleh Andi Pratama · PIC Dedi Kurniawan', s: '28 Okt 2026, 09:00 WIB · tenggat 4 Nov 2026' };
     const r1 = { t: 'Mulai dikerjakan oleh Dedi Kurniawan', s: '28 Okt 2026, 14:10 WIB · dari catatan progres pertama' };
     const r2 = { t: 'Diajukan selesai oleh Dedi Kurniawan', s: '3 Nov 2026, 10:20 WIB · 2 bukti' };
