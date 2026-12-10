@@ -43,7 +43,7 @@ describe('workflow tindak lanjut', () => {
   it('submitDone hanya oleh PIC TL; withdrawSubmission mengembalikan ke berjalan', () => {
     expect(submitDone(base(), NO, 'Andi Pratama').ok).toBe(false);
     const r = submitDone(withEv(), NO, 'Rudi Hartono', 'Selesai.');
-    expect(fu(r, NO)).toMatchObject({ status: 'menunggu-verifikasi', completionNote: 'Selesai.', submittedAt: '2026-11-05T09:12:00' });
+    expect(fu(r, NO)).toMatchObject({ status: 'menunggu-pemeriksaan', completionNote: 'Selesai.', submittedAt: '2026-11-05T09:12:00' });
     expect(submitDone(st(r), NO, 'Rudi Hartono').ok).toBe(false);
     expect(withdrawSubmission(base(), NO, 'Rudi Hartono').ok).toBe(false);
     expect(fu(withdrawSubmission(st(r), NO, 'Rudi Hartono'), NO)).toMatchObject({ status: 'berjalan', submittedAt: undefined });
@@ -63,7 +63,7 @@ describe('workflow tindak lanjut', () => {
     expect(returnFollowUp(s, NO, 'Andi Pratama', 'pendek').ok).toBe(false);
     const r = returnFollowUp(s, NO, 'Andi Pratama', 'Foto belum jelas dari jalan akses');
     expect(fu(r, NO)).toMatchObject({ status: 'dikembalikan', returnReason: 'Foto belum jelas dari jalan akses', returnedBy: 'Andi Pratama' });
-    expect(fu(submitDone(st(r), NO, 'Rudi Hartono'), NO).status).toBe('menunggu-verifikasi');
+    expect(fu(submitDone(st(r), NO, 'Rudi Hartono'), NO).status).toBe('menunggu-pemeriksaan');
   });
 
   it('cancelForMerge membatalkan hanya tindak lanjut berjalan milik insiden anak', () => {
@@ -126,7 +126,7 @@ describe('Diperiksa sendiri (TLJ-01)', () => {
     const r1 = addFollowUp(base(), { ...add, action: 'Lapor ke Polsek', pic: 'Andi Pratama' });
     const no = 'TL-SEN-2026-0046';
     const r = submitDone(withEv(st(r1), no, 'Andi Pratama'), no, 'Andi Pratama');
-    expect(fu(r, no).status).toBe('menunggu-verifikasi');
+    expect(fu(r, no).status).toBe('menunggu-pemeriksaan');
     const done = fu(approveDone(st(r), no, 'Andi Pratama'), no);
     expect(done).toMatchObject({ status: 'selesai', verifiedBy: 'Andi Pratama' });
     expect(done.history.at(-1)?.text).toContain('Dikerjakan dan diperiksa sendiri');

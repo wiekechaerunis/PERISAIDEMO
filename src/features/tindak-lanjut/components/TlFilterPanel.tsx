@@ -19,8 +19,8 @@ interface Props {
   onClose: () => void;
 }
 
-const STATUS: FollowUpStatus[] = ['belum-dimulai', 'berjalan', 'menunggu-verifikasi', 'selesai'];
-const STATUS_SKK: FollowUpStatus[] = ['belum-dimulai', 'berjalan', 'menunggu-verifikasi', 'selesai', 'dibatalkan'];
+const STATUS: FollowUpStatus[] = ['belum-dimulai', 'berjalan', 'menunggu-pemeriksaan', 'selesai'];
+const STATUS_SKK: FollowUpStatus[] = ['belum-dimulai', 'berjalan', 'menunggu-pemeriksaan', 'selesai', 'dibatalkan'];
 const SOURCES: SourceKind[] = ['insiden', 'kerawanan', 'mitigasi', 'arahan'];
 const ASAL: Asal[] = ['langsung', 'saran', 'arahan'];
 

@@ -23,7 +23,7 @@ const asRole = (r: Role) => store().setRole(r);
 const patchFu = (no: string, p: Partial<FollowUp>) =>
   useDemoStore.setState({ followUps: store().followUps.map((f) => (f.no === no ? { ...f, ...p } : f)) });
 const submitted = (no: string) =>
-  patchFu(no, { status: 'menunggu-verifikasi', submittedAt: '2026-11-05T09:12:00', evidence: [{ name: 'a.jpg', sizeKb: 1 }, { name: 'b.jpg', sizeKb: 1 }] });
+  patchFu(no, { status: 'menunggu-pemeriksaan', submittedAt: '2026-11-05T09:12:00', evidence: [{ name: 'a.jpg', sizeKb: 1 }, { name: 'b.jpg', sizeKb: 1 }] });
 
 /** Insiden sumber dijalankan (seed 0007 masih Menunggu pemeriksaan): Dalam penanganan, PIC Andi Pratama. */
 const runIncident = (no = INS) =>
@@ -100,7 +100,7 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
     expect(within(dlg).getByText('Bukti dikunci dan Andi Pratama akan memeriksa.')).toBeInTheDocument();
     expect(within(dlg).getByText('Lampu terpasang dan menyala.')).toBeInTheDocument();
     fireEvent.click(within(dlg).getByRole('button', { name: 'Ajukan selesai' }));
-    expect(fu(TL).status).toBe('menunggu-verifikasi');
+    expect(fu(TL).status).toBe('menunggu-pemeriksaan');
     expect(screen.getByText('Tindak lanjut diajukan untuk diperiksa.')).toBeInTheDocument();
     expect(screen.getByText('2 · Pengajuan selesai')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Tarik pengajuan' }).length).toBe(2); // header + kaki kartu (PRD D-09 menang atas board T14N)
@@ -140,7 +140,7 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Kembalikan/ }));
     const dlg = screen.getByRole('dialog', { name: 'Kembalikan ke PIC' });
     fireEvent.click(within(dlg).getByRole('button', { name: 'Kembalikan' }));
-    expect(fu(TL).status).toBe('menunggu-verifikasi');
+    expect(fu(TL).status).toBe('menunggu-pemeriksaan');
     expect(within(dlg).getByText('Tulis alasan minimal 10 karakter.')).toBeInTheDocument();
     fireEvent.change(within(dlg).getByLabelText('Alasan'), { target: { value: 'Foto belum menunjukkan sisi luar pagar.' } });
     fireEvent.click(within(dlg).getByRole('button', { name: 'Kembalikan' }));

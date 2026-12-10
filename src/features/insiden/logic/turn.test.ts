@@ -26,7 +26,7 @@ describe('turnMarks', () => {
   it('Ditutup: TL berjalan → PIC TL; TL diajukan selesai → PIC insiden', () => {
     const i = inc({ status: 'ditutup', pic: 'Andi Pratama' });
     expect(turnMarks(i, [fu({})])['pic-tl']?.text).toBe('Kerjakan TL-SEN-2026-0050');
-    expect(turnMarks(i, [fu({ status: 'menunggu-verifikasi' })]).pic?.text).toBe('Periksa TL TL-SEN-2026-0050');
+    expect(turnMarks(i, [fu({ status: 'menunggu-pemeriksaan' })]).pic?.text).toBe('Periksa TL TL-SEN-2026-0050');
     expect(turnMarks(i, [fu({ status: 'selesai' })])).toEqual({});
   });
 });

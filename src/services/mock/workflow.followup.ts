@@ -27,7 +27,7 @@ const bad = (reason: string): DecisionResult => ({ ok: false, reason });
 const list = (s: Slice): FollowUp[] => s.followUps ?? [];
 const put = (s: Slice, f: FollowUp): Slice => ({ ...s, followUps: list(s).map((x) => (x.no === f.no ? f : x)) });
 const stamp = (at: string, by: string, text: string): TimelineEntry => ({ at, by, text });
-const OPEN: FollowUp['status'][] = ['belum-dimulai', 'berjalan', 'menunggu-verifikasi', 'dikembalikan'];
+const OPEN: FollowUp['status'][] = ['belum-dimulai', 'berjalan', 'menunggu-pemeriksaan', 'dikembalikan'];
 const WORKABLE: FollowUp['status'][] = ['belum-dimulai', 'berjalan', 'dikembalikan'];
 
 /** Tindak lanjut yang masih berjalan (belum selesai/dibatalkan). */
@@ -209,7 +209,7 @@ export function submitDone(s: Slice, no: string, by: string, note?: string, at: 
     ok: true,
     state: put(s, {
       ...f, ...withHist(f, base, stamp(at, by, `Mengajukan selesai.${late ? ` Terlambat ${late} hari kerja.` : ''}`)),
-      status: 'menunggu-verifikasi', submittedAt: at, completionNote: note?.trim() || undefined,
+      status: 'menunggu-pemeriksaan', submittedAt: at, completionNote: note?.trim() || undefined,
     }),
   };
 }
@@ -220,7 +220,7 @@ export function withdrawSubmission(s: Slice, no: string, by: string, at: string 
   if (!f) return bad('Tindak lanjut tidak ditemukan.');
   if (f.status === 'selesai') return bad(`Pengajuan sudah diperiksa oleh ${f.verifiedBy ?? f.createdBy} dan tidak bisa ditarik.`);
   if (f.status === 'dikembalikan') return bad(`Pengajuan sudah diperiksa oleh ${f.returnedBy ?? f.createdBy} dan tidak bisa ditarik.`);
-  if (f.status !== 'menunggu-verifikasi') return bad('Tidak ada pengajuan yang bisa ditarik.');
+  if (f.status !== 'menunggu-pemeriksaan') return bad('Tidak ada pengajuan yang bisa ditarik.');
   if (by !== f.pic) return bad('Hanya PIC tindak lanjut yang bisa menarik pengajuan.');
   return { ok: true, state: put(s, { ...f, status: 'berjalan', submittedAt: undefined, history: [...f.history, stamp(at, by, 'Menarik pengajuan.')] }) };
 }
@@ -228,7 +228,7 @@ export function withdrawSubmission(s: Slice, no: string, by: string, at: string 
 function verifyGuard(s: Slice, no: string, by: string): { f: FollowUp } | { err: DecisionResult } {
   const f = findFu(s, no);
   if (!f) return { err: bad('Tindak lanjut tidak ditemukan.') };
-  if (f.status !== 'menunggu-verifikasi') return { err: bad(`Item ini sudah diproses oleh ${f.verifiedBy ?? f.returnedBy ?? f.pic}.`) };
+  if (f.status !== 'menunggu-pemeriksaan') return { err: bad(`Item ini sudah diproses oleh ${f.verifiedBy ?? f.returnedBy ?? f.pic}.`) };
   const v = verifierOf(f, s.incidents.find((i) => i.no === f.incidentNo));
   if (by !== v) return { err: bad(`Hanya ${v}, pemberi tugas, yang bisa memeriksa.`) };
   return { f };

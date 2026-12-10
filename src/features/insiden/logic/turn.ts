@@ -24,8 +24,8 @@ export function turnMarks(i: Incident | undefined, followUps: FollowUp[]): TurnM
   // Tindak lanjut insiden yang sudah disetujui (gladi 3 Des): diajukan selesai → PIC insiden memeriksa; Belum dimulai/Dikerjakan → PIC TL. Didahulukan: lebih spesifik dari "Tangani".
   if (['dalam-penanganan', 'minta-ditutup', 'ditutup'].includes(i.status)) {
     const fus = followUps.filter((f) => f.incidentNo === i.no && !isFinalFu(f));
-    for (const f of fus) if (f.status === 'menunggu-verifikasi') picRoles.forEach((r) => next(r, `Periksa TL ${f.no}`));
-    for (const f of fus) if (f.status !== 'menunggu-verifikasi') next(roleOf(f.pic), `Kerjakan ${f.no}`);
+    for (const f of fus) if (f.status === 'menunggu-pemeriksaan') picRoles.forEach((r) => next(r, `Periksa TL ${f.no}`));
+    for (const f of fus) if (f.status !== 'menunggu-pemeriksaan') next(roleOf(f.pic), `Kerjakan ${f.no}`);
   }
   switch (i.status) {
     case 'draf':

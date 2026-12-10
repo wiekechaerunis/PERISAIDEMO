@@ -55,7 +55,7 @@ export function FollowUpWorkCard(p: WorkCardProps): ReactNode {
   const { f, giver, work } = p;
   const input = useRef<HTMLInputElement>(null);
   const pick = (files: FileList | null) => { if (files?.[0]) p.onPickFile(files[0]); if (input.current) input.current.value = ''; };
-  const waiting = f.status === 'menunggu-verifikasi';
+  const waiting = f.status === 'menunggu-pemeriksaan';
   const stepNo = f.status === 'belum-dimulai' ? 0 : waiting ? 2 : 1;
   const req = f.expectedEvidence ?? '';
   const hasFiles = f.evidence.length > 0;

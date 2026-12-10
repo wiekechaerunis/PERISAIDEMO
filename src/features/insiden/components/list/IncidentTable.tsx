@@ -89,7 +89,7 @@ export function IncidentTable({ rows, layout, role, me, showAction, onRowAction 
       <RowMenu no={r.no} items={rowMenu(r, role)} onAction={(it) => onRowAction?.(r, it)} />
     </td>
   );
-  if (layout === 'verifikasi') {
+  if (layout === 'pemeriksaan') {
     return (
       <table className="p-table lk-tbl" style={{ width: '100%' }}>
         <thead>

@@ -109,7 +109,7 @@ function Ketepatan({ f }: { f: FollowUp }) {
 
 const GROUPS: [string, (f: FollowUp) => boolean][] = [
   ['Terlambat', (f) => isLate(f)],
-  ['Menunggu pemeriksaan', (f) => f.status === 'menunggu-verifikasi'],
+  ['Menunggu pemeriksaan', (f) => f.status === 'menunggu-pemeriksaan'],
   ['Dikerjakan', (f) => f.status === 'berjalan' || f.status === 'dikembalikan'],
   ['Belum dimulai', (f) => f.status === 'belum-dimulai'],
   ['Selesai', (f) => f.status === 'selesai'],

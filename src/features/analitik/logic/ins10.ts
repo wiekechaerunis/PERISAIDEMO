@@ -263,7 +263,7 @@ export function tlPencegahan(fus: FuLite[], nos: Set<string>, ref: string) {
     lewatOf: lewat,
   };
 }
-const FU_ST: Record<string, string> = { 'belum-dimulai': 'Belum dimulai', berjalan: 'Berjalan', 'menunggu-verifikasi': 'Menunggu pemeriksaan', dikembalikan: 'Dikembalikan', selesai: 'Selesai', dibatalkan: 'Dibatalkan' };
+const FU_ST: Record<string, string> = { 'belum-dimulai': 'Belum dimulai', berjalan: 'Berjalan', 'menunggu-pemeriksaan': 'Menunggu pemeriksaan', dikembalikan: 'Dikembalikan', selesai: 'Selesai', dibatalkan: 'Dibatalkan' };
 export const fuStatusText = (f: FuLite, lewat: boolean) => (lewat ? 'Lewat tenggat · ' + tglPendek(f.dueAt) : (FU_ST[f.status] ?? f.status) + (f.status === 'selesai' ? '' : ' · tenggat ' + tglPendek(f.dueAt)));
 
 /* ---------------- Tautan ke Daftar insiden (FR-ANI-99) ---------------- */

@@ -458,13 +458,13 @@ export interface ModuleConfig {
 }
 
 /** Tindak lanjut (fase 6, modul INS-06): tugas lanjutan ber-PIC dan bertenggat sendiri yang bersumber dari insiden. */
-export type FollowUpStatus = 'belum-dimulai' | 'berjalan' | 'menunggu-verifikasi' | 'dikembalikan' | 'selesai' | 'dibatalkan';
+export type FollowUpStatus = 'belum-dimulai' | 'berjalan' | 'menunggu-pemeriksaan' | 'dikembalikan' | 'selesai' | 'dibatalkan';
 export type FollowUpSource = 'manual' | 'arahan-skk' | 'saran-verifikator';
 
 export const FOLLOWUP_LABEL: Record<FollowUpStatus, string> = {
   'belum-dimulai': 'Belum dimulai',
   berjalan: 'Dikerjakan',
-  'menunggu-verifikasi': 'Menunggu pemeriksaan',
+  'menunggu-pemeriksaan': 'Menunggu pemeriksaan',
   dikembalikan: 'Dikembalikan',
   selesai: 'Selesai',
   dibatalkan: 'Dibatalkan',
@@ -472,7 +472,7 @@ export const FOLLOWUP_LABEL: Record<FollowUpStatus, string> = {
 export const FOLLOWUP_TAG: Record<FollowUpStatus, string> = {
   'belum-dimulai': 't-muted',
   berjalan: 't-info',
-  'menunggu-verifikasi': 't-caution',
+  'menunggu-pemeriksaan': 't-caution',
   dikembalikan: 't-caution',
   selesai: 't-ok',
   dibatalkan: 't-muted',

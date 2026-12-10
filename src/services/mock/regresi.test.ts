@@ -95,7 +95,7 @@ describe('Kartu Pengerjaan · aturan status', () => {
     let s = seedState();
     const f = s.followUps!.find((x) => x.status === 'berjalan' && x.pic === 'Rudi Hartono' && x.evidence.length > 0)!;
     s = { ...s, ...st(submitDone(s, f.no, 'Rudi Hartono', 'Selesai.')) };
-    expect(s.followUps!.find((x) => x.no === f.no)!.status).toBe('menunggu-verifikasi');
+    expect(s.followUps!.find((x) => x.no === f.no)!.status).toBe('menunggu-pemeriksaan');
     expect(removeEvidence(s, f.no, 'Rudi Hartono', f.evidence[0].name).ok).toBe(false);
     s = { ...s, ...st(withdrawSubmission(s, f.no, 'Rudi Hartono')) };
     expect(s.followUps!.find((x) => x.no === f.no)!.status).toBe('berjalan');

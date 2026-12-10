@@ -15,10 +15,10 @@ export const isWorkable = (f: FollowUp) => f.status === 'berjalan' || f.status =
 
 /** PIC tindak lanjut boleh mengerjakan (catatan, bukti, ajukan selesai) bila namanya sama dengan PIC. */
 export const canWork = (f: FollowUp, role: Role) => isWorkable(f) && DEMO_USERS[role].name === f.pic && !isSkk(role);
-export const canTarik = (f: FollowUp, role: Role) => f.status === 'menunggu-verifikasi' && DEMO_USERS[role].name === f.pic && !isSkk(role);
+export const canTarik = (f: FollowUp, role: Role) => f.status === 'menunggu-pemeriksaan' && DEMO_USERS[role].name === f.pic && !isSkk(role);
 /** Pemberi tugas memeriksa. */
 export const canVerify = (f: FollowUp, incident: Incident | undefined, role: Role) =>
-  f.status === 'menunggu-verifikasi' && !isSkk(role) && DEMO_USERS[role].name === verifierOf(f, incident);
+  f.status === 'menunggu-pemeriksaan' && !isSkk(role) && DEMO_USERS[role].name === verifierOf(f, incident);
 /** Izin "Buat tindak lanjut Arahan SKK" (bawaan R-04, R-05, R-06): persona Pejabat, PIC insiden, Admin KKKS. */
 export const canCreateArahan = (role: Role) => role === 'pejabat' || role === 'pic' || role === 'admin-kkks';
 
@@ -35,10 +35,10 @@ export const formatDay = (iso: string) => {
 /** Label dan warna tag status di modul: "Dikembalikan" bukan status, tampil Dikerjakan (Tabel S-1). */
 export const MOD_LABEL: Record<FollowUpStatus, string> = {
   'belum-dimulai': 'Belum dimulai', berjalan: 'Dikerjakan', dikembalikan: 'Dikerjakan',
-  'menunggu-verifikasi': 'Menunggu pemeriksaan', selesai: 'Selesai', dibatalkan: 'Dibatalkan',
+  'menunggu-pemeriksaan': 'Menunggu pemeriksaan', selesai: 'Selesai', dibatalkan: 'Dibatalkan',
 };
 export const MOD_TAG: Record<FollowUpStatus, string> = {
-  'belum-dimulai': 't-neutral', berjalan: 't-info', dikembalikan: 't-info', 'menunggu-verifikasi': 't-caution', selesai: 't-ok', dibatalkan: 't-muted',
+  'belum-dimulai': 't-neutral', berjalan: 't-info', dikembalikan: 't-info', 'menunggu-pemeriksaan': 't-caution', selesai: 't-ok', dibatalkan: 't-muted',
 };
 export const isFinal = (f: Pick<FollowUp, 'status'>) => f.status === 'selesai' || f.status === 'dibatalkan';
 export type SourceKind = 'insiden' | 'kerawanan' | 'arahan' | 'mitigasi';
@@ -69,7 +69,7 @@ type DueLike = { dueAt: string; status: FollowUpStatus; submittedAt?: string };
 /** Hitungan tenggat; null bila final. Menunggu pemeriksaan: berhenti di tanggal pengajuan (FR-TL-27). */
 export function deadlineOf(f: DueLike, now: string = tlNow()): Deadline | null {
   if (isFinal(f)) return null;
-  const frozen = f.status === 'menunggu-verifikasi' && !!f.submittedAt;
+  const frozen = f.status === 'menunggu-pemeriksaan' && !!f.submittedAt;
   const n = workingDaysBetween(frozen ? f.submittedAt! : now, f.dueAt);
   if (frozen) return { n, late: n < 0, soon: false, frozen };
   return { n, late: n < 0, soon: n >= 0 && n <= 3, frozen };
@@ -121,7 +121,7 @@ export function saveScope(me: string, s: Scope) {
 export type PerluLabel = 'Perlu Anda kerjakan' | 'Perlu Anda periksa' | 'Perpanjangan diminta';
 /** Label baris yang menunggu tindakan pengguna (FR-TL-14; board TLD1/TLD2). Perpanjangan yang menunggu keputusan Anda: "Perpanjangan diminta". */
 export function perluAnda(f: FollowUp, me: string): PerluLabel | null {
-  if (f.createdBy === me && f.status === 'menunggu-verifikasi') return 'Perlu Anda periksa';
+  if (f.createdBy === me && f.status === 'menunggu-pemeriksaan') return 'Perlu Anda periksa';
   if (f.createdBy === me && f.pic !== me && f.ext?.status === 'menunggu' && isWorkable(f)) return 'Perpanjangan diminta';
   if (f.pic === me && isWorkable(f)) return 'Perlu Anda kerjakan';
   return null;
@@ -189,7 +189,7 @@ export const matchesTl = (f: FollowUp, x: TlFilter, c?: Ctx): boolean => {
   if (f.status === 'dibatalkan' && !x.showCancelled && !x.status.includes('dibatalkan')) return false;
   if (x.status.length && !x.status.some((s) => s === f.status || (s === 'berjalan' && f.status === 'dikembalikan'))) return false;
   if (x.due === 'late' && !isLate(f)) return false;
-  if (x.due === 'week' && (isFinal(f) || f.status === 'menunggu-verifikasi' || daysLeft(f) < 0 || daysLeft(f) > 5)) return false;
+  if (x.due === 'week' && (isFinal(f) || f.status === 'menunggu-pemeriksaan' || daysLeft(f) < 0 || daysLeft(f) > 5)) return false;
   if (x.source.length && !x.source.includes(sourceKindOf(f))) return false;
   if (x.asal.length && !x.asal.includes(asalOf(f))) return false;
   if (x.tujuan.length && (!f.tujuan || !x.tujuan.includes(f.tujuan))) return false;
@@ -217,7 +217,7 @@ export const sortTlList = (a: FollowUp, b: FollowUp) => {
   return a.dueAt.localeCompare(b.dueAt);
 };
 export type SortKey = 'nomor' | 'tenggat' | 'status' | 'selesai';
-const STATUS_ORDER: FollowUpStatus[] = ['belum-dimulai', 'berjalan', 'dikembalikan', 'menunggu-verifikasi', 'selesai', 'dibatalkan'];
+const STATUS_ORDER: FollowUpStatus[] = ['belum-dimulai', 'berjalan', 'dikembalikan', 'menunggu-pemeriksaan', 'selesai', 'dibatalkan'];
 export function sortBy(key: SortKey | null, dir: 'asc' | 'desc') {
   if (!key) return sortTlList;
   const k = dir === 'asc' ? 1 : -1;
@@ -247,7 +247,7 @@ export function stripKkks(rows: FollowUp[], scope?: Scope): StripItem[] {
     { key: 'belum', label: 'Belum dimulai', value: n((f) => f.status === 'belum-dimulai'), apply: { status: ['belum-dimulai'] } },
     { key: 'kerja', label: 'Dikerjakan', value: n((f) => f.status === 'berjalan' || f.status === 'dikembalikan'), apply: { status: ['berjalan'] } },
     {
-      key: 'periksa', label: 'Menunggu pemeriksaan', value: n((f) => f.status === 'menunggu-verifikasi'), apply: { status: ['menunggu-verifikasi'] },
+      key: 'periksa', label: 'Menunggu pemeriksaan', value: n((f) => f.status === 'menunggu-pemeriksaan'), apply: { status: ['menunggu-pemeriksaan'] },
       sub: scope === 'given' ? 'perlu Anda periksa' : undefined,
     },
     { key: 'selesai', label: 'Selesai', value: n((f) => f.status === 'selesai'), apply: { status: ['selesai'] } },

@@ -96,13 +96,13 @@ const EXTRA: FollowUp[] = [
   }),
   tl({
     no: 'TL-SEN-2026-0038', incidentNo: 'INS-SEN-2026-0006', action: 'Tambah lampu sorot di pagar perimeter terminal', pic: 'Joko Susilo',
-    createdBy: 'Dedi Kurniawan', dueAt: '2026-10-29T17:00:00', status: 'menunggu-verifikasi', evidence: files(['lampu-sorot-1.jpg', 2100], ['lampu-sorot-2.jpg', 1900]),
+    createdBy: 'Dedi Kurniawan', dueAt: '2026-10-29T17:00:00', status: 'menunggu-pemeriksaan', evidence: files(['lampu-sorot-1.jpg', 2100], ['lampu-sorot-2.jpg', 1900]),
     submittedAt: '2026-10-28T10:20:00', completionNote: 'Dua lampu sorot baru terpasang dan menyala.',
   }),
   // Kartu uji jalur pemeriksa: Andi Pratama (pemeriksa) menunggu memeriksa hasil Rudi Hartono.
   tl({
     no: 'TL-SEN-2026-0043', incidentNo: 'INS-SEN-2026-0003', action: 'Pasang papan peringatan di gerbang 2', pic: 'Rudi Hartono',
-    createdBy: 'Andi Pratama', dueAt: '2026-11-06T17:00:00', status: 'menunggu-verifikasi', expectedEvidence: 'Foto papan terpasang di gerbang 2', evidence: files(['papan-gerbang-2.jpg', 1700]),
+    createdBy: 'Andi Pratama', dueAt: '2026-11-06T17:00:00', status: 'menunggu-pemeriksaan', expectedEvidence: 'Foto papan terpasang di gerbang 2', evidence: files(['papan-gerbang-2.jpg', 1700]),
     submittedAt: '2026-11-04T14:30:00', completionNote: 'Papan peringatan terpasang di gerbang 2.',
   }),
   tl({
@@ -179,7 +179,7 @@ export function seedFollowUps(): FollowUp[] {
     },
     {
       no: 'TL-SEN-2026-0039', incidentNo: 'INS-SEN-2026-0007', action: 'Pasang gembok anti potong di panel ADR-07',
-      pic: 'Dedi Kurniawan', dueAt: '2026-11-05T17:00:00', status: 'menunggu-verifikasi', source: 'manual', createdBy: 'Andi Pratama', tujuan: 'pencegahan', jenis: 'Pengamanan fisik',
+      pic: 'Dedi Kurniawan', dueAt: '2026-11-05T17:00:00', status: 'menunggu-pemeriksaan', source: 'manual', createdBy: 'Andi Pratama', tujuan: 'pencegahan', jenis: 'Pengamanan fisik',
       createdAt: '2026-10-29T09:00:00', expectedEvidence: 'Foto gembok terpasang',
       evidence: [{ name: 'gembok-panel-adr07.jpg', sizeKb: 1900 }], notes: [], submittedAt: '2026-11-04T10:00:00', completionNote: 'Gembok anti potong terpasang di panel.',
       history: [

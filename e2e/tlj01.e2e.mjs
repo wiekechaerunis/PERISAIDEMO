@@ -218,7 +218,7 @@ step('SK-06 Diperiksa sendiri: lewat Menunggu pemeriksaan, dialog "Periksa peker
 // ---- SK-07 + strip = baris tabel untuk 3 kombinasi filter ----
 await go('/tindak-lanjut');
 await asRole('sari');
-const combos = ['?cakupan=all&sumber=insiden&wk=WK+Andalas+Darat', '?cakupan=all&asal=arahan', '?cakupan=all&status=berjalan,menunggu-verifikasi&tujuan=pencegahan'];
+const combos = ['?cakupan=all&sumber=insiden&wk=WK+Andalas+Darat', '?cakupan=all&asal=arahan', '?cakupan=all&status=berjalan,menunggu-pemeriksaan&tujuan=pencegahan'];
 for (const q of combos) {
   await go('/tindak-lanjut' + q);
   const rows = await tableRows().count();

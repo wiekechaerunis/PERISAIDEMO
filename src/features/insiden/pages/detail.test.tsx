@@ -28,7 +28,7 @@ describe('Detail insiden', () => {
     expect(screen.getAllByText('Sangat rendah').length).toBeGreaterThan(0);
     expect(screen.getByText('Lampiran · 2 file')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Batalkan pengajuan/ })).toBeInTheDocument();
-    // B-18: tab Detail | Riwayat (n), crumb nomor; B-20: kartu Lokasi terpisah, lampiran terkunci sampai diverifikasi
+    // B-18: tab Detail | Riwayat (n), crumb nomor; B-20: kartu Lokasi terpisah, lampiran terkunci sampai diperiksa
     expect(screen.getByRole('tab', { name: /Riwayat/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Lokasi' })).toBeInTheDocument();
     expect(screen.getByText('Terkunci sampai diperiksa')).toBeInTheDocument();

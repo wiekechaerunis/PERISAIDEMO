@@ -51,7 +51,7 @@ const D = {
   alert: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
 };
 const STEPS = ['Belum dimulai', 'Dikerjakan', 'Menunggu pemeriksaan', 'Selesai'];
-const stepOf = (f: FollowUp) => (f.status === 'belum-dimulai' ? 1 : f.status === 'menunggu-verifikasi' ? 3 : f.status === 'selesai' ? 4 : 2);
+const stepOf = (f: FollowUp) => (f.status === 'belum-dimulai' ? 1 : f.status === 'menunggu-pemeriksaan' ? 3 : f.status === 'selesai' ? 4 : 2);
 /** Format bukti yang diterima (C-7): foto, video MP4/MOV/WEBM, PDF, DOCX, XLSX; maks. 10 MB per file. */
 const EVIDENCE_EXT = /\.(jpe?g|png|heic|heif|gif|webp|mp4|mov|webm|pdf|docx|xlsx)$/i;
 const MAX_FILE = 10 * 1024 * 1024;
@@ -148,7 +148,7 @@ export function TindakLanjutDetailPage() {
   const isPic = !skk && f.pic === me;
   const isGiver = !skk && giver === me;
   const self = isSelfCheck(f);
-  const verify = isGiver && f.status === 'menunggu-verifikasi';
+  const verify = isGiver && f.status === 'menunggu-pemeriksaan';
   const manage = isGiver && !isFinal(f);
   const canCancel = manage && kind !== 'mitigasi';
   const extPending = f.ext?.status === 'menunggu';
@@ -384,7 +384,7 @@ export function TindakLanjutDetailPage() {
         <><span className="tl-meta">Diajukan oleh {f.pic} · {f.submittedAt ? formatWibFull(f.submittedAt) : ''} · {submitWhen}</span>{chips(true)}</>
       ) : skk ? (
         <>
-          {f.status === 'menunggu-verifikasi' && f.submittedAt
+          {f.status === 'menunggu-pemeriksaan' && f.submittedAt
             ? <span className="tl-meta">Diajukan selesai {formatDate(f.submittedAt)} · menunggu pemeriksaan {inc?.pic === giver ? 'PIC insiden' : giver}</span>
             : metaLine(false)}
           {chips(false)}
@@ -427,14 +427,14 @@ export function TindakLanjutDetailPage() {
       <h2 className="in-h">Pengerjaan</h2>
       <dl className="lk-kv1">
         <dt>Bukti yang diminta</dt><dd>{f.expectedEvidence || '—'}</dd>
-        {f.status === 'menunggu-verifikasi' && (
+        {f.status === 'menunggu-pemeriksaan' && (
           <>
             <dt>Catatan penyelesaian</dt><dd>{f.completionNote || '—'}</dd>
             <dt>Diajukan</dt><dd>{f.pic}{f.submittedAt ? ` · ${formatWibFull(f.submittedAt)}` : ''}</dd>
           </>
         )}
       </dl>
-      {f.status === 'menunggu-verifikasi' && f.evidence.length > 0 ? (
+      {f.status === 'menunggu-pemeriksaan' && f.evidence.length > 0 ? (
         <>
           <Evidence f={f} tag={{ text: 'Belum diperiksa', cls: 't-caution' }} />
           <span className="p-cap">Klik nama file atau ikon mata untuk pratinjau di panel samping.</span>
@@ -472,7 +472,7 @@ export function TindakLanjutDetailPage() {
     <section className="p-card in-sec" aria-label="Riwayat">
       <h2 className="in-h">Riwayat · {f.history.length}</h2>
       <ol className="p-tl" aria-label="Riwayat tindak lanjut">
-        {f.status === 'menunggu-verifikasi' && (
+        {f.status === 'menunggu-pemeriksaan' && (
           <li className="next"><span className="nd next" aria-hidden="true"></span><div><div className="hd"><b>Menunggu pemeriksaan · {giver}</b></div></div></li>
         )}
         {[...f.history].reverse().map((h, i) => {

@@ -91,7 +91,8 @@ export const useDemoStore = create<DemoStore>()(
       // v9: lampiran laporan awal dan data penutupan demo untuk insiden berjalan/ditutup yang belum punya (withDemoDetail).
       // v10 (10 Des, INS-09): keparahan PTK + Keadaan mengubah model insiden dan konfigurasi; insiden dan konfigurasi diganti seed baru.
       // v10 (TLJ-01 v1.5): seed tindak lanjut baru (Tujuan, perpanjangan, mitigasi, TL-0041 Diperiksa sendiri); TL lama diganti seed.
-      version: 10,
+      // v11 (paritas 10 Des, X-6): kunci status TL 'menunggu-verifikasi' diganti 'menunggu-pemeriksaan'; TL tersimpan diubah, data lain tetap.
+      version: 11,
       migrate: (persisted, from) => {
         const p = (persisted ?? {}) as Partial<DemoState>;
         const base = seedState().config;
@@ -103,7 +104,9 @@ export const useDemoStore = create<DemoStore>()(
         const incidents9 = from < 10 ? seedInc : Array.isArray(incidents) && from < 9 ? incidents.map(withDemoDetail) : incidents;
         return {
           ...p, config, incidents: incidents9,
-          followUps: from >= 10 && Array.isArray(p.followUps) ? p.followUps : seedFollowUps(),
+          followUps: from >= 10 && Array.isArray(p.followUps)
+            ? (from < 11 ? p.followUps.map((f) => ((f.status as string) === 'menunggu-verifikasi' ? { ...f, status: 'menunggu-pemeriksaan' as const } : f)) : p.followUps)
+            : seedFollowUps(),
           waMessages: from >= 7 && Array.isArray(p.waMessages) ? p.waMessages : seedWaMessages(),
           waDrafts: Array.isArray(p.waDrafts) ? p.waDrafts : [],
           waNumbers: Array.isArray(p.waNumbers) ? p.waNumbers : seedWaNumbers(),

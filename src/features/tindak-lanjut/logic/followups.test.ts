@@ -18,7 +18,7 @@ describe('Penanda tenggat (FR-TL-15)', () => {
     expect(deadlineLong(soon)).toBe('2 hari kerja lagi');
     expect(deadlineShort(deadlineOf(fu({ dueAt: '2026-11-03T17:00:00' }), '2026-11-05T09:00:00'))).toBe('Terlambat 2 hari');
     // Menunggu pemeriksaan: dihitung sampai tanggal pengajuan, bukan hari ini
-    const frozen = deadlineOf(fu({ status: 'menunggu-verifikasi', dueAt: '2026-11-03T17:00:00', submittedAt: '2026-11-04T10:00:00' }), '2026-11-20T09:00:00')!;
+    const frozen = deadlineOf(fu({ status: 'menunggu-pemeriksaan', dueAt: '2026-11-03T17:00:00', submittedAt: '2026-11-04T10:00:00' }), '2026-11-20T09:00:00')!;
     expect(frozen).toMatchObject({ n: -1, late: true, frozen: true });
     expect(deadlineOf(fu({ status: 'selesai' }))).toBeNull();
   });
@@ -61,7 +61,7 @@ describe('Filter, URL, strip', () => {
   });
   it('label Perlu Anda kerjakan / periksa', () => {
     expect(perluAnda(fu({}), 'Rudi Hartono')).toBe('Perlu Anda kerjakan');
-    expect(perluAnda(fu({ status: 'menunggu-verifikasi' }), 'Andi Pratama')).toBe('Perlu Anda periksa');
+    expect(perluAnda(fu({ status: 'menunggu-pemeriksaan' }), 'Andi Pratama')).toBe('Perlu Anda periksa');
     expect(perluAnda(fu({ status: 'berjalan', ext: { at: '', by: 'Rudi Hartono', date: '2026-11-13', reason: 'x', status: 'menunggu' } }), 'Andi Pratama')).toBe('Perpanjangan diminta');
   });
 });

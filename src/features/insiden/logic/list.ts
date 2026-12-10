@@ -45,7 +45,7 @@ export function visibleIncidents(all: Incident[], role: Role): Incident[] {
   return scopedIncidents(all, role).filter((i) => new Date(i.occurredAt).getTime() >= limit);
 }
 
-export type TaskKind = 'draf' | 'perbaiki' | 'tangani' | 'periksa' | 'ganda' | 'tutup' | 'eskalasi' | 'tl-kerjakan' | 'tl-verifikasi' | 'tl-perpanjangan';
+export type TaskKind = 'draf' | 'perbaiki' | 'tangani' | 'periksa' | 'ganda' | 'tutup' | 'eskalasi' | 'tl-kerjakan' | 'tl-periksa' | 'tl-perpanjangan';
 
 /** Jenis tugas yang menunggu peran ini pada sebuah insiden (null bila tidak ada). Satu-satunya sumber untuk daftar, Tugas saya, dan hitungan. */
 export function taskKind(i: Incident, role: Role): TaskKind | null {
@@ -167,13 +167,13 @@ export function quickFilters(role: Role): QuickDef[] {
 /** Pintasan awal: Pejabat (V11/P21) membuka "Perlu tindakan saya"; peran lain membuka "Semua" (HAK-02: Laporan saya dan Ditangani saya hanya filter tambahan). */
 export const defaultQuick = (role: Role) => (role === 'pejabat' ? 'act' : 'all');
 
-export type ListLayout = 'pelapor' | 'verifikasi' | 'penutupan' | 'pic' | 'skk';
+export type ListLayout = 'pelapor' | 'pemeriksaan' | 'penutupan' | 'pic' | 'skk';
 
 /** Susunan kolom daftar. Pejabat memakai V11 (Batas pemeriksaan), atau P21 (PIC + Tenggat) setelah ada permintaan penutupan. */
 export function listLayout(role: Role, rows: Incident[]): ListLayout {
   if (isSkk(role)) return 'skk';
   if (role === 'pic' || role === 'pic-tl') return 'pic';
-  if (role === 'pejabat') return rows.some((i) => i.status === 'minta-ditutup') ? 'penutupan' : 'verifikasi';
+  if (role === 'pejabat') return rows.some((i) => i.status === 'minta-ditutup') ? 'penutupan' : 'pemeriksaan';
   return 'pelapor';
 }
 

@@ -34,7 +34,7 @@ export function tlNotifsFor(role: Role, fus: FollowUp[]): TlNotif[] {
         out.push({ id: `tl-ext-hasil-${f.no}-${f.ext.decidedAt}`, title: `Perpanjangan ${f.ext.status}: ${f.no}`, body: f.ext.status === 'disetujui' ? `Tenggat menjadi ${formatDate(f.ext.approvedDate ?? f.ext.date)}` : f.ext.note ?? '', href, at: f.ext.decidedAt });
     }
     if (f.createdBy === me && f.pic !== me) {
-      if (f.status === 'menunggu-verifikasi' && f.submittedAt) {
+      if (f.status === 'menunggu-pemeriksaan' && f.submittedAt) {
         out.push({ id: `tl-ajukan-${f.no}-${f.submittedAt}`, title: `${f.pic} mengajukan selesai: ${f.no}`, body: f.action, href, at: f.submittedAt });
         const wait = workingDaysBetween(f.submittedAt, now);
         if (wait >= REVIEW_REMINDER_DAYS) out.push({ id: `tl-periksa-${f.no}-${f.submittedAt}`, title: `Pengingat pemeriksaan: ${f.no}`, body: `Menunggu pemeriksaan Anda ${wait} hari kerja.`, href, at: now });

@@ -30,11 +30,11 @@ export function followUpTasks(fus: FollowUp[], incidents: Incident[], role: Role
         from: `dari ${(back ? f.returnedBy : f.createdBy) ?? f.createdBy}`, old: back || old(at),
       });
     }
-    if (f.status === 'menunggu-verifikasi' && verifierOf(f, inc) === me) {
+    if (f.status === 'menunggu-pemeriksaan' && verifierOf(f, inc) === me) {
       const at = f.submittedAt ?? f.createdAt;
       const wait = Math.max(0, workingDaysBetween(at, tlNow()));
       out.push({
-        ...base, kind: 'tl-verifikasi', at, cta: 'Periksa', st: 'Periksa tindak lanjut', cls: 't-caution',
+        ...base, kind: 'tl-periksa', at, cta: 'Periksa', st: 'Periksa tindak lanjut', cls: 't-caution',
         desc: `${f.no} · ${sourceId(f)} · diajukan selesai · menunggu ${wait} hari kerja`, from: `dari ${f.pic}`, old: old(at),
       });
     }

@@ -130,7 +130,7 @@ export function IncidentDetailPage() {
     );
   }
 
-  // P0-3 [USULAN demo]: insiden terverifikasi bisa dilihat di Dashboard (zoom titik ke lokasinya, baris disorot)
+  // P0-3 [USULAN demo]: insiden yang sudah diperiksa bisa dilihat di Dashboard (zoom titik ke lokasinya, baris disorot)
   const dashArea = official ? (A0 as unknown as unknown[][]).find((a) => a[8] === i.wk && a[7] === i.org) ?? (A0 as unknown as unknown[][]).find((a) => a[8] === i.wk) : undefined;
   if (dashArea) {
     acts = (

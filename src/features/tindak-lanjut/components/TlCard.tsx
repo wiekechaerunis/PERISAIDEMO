@@ -27,7 +27,7 @@ const tag = (f: FollowUpItem) => (f.tlStatus ? FOLLOWUP_TAG[f.tlStatus] : FU_TAG
 /** Urutan: Terlambat → Menunggu pemeriksaan → Dikerjakan → Belum dimulai (yang final dilipat). */
 export function tlRank(f: FollowUpItem): number {
   if (f.dueAt < tlNow()) return 0;
-  if (f.tlStatus === 'menunggu-verifikasi') return 1;
+  if (f.tlStatus === 'menunggu-pemeriksaan') return 1;
   if (f.tlStatus === 'belum-dimulai' || (!f.tlStatus && f.status === 'belum-dimulai')) return 3;
   return 2;
 }

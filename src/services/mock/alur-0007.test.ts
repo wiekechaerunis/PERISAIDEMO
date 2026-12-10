@@ -59,7 +59,7 @@ describe('Alur 0007 (skenario 2–7)', () => {
     run(addEvidence(s, tl.no, 'Rudi Hartono', { name: 'patroli.jpg', sizeKb: 100 }));
     expect(s.followUps!.find((f) => f.no === tl.no)!.status).toBe('belum-dimulai');
     run(submitDone(s, tl.no, 'Rudi Hartono', 'Patroli berjalan.'));
-    expect(s.followUps!.find((f) => f.no === tl.no)!.status).toBe('menunggu-verifikasi');
+    expect(s.followUps!.find((f) => f.no === tl.no)!.status).toBe('menunggu-pemeriksaan');
 
     // 7. Andi menyetujui
     run(approveDone(s, tl.no, 'Andi Pratama'));

@@ -51,7 +51,7 @@ describe('Pengerjaan satu kartu: aturan status', () => {
   it('Tarik pengajuan mengembalikan ke Dikerjakan dan membuka kunci bukti', () => {
     const s0 = st(addEvidence(st(addFollowUpNote(seedState(), NO, RUDI, 'Mulai.')), NO, RUDI, file));
     const s1 = st(submitDone(s0, NO, RUDI, 'Selesai dipasang.'));
-    expect(fu(s1).status).toBe('menunggu-verifikasi');
+    expect(fu(s1).status).toBe('menunggu-pemeriksaan');
     expect(addEvidence(s1, NO, RUDI, { name: 'x.jpg', sizeKb: 1 }).ok).toBe(false); // terkunci
     expect(removeEvidence(s1, NO, RUDI, file.name).ok).toBe(false);
     const s2 = st(withdrawSubmission(s1, NO, RUDI));
@@ -80,7 +80,7 @@ describe('FollowUpWorkCard (PgKartu)', () => {
 
   it('Menunggu pemeriksaan: 2 · Pengajuan selesai, kunci sekali, catatan sebagai kutipan, Tarik pengajuan', () => {
     const { container } = card({
-      ...base(), status: 'menunggu-verifikasi', submittedAt: '2026-11-03T10:20:00', completionNote: 'Pagar sudah diganti panel beton.',
+      ...base(), status: 'menunggu-pemeriksaan', submittedAt: '2026-11-03T10:20:00', completionNote: 'Pagar sudah diganti panel beton.',
       evidence: [{ ...file, at: '2026-11-03T10:12:00' }, { name: 'b.png', sizeKb: 400, at: '2026-11-03T10:15:00' }],
     });
     const sub = container.querySelector('.pg-sub') as HTMLElement;
