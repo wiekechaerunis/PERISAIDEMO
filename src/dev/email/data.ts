@@ -187,7 +187,7 @@ export const CATALOG: CatalogRow[] = [
   "dasar": "Keputusan PM 18 Nov: ringkasan harian menggantikan pemeriksaan per laporan kerawanan"
  }
 ];
-dexport const EMAILS: Record<string, EmailData> = {
+export const EMAILS: Record<string, EmailData> = {
  "ei1": {
   "id": "ei1",
   "kode": "EI.1",

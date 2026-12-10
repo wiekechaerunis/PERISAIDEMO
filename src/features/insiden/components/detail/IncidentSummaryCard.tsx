@@ -2,7 +2,9 @@
 // B-20: Apa yang terjadi?, Yang terdampak, Tindakan awal; Lokasi di kartu terpisah (LocationCard). B-10: tanpa "setara".
 // B-19: "Sudah menangani" dan "Pelapor" hanya di kartu ini, tidak di Ringkasan.
 import type { Incident } from '@/services/types';
-import { SEV_LABEL, isHighOrCritical } from '@/lib/severity';
+import { DATA_BOCOR_LABEL, EVAKUASI_LABEL, KEADAAN_LABEL, SEV_LABEL, SISTEM_LABEL, TUMPAHAN_LABEL, askTumpahan, pemicuSingkat, sevRank } from '@/lib/severity';
+import { useDemoStore } from '@/services/mock/store';
+import { dataBocorOfIsian, isianOfIncident, keadaanAktif, saranKeadaanOf } from '../../logic/keadaan';
 import { STATUS_AWAL_LABEL, sourceText } from '../../logic/draft';
 import { durText, hoursBetween, reportedLate, submittedAt } from '../../logic/late';
 import { formatWibFull } from '@/lib/format';
@@ -23,7 +25,12 @@ export function IncidentSummaryCard({ incident: i, withLocation = false, onUpdat
   const WA_SOURCE = useWaSource(i);
   const d = detailOf(i);
   const sev = i.severity;
-  const sevCls = isHighOrCritical(sev) ? 'lk-meta urg' : 'lk-meta';
+  const sevCls = sev && sevRank(sev) >= 3 ? 'lk-meta urg' : 'lk-meta';
+  const cfg = useDemoStore((s) => s.config);
+  const isian = isianOfIncident(i);
+  const saran = isian ? saranKeadaanOf(isian, cfg) : null;
+  const kd = keadaanAktif(i);
+  const bocor = isian ? dataBocorOfIsian(isian) : null;
   return (
     <article className="p-card" aria-labelledby="ins-judul" style={{ padding: 0, overflow: 'hidden', fontFamily: 'var(--font-sans)', fontSize: 13, lineHeight: '18px', color: 'var(--ink)', boxSizing: 'border-box' }}>
       <header style={{ padding: '24px 24px 20px 24px', display: 'flex', flexDirection: 'column', gap: 8, borderBottom: '1px solid var(--border-subtle)' }}>
@@ -37,6 +44,7 @@ export function IncidentSummaryCard({ incident: i, withLocation = false, onUpdat
             <Ic d="warn" />
             {sev ? `Keparahan awal: ${SEV_LABEL[sev]}` : 'Keparahan awal: belum ditentukan'}
           </span>
+          {i.keadaan && <span className={kd && kd !== 'mendesak' ? 'lk-meta urg' : 'lk-meta'}><Ic d="bell" />Keadaan: {KEADAAN_LABEL[i.keadaan]}{kd ? '' : ' · berakhir'}</span>}
         </div>
       </header>
       {d.story && (
@@ -100,6 +108,23 @@ export function IncidentSummaryCard({ incident: i, withLocation = false, onUpdat
             <dd style={dd}><span>{STATUS_AWAL_LABEL[d.statusAwal]}</span></dd>
           </div>
         )}
+        <div style={field}>
+          <dt className="p-lbl">Pemicu keadaan</dt>
+          <dd style={dd}>
+            <span>{saran && saran.status === 'ada' ? saran.pemicu.map((p) => `${p.frasa} (${KEADAAN_LABEL[p.keadaan]})`).join(', ') : 'Tidak ada'}</span>
+            {saran && saran.status === 'ada' && <span className="p-cap" style={{ color: 'var(--ink-subtle)' }}>Saran sistem: {pemicuSingkat(saran)}{i.keadaan && saran.keadaan !== i.keadaan ? ` · keadaan resmi ${KEADAAN_LABEL[i.keadaan]}` : ''}</span>}
+          </dd>
+        </div>
+        {/* FR-INS-278: isian data hanya bila Data dan informasi terdampak */}
+        {d.axes.includes('data') && (
+          <div style={field}>
+            <dt className="p-lbl">Data dan informasi</dt>
+            <dd style={dd}>
+              <span>Data dicuri atau bocor: {bocor ? DATA_BOCOR_LABEL[bocor] : '—'}</span>
+              <span>Jaringan atau sistem terganggu: {d.sistem ? SISTEM_LABEL[d.sistem] : '—'}</span>
+            </dd>
+          </div>
+        )}
       </dl>
       {reportedLate(i) && (
         <div style={{ padding: '0 24px 16px 24px' }}>
@@ -124,6 +149,7 @@ export function IncidentSummaryCard({ incident: i, withLocation = false, onUpdat
         </div>
       )}
       <div style={{ padding: '0 24px 24px 24px', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
+        {/* FR-INS-249 (I15all): tile Evakuasi personel, Tumpahan, Perhatian media menyusul di bawah */}
         <div style={box}>
           <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={icn}><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" /></svg>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><h3 className="p-lbl" style={{ margin: 0 }}>Kondisi operasi</h3><p style={{ margin: 0, lineHeight: '20px', fontWeight: 600 }}>{opsText(d)}</p></div>
@@ -135,6 +161,20 @@ export function IncidentSummaryCard({ incident: i, withLocation = false, onUpdat
         <div style={box}>
           <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={icn}><path d="M2 7h20v12H2zM16 13h.01M2 11h20" /></svg>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><h3 className="p-lbl" style={{ margin: 0 }}>Kerugian langsung (perkiraan)</h3><p style={{ margin: 0, lineHeight: '20px', fontWeight: 600 }}>{lossText(d)}</p></div>
+        </div>
+        <div style={box}>
+          <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={icn}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><h3 className="p-lbl" style={{ margin: 0 }}>Evakuasi personel</h3><p style={{ margin: 0, lineHeight: '20px', fontWeight: 600 }}>{d.evakuasi ? EVAKUASI_LABEL[d.evakuasi] : 'Tidak ada'}</p></div>
+        </div>
+        {askTumpahan(i.category) && (
+          <div style={box}>
+            <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={icn}><path d="M12 2.7s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z" /></svg>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><h3 className="p-lbl" style={{ margin: 0 }}>Tumpahan</h3><p style={{ margin: 0, lineHeight: '20px', fontWeight: 600 }}>{d.tumpahan ? TUMPAHAN_LABEL[d.tumpahan] : 'Tidak ada'}</p></div>
+          </div>
+        )}
+        <div style={box}>
+          <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={icn}><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9h4M18 14h-8M15 18h-5M10 6h8v4h-8z" /></svg>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><h3 className="p-lbl" style={{ margin: 0 }}>Perhatian media</h3><p style={{ margin: 0, lineHeight: '20px', fontWeight: 600 }}>{d.axes.includes('ling') && d.envNote ? d.envNote : 'Tidak ada'}</p></div>
         </div>
       </div>
     </article>
