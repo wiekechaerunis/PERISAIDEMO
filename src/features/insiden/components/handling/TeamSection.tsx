@@ -7,7 +7,7 @@ import { demoNow } from '@/services/mock/clock';
 import { formatDate } from '@/lib/format';
 import { SEV_LABEL, SEV_TAG_CLS } from '@/lib/severity';
 import type { Incident, TeamMember } from '@/services/types';
-import { APARAT_JENIS, BALASAN, MITRA, SATUAN_SARAN } from '../../logic/team';
+import { APARAT_JENIS, BALASAN, MITRA, SATUAN_SARAN, teamOf } from '../../logic/team';
 
 interface Props {
   i: Incident;
@@ -239,5 +239,34 @@ function CatatBalasanDialog({ i, m, onClose, onSave }: { i: Incident; m: TeamMem
         <span className="p-help">Dibutuhkan saat pembayaran.</span>
       </div>
     </Dlg>
+  );
+}
+
+/** Kartu Tim terlibat hanya baca (paritas D-9, board P31): dari bagian 2 Tangani insiden. */
+export function TeamReadCard({ i }: { i: Incident }) {
+  const team = teamOf(i.handling?.closure);
+  return (
+    <section className="p-card in-sec" aria-labelledby="tmr-h">
+      <h2 className="in-h" id="tmr-h">Tim terlibat</h2>
+      {team.length === 0 ? (
+        <span className="p-cap">Belum dicatat PIC.</span>
+      ) : (
+        <ul className="tm-l" aria-label="Tim terlibat">
+          {team.map((m) => (
+            <li key={m.key} className="tm-r" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
+              <div className="tm-n">
+                <b>{m.name} {m.jenis && <span className="tm-j">· {m.jenis}</span>}</b>
+                {m.aid && <span className="tm-s">Bantuan mendadak · surat {formatDate(m.aid.sentAt).split(' ').slice(0, 2).join(' ')}</span>}
+              </div>
+              <span className="tm-p">
+                {m.aid && m.aid.reply !== 'disetujui'
+                  ? <span className={'p-tag ' + (m.aid.reply === 'menunggu' ? 't-caution' : 't-muted')}>{BALASAN.find((b) => b[0] === m.aid!.reply)![1]}</span>
+                  : m.personnel ? `${m.personnel} personel` : ''}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

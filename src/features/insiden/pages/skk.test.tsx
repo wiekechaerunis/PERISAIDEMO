@@ -26,7 +26,9 @@ describe('Detail SKK insiden disetujui', () => {
     renderSkk('INS-SEN-2026-0005');
     expect(screen.getByRole('heading', { name: 'Penghadangan truk logistik oleh warga' })).toBeInTheDocument();
     expect(screen.getAllByText('Dieskalasi').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Rendah').length).toBeGreaterThan(0);
+    // paritas D-9 (P31): keparahan resmi tampil di kartu Info laporan
+    expect(screen.getAllByText(/keparahan resmi Rendah/).length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: 'Tim terlibat' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Beri arahan/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Setujui|Tutup insiden/ })).toBeNull();
   });

@@ -21,8 +21,9 @@ import { AttachmentsCard } from '../components/detail/AttachmentsCard';
 import { RestrictedView } from '../components/detail/StateViews';
 import { detailOf } from '../components/detail/detailLogic';
 import { DirectiveDialog } from '../components/skk/DirectiveDialog';
-import { EscalationBanner, EscalationCard } from '../components/skk/EscalationCard';
+import { EscalationBanner } from '../components/skk/EscalationCard';
 import { RiwayatCard } from '../components/skk/RiwayatCard';
+import { TeamReadCard } from '../components/handling/TeamSection';
 import { ClosureDecision, ReturnDialog, type Focus } from '../components/skk/ClosureDecision';
 import { ClosureDataCard, DueCard, Fold, FollowUpsCard, NextStep, RelatedCard, SkkSummaryCard } from '../components/skk/Cards';
 import { closedInfo, escalationOf, isSkkStatus, nextStepMeta, withoutDirectiveEntries } from '../components/skk/skkLogic';
@@ -86,6 +87,8 @@ export function SkkIncidentPage() {
     <>
       <span className={`p-tag ${approval ? 't-info' : STATUS_TAG[i.status]}`}>{approval ? 'Dalam penanganan' : STATUS_LABEL[i.status]}</span>
       {approval && <span className="p-tag t-caution">Menunggu persetujuan SKK</span>}
+      {/* Paritas D-9 (board P31): tag Dieskalasi di header */}
+      {esc && !closed && <span className="p-tag t-caution">Dieskalasi</span>}
     </>
   );
 
@@ -181,8 +184,9 @@ export function SkkIncidentPage() {
             rows={[dueRow(i.handleDueAt, demoNow()), { k: 'Penanganan', v: 'Tetap di KKKS' }]}
             action="Beri arahan" actionIcon="M4 22V4a1 1 0 0 1 1-1h12l-2 4 2 4H5" onAction={() => setDialog('arahan')}
           />
-          <LocationCard incident={i} />
+          <TeamReadCard i={i} />
           <ReportInfoCard i={i} full me={me} krwTitle={kerawanan.find((k) => k.no === i.fromKrw)?.title} />
+          <LocationCard incident={i} />
         </aside>
       </div>,
     );
@@ -197,14 +201,24 @@ export function SkkIncidentPage() {
           {i.status === 'minta-ditutup' && <HandlingResultCard i={i} hl={hl} setHl={setHl} />}
           <IncidentSummaryCard incident={i} />
           {d.attachments.length > 0 && <AttachmentsCard files={d.attachments} />}
-          <NextStep meta={nextStepMeta(esc)} onGive={() => setDialog('arahan')} />
+          {!esc && <NextStep meta={nextStepMeta(esc)} onGive={() => setDialog('arahan')} />}
         </div>
         <aside className="c4 lk-stack">
           {i.keadaan && <KeadaanPicCard i={i} me="" canEdit={false} />}
-          <DueCard incident={i} />
+          {esc ? (
+            <>
+              {/* Paritas D-9: eskalasi otomatis tanpa permintaan PIC → alasan eskalasi otomatis menggantikan kutipan */}
+              <RequestCard
+                tone="caution" title="Diminta arahan dari Anda" quote={esc.reason || `Dieskalasi otomatis ke ${esc.to}.`} cite={`${esc.auto ? 'Sistem (eskalasi otomatis)' : esc.by} · ${formatWib(esc.at)} WIB`}
+                rows={[dueRow(i.handleDueAt, demoNow()), { k: 'Penanganan', v: 'Tetap di KKKS' }]}
+                action="Beri arahan" actionIcon="M4 22V4a1 1 0 0 1 1-1h12l-2 4 2 4H5" onAction={() => setDialog('arahan')}
+              />
+              <TeamReadCard i={i} />
+              <ReportInfoCard i={i} full me={me} krwTitle={kerawanan.find((k) => k.no === i.fromKrw)?.title} />
+            </>
+          ) : <DueCard incident={i} />}
           <LocationCard incident={i} />
-          <SkkSummaryCard incident={i} kerawanan={kerawanan} />
-          {esc && <EscalationCard e={esc} />}
+          {!esc && <SkkSummaryCard incident={i} kerawanan={kerawanan} />}
           <FollowUpsCard incident={i} />
           <RelatedCard incident={i} kerawanan={kerawanan} />
         </aside>
