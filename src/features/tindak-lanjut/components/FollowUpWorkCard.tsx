@@ -6,6 +6,7 @@ import type { FollowUp } from '@/services/types';
 import { formatWibFull } from '@/lib/format';
 import { MAX_NOTE_TL } from '@/services/mock/workflow.followup';
 import { MOD_LABEL, MOD_TAG } from '../logic/followups';
+import { ProgressNotes } from './ProgressNotes';
 
 const STEPS = ['Belum dimulai', 'Dikerjakan', 'Menunggu pemeriksaan', 'Selesai'];
 const P = {
@@ -69,15 +70,15 @@ export function FollowUpWorkCard(p: WorkCardProps): ReactNode {
 
       {f.status === 'belum-dimulai' && work && (
         <div className="pg-start">
-          <span><b>Sudah mulai?</b> <span className="p-cap">{giver} diberi tahu bahwa pekerjaan berjalan.</span></span>
+          <span><b>Sudah mulai?</b> <span className="p-cap">Status menjadi Dikerjakan. Catatan progres pertama juga memulai pekerjaan.</span></span>
           <button type="button" className="p-btn p-btn-secondary p-btn-sm" onClick={p.onStart}>Mulai kerjakan</button>
         </div>
       )}
       {f.status === 'belum-dimulai' && !work && <span className="p-cap">PIC belum mulai. Bukti dan catatan dari PIC tampil di sini.</span>}
 
       <div className="pg-sec">
-        <div className="pg-h">1 · Catatan progres <span className="s">{waiting ? 'hanya dibaca selama diperiksa' : 'boleh berkali-kali, boleh dengan foto · catatan pertama mengubah status jadi Dikerjakan'}</span></div>
-        {work && (
+        <div className="pg-h">1 · Catatan progres <span className="s">{waiting ? 'boleh ditambah selama diperiksa' : 'boleh berkali-kali, boleh dengan foto · catatan pertama mengubah status jadi Dikerjakan'}</span></div>
+        {(work || p.pull) && (
           <>
             <textarea className="p-input p-area tl-field tl-area" aria-label="Catatan progres" placeholder="Mis. Sudah dikerjakan sebagian, menunggu material" maxLength={MAX_NOTE_TL} value={p.note} onChange={(e) => p.onNote(e.target.value)} style={{ minHeight: 64 }} />
             <div className="p-row" style={{ justifyContent: 'space-between' }}>
@@ -89,16 +90,7 @@ export function FollowUpWorkCard(p: WorkCardProps): ReactNode {
             </div>
           </>
         )}
-        {f.notes.length === 0 && <p className="p-cap" style={{ margin: 0 }}>Belum ada catatan progres.</p>}
-        <div>
-          {f.notes.map((n) => (
-            <div key={n.at + n.text} className="pg-entry">
-              <span style={{ lineHeight: '20px' }}>{n.text}</span>
-              {n.photos ? <div className="pg-thumbs">{Array.from({ length: n.photos }, (_, i) => <span key={i} />)}</div> : null}
-              <span className="p-cap">{n.by} · {formatWibFull(n.at)}{n.photos ? ` · ${n.photos} foto progres` : ''}</span>
-            </div>
-          ))}
-        </div>
+        <ProgressNotes notes={f.notes} />
       </div>
 
       {!waiting && work && (
@@ -123,7 +115,7 @@ export function FollowUpWorkCard(p: WorkCardProps): ReactNode {
           {returned && <span className="p-cap">Bukti yang dikembalikan bisa dihapus atau diganti.</span>}
           <div className="pg-drop">
             <Ic d={P.up} size={18} />
-            <span style={{ flex: 1 }}><b style={{ fontSize: 13 }}>Tambah bukti</b> <span className="p-cap">· tarik file atau pilih · PDF, JPG, PNG, HEIC, DOCX, XLSX · maks. 25 MB</span></span>
+            <span style={{ flex: 1 }}><b style={{ fontSize: 13 }}>Tambah bukti</b> <span className="p-cap">· tarik file atau pilih · PDF, JPG, PNG, HEIC, DOCX, XLSX · maks. 10 MB per file</span></span>
             <button type="button" className="p-btn p-btn-secondary p-btn-sm" onClick={p.onPickFile}>Pilih file</button>
           </div>
           <div className="p-field">

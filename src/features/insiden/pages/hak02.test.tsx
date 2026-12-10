@@ -78,8 +78,9 @@ describe('HAK-02 · detail untuk pengguna bukan PIC', () => {
     const card = screen.getByRole('heading', { name: /^Tindak lanjut · 3/ }).closest('section') as HTMLElement;
     const rows = within(card).getAllByRole('link');
     const mine = rows.filter((r) => within(r).queryByText('Anda'));
-    expect(mine.map((r) => r.textContent)).toEqual(expect.arrayContaining([expect.stringContaining('TL-SEN-2026-0034'), expect.stringContaining('TL-SEN-2026-0041')]));
-    expect(mine).toHaveLength(2);
+    // K6 (10 Des): TL-0041 mengikuti desain = PIC Andi (Diperiksa sendiri); milik Rudi tinggal TL-0034.
+    expect(mine.map((r) => r.textContent)).toEqual([expect.stringContaining('TL-SEN-2026-0034')]);
+    expect(mine).toHaveLength(1);
     expect(rows.find((r) => r.textContent?.includes('TL-SEN-2026-0039'))).not.toHaveTextContent('Anda');
   });
 

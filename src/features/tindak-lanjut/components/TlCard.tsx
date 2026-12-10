@@ -1,10 +1,11 @@
-// Kartu "Tindak lanjut · {n}" di Insiden (detail, Tangani insiden, Data penutupan, Review penutupan, dialog Tutup, mobile).
+// TLJ-01 v1.5: baris memakai Penanda tenggat TL ("Terlambat {n} hari", K5/D-13) dan Tag Tujuan. Kartu "Tindak lanjut · {n}" di Insiden (detail, Tangani insiden, Data penutupan, Review penutupan, dialog Tutup, mobile).
 // Satu komponen untuk semua layar. Insiden hanya memegang kartu ini; daftar, detail, dan pengerjaan tindak lanjut ada di modul
 // Tindak Lanjut (artifact sendiri, TLJ-01), jadi setiap baris dan tombol Buat menaut ke sana.
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { FollowUpItem, Incident } from '@/services/types';
-import { FOLLOWUP_LABEL, FOLLOWUP_TAG } from '@/services/types';
+import { FOLLOWUP_LABEL, FOLLOWUP_TAG, TUJUAN_LABEL } from '@/services/types';
+import { DeadlineMarker } from './DeadlineMarker';
 import { formatDate } from '@/lib/format';
 import { Ic as P } from '@/features/insiden/components/review/parts';
 import { followUpItemsOf } from '@/services/mock/workflow.closure';
@@ -72,9 +73,10 @@ export function TlCard({ i, hl, note, empty, hideWhenEmpty, canAdd, id }: Props)
               <span className="p-mono" style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{r.tl ?? r.id}</span>
               <b style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{r.title}</b>
               <span className="m">
-                <span className={'in-due ' + (!isFinal(r) && r.dueAt < tlNow() ? 'late' : 'ok')}><P d={CLOCK} size={13} />{formatDate(r.dueAt)}</span>
+                {(() => { const x = fus.find((y) => y.no === r.tl); return x && !isFinal(r) ? <DeadlineMarker f={x} /> : <span className="in-due ok"><P d={CLOCK} size={13} />{formatDate(r.dueAt)}</span>; })()}
                 <span className="tg">
                   <span className={`p-tag ${tag(r)}`}>{label(r)}</span>
+                  {(() => { const t = fus.find((x) => x.no === r.tl)?.tujuan; return t ? <span className="p-tag t-neutral">{TUJUAN_LABEL[t]}</span> : null; })()}
                   {fus.some((x) => x.no === r.tl && x.createdBy === x.pic) && <span className="p-tag t-neutral">Diperiksa sendiri</span>}
                 </span>
               </span>

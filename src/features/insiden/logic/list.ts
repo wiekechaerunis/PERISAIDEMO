@@ -44,7 +44,7 @@ export function visibleIncidents(all: Incident[], role: Role): Incident[] {
   return scopedIncidents(all, role).filter((i) => new Date(i.occurredAt).getTime() >= limit);
 }
 
-export type TaskKind = 'draf' | 'perbaiki' | 'tangani' | 'periksa' | 'ganda' | 'tutup' | 'eskalasi' | 'tl-kerjakan' | 'tl-verifikasi';
+export type TaskKind = 'draf' | 'perbaiki' | 'tangani' | 'periksa' | 'ganda' | 'tutup' | 'eskalasi' | 'tl-kerjakan' | 'tl-verifikasi' | 'tl-perpanjangan';
 
 /** Jenis tugas yang menunggu peran ini pada sebuah insiden (null bila tidak ada). Satu-satunya sumber untuk daftar, Tugas saya, dan hitungan. */
 export function taskKind(i: Incident, role: Role): TaskKind | null {

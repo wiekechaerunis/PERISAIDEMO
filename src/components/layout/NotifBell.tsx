@@ -17,6 +17,8 @@ import { keadaanAktif } from '@/features/insiden/logic/keadaan';
 import { formatWibFull } from '@/lib/format';
 import type { Incident } from '@/services/types';
 import { Icon } from '../ui/Icon';
+import { tlNotifsFor } from '@/features/tindak-lanjut/logic/notifs';
+import { useFollowUps } from '@/features/tindak-lanjut/logic/useFollowUps';
 
 export interface NotifItem {
   id: string;
@@ -95,7 +97,9 @@ export function NotifBell({ tasks = 0, className = 'p-ibtn ghost p-bell', size =
   const markRead = useDemoStore((s) => s.markNotifRead);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const items = notifsFor(role, incidents);
+  // TLJ-01 v1.5: notifikasi tindak lanjut (N3, E10–E14, E19) ikut di lonceng yang sama.
+  const fus = useFollowUps();
+  const items = [...notifsFor(role, incidents), ...tlNotifsFor(role, fus)].sort((a, b) => b.at.localeCompare(a.at));
   const unread = items.filter((n) => !read.includes(n.id)).length;
   const count = tasks + unread;
   useEffect(() => {

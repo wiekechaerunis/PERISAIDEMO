@@ -50,9 +50,12 @@ await card.getByLabel('Catatan progres').fill('Panel beton sudah datang, pemasan
 await card.getByRole('button', { name: 'Tambah catatan' }).click();
 await page.waitForTimeout(150);
 assert.equal(await statusTag(page), 'Dikerjakan');
+// TLJ-01 v1.5 (D-02): Riwayat berupa tab di header.
+await page.getByRole('tab', { name: /Riwayat/ }).click();
 const riwayat = page.getByRole('list', { name: 'Riwayat tindak lanjut' });
 assert.ok(await riwayat.getByText('Mulai dikerjakan').isVisible());
 step('catatan progres pertama → Dikerjakan + riwayat "Mulai dikerjakan"');
+await page.getByRole('tab', { name: 'Detail' }).click();
 
 // 3. catatan penyelesaian di kartu, lalu Ajukan selesai lewat dialog T15
 const NOTE = 'Pagar diganti panel beton, foto dari dua sisi terlampir.';
@@ -82,7 +85,8 @@ assert.equal(await card.getByText('Terkunci selama diperiksa').count(), 1);
 assert.equal(await sub.locator('.pg-quote p').innerText(), NOTE);
 assert.equal(await sub.locator('textarea').count(), 0, 'catatan sebagai kutipan, bukan isian');
 assert.ok(await sub.getByRole('button', { name: 'Tarik pengajuan' }).isVisible());
-assert.equal(await page.locator('header').first().getByRole('button', { name: /Tarik pengajuan|Ajukan selesai/ }).count(), 0, 'header tanpa aksi');
+// TLJ-01 v1.5 D-09: Tarik pengajuan juga di header Detail.
+assert.equal(await page.locator('header').first().getByRole('button', { name: 'Tarik pengajuan' }).count(), 1, 'Tarik pengajuan di header (D-09)');
 assert.equal(await card.locator('.pg-done').count(), 0);
 step('Pengajuan selesai netral, kunci sekali, kutipan, Tarik pengajuan di kaki kartu');
 if (process.env.E2E_SHOTS) await page.screenshot({ path: `${SHOTS}/e2e-menunggu-${TL}.png`, fullPage: true });
@@ -95,7 +99,9 @@ const dlg2 = page.getByRole('dialog', { name: 'Setujui penyelesaian?' });
 await dlg2.getByRole('button', { name: 'Setujui' }).click();
 await page.waitForTimeout(200);
 assert.equal(await statusTag(page), 'Selesai');
+await page.getByRole('tab', { name: /Riwayat/ }).click();
 assert.ok(await page.getByRole('list', { name: 'Riwayat tindak lanjut' }).getByText('Diperiksa selesai').isVisible());
+await page.getByRole('tab', { name: 'Detail' }).click();
 step('Andi Pratama menyetujui selesai lewat dialog → Selesai');
 
 // 6. Screenshot 7 kasus (opsional)

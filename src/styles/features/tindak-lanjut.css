@@ -20,3 +20,68 @@
 .tl-area{resize:vertical}
 .tl-link{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 button.tl-drop{cursor:pointer;border:0;font:inherit;width:100%}
+
+/* ---- TLJ-01 v1.5 (10 Des): tata letak kecil di luar DS, memakai token yang ada ---- */
+/* Penanda tenggat (FR-TL-15): dua kepadatan; warna bukan satu-satunya penanda (ikon berbeda) */
+.tl-dm{position:relative;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.tl-dm.late{color:var(--error-ink)}
+.tl-dm.soon{color:var(--caution-ink)}
+.tl-dm-ic{width:14px;height:14px;flex:none}
+.tl-dm[tabindex]{border-radius:var(--radius-sm);cursor:default}
+.tl-dm[tabindex]:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.tl-dm-tip{display:none;position:absolute;bottom:calc(100% + 6px);left:0;z-index:20;padding:4px 8px;border-radius:var(--radius-sm);background:var(--ink);color:var(--surface);font-size:11px;font-weight:600;white-space:nowrap}
+.tl-dm:hover .tl-dm-tip,.tl-dm:focus .tl-dm-tip{display:block}
+.tl-dm-t{font-weight:600}
+/* Strip ringkasan (FR-TL-13) */
+.tl-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;padding:0 20px 12px}
+.tl-strip>*{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:var(--radius-lg);background:var(--surface-sunken);border:0;font:inherit;color:inherit;text-align:left}
+.tl-strip button{cursor:pointer}
+.tl-strip button:hover{background:var(--border)}
+.tl-strip button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.tl-strip .v{font-size:20px;line-height:26px;font-weight:700}
+.tl-strip .late .v{color:var(--error-ink)}
+.tl-strip .l{font-size:12px;color:var(--ink-muted)}
+.tl-act2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:360px;white-space:normal}
+.tl-th-sort{border:0;background:none;font:inherit;color:inherit;padding:0;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+/* Kartu mobile daftar (TL-D6) */
+.tl-mlist{display:flex;flex-direction:column;gap:8px;padding:0 12px 12px}
+.tl-mgrp{font-size:12px;font-weight:700;color:var(--ink-muted);padding:8px 2px 0}
+.tl-mcard{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:var(--radius-xl);border:1px solid var(--border);background:var(--surface);color:inherit;text-decoration:none}
+.tl-mcard .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+/* Penanda tahap (D-08) */
+.tl-seg{display:flex;gap:4px}
+.tl-seg span{flex:1;height:4px;border-radius:2px;background:var(--border)}
+.tl-seg span.on{background:var(--action)}
+/* Bar keputusan menempel di bawah (D-04, D-4 usulan) */
+.tl-decide{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);box-shadow:var(--shadow-overlay)}
+.tl-callout{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:var(--radius-lg);background:var(--caution-bg);color:var(--ink)}
+.tl-req{padding:10px 12px;border-radius:var(--radius-lg);border:1px solid var(--action);background:var(--surface)}
+/* Kepala mobile (D-11) */
+.tl-mhead{display:flex;flex-direction:column;gap:8px}
+.tl-facts{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.tl-facts li{display:flex;gap:8px;align-items:center;min-height:24px}
+.tl-facts .p-ic{width:16px;height:16px;color:var(--action-subtle-ink);flex:none}
+.tl-mfoot{display:none}
+.tl-sheet-list{display:flex;flex-direction:column;gap:4px}
+.tl-sheet-list button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:8px 12px;border:0;border-radius:var(--radius-lg);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.tl-sheet-list button:hover{background:var(--surface-sunken)}
+.tl-sheet-list button.danger b{color:var(--error-ink)}
+.tl-combo{display:flex;flex-direction:column;gap:2px;max-height:240px;overflow:auto;padding:6px;margin-top:4px}
+.tl-chips{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:767px){
+  .tl-strip{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 12px 12px}
+  .tl-mfoot{display:flex;gap:8px;position:sticky;bottom:0;z-index:6;margin:0 -12px -12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border)}
+  .tl-mfoot .p-btn{flex:1;min-height:48px}
+  .tl-decide{margin:0 -12px -12px;border-radius:0;flex-direction:row}
+  .tl-decide .p-btn{flex:1;min-height:48px}
+  .rv-modal .in-dlg.tl-full{inset:0;top:0;left:0;transform:none;width:100% !important;max-width:none;max-height:none;height:100%;border-radius:0}
+  .rv-modal .in-dlg.tl-full .p-dialog{position:static;max-height:none;min-height:100%;border-radius:0}
+  .tl-kv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .tl-fp{position:fixed;left:12px;right:12px;top:64px;width:auto;max-height:calc(100vh - 80px);overflow:auto}
+  .tl-dur{flex-wrap:wrap}
+}
+/* toast tidak menutupi tombol utama/bar keputusan di kaki layar mobile */
+@media (max-width:767px){ .lk-app:has(.tl-mfoot) .dt-toastpos, .lk-app:has(.tl-decide) .dt-toastpos{bottom:calc(84px + env(safe-area-inset-bottom));left:12px;right:12px} }
+/* tombol ⋯ (Aksi lain) di bar atas mobile tetap ringkas di baris judul */
+@media (max-width:767px){ .p-appbar .hdr > .acts:has(> .p-ibtn:only-child){flex:none;order:0} .p-appbar .hdr > .acts > .p-ibtn:only-child{flex:none} }
+.tl-no{white-space:nowrap}
