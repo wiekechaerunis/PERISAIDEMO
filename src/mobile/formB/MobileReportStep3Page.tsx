@@ -81,7 +81,7 @@ export function MobileReportStep3Page() {
       <div className="sec">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <h2>Lampiran <span style={{ fontWeight: 500, fontSize: 13, color: 'var(--ink-muted)' }}>· opsional</span></h2>
-          <p className="p-cap" style={{ margin: 0, color: 'var(--ink-muted)' }}>Foto, video, atau dokumen dari lokasi membantu Pejabat Berwenang memverifikasi lebih cepat.</p>
+          <p className="p-cap" style={{ margin: 0, color: 'var(--ink-muted)' }}>Foto, video, atau dokumen dari lokasi membantu Pejabat Berwenang memeriksa lebih cepat.</p>
         </div>
         <input ref={camRef} type="file" accept="image/*,video/*" capture="environment" hidden aria-label="Ambil foto atau video dengan kamera" data-testid="camera-input" onChange={onFiles} />
         <input ref={pickRef} type="file" multiple accept="image/*,video/*,application/pdf" hidden aria-label="Pilih file lampiran" data-testid="file-input" onChange={onFiles} />

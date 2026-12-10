@@ -397,7 +397,7 @@ export function ClosureReadonly({ c, reported }: { c: Closure; reported?: number
       <div className="lk-card-head"><h2 className="in-h">Data penutupan</h2><span className="p-tag t-ok">Lengkap</span></div>
       <dl className="lk-kv1" style={{ gridTemplateColumns: '150px minmax(0, 1fr)' }}>
         <dt>Ringkasan</dt><dd>{c.actions}</dd>
-        <dt>Tim terlibat</dt><dd>{names.map((n) => n.replace(/^(.*) · (.*)$/, '$1 ($2)')).join(', ') || '-'}</dd>
+        <dt>Tim terlibat</dt><dd>{names.map((n) => n.replace(/^(.*) · (.*)$/, '$1 ($2)')).join(', ') || '—'}</dd>
         <dt>Penyebab utama</dt><dd>{c.cause || '–'}{c.causeDetail && <div className="sub">{c.causeDetail}</div>}</dd>
         <dt>Faktor pendukung</dt><dd>{c.factors?.length ? c.factors.join(', ') : '–'}</dd>
         {c.lpo && c.lpo.choice !== 'tidak' && (<><dt>Produksi hilang (LPO)</dt><dd>{lpoText(c.lpo)}</dd></>)}

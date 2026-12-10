@@ -142,7 +142,7 @@ export function WaStep1Page() {
               </span>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minWidth: 0 }}>
                 <b style={{ fontWeight: 600 }}>{f.locationName}</b>
-                <span className="co">{f.lat?.toFixed(5)}, {f.lng?.toFixed(5)}</span>
+                {f.lat != null && f.lng != null && <span className="co">{f.lat.toFixed(5)}, {f.lng.toFixed(5)}</span>}
               </span>
               <button type="button" className="p-tbtn" onClick={() => setPicker(true)}>Ubah</button>
               <button type="button" className="p-ibtn ghost" style={{ width: 28, height: 28 }} aria-label="Hapus lokasi" onClick={() => patchForm({ locationName: '', lat: null, lng: null, wk: '' })}><Icon name="close" size={14} /></button>

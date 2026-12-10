@@ -52,7 +52,7 @@ export function ReportStep3Page() {
       <h2 className="in-h">
         Lampiran <span style={{ fontWeight: 500, fontSize: 13, color: 'var(--ink-muted)' }}>· opsional</span>
       </h2>
-      <p className="in-sub">Foto, video, atau dokumen dari lokasi membantu Pejabat Berwenang memverifikasi lebih cepat.</p>
+      <p className="in-sub">Foto, video, atau dokumen dari lokasi membantu Pejabat Berwenang memeriksa lebih cepat.</p>
       <input
         ref={inputRef} type="file" multiple accept="image/*,video/*,application/pdf" className="rb-hide" aria-label="Pilih file lampiran" data-testid="file-input"
         onChange={(e) => {

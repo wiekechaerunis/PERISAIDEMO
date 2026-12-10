@@ -135,14 +135,14 @@ describe('Review insiden · Pejabat Berwenang', () => {
     expect(inc('INS-SEN-2026-0009').status).toBe('dibatalkan');
   });
 
-  it('Minta revisi butuh alasan', () => {
+  it('Minta perbaikan butuh alasan', () => {
     renderReview('INS-SEN-2026-0009');
-    fireEvent.click(screen.getByRole('button', { name: /Minta revisi/ }));
-    const dlg = screen.getByRole('dialog', { name: 'Minta revisi laporan' });
-    fireEvent.click(within(dlg).getByRole('button', { name: 'Minta revisi' }));
+    fireEvent.click(screen.getByRole('button', { name: /Minta perbaikan/ }));
+    const dlg = screen.getByRole('dialog', { name: 'Minta perbaikan laporan' });
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Minta perbaikan' }));
     expect(inc('INS-SEN-2026-0009').status).toBe('review-internal');
-    fireEvent.change(within(dlg).getByLabelText('Alasan revisi'), { target: { value: 'Lengkapi kerugian.' } });
-    fireEvent.click(within(dlg).getByRole('button', { name: 'Minta revisi' }));
+    fireEvent.change(within(dlg).getByLabelText('Catatan untuk pelapor'), { target: { value: 'Lengkapi kerugian.' } });
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Minta perbaikan' }));
     expect(inc('INS-SEN-2026-0009').status).toBe('perlu-perbaikan');
   });
 

@@ -31,7 +31,7 @@ describe('Detail insiden', () => {
     // B-18: tab Detail | Riwayat (n), crumb nomor; B-20: kartu Lokasi terpisah, lampiran terkunci sampai diverifikasi
     expect(screen.getByRole('tab', { name: /Riwayat/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Lokasi' })).toBeInTheDocument();
-    expect(screen.getByText('Terkunci sampai diverifikasi')).toBeInTheDocument();
+    expect(screen.getByText('Terkunci sampai diperiksa')).toBeInTheDocument();
     expect(screen.queryByText(/setara/)).toBeNull();
   });
 

@@ -215,7 +215,7 @@ export function MobileReportStep1Page() {
               </span>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minWidth: 0 }}>
                 <b style={{ fontWeight: 600 }}>{draft.locationName}</b>
-                <span className="co">{draft.lat?.toFixed(5)}, {draft.lng?.toFixed(5)}</span>
+                {draft.lat != null && draft.lng != null && <span className="co">{draft.lat.toFixed(5)}, {draft.lng.toFixed(5)}</span>}
               </span>
               <button type="button" className="p-tbtn" style={{ minHeight: 44 }} onClick={() => setSheet('lokasi')}>Ubah</button>
             </div>

@@ -87,7 +87,8 @@ function ProfileMenu({ role, mini }: { role: Role; mini: boolean }) {
           <>
             <span className="nm">
               <b>{user.name}</b>
-              <span className="p-cap">{user.roleLabel}</span>
+              {/* keputusan 10 Des (X-1): PIC/teknisi KKKS tampil sebagai Pelapor KKKS; jabatan hanya di daftar pilihan PIC */}
+              <span className="p-cap">{profileLabel(user.role)}</span>
             </span>
             <Icon name="chevDown" size={16} style={{ color: 'var(--ink-muted)' }} />
           </>
@@ -210,6 +211,9 @@ function useToggleWiring(mini: boolean, bp: string, drawer: boolean) {
 }
 
 /** Sidebar PERISAI (board Sidebar.dc.html): Ikhtisar, Tugas saya, Tindak lanjut | Analitik, Insiden | Administrasi. */
+/** Label peran di kartu profil sidebar: Andi, Rudi (dan pengguna KKKS sejenis) = Pelapor KKKS */
+const profileLabel = (r: Role) => (r === 'pic' || r === 'pic-tl' ? 'Pelapor KKKS' : DEMO_USERS[r].roleLabel);
+
 export function Sidebar({ active, role, taskCount }: Props) {
   const bp = useBreakpoint();
   const storedMini = useSidebar((s) => s.mini);

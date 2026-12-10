@@ -349,7 +349,7 @@ export function MobileIncidentDetail() {
           <div className="hd">
             <h2>Lampiran · {files.length} file</h2>
             {inReview && !skkRole && role !== 'pejabat' && (
-              <span className="lk-lock" style={{ fontSize: 12 }}><Pi d={D.lock} size={14} />Terkunci sampai diverifikasi</span>
+              <span className="lk-lock" style={{ fontSize: 12 }}><Pi d={D.lock} size={14} />Terkunci sampai diperiksa</span>
             )}
           </div>
           <div className="p-files">

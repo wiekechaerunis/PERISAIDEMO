@@ -1,4 +1,4 @@
-// Sheet layar Review mobile: Setujui (MV3), Aksi lain (MV4), Minta revisi (MV4b), Gabung (MV5), Batalkan (MV6),
+// Sheet layar Review mobile: Setujui (MV3), Aksi lain (MV4), Minta perbaikan (MV4b), Gabung (MV5), Batalkan (MV6),
 // serta Jadikan kerawanan dan Tandai terbatas (tanpa board khusus: memakai pola sheet MV4b/MV6).
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -103,7 +103,7 @@ type Action = 'revisi' | 'krw' | 'terbatas' | 'batal';
 const MENU_BTN: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 2, width: '100%', minHeight: 56, padding: '8px 16px', border: 0, background: 'none', font: 'inherit', textAlign: 'left', color: 'var(--ink)' };
 export function ActionsSheet({ onClose, onPick }: { onClose: () => void; onPick: (k: Action) => void }) {
   const items: [Action, string, string][] = [
-    ['revisi', 'Minta revisi', 'Kembalikan ke pelapor dengan alasan'],
+    ['revisi', 'Minta perbaikan', 'Kembalikan ke pelapor dengan alasan'],
     ['krw', 'Jadikan kerawanan', 'Bila ternyata tanpa dampak'],
     ['terbatas', 'Tandai terbatas', 'Batasi siapa yang bisa melihat rincian'],
     ['batal', 'Batalkan insiden', 'Laporan tidak benar'],
@@ -119,18 +119,18 @@ export function ActionsSheet({ onClose, onPick }: { onClose: () => void; onPick:
   );
 }
 
-// ---- MV4b Minta revisi ----
+// ---- MV4b Minta perbaikan ----
 const PARTS = ['Temuan', 'Kejadian & dampak', 'Lampiran'];
 export function RevisionSheet({ onClose, onConfirm }: { onClose: () => void; onConfirm: (reason: string) => void }) {
   const id = useId();
   const [parts, setParts] = useState<string[]>(['Kejadian & dampak']);
   const [reason, setReason] = useState('');
   const [tried, setTried] = useState(false);
-  const bad = !reason.trim() ? 'Tulis alasan revisi.' : parts.length === 0 ? 'Pilih bagian yang perlu diperbaiki.' : '';
+  const bad = !reason.trim() ? 'Tulis catatan untuk pelapor.' : parts.length === 0 ? 'Pilih bagian yang perlu diperbaiki.' : '';
   const submit = () => (bad ? setTried(true) : onConfirm(`${reason.trim()} (Bagian: ${parts.join(', ')})`));
   return (
-    <Sheet onClose={onClose} labelledBy={id} footer={<><Btn kind="primary" onClick={submit}>Minta revisi</Btn><Btn onClick={onClose}>Batal</Btn></>}>
-      <Title id={id}>Minta revisi laporan</Title>
+    <Sheet onClose={onClose} labelledBy={id} footer={<><Btn kind="primary" onClick={submit}>Minta perbaikan</Btn><Btn onClick={onClose}>Batal</Btn></>}>
+      <Title id={id}>Minta perbaikan laporan</Title>
       <span className="p-lbl" style={{ color: 'var(--ink)' }}>Bagian yang perlu diperbaiki<span className="p-req">*</span></span>
       {PARTS.map((t) => {
         const on = parts.includes(t);
@@ -142,7 +142,7 @@ export function RevisionSheet({ onClose, onConfirm }: { onClose: () => void; onC
           </label>
         );
       })}
-      <Reason label="Alasan revisi" value={reason} onChange={setReason} placeholder="mis. Perkiraan kerugian belum ada. Mohon lengkapi." error={tried ? bad : undefined} />
+      <Reason label="Catatan untuk pelapor" value={reason} onChange={setReason} placeholder="mis. Perkiraan kerugian belum ada. Mohon lengkapi." error={tried ? bad : undefined} />
     </Sheet>
   );
 }

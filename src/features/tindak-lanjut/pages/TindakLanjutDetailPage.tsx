@@ -470,7 +470,7 @@ export function TindakLanjutDetailPage() {
           {inc && (
             <dl className="tl-kv">
               {skk && <><dt>KKKS</dt><dd>{inc.org}</dd></>}
-              <dt>PIC insiden</dt><dd>{inc.pic ?? '-'}</dd>
+              <dt>PIC insiden</dt><dd>{inc.pic ?? '—'}</dd>
               <dt>Lokasi</dt><dd>{inc.location.split(' · ')[0]} · {inc.wk}</dd>
             </dl>
           )}
@@ -484,7 +484,7 @@ export function TindakLanjutDetailPage() {
       <h2 className="in-h">Arahan SKK</h2>
       <p style={{ margin: 0 }}>{directive?.text ?? f.action}</p>
       <dl className="tl-kv">
-        <dt>Pemberi arahan</dt><dd>{f.sourceLabel ?? '-'}{userTitle(f.sourceLabel ?? '') ? '' : ' · SKK Migas'}</dd>
+        <dt>Pemberi arahan</dt><dd>{f.sourceLabel ?? '—'}{userTitle(f.sourceLabel ?? '') ? '' : ' · SKK Migas'}</dd>
         <dt>Disampaikan</dt><dd>{directive ? formatWibFull(directive.at) : formatWibFull(f.createdAt)}</dd>
       </dl>
     </section>

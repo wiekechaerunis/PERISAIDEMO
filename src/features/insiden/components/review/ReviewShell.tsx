@@ -1,4 +1,4 @@
-// Kerangka layar Review: Sidebar + AppBar "child" (kembali, judul, tag, Minta revisi, Aksi lain) + konten.
+// Kerangka layar Review: Sidebar + AppBar "child" (kembali, judul, tag, Minta perbaikan, Aksi lain) + konten.
 // Pola sama dengan ReportFormShell. Board V12, V21, VS4, VS5.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -54,7 +54,7 @@ export function ReviewShell({ children, late, statusTag = true, actions, no, riw
               {actions && (
                 <>
                   <button type="button" className="p-btn p-btn-secondary" onClick={actions.onRevision}>
-                    <Ic d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-1" size={16} />Minta revisi
+                    <Ic d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-1" size={16} />Minta perbaikan
                   </button>
                   <MoreMenu {...actions} />
                 </>

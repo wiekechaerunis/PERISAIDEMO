@@ -1,4 +1,4 @@
-// Board mobile: MV2 (Review + Keputusan), MV2m (peta serupa), MV3 (Setujui), MV4/MV4b (Aksi lain, Minta revisi), MV5 (Gabung), MV6 (Batalkan).
+// Board mobile: MV2 (Review + Keputusan), MV2m (peta serupa), MV3 (Setujui), MV4/MV4b (Aksi lain, Minta perbaikan), MV5 (Gabung), MV6 (Batalkan).
 // Perilaku sama dengan IncidentReviewPage (desktop): keputusan lewat useDemoStore.decide(...), navigasi dan toast sama.
 import { demoNow } from '@/services/mock/clock';
 import { isEmptyMode } from '@/services/mock/demoMode';
@@ -232,7 +232,7 @@ function ReviewBody({ incident, onNote, note, onCloseNote }: { incident: Inciden
       }
       footer={
         <>
-          <button type="button" className="p-btn p-btn-secondary" aria-label="Minta revisi dan aksi lain" style={{ width: 48, padding: 0, justifyContent: 'center' }} onClick={() => setSheet('aksi')}>
+          <button type="button" className="p-btn p-btn-secondary" aria-label="Minta perbaikan dan aksi lain" style={{ width: 48, padding: 0, justifyContent: 'center' }} onClick={() => setSheet('aksi')}>
             <Ic d={DOTS} size={18} />
           </button>
           <button

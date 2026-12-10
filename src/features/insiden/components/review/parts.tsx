@@ -209,7 +209,7 @@ export function AttachmentsCard({ files, cek }: { files: NonNullable<Incident['d
     <section className="p-card">
       <div className="lk-card-head" style={{ marginBottom: 12 }}>
         <h2 className="p-h2">Lampiran · {files.length} file</h2>
-        <span className="lk-lock" style={{ fontSize: 12 }}><Ic d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z" size={14} />Terkunci sampai diverifikasi</span>
+        <span className="lk-lock" style={{ fontSize: 12 }}><Ic d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z" size={14} />Terkunci</span>
       </div>
       {flagged > 0 && (
         <div className="in-bn caution" role="status" style={{ marginBottom: 12 }}>

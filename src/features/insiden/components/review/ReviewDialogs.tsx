@@ -1,4 +1,4 @@
-// Dialog layar Review: Setujui (V13/V13g), Gabung (V22), Minta revisi (V31), Batalkan (V32), Jadikan kerawanan (V33), Tandai terbatas (V34).
+// Dialog layar Review: Setujui (V13/V13g), Gabung (V22), Minta perbaikan (V31), Batalkan (V32), Jadikan kerawanan (V33), Tandai terbatas (V34).
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { Incident } from '@/services/types';
 import { PIC_GROUPS } from '@/services/mock/workflow';
@@ -178,10 +178,10 @@ export function RevisionDialog({ incident: i, onClose, onConfirm }: { incident: 
   const [parts, setParts] = useState<string[]>(['Kejadian & dampak']);
   const [reason, setReason] = useState('');
   const [tried, setTried] = useState(false);
-  const bad = !reason.trim() ? 'Tulis alasan revisi.' : parts.length === 0 ? 'Pilih bagian yang perlu diperbaiki.' : '';
+  const bad = !reason.trim() ? 'Tulis catatan untuk pelapor.' : parts.length === 0 ? 'Pilih bagian yang perlu diperbaiki.' : '';
   const submit = () => (bad ? setTried(true) : onConfirm(`${reason.trim()} (Bagian: ${parts.join(', ')})`));
   return (
-    <Modal title="Minta revisi laporan" width={480} onClose={onClose} footer={<><Btn onClick={onClose}>Batal</Btn><Btn kind="primary" onClick={submit}>Minta revisi</Btn></>}>
+    <Modal title="Minta perbaikan laporan" width={480} onClose={onClose} footer={<><Btn onClick={onClose}>Batal</Btn><Btn kind="primary" onClick={submit}>Minta perbaikan</Btn></>}>
       <span><span className="p-mono">{i.no}</span> · {i.title}</span>
       <div className="p-field">
         <span className="p-lbl" style={{ color: 'var(--ink)' }}>Bagian yang perlu diperbaiki<span className="p-req">*</span></span>
@@ -199,7 +199,7 @@ export function RevisionDialog({ incident: i, onClose, onConfirm }: { incident: 
         </div>
         <span className="p-help">Bagian terpilih disorot di form pelapor.</span>
       </div>
-      <Reason label="Alasan revisi" value={reason} onChange={setReason} error={tried ? bad : undefined} placeholder="mis. Perkiraan kerugian belum ada. Mohon lengkapi dari data gudang." />
+      <Reason label="Catatan untuk pelapor" value={reason} onChange={setReason} error={tried ? bad : undefined} placeholder="mis. Perkiraan kerugian belum ada. Mohon lengkapi dari data gudang." />
       <span className="p-cap">Waktu registrasi tidak berubah saat laporan diajukan ulang.</span>
     </Modal>
   );

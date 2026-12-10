@@ -1101,3 +1101,7 @@ h1[tabindex="-1"]:focus{outline:none}
 /* 3 Des Lapor cepat R5: daftar isian dari cerita di pesan Asisten */
 .lc-fill{margin:6px 0 6px;padding-left:18px;display:flex;flex-direction:column;gap:2px}
 .lc-fill li{font-size:13px;line-height:19px}
+
+/* Paritas 10 Des X-3: bar tombol form lapor menempel di bawah viewport seperti board I12–I14, termasuk saat konten pendek */
+.lk-content:has(> .rf-sticky){display:flex;flex-direction:column;min-height:calc(100vh - 72px);box-sizing:border-box}
+.lk-content > .rf-sticky{position:sticky;bottom:0;margin-top:auto !important;z-index:30}

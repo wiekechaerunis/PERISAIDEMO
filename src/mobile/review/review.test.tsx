@@ -86,16 +86,16 @@ describe('Review insiden mobile · Pejabat Berwenang', () => {
     expect(screen.getByText('Butuh keputusan pemeriksaan')).toBeInTheDocument();
   });
 
-  it('Minta revisi tanpa alasan ditolak; dengan alasan mengembalikan ke pelapor', () => {
+  it('Minta perbaikan tanpa alasan ditolak; dengan alasan mengembalikan ke pelapor', () => {
     renderReview('INS-SEN-2026-0007');
-    fireEvent.click(screen.getByRole('button', { name: 'Minta revisi dan aksi lain' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /Minta revisi/ }));
-    const sheet = screen.getByRole('dialog', { name: 'Minta revisi laporan' });
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Minta revisi' }));
-    expect(within(sheet).getByText('Tulis alasan revisi.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Minta perbaikan dan aksi lain' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Minta perbaikan/ }));
+    const sheet = screen.getByRole('dialog', { name: 'Minta perbaikan laporan' });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Minta perbaikan' }));
+    expect(within(sheet).getByText('Tulis catatan untuk pelapor.')).toBeInTheDocument();
     expect(inc('INS-SEN-2026-0007').status).toBe('review-internal');
-    fireEvent.change(within(sheet).getByLabelText('Alasan revisi'), { target: { value: 'Perkiraan kerugian belum ada. Mohon lengkapi.' } });
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Minta revisi' }));
+    fireEvent.change(within(sheet).getByLabelText('Catatan untuk pelapor'), { target: { value: 'Perkiraan kerugian belum ada. Mohon lengkapi.' } });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Minta perbaikan' }));
     expect(inc('INS-SEN-2026-0007').status).toBe('perlu-perbaikan');
     expect(screen.getByText(/daftar:\/insiden\|Revisi diminta\. INS-SEN-2026-0007 dikembalikan ke pelapor\./)).toBeInTheDocument();
   });
