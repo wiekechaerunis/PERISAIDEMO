@@ -136,3 +136,34 @@ button.tl-btnlink{border:0;background:none;padding:0;font:inherit;cursor:pointer
 /* Kalender DateField di dalam dialog TL tampil menyatu (tidak terpotong oleh isi dialog yang bisa digulir) */
 .rv-modal .tl-datef .p-pop{position:static!important;margin-top:6px;width:max-content!important}
 .tl-strip>.on{background:var(--action-subtle-bg);box-shadow:inset 0 -2px 0 var(--action)}
+
+/* Detail tindak lanjut tampilan 11 Des (board TLS2/TLS1/T14N): Alur, penanda tenggat, Pengerjaan SKK, Tindak lanjut insiden ini.
+   Nilai disalin dari gaya inline board dan lk.css board (lk-meta.urg); hanya token DS. */
+.lk-meta.urg{background:var(--caution-bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--caution-ink) 18%,var(--caution-bg));color:var(--caution-ink)}
+.lk-meta.urg .p-ic{background:color-mix(in srgb,var(--caution-ink) 12%,var(--caution-bg));color:var(--caution-ink)}
+.tl-alur{margin-top:14px;padding-top:16px;border-top:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:10px}
+.tl-stepper{display:flex;flex-wrap:nowrap;width:100%;box-sizing:border-box}
+.tl-stepper .p-step{flex:1 1 0;min-width:0;white-space:nowrap}
+.tl-alur-cap{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.tl-alur-cap .p-cap{color:var(--ink-subtle)}
+.tl-dlbanner{margin-bottom:0}
+.tl-belum{display:flex;gap:24px;align-items:center;padding:20px 24px;border-radius:var(--radius-xl);background:var(--surface-subtle);box-shadow:inset 0 0 0 1px var(--border-subtle)}
+.tl-nanti{display:flex;flex-direction:column;gap:10px}
+.tl-nanti-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tl-nanti-it{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:var(--radius-lg);box-shadow:inset 0 0 0 1px var(--border-subtle)}
+.tl-nanti-it .src-ic{width:28px;height:28px;border-radius:8px;margin:0}
+.tl-hasilbox{background:color-mix(in srgb,var(--status-success-bg) 60%,var(--surface))}
+.tl-bukti{display:flex;flex-direction:column;gap:10px}
+.tl-srchd .src-ic{width:32px;height:32px;border-radius:8px;margin:0;flex:none}
+.tl-srchd>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tl-srctags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tl-arahan-cta{margin-top:4px;padding-top:14px;border-top:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:8px}
+.tl-ini{display:flex;flex-direction:column}
+.tl-ini-row{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-bottom:1px solid var(--border-subtle);color:inherit;text-decoration:none}
+.tl-ini-row:last-child{border-bottom:0}
+a.tl-ini-row:hover .tl-ini-t{text-decoration:underline}
+.tl-ini-row.on{padding:10px 12px;margin:4px -12px;border-radius:var(--radius-lg);background:var(--action-subtle-bg);border-bottom:0}
+.tl-ini-row.on .tl-ini-t{font-weight:600}
+.tl-ini-hd{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tl-ini-hd .p-mono{font-size:12px;color:var(--ink-muted)}
+.tl-ini-t{font-size:13px;line-height:18px}

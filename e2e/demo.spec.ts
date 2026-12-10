@@ -252,7 +252,8 @@ await noDenied('TL-0028 dari Dashboard');
 await page.goto(BASE + '/tindak-lanjut/TL-SEN-2026-0030'); await wait(900);
 const t30 = await text();
 assert.match(t30, /Diperiksa oleh Andi Pratama · 23 Okt 2026/);
-assert.match(t30, /Catatan pemeriksa\s+Daftar hadir lengkap 18 orang, foto sesuai\./);
+// Detail TL 11 Des (TLS1 selesai): catatan pemeriksa tampil sebagai kutipan di kotak Hasil pemeriksaan
+assert.match(t30, /Hasil pemeriksaan[\s\S]*“Daftar hadir lengkap 18 orang, foto sesuai\.”/);
 assert.equal(await page.getByText('Resmi', { exact: true }).count(), 2);
 assert.match(t30, /22 Okt 2026 · Tepat waktu/);
 await tlShot('0030-detail');

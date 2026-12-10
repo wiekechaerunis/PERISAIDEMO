@@ -1,6 +1,6 @@
 // e2e paritas modul Tindak lanjut (bagian C, UI audit 10 Des): 1366 × 900, deviceScaleFactor 1.
 // Jalankan dev server dulu: npx vite --port 5184 --strictPort, lalu: node e2e/paritas-tl.e2e.mjs
-// Cek: tanpa scroll horizontal (daftar Rudi/Andi/Sari/Hendra, detail TL-0030 Rudi, TL-0043 Andi, TL-0038 Hendra), tanpa Tanya AI,
+// Cek: tanpa scroll horizontal (daftar Rudi/Andi/Sari/Hendra, detail TL-0035 Rudi, TL-0043 Andi, TL-0038 Hendra), tanpa Tanya AI,
 // Rudi mengunggah video MP4 sebagai bukti, dialog Minta perpanjangan tanpa input tanggal bawaan, console bersih.
 // Screenshot: e2e/out/paritas/tl-{list|detail}-{persona}.png
 import { chromium } from 'playwright-core';
@@ -75,14 +75,15 @@ for (const [who, scope, sub] of LIST) {
 }
 
 // ---- Detail ----
-// TL-SEN-2026-0030 · Rudi (PIC, asal arahan SKK)
-await go('/tindak-lanjut/TL-SEN-2026-0030');
+// TL-SEN-2026-0035 · Rudi (PIC, Belum dimulai). Jalur demo 11 Des: TL-0030 kini Selesai milik Dedi, jadi detail PIC memakai TL-0035
+await go('/tindak-lanjut/TL-SEN-2026-0035');
 await asRole('rudi');
-await noAi('detail 0030');
-await noHScroll('detail TL-0030 Rudi');
+await noAi('detail 0035');
+await noHScroll('detail TL-0035 Rudi');
 const rin = page.getByRole('region', { name: 'Rincian' });
 assert.ok(await rin.getByText('Tenggat awal').isVisible(), 'Rincian: Tenggat awal');
-assert.match(await page.locator('.tl-meta').first().innerText(), /^Tenggat \d+ \w+ 2026 · .* · dari Insiden INS-SEN-2026-0005$/);
+assert.equal(await page.locator('.tl-meta').first().innerText(), 'Ditugaskan Andi Pratama ke Anda · belum dimulai'); // T14N heroSub (11 Des)
+assert.match(await page.locator('.tl-chips').first().innerText(), /Insiden INS-SEN-2026-0010[\s\S]*Tenggat 6 Nov 2026/);
 assert.ok(await page.getByText(/foto, video \(MP4, MOV, WEBM\), PDF, DOCX, XLSX · maks\. 10 MB per file/).isVisible());
 // unggah video MP4 kecil sebagai bukti
 const mp4 = Buffer.alloc(64 * 1024, 0);
@@ -108,9 +109,9 @@ await page.keyboard.press('Escape');
 await page.keyboard.press('Escape');
 await page.waitForTimeout(150);
 await page.getByRole('region', { name: 'Pengerjaan' }).scrollIntoViewIfNeeded();
-await go('/tindak-lanjut/TL-SEN-2026-0030');
+await go('/tindak-lanjut/TL-SEN-2026-0035');
 await shot('detail-rudi');
-step('Detail TL-0030 (Rudi): meta, Tenggat awal, dialog perpanjangan tanpa input tanggal bawaan');
+step('Detail TL-0035 (Rudi): kalimat T14N, Tenggat awal, dialog perpanjangan tanpa input tanggal bawaan');
 
 // TL-SEN-2026-0043 · Andi (pemeriksa)
 await go('/tindak-lanjut/TL-SEN-2026-0043');

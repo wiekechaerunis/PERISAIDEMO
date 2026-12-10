@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Detail tindak lanjut SKK, selesai</title>
+<title>Detail tindak lanjut SKK, diajukan atau selesai</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/perisailime/tokens.css">
 <link rel="stylesheet" href="ds/perisailime/components/bundle.css">
@@ -14,30 +14,135 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>body{margin:0}a{color:var(--ink)}</style>
 </helmet>
-<div class="lk-app" style="min-height: 1300px">
-  <dc-import name="Sidebar" wide="true" user="Hendra Wijaya" role="Pengawas SKK" active="tindak" task-count="0" show-tasks="{{false}}" h="1300" hint-size="240px,1300px"></dc-import>
+<div class="lk-app" style="min-height: 1530px">
+  <dc-import name="Sidebar" wide="true" user="Hendra Wijaya" role="Pengawas SKK" active="tindak" task-count="0" show-tasks="{{false}}" h="1530" hint-size="240px,1530px"></dc-import>
   <div class="lk-main">
     <header class="p-appbar child"><div class="hdr"><button type="button" class="p-sbtoggle" aria-expanded="true" aria-controls="nav-utama" aria-label="Perkecil sidebar" title="Perkecil sidebar"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><a href="TLD4-SKK.dc.html" class="p-ibtn" aria-label="Kembali ke Tindak lanjut"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><div class="p-col ttl">
-        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><h1>Detail tindak lanjut</h1><span class="p-tag t-caution">Menunggu pemeriksaan</span><span class="p-tag t-neutral">Hanya baca</span></div>
-        <ol class="p-crumb"><li><a href="TLD4-SKK.dc.html">Tindak lanjut</a></li><li aria-hidden="true">›</li><li aria-current="page">Detail tindak lanjut</li></ol>
-      </div><div class="acts" style="position: relative"></div><span class="p-vsep" aria-hidden="true"></span><div class="util"><button type="button" class="p-ibtn ghost p-bell" aria-label="Notifikasi, 0 belum dibaca"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></button></div></div><nav class="p-tabs" role="tablist" aria-label="Detail dan riwayat"><a href="#" role="tab" aria-selected="true" aria-current="page">Detail</a><a href="#" role="tab" aria-selected="false">Riwayat<span class="p-count" style="background: var(--surface-sunken); color: var(--ink-muted)">4</span></a></nav></header>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><h1>Detail tindak lanjut</h1><span class="p-tag {{stCls}}">{{stTag}}</span><span class="p-tag t-neutral">Hanya baca</span></div>
+        <ol class="p-crumb"><li><a href="TLD4-SKK.dc.html">Tindak lanjut</a></li><li aria-hidden="true">›</li><li aria-current="page">TL-SEN-2026-0030</li></ol>
+      </div><div class="acts" style="position: relative"></div><span class="p-vsep" aria-hidden="true"></span><div class="util"><button type="button" class="p-ibtn ghost p-bell" aria-label="Notifikasi, 0 belum dibaca"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></button></div></div><nav class="p-tabs" role="tablist" aria-label="Detail dan riwayat"><a href="#" role="tab" aria-selected="true" aria-current="page">Detail</a><a href="TLS1R-RiwayatSKK.dc.html" role="tab" aria-selected="false">Riwayat<span class="p-count" style="background: var(--surface-sunken); color: var(--ink-muted)">{{rwCount}}</span></a></nav></header>
     <main class="lk-content">
-      <div class="p-banner" role="status" style="margin-bottom: 16px"><span>Insiden sumber sudah ditutup 9 Nov 2026. Tindak lanjut ini tetap berjalan sampai diperiksa.</span></div>
 
-      
+      <sc-if value="{{menunggu}}" hint-placeholder-val="{{true}}">
+        <div class="p-banner" role="status" style="margin-bottom: 16px"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px; flex: none"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v4M12 16h.01"/></svg><span>Insiden sumber sudah ditutup 9 Nov 2026. Tindak lanjut ini tetap berjalan sampai diperiksa.</span></div>
+      </sc-if>
+
       <div class="lk-grid">
-        <div class="c8 lk-stack"><article class="p-card" style="padding: 24px; display: flex; flex-direction: column; gap: 8px"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0030</span><h2 style="margin: 0; font-size: 22px; line-height: 30px; font-weight: 700">Latih ulang regu jaga malam tentang rute patroli baru</h2><span style="color: var(--ink-muted)">Diajukan selesai 7 Nov 2026 · menunggu pemeriksaan PIC insiden</span><div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px"><span class="lk-meta"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg>PT Sumber Energi Nusantara</span><span class="lk-meta"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Insiden INS-SEN-2026-0005</span><span class="lk-meta"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"/></svg>Tenggat 18 Nov 2026</span></div></article><section class="p-card"><div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Pengerjaan</h2></div><dl class="lk-kv1"><dt>Bukti yang diminta</dt><dd>Daftar hadir pelatihan dan foto kegiatan</dd><dt>Catatan penyelesaian</dt><dd>Pelatihan rute baru untuk 3 regu malam selesai 6 Nov; semua anggota sudah ikut.</dd><dt>Diajukan</dt><dd>Dedi Kurniawan · 7 Nov 2026, 15:20 WIB</dd></dl><div style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px"><div class="p-row" style="justify-content: space-between"><span class="p-lbl">Bukti · 2</span><a href="#" class="lk-alink">Unduh semua</a></div><div class="lk-stack-sm"><div class="p-row" style="gap: 10px; padding: 10px 12px; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--border-subtle)"><span class="p-mono" style="font-size: 11px; color: var(--ink-muted)">PDF</span><span style="flex: 1; min-width: 0"><b>absensi-pelatihan.pdf</b><br><span class="p-cap">340 KB · Dedi Kurniawan · 7 Nov 2026, 15:10 WIB</span> <span class="p-tag t-caution" style="font-size: 11px">Belum diperiksa</span></span><span class="p-row" style="gap: 4px; flex: none"><a href="#" class="p-ibtn ghost" style="width: 28px; height: 28px" aria-label="Pratinjau"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></a><a href="#" class="p-ibtn ghost" style="width: 28px; height: 28px" aria-label="Unduh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg></a></span></div><div class="p-row" style="gap: 10px; padding: 10px 12px; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--border-subtle)"><span class="p-mono" style="font-size: 11px; color: var(--ink-muted)">JPG</span><span style="flex: 1; min-width: 0"><b>foto-pelatihan.jpg</b><br><span class="p-cap">1,9 MB · Dedi Kurniawan · 7 Nov 2026, 15:12 WIB</span> <span class="p-tag t-caution" style="font-size: 11px">Belum diperiksa</span></span><span class="p-row" style="gap: 4px; flex: none"><a href="#" class="p-ibtn ghost" style="width: 28px; height: 28px" aria-label="Pratinjau"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></a><a href="#" class="p-ibtn ghost" style="width: 28px; height: 28px" aria-label="Unduh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg></a></span></div></div><span class="p-cap">Klik nama file atau ikon mata untuk pratinjau di panel samping.</span></div></div><span class="p-cap">Klik foto atau video untuk melihat ukuran penuh. Unduh semua tersedia di pratinjau.</span></div><p class="p-cap" style="margin: 12px 0 0">Catatan progres dan draf bukti tidak ditampilkan untuk SKK.</p></section></div>
-        <aside class="c4 lk-stack"><section class="p-card"><div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Sumber</h2><a href="https://claude.ai/artifact/AxCr55XPx96uGm3mLYpuwy" target="_blank" rel="noopener" class="lk-alink">Buka insiden</a></div><div style="display: flex; gap: 12px; align-items: flex-start"><span class="src-ic" style="width: 32px; height: 32px; border-radius: 8px; margin: 0" aria-hidden="true"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span class="p-cap">Insiden · <span class="p-mono" style="font-size: 12px">INS-SEN-2026-0005</span></span><b style="font-weight: 600; line-height: 20px">Penyusup di jalur patroli malam KM 9</b><span class="p-cap">Dari arahan SKK</span></div></div><dl class="lk-kv1" style="margin-top: 12px"><dt>Kategori</dt><dd>Trespassing · Onshore</dd><dt>Status insiden</dt><dd>Ditutup 9 Nov 2026</dd><dt>PIC insiden</dt><dd>Andi Pratama</dd></dl></section><section class="p-card"><div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Arahan SKK</h2></div><dl class="lk-kv1"><dt>Isi arahan</dt><dd>“Latih ulang regu jaga malam untuk rute patroli baru setelah kejadian KM 9.”</dd><dt>Pemberi arahan</dt><dd>Hendra Wijaya · Pengawas SKK</dd><dt>Disampaikan</dt><dd>2 Nov 2026, 09:15 WIB · di Detail insiden</dd></dl></section><section class="p-card"><div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Rincian</h2></div><dl class="lk-kv1"><dt>KKKS</dt><dd>PT Sumber Energi Nusantara</dd><dt>Jenis tindakan</dt><dd>Pengamanan fisik</dd><dt>Tujuan</dt><dd>Pencegahan</dd><dt>Asal</dt><dd>Arahan SKK</dd><dt>PIC</dt><dd><span class="p-row" style="gap: 8px; flex-wrap: nowrap"><span style="white-space: nowrap">Dedi Kurniawan</span></span></dd><dt>Pemberi tugas</dt><dd><span class="p-row" style="gap: 8px; flex-wrap: nowrap"><span style="white-space: nowrap">Andi Pratama</span></span></dd><dt>Tenggat</dt><dd>18 Nov 2026<div class="sub">Diajukan sebelum tenggat</div></dd><dt>Tenggat awal</dt><dd>Sama dengan tenggat</dd></dl></section></aside>
+        <div class="c8 lk-stack">
+
+          <article class="p-card" style="padding: 24px; display: flex; flex-direction: column; gap: 8px">
+            <span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0030</span>
+            <h2 style="margin: 0; font-size: 22px; line-height: 30px; font-weight: 700">Latih ulang regu jaga malam tentang rute patroli baru</h2>
+            <span style="color: var(--ink-muted)">{{heroSub}}</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px"><span class="lk-meta"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg>PT Samudra Energi Nusantara</span><span class="lk-meta"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Insiden INS-SEN-2026-0005</span><span class="lk-meta"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"/></svg>Tenggat 18 Nov 2026</span></div>
+
+            <div style="margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 10px">
+              <span class="p-lbl">Alur tindak lanjut</span>
+              <ol class="p-stepper" aria-label="Alur tindak lanjut" style="display: flex; flex-wrap: nowrap; width: 100%; box-sizing: border-box">
+                <sc-for list="{{steps}}" as="st" hint-placeholder-count="5">
+                  <li class="{{st.cls}}" style="flex: 1 1 0; min-width: 0"><span class="n"><sc-if value="{{st.done}}" hint-placeholder-val="{{true}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; stroke-width: 3"><path d="M20 6 9 17l-5-5"/></svg></sc-if><sc-if value="{{st.num}}" hint-placeholder-val="{{false}}">{{st.n}}</sc-if></span>{{st.l}}</li>
+                </sc-for>
+              </ol>
+              <span class="p-cap" style="color: var(--ink-subtle)">{{stepCap}}</span>
+            </div>
+          </article>
+
+          <section class="p-card">
+            <div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Pengerjaan</h2></div>
+
+            <sc-if value="{{selesai}}" hint-placeholder-val="{{false}}">
+              <div class="lk-hasil" style="margin-bottom: 16px; background: color-mix(in srgb, var(--status-success-bg) 60%, var(--surface))">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><b style="font-size: 15px">Hasil pemeriksaan</b><span class="p-tag t-ok">Selesai · tepat waktu</span></div>
+                <span class="p-cap">Diperiksa oleh Andi Pratama · 10 Nov 2026, 09:00 WIB</span>
+                <span style="line-height: 20px">“Daftar hadir lengkap 18 orang, foto sesuai dengan rute baru.”</span>
+              </div>
+            </sc-if>
+
+            <dl class="lk-kv1"><dt>Bukti yang diminta</dt><dd>Daftar hadir pelatihan dan foto kegiatan</dd><dt>Catatan penyelesaian</dt><dd>Pelatihan rute baru untuk 3 regu malam selesai 6 Nov; semua anggota sudah ikut.</dd><dt>Diajukan</dt><dd>Dedi Kurniawan · 7 Nov 2026, 15:20 WIB</dd></dl>
+
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px">
+              <div class="p-row" style="justify-content: space-between"><span class="p-lbl">Bukti · 2</span><a href="#" class="lk-alink">Unduh semua</a></div>
+              <div class="lk-stack-sm" style="gap: 8px"><div class="p-row" style="gap: 12px; padding: 10px 12px; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--border-subtle); flex-wrap: nowrap"><span class="p-mono" style="width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--surface-sunken); font-size: 11px; color: var(--ink-muted)">PDF</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px">absensi-pelatihan.pdf</b><span class="p-cap">340 KB · Dedi Kurniawan · 7 Nov 2026, 15:10 WIB</span></span><span class="p-tag {{bkCls}}" style="font-size: 11px">{{bkTag}}</span><span class="p-row" style="gap: 4px; flex: none"><a href="#" class="p-ibtn ghost" style="width: 28px; height: 28px" aria-label="Pratinjau absensi-pelatihan.pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></a><a href="#" class="p-ibtn ghost" style="width: 28px; height: 28px" aria-label="Unduh absensi-pelatihan.pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg></a></span></div><div class="p-row" style="gap: 12px; padding: 10px 12px; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--border-subtle); flex-wrap: nowrap"><span class="p-mono" style="width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--surface-sunken); font-size: 11px; color: var(--ink-muted)">JPG</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px">foto-pelatihan.jpg</b><span class="p-cap">1,9 MB · Dedi Kurniawan · 7 Nov 2026, 15:12 WIB</span></span><span class="p-tag {{bkCls}}" style="font-size: 11px">{{bkTag}}</span><span class="p-row" style="gap: 4px; flex: none"><a href="#" class="p-ibtn ghost" style="width: 28px; height: 28px" aria-label="Pratinjau foto-pelatihan.jpg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></a><a href="#" class="p-ibtn ghost" style="width: 28px; height: 28px" aria-label="Unduh foto-pelatihan.jpg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg></a></span></div></div>
+              <span class="p-cap">Klik nama file atau ikon mata untuk pratinjau di panel samping. Unduh semua tersedia di pratinjau.</span>
+            </div>
+            <p class="p-cap" style="margin: 12px 0 0">Catatan progres dan draf bukti tidak ditampilkan untuk SKK.</p>
+          </section>
+
+          <section class="p-card">
+            <div class="lk-card-head" style="margin-bottom: 14px"><h2 class="p-h2">Riwayat terakhir</h2><a href="TLS1R-RiwayatSKK.dc.html" class="lk-alink">Lihat semua riwayat</a></div>
+            <ol class="lk-tl">
+              <sc-for list="{{rw}}" as="r" hint-placeholder-count="3">
+                <li><b>{{r.t}}</b><br>{{r.s}}</li>
+              </sc-for>
+            </ol>
+          </section>
+
+        </div>
+
+        <aside class="c4 lk-stack">
+          <section class="p-card">
+            <div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Sumber</h2><a href="https://claude.ai/artifact/AxCr55XPx96uGm3mLYpuwy" target="_blank" rel="noopener" class="lk-alink">Buka insiden</a></div>
+            <div style="display: flex; gap: 12px; align-items: flex-start"><span class="src-ic" style="width: 32px; height: 32px; border-radius: 8px; margin: 0" aria-hidden="true"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span class="p-cap">Insiden · <span class="p-mono" style="font-size: 12px">INS-SEN-2026-0005</span></span><b style="font-weight: 600; line-height: 20px">Penyusup di jalur patroli malam KM 9</b><div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px"><span class="p-tag s-low"><span class="dot"></span>Rendah</span><span class="p-tag t-muted">Tanpa keadaan</span></div></div></div>
+            <dl class="lk-kv1" style="margin-top: 14px"><dt>Kategori</dt><dd>Trespassing · Onshore</dd><dt>Status insiden</dt><dd>Ditutup<div class="sub">9 Nov 2026</div></dd><dt>PIC insiden</dt><dd>Andi Pratama</dd></dl>
+          </section>
+
+          <section class="p-card">
+            <div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Tindak lanjut insiden ini</h2><span class="p-cap">4</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px">
+              <div class="p-prog" role="progressbar" aria-label="Tindak lanjut selesai" aria-valuenow="{{tlDone}}" aria-valuemin="0" aria-valuemax="4"><span style="width: {{tlPct}}"></span></div>
+              <span class="p-cap">{{tlCap}}</span>
+            </div>
+            <div class="lk-stack-sm">
+              <div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle)"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0021</span><span class="p-tag t-ok">Selesai</span></span><span style="font-size: 13px; line-height: 18px">Tambah titik patroli di jalur KM 8–10</span></div>
+              <div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle)"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0022</span><span class="p-tag t-ok">Selesai</span></span><span style="font-size: 13px; line-height: 18px">Perbaiki pagar jalur patroli KM 9</span></div>
+              <div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle)"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0023</span><span class="p-tag t-ok">Selesai</span></span><span style="font-size: 13px; line-height: 18px">Pasang lampu jalan di KM 9</span></div>
+              <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; margin: 0 -12px; border-radius: var(--radius-lg); background: var(--action-subtle-bg)"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0030 · dibuka</span><span class="p-tag {{stCls}}">{{stTag}}</span></span><span style="font-size: 13px; line-height: 18px; font-weight: 600">Latih ulang regu jaga malam tentang rute patroli baru</span><span class="p-cap">Dari arahan SKK</span></div>
+            </div>
+          </section>
+
+          <section class="p-card">
+            <div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Arahan SKK</h2></div>
+            <dl class="lk-kv1"><dt>Isi arahan</dt><dd>“Latih ulang regu jaga malam untuk rute patroli baru setelah kejadian KM 9.”</dd><dt>Pemberi arahan</dt><dd>Hendra Wijaya · Pengawas SKK</dd><dt>Disampaikan</dt><dd>2 Nov 2026, 09:15 WIB · di Detail insiden</dd></dl>
+          </section>
+
+          <section class="p-card">
+            <div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Rincian</h2></div>
+            <dl class="lk-kv1"><dt>KKKS</dt><dd>PT Samudra Energi Nusantara</dd><dt>Jenis tindakan</dt><dd>Pengamanan fisik</dd><dt>Tujuan</dt><dd>Pencegahan</dd><dt>Asal</dt><dd>Arahan SKK</dd><dt>PIC</dt><dd>Dedi Kurniawan</dd><dt>Pemberi tugas</dt><dd>Andi Pratama</dd><dt>Tenggat</dt><dd>18 Nov 2026<div class="sub">Diajukan sebelum tenggat</div></dd><dt>Tenggat awal</dt><dd>Sama dengan tenggat</dd></dl><sc-if value="{{selesai}}" hint-placeholder-val="{{false}}"><dl class="lk-kv1" style="margin-top: 10px"><dt>Tanggal selesai</dt><dd>7 Nov 2026<div class="sub">Tepat waktu · tanggal selesai = tanggal pengajuan</div></dd></dl></sc-if>
+          </section>
+        </aside>
       </div>
-      
+
     </main>
   </div>
-
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1300}}'>
+<script type="text/x-dc" data-dc-script data-props='{"status":{"editor":"enum","options":["menunggu","selesai"],"default":"menunggu"},"$preview":{"width":1366,"height":1530}}'>
 class Component extends DCLogic {
-  renderVals() { return {}; }
+  renderVals() {
+    const sel = (this.props.status ?? 'menunggu') === 'selesai';
+    const labels = ['Dibuat', 'Dikerjakan', 'Diajukan', 'Diperiksa', 'Selesai'];
+    const onIdx = sel ? -1 : 3;
+    const doneUpTo = sel ? 4 : 2;
+    const steps = labels.map((l, i) => {
+      const done = i <= doneUpTo;
+      const on = i === onIdx;
+      return { l: l, n: String(i + 1), done: done, num: !done, cls: 'p-step' + (done ? ' done' : '') + (on ? ' on' : '') };
+    });
+    const base = [
+      { t: 'Diajukan selesai oleh Dedi Kurniawan', s: '7 Nov 2026, 15:20 WIB · 2 bukti' },
+      { t: 'Mulai dikerjakan oleh Dedi Kurniawan', s: '3 Nov 2026, 08:30 WIB' },
+      { t: 'Dibuat oleh Andi Pratama dari arahan SKK', s: '2 Nov 2026, 13:00 WIB · PIC Dedi Kurniawan' }
+    ];
+    const rw = sel ? [{ t: 'Diperiksa selesai oleh Andi Pratama', s: '10 Nov 2026, 09:00 WIB · bukti menjadi resmi' }].concat(base) : base;
+    return {
+      menunggu: !sel, selesai: sel, steps: steps, rw: rw, rwCount: rw.length,
+      stTag: sel ? 'Selesai' : 'Menunggu pemeriksaan', stCls: sel ? 't-ok' : 't-caution',
+      heroSub: sel ? 'Selesai 10 Nov 2026 · diperiksa Andi Pratama · tepat waktu' : 'Diajukan selesai 7 Nov 2026 · menunggu pemeriksaan Andi Pratama',
+      stepCap: sel ? 'Diajukan 7 Nov 2026 · Diperiksa 10 Nov 2026 · Selesai sebelum tenggat 18 Nov 2026' : 'Diajukan 7 Nov 2026 · Berikutnya: Andi Pratama memeriksa bukti, lalu tindak lanjut selesai',
+      bkTag: sel ? 'Resmi' : 'Belum diperiksa', bkCls: sel ? 't-ok' : 't-caution',
+      tlDone: sel ? 4 : 3, tlPct: sel ? '100%' : '75%', tlCap: sel ? 'Semua 4 tindak lanjut selesai' : '3 dari 4 selesai · 1 menunggu pemeriksaan'
+    };
+  }
 }
 </script>
 </body>

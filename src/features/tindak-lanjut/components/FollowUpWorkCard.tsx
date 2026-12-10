@@ -5,10 +5,8 @@ import { useRef, type ReactNode } from 'react';
 import type { FollowUp } from '@/services/types';
 import { formatWibFull } from '@/lib/format';
 import { MAX_NOTE_TL } from '@/services/mock/workflow.followup';
-import { MOD_LABEL, MOD_TAG } from '../logic/followups';
 import { ProgressNotes } from './ProgressNotes';
 
-const STEPS = ['Belum dimulai', 'Dikerjakan', 'Menunggu pemeriksaan', 'Selesai'];
 const P = {
   check: 'M20 6 9 17l-5-5',
   clip: 'M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5',
@@ -56,7 +54,6 @@ export function FollowUpWorkCard(p: WorkCardProps): ReactNode {
   const input = useRef<HTMLInputElement>(null);
   const pick = (files: FileList | null) => { if (files?.[0]) p.onPickFile(files[0]); if (input.current) input.current.value = ''; };
   const waiting = f.status === 'menunggu-pemeriksaan';
-  const stepNo = f.status === 'belum-dimulai' ? 0 : waiting ? 2 : 1;
   const req = f.expectedEvidence ?? '';
   const hasFiles = f.evidence.length > 0;
   const returned = f.status === 'dikembalikan';
@@ -65,14 +62,7 @@ export function FollowUpWorkCard(p: WorkCardProps): ReactNode {
   return (
     <section className="p-card pg-card" aria-label="Pengerjaan">
       <div className="lk-card-head" style={{ margin: 0 }}><h2 className="p-h2">Pengerjaan</h2></div>
-      <ol className="pg-steps" aria-label="Status tindak lanjut">
-        {STEPS.map((t, n) => (
-          <li key={t} className={n < stepNo ? 'done' : n === stepNo ? 'on' : undefined} aria-current={n === stepNo ? 'step' : undefined}>
-            {n > 0 && <span className={'ln' + (n <= stepNo ? ' done' : '')} aria-hidden="true" />}
-            <span className="n">{n < stepNo ? <Ic d={P.check} size={12} /> : n + 1}</span>{t}
-          </li>
-        ))}
-      </ol>
+      {/* 11 Des: penanda status kecil (pg-steps) dihapus; status ditampilkan Alur tindak lanjut di kartu atas */}
 
       {f.status === 'belum-dimulai' && work && (
         <div className="pg-start">
@@ -138,7 +128,8 @@ export function FollowUpWorkCard(p: WorkCardProps): ReactNode {
 
       {waiting && (
         <div className="pg-sub">
-          <div className="pg-sub-hd"><div className="pg-h">2 · Pengajuan selesai</div><span className={`p-tag ${MOD_TAG[f.status]}`}>{MOD_LABEL[f.status]}</span></div>
+          {/* 11 Des: tag status di sini dihapus; status ada di Alur tindak lanjut kartu atas */}
+          <div className="pg-sub-hd"><div className="pg-h">2 · Pengajuan selesai</div></div>
           <span className="pg-sub-meta">Diajukan {f.pic} · {f.submittedAt ? formatWibFull(f.submittedAt) : ''} · diperiksa {giver}</span>
           {req && (
             <div className="pg-req">

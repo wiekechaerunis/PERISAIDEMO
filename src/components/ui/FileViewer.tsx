@@ -126,7 +126,8 @@ const when = (iso: string) => `${Number(iso.slice(8, 10))} ${MON[Number(iso.slic
 export const metaLine = (f: ViewFile) => [sizeTxt(f.sizeKb), f.at ? when(f.at) : null, f.by ?? null].filter(Boolean).join(' · ');
 
 /** Daftar berkas: thumbnail 40 px (gambar) atau label format, nama, baris kedua ukuran · waktu unggah · pengunggah, tombol Pratinjau. */
-export function FileRows({ files, label = 'Berkas', extra }: { files: ViewFile[]; label?: string; extra?: (f: ViewFile) => React.ReactNode }) {
+/** `download` (opsional, Detail tindak lanjut 11 Des): tombol Unduh per baris di samping Pratinjau. */
+export function FileRows({ files, label = 'Berkas', extra, download }: { files: ViewFile[]; label?: string; extra?: (f: ViewFile) => React.ReactNode; download?: boolean }) {
   const [open, setOpen] = useState<number | null>(null);
   if (!files.length) return null;
   return (
@@ -149,6 +150,14 @@ export function FileRows({ files, label = 'Berkas', extra }: { files: ViewFile[]
               <button type="button" className="p-ibtn ghost" style={{ width: 28, height: 28 }} aria-label="Pratinjau" title="Pratinjau" onClick={() => setOpen(n)}>
                 <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 15, height: 15 }}><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" /></svg>
               </button>
+              {download && (() => {
+                const href = url ?? sampleDoc(f.name) ?? (thumb || undefined);
+                return (
+                  <a className="p-ibtn ghost" style={{ width: 28, height: 28 }} aria-label={`Unduh ${f.name}`} title="Unduh" href={href} download={f.name} aria-disabled={!href || undefined}>
+                    <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 15, height: 15 }}><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" /></svg>
+                  </a>
+                );
+              })()}
             </li>
           );
         })}

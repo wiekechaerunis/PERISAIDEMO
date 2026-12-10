@@ -70,7 +70,8 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
   it('(T14N) satu kartu Pengerjaan: unggah bukti tidak mengubah status, catatan pertama mulai Dikerjakan, Ajukan nonaktif tanpa bukti', () => {
     renderDetail(TL, 'pic-tl');
     const card = screen.getByRole('region', { name: 'Pengerjaan' });
-    expect(within(card).getByLabelText('Status tindak lanjut')).toBeInTheDocument();
+    expect(within(card).queryByLabelText('Status tindak lanjut')).toBeNull(); // 11 Des: diganti Alur tindak lanjut di kartu atas
+    expect(screen.getByRole('list', { name: 'Alur tindak lanjut' })).toBeInTheDocument();
     expect(within(card).getByText('1 · Catatan progres')).toBeInTheDocument();
     expect(within(card).getByText('2 · Selesaikan')).toBeInTheDocument();
     expect(within(card).getByRole('button', { name: 'Ajukan selesai' })).toHaveAttribute('aria-disabled', 'true');
@@ -149,7 +150,7 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
     unmount();
 
     const r2 = renderDetail(TL, 'pic-tl');
-    expect(screen.getByText(/Dikembalikan oleh Andi Pratama/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Dikembalikan oleh Andi Pratama/).length).toBeGreaterThan(0); // banner + Riwayat terakhir (11 Des)
     expect(screen.getByText('Hitungan terlambat berjalan lagi sejak dikembalikan.')).toBeInTheDocument();
     expect(screen.getAllByText('Dikembalikan', { selector: '.p-tag' }).length).toBeGreaterThan(0);
     patchFu(TL, { evidence: [...fu(TL).evidence, { name: 'baru.jpg', sizeKb: 5, at: '2026-11-20T09:00:00' }] });
@@ -274,7 +275,7 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
   it('SKK: draf bukti dan catatan progres tidak tampil', () => {
     // demo 11 Des: TL-0040 Dikerjakan dengan catatan progres; teks usulan kapan bukti tampil (ASSUMPTIONS)
     renderDetail('TL-SEN-2026-0040', 'pengawas');
-    expect(screen.getByText('Bukti tampil di sini setelah Dedi Kurniawan mengajukan selesai.')).toBeInTheDocument();
+    expect(screen.getByText('Bukti tampil di sini setelah Dedi Kurniawan mengajukan selesai. Sampai saat itu catatan progres dan draf bukti hanya terlihat oleh KKKS.')).toBeInTheDocument(); // TLS2 11 Des
     expect(screen.getByText('Catatan progres dan draf bukti tidak ditampilkan untuk SKK.')).toBeInTheDocument();
     expect(screen.queryByText(/Kamera pengganti dipesan/)).toBeNull();
   });

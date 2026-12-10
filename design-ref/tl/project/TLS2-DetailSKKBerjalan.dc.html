@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Detail tindak lanjut SKK, sedang dikerjakan</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/perisailime/tokens.css">
+<link rel="stylesheet" href="ds/perisailime/components/bundle.css">
+<link rel="stylesheet" href="lk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:var(--ink)}</style>
+</helmet>
+<div class="lk-app" style="min-height: 1420px">
+  <dc-import name="Sidebar" wide="true" user="Hendra Wijaya" role="Pengawas SKK" active="tindak" task-count="0" show-tasks="{{false}}" h="1420" hint-size="240px,1420px"></dc-import>
+  <div class="lk-main">
+    <header class="p-appbar child"><div class="hdr"><button type="button" class="p-sbtoggle" aria-expanded="true" aria-controls="nav-utama" aria-label="Perkecil sidebar" title="Perkecil sidebar"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><a href="TLD4-SKK.dc.html" class="p-ibtn" aria-label="Kembali ke Tindak lanjut"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><div class="p-col ttl">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><h1>Detail tindak lanjut</h1><span class="p-tag t-info">Dikerjakan</span><span class="p-tag t-neutral">Hanya baca</span></div>
+        <ol class="p-crumb"><li><a href="TLD4-SKK.dc.html">Tindak lanjut</a></li><li aria-hidden="true">›</li><li aria-current="page">TL-SEN-2026-0035</li></ol>
+      </div><div class="acts" style="position: relative"></div><span class="p-vsep" aria-hidden="true"></span><div class="util"><button type="button" class="p-ibtn ghost p-bell" aria-label="Notifikasi, 0 belum dibaca"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></button></div></div><nav class="p-tabs" role="tablist" aria-label="Detail dan riwayat"><a href="#" role="tab" aria-selected="true" aria-current="page">Detail</a><a href="TLS1R-RiwayatSKK.dc.html" role="tab" aria-selected="false">Riwayat<span class="p-count" style="background: var(--surface-sunken); color: var(--ink-muted)">{{rwCount}}</span></a></nav></header>
+    <main class="lk-content">
+
+      <sc-if value="{{showBanner}}" hint-placeholder-val="{{true}}">
+        <div class="p-banner" role="status" style="margin-bottom: 16px; background: {{bannerBg}}; color: {{bannerInk}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px; flex: none"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"/></svg><span>{{bannerText}}</span></div>
+      </sc-if>
+
+      <div class="lk-grid">
+        <div class="c8 lk-stack">
+
+          <article class="p-card" style="padding: 24px; display: flex; flex-direction: column; gap: 8px">
+            <span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0035</span>
+            <h2 style="margin: 0; font-size: 22px; line-height: 30px; font-weight: 700">Pasang lampu sorot tambahan di sekitar sumur ADR-07</h2>
+            <span style="color: var(--ink-muted)">Dikerjakan Rudi Hartono sejak 23 Okt 2026 · belum diajukan selesai</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px"><span class="lk-meta"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg>PT Samudra Energi Nusantara</span><span class="lk-meta"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Insiden INS-SEN-2026-0010</span><span class="{{dueCls}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"/></svg>{{duePill}}</span></div>
+
+            <div style="margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 10px">
+              <span class="p-lbl">Alur tindak lanjut</span>
+              <ol class="p-stepper" aria-label="Alur tindak lanjut" style="display: flex; flex-wrap: nowrap; width: 100%; box-sizing: border-box">
+                <li class="p-step done" style="flex: 1 1 0; min-width: 0"><span class="n" aria-hidden="true"><svg class="p-ic" viewBox="0 0 24 24" style="width: 12px; height: 12px; stroke-width: 3"><path d="M20 6 9 17l-5-5"/></svg></span>Dibuat</li>
+                <li class="p-step on" aria-current="step" style="flex: 1 1 0; min-width: 0"><span class="n">2</span>Dikerjakan</li>
+                <li class="p-step" style="flex: 1 1 0; min-width: 0"><span class="n">3</span>Diajukan</li>
+                <li class="p-step" style="flex: 1 1 0; min-width: 0"><span class="n">4</span>Diperiksa</li>
+                <li class="p-step" style="flex: 1 1 0; min-width: 0"><span class="n">5</span>Selesai</li>
+              </ol>
+              <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center">
+                <span class="p-cap"><b style="color: var(--ink); font-weight: 600">Dibuat</b> 22 Okt 2026</span>
+                <span class="p-cap" aria-hidden="true">·</span>
+                <span class="p-cap"><b style="color: var(--ink); font-weight: 600">Dikerjakan</b> sejak 23 Okt 2026</span>
+                <span class="p-cap" aria-hidden="true">·</span>
+                <span class="p-cap">Berikutnya: Rudi Hartono mengajukan selesai, lalu Andi Pratama memeriksa</span>
+              </div>
+            </div>
+          </article>
+
+          <section class="p-card">
+            <div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Pengerjaan</h2></div>
+            <dl class="lk-kv1"><dt>Bukti yang diminta</dt><dd>Foto lampu terpasang dan menyala malam hari, dari 3 sisi sumur</dd></dl>
+
+            <div style="margin-top: 16px; display: flex; gap: 24px; align-items: center; padding: 20px 24px; border-radius: var(--radius-xl); background: var(--surface-subtle); box-shadow: inset 0 0 0 1px var(--border-subtle)">
+              <svg width="132" height="108" viewBox="0 0 132 108" role="img" aria-label="Ilustrasi berkas yang sedang disiapkan" style="flex: none">
+                <rect x="16" y="14" width="70" height="86" rx="10" fill="var(--surface)" stroke="var(--border-control)" stroke-width="2"/>
+                <rect x="36" y="8" width="30" height="14" rx="5" fill="var(--surface-sunken)" stroke="var(--border-control)" stroke-width="2"/>
+                <rect x="28" y="36" width="10" height="10" rx="3" fill="var(--action)"/>
+                <path d="M30.5 41l2 2 3.5-4" stroke="var(--on-action)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="44" y="38" width="30" height="6" rx="3" fill="var(--border)"/>
+                <rect x="28" y="56" width="10" height="10" rx="3" fill="var(--surface)" stroke="var(--border-control)" stroke-width="1.8"/>
+                <rect x="44" y="58" width="24" height="6" rx="3" fill="var(--border)"/>
+                <rect x="28" y="76" width="10" height="10" rx="3" fill="var(--surface)" stroke="var(--border-control)" stroke-width="1.8"/>
+                <rect x="44" y="78" width="28" height="6" rx="3" fill="var(--border)"/>
+                <circle cx="98" cy="70" r="22" fill="var(--surface)" stroke="var(--chart-series-1)" stroke-width="2.5"/>
+                <path d="M98 58v12l8 5" stroke="var(--chart-series-1)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="114" cy="24" r="3" fill="var(--action)"/>
+                <circle cx="8" cy="64" r="2.5" fill="var(--border-control)"/>
+                <circle cx="122" cy="98" r="2" fill="var(--border-control)"/>
+              </svg>
+              <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+                <b style="font-size: 15px; line-height: 22px">Bukti belum diajukan</b>
+                <span style="color: var(--ink-subtle); line-height: 20px">Bukti tampil di sini setelah Rudi Hartono mengajukan selesai. Sampai saat itu catatan progres dan draf bukti hanya terlihat oleh KKKS.</span>
+              </div>
+            </div>
+
+            <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px">
+              <span class="p-lbl">Yang tampil untuk SKK setelah diajukan</span>
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+                <div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--border-subtle)"><span class="src-ic" style="width: 28px; height: 28px; border-radius: 8px; margin: 0" aria-hidden="true"><svg class="p-ic" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600">Catatan penyelesaian</b><span class="p-cap">Ringkasan dari PIC</span></span></div>
+                <div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--border-subtle)"><span class="src-ic" style="width: 28px; height: 28px; border-radius: 8px; margin: 0" aria-hidden="true"><svg class="p-ic" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5"/></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600">Bukti</b><span class="p-cap">Foto, video, PDF untuk dipratinjau</span></span></div>
+                <div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--border-subtle)"><span class="src-ic" style="width: 28px; height: 28px; border-radius: 8px; margin: 0" aria-hidden="true"><svg class="p-ic" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="M9 12l2 2 4-4M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600">Hasil pemeriksaan</b><span class="p-cap">Oleh Andi Pratama</span></span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="p-card">
+            <div class="lk-card-head" style="margin-bottom: 14px"><h2 class="p-h2">Riwayat terakhir</h2><a href="TLS1R-RiwayatSKK.dc.html" class="lk-alink">Lihat semua riwayat</a></div>
+            <ol class="lk-tl">
+              <sc-for list="{{rw}}" as="r" hint-placeholder-count="3">
+                <li><b>{{r.t}}</b><br>{{r.s}}</li>
+              </sc-for>
+            </ol>
+          </section>
+
+        </div>
+
+        <aside class="c4 lk-stack">
+          <section class="p-card">
+            <div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Sumber</h2><a href="https://claude.ai/artifact/AxCr55XPx96uGm3mLYpuwy" target="_blank" rel="noopener" class="lk-alink">Buka insiden</a></div>
+            <div style="display: flex; gap: 12px; align-items: flex-start"><span class="src-ic" style="width: 32px; height: 32px; border-radius: 8px; margin: 0" aria-hidden="true"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span class="p-cap">Insiden · <span class="p-mono" style="font-size: 12px">INS-SEN-2026-0010</span></span><b style="font-weight: 600; line-height: 20px">Drone tidak dikenal di atas sumur ADR-07</b><div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px"><span class="p-tag s-low"><span class="dot"></span>Rendah</span><span class="p-tag t-muted">Tanpa keadaan</span></div></div></div>
+            <dl class="lk-kv1" style="margin-top: 14px"><dt>Kategori</dt><dd>Trespassing · Onshore</dd><dt>Status insiden</dt><dd>Dalam penanganan<div class="sub">sejak 16 Okt 2026</div></dd><dt>PIC insiden</dt><dd>Andi Pratama</dd></dl>
+            <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px">
+              <a href="https://claude.ai/artifact/AxCr55XPx96uGm3mLYpuwy#artboard-P32-BeriArahan" target="_blank" rel="noopener" class="p-btn p-btn-secondary" style="justify-content: center">Beri arahan di insiden</a>
+              <span class="p-cap">Arahan SKK disampaikan lewat Detail insiden dan bisa dijadikan tindak lanjut oleh PIC insiden.</span>
+            </div>
+          </section>
+
+          <section class="p-card">
+            <div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Tindak lanjut insiden ini</h2><span class="p-cap">4</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px">
+              <div class="p-prog" role="progressbar" aria-label="Tindak lanjut selesai" aria-valuenow="1" aria-valuemin="0" aria-valuemax="4"><span style="width: 25%"></span></div>
+              <span class="p-cap">1 dari 4 selesai · 1 menunggu pemeriksaan · 2 berjalan</span>
+            </div>
+            <div class="lk-stack-sm">
+              <div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle)"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0026</span><span class="p-tag t-ok">Selesai</span></span><span style="font-size: 13px; line-height: 18px">Laporkan kejadian ke Polsek Banyuasin</span></div>
+              <div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle)"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0028</span><span class="p-tag t-caution">Menunggu pemeriksaan</span></span><a href="TLS1-DetailSKK.dc.html" style="font-size: 13px; line-height: 18px">Jadwalkan patroli drone balasan tiap malam</a><span class="p-cap">Dari arahan SKK</span></div>
+              <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; margin: 0 -12px; border-radius: var(--radius-lg); background: var(--action-subtle-bg)"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0035 · dibuka</span><span class="p-tag t-info">Dikerjakan</span></span><span style="font-size: 13px; line-height: 18px; font-weight: 600">Pasang lampu sorot tambahan di sekitar sumur ADR-07</span></div>
+              <div style="display: flex; flex-direction: column; gap: 4px"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0041</span><span class="p-tag t-muted">Belum dimulai</span></span><span style="font-size: 13px; line-height: 18px">Tambah kamera termal di menara pantau ADR-07</span></div>
+            </div>
+          </section>
+
+          <section class="p-card">
+            <div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Rincian</h2></div>
+            <dl class="lk-kv1"><dt>KKKS</dt><dd>PT Samudra Energi Nusantara</dd><dt>Jenis tindakan</dt><dd>Pengamanan fisik</dd><dt>Tujuan</dt><dd>Pencegahan</dd><dt>Asal</dt><dd>Ditugaskan langsung</dd><dt>PIC</dt><dd>Rudi Hartono</dd><dt>Pemberi tugas</dt><dd>Andi Pratama</dd><dt>Tenggat</dt><dd>{{dueDate}}<div class="sub">{{dueSub}}</div></dd><dt>Tenggat awal</dt><dd>Sama dengan tenggat</dd></dl>
+          </section>
+        </aside>
+      </div>
+
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kondisi":{"editor":"enum","options":["normal","dekat","terlambat"],"default":"normal"},"$preview":{"width":1366,"height":1420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const k = this.props.kondisi ?? 'normal';
+    const base = [
+      { t: 'Mulai dikerjakan oleh Rudi Hartono', s: '23 Okt 2026, 08:15 WIB' },
+      { t: 'Dibuat oleh Andi Pratama · PIC Rudi Hartono', s: '22 Okt 2026, 14:00 WIB · tenggat ditetapkan' }
+    ];
+    const D = {
+      normal: { dueDate: '6 Nov 2026', dueSub: '7 hari lagi', duePill: 'Tenggat 6 Nov 2026 · 7 hari lagi', dueCls: 'lk-meta', showBanner: false, bannerText: '', bannerBg: 'var(--caution-bg)', bannerInk: 'var(--caution-ink)', rw: base },
+      dekat: { dueDate: '30 Okt 2026', dueSub: '2 hari lagi', duePill: 'Tenggat 30 Okt 2026 · 2 hari lagi', dueCls: 'lk-meta urg', showBanner: true, bannerText: 'Tenggat 2 hari lagi dan tindak lanjut ini belum diajukan selesai.', bannerBg: 'var(--caution-bg)', bannerInk: 'var(--caution-ink)', rw: base },
+      terlambat: { dueDate: '26 Okt 2026', dueSub: 'Terlambat 2 hari', duePill: 'Terlambat 2 hari', dueCls: 'lk-meta urg', showBanner: true, bannerText: 'Terlambat 2 hari dan belum diajukan selesai. Rudi Hartono meminta perpanjangan ke 6 Nov 2026; menunggu persetujuan Andi Pratama.', bannerBg: 'var(--error-bg)', bannerInk: 'var(--error-ink)', rw: [{ t: 'Rudi Hartono meminta perpanjangan ke 6 Nov 2026', s: '27 Okt 2026, 10:00 WIB · menunggu persetujuan Andi Pratama' }].concat(base) }
+    };
+    const v = D[k] || D.normal;
+    return Object.assign({}, v, { rwCount: v.rw.length });
+  }
+}
+</script>
+</body>
+</html>

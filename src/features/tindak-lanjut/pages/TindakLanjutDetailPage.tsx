@@ -1,7 +1,7 @@
 // Detail Tindak lanjut (TLJ-01 v1.5 §4.4–4.7; board T14N/PgKartu PIC, T17 pemeriksaan, TLS1 SKK, TLP1 perpanjangan, T25/T17K dialog,
 // mobile TL-M1..M3, TLM5..TLM11). Rute /tindak-lanjut/:no, `?tab=riwayat` membuka tab Riwayat (D-02).
-// Desktop: kolom utama 8/12 (kartu judul + baris meta, kartu Pengerjaan / Hasil yang diajukan / Hasil, catatan progres) + kanan 4/12
-// (Sumber, Arahan SKK, Rincian; D-01).
+// Desktop: kolom utama 8/12 (kartu judul + penanda + Alur tindak lanjut, kartu Pengerjaan / Hasil yang diajukan / Hasil, Riwayat terakhir)
+// + kanan 4/12 (Sumber, Tindak lanjut insiden ini, Arahan SKK, Rincian). Tampilan 11 Des: board TLS2/TLS1/T14N, bagian di TlDetailParts.
 // Mobile (< 768 px): kepala dengan tahap + tiga fakta berikon, satu tombol utama di kaki, aksi jarang di menu ⋯ (D-11).
 // `?aksi=setujui|kembalikan|ajukan` membuka dialog (tautan dari Tugas saya).
 import { useEffect, useState, type ReactNode } from 'react';
@@ -13,7 +13,7 @@ import { rememberFile } from '@/services/mock/fileUrls';
 import { useDemoStore } from '@/services/mock/store';
 import { DEMO_USERS, isSkk } from '@/lib/rbac';
 import { formatDate, formatWibFull } from '@/lib/format';
-import { STATUS_LABEL, type FollowUp, type Incident } from '@/services/types';
+import type { FollowUp, Incident } from '@/services/types';
 import {
   addEvidence, addFollowUpNote, approveDone, cancelFollowUp, changeFollowUpDue, decideExtension, extDateErr, isOnTime, isWorkday, lateAtFinish, lateDaysAt,
   originalDue, reasonErr as reasonErrOf, reassignFollowUp, removeEvidence, requestExtension, returnFollowUp, startFollowUp, submitDone, tlNow, verifierOf,
@@ -38,6 +38,9 @@ import { useTlMobile } from '../logic/useTlMobile';
 import { useEnsureIncident } from '@/features/dashboard/useEnsureIncident';
 import { riwayatOf } from '../logic/riwayat';
 import { activeCount, picOptions, userTitle } from '../logic/users';
+import {
+  TlAlur, TlBannerTenggat, TlInsidenIni, TlPengerjaanSkk, TlPenanda, TlRiwayatTerakhir, TlSumberInsiden, riwayatVisible, startedAtOf,
+} from '../components/TlDetailParts';
 
 const D = {
   check: 'M20 6 9 17l-5-5',
@@ -59,9 +62,6 @@ const MAX_FILE = 10 * 1024 * 1024;
 
 const Btn = ({ children, onClick, kind = 'secondary', disabled, sm }: { children: ReactNode; onClick: () => void; kind?: 'primary' | 'secondary' | 'destructive'; disabled?: boolean; sm?: boolean }) => (
   <button type="button" className={`p-btn p-btn-${kind}${sm ? ' p-btn-sm' : ''}`} onClick={onClick} disabled={disabled} aria-disabled={disabled || undefined}>{children}</button>
-);
-const Chip = ({ d, children }: { d?: string; children: ReactNode }) => (
-  <span className="lk-meta">{d && <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>}{children}</span>
 );
 
 function StatusPage({ title, text }: { title: string; text: string }) {
@@ -166,6 +166,7 @@ export function TindakLanjutDetailPage() {
   const dlShort = deadlineShort(dl);
   const dlTone = dl?.late ? 'late' : dl?.soon ? 'soon' : '';
   const srcText = kind === 'arahan' ? 'Arahan SKK' : `${SOURCE_LABEL[kind]} ${sourceId(f)}`;
+  const hist = riwayatVisible(f.history, skk);
 
   const run = (r: { ok: true } | { ok: false; reason: string }, text: string | null) => {
     if (r.ok) {
@@ -289,9 +290,9 @@ export function TindakLanjutDetailPage() {
   );
   const tabs = mobile ? null : (
     <nav className="p-tabs" role="tablist" aria-label="Detail dan riwayat">
-      <Link to="?" role="tab" aria-selected={tab === 'detail'} replace>Detail</Link>
-      <Link to="?tab=riwayat" role="tab" aria-selected={tab === 'riwayat'} replace>
-        Riwayat <span className="p-count" style={tab === 'riwayat' ? { background: 'var(--action)', color: 'var(--on-action)' } : { background: 'var(--surface-sunken)', color: 'var(--ink-muted)' }}>{f.history.length}</span>
+      <Link to="?" role="tab" aria-selected={tab === 'detail'} aria-current={tab === 'detail' ? 'page' : undefined} replace>Detail</Link>
+      <Link to="?tab=riwayat" role="tab" aria-selected={tab === 'riwayat'} aria-current={tab === 'riwayat' ? 'page' : undefined} replace>
+        Riwayat <span className="p-count" style={tab === 'riwayat' ? { background: 'var(--action)', color: 'var(--on-action)' } : { background: 'var(--surface-sunken)', color: 'var(--ink-muted)' }}>{hist.length}</span>
       </Link>
     </nav>
   );
@@ -299,6 +300,7 @@ export function TindakLanjutDetailPage() {
   // ---- bagian halaman ----
   const banners = (
     <>
+      {skk && !mobile && <TlBannerTenggat f={f} giver={giver} />}
       {closedSrc && (
         <div className="in-bn info"><Ic d={D.info} size={18} /><div className="body">Insiden sumber sudah ditutup{closedAtOf(inc!) ? ` ${formatDate(closedAtOf(inc!)!)}` : ''}. Tindak lanjut ini tetap berjalan sampai diperiksa.</div></div>
       )}
@@ -355,14 +357,26 @@ export function TindakLanjutDetailPage() {
       {withSrc && <> · dari {srcText}</>}
     </span>
   );
-  const chips = (withPic: boolean) => (
-    <div className="tl-chips">
-      {skk && inc && <Chip d={D.org}>{orgOf(f, incidents)}</Chip>}
-      <span className="lk-meta"><SrcIc k={kind} size={14} />{srcText}</span>
-      {withPic && <Chip d={D.user}>PIC: {f.pic}</Chip>}
-      <Chip d={D.cal}>Tenggat {formatDate(f.dueAt)}</Chip>
-    </div>
+  /** Penanda (11 Des): KKKS (SKK), sumber, Tenggat · sisa; lalu Alur tindak lanjut. */
+  const penanda = (
+    <>
+      <TlPenanda f={f} org={skk ? orgOf(f, incidents) : undefined} src={<><SrcIc k={kind} size={14} />{kind === 'insiden' ? `Insiden ${f.incidentNo}` : srcText}</>} />
+      <TlAlur f={f} giver={giver} />
+    </>
   );
+  const started = startedAtOf(f);
+  /** Kalimat di bawah judul (board TLS2/TLS1; dipakai semua peran supaya tidak mengulang penanda Tenggat). */
+  /** PIC (board T14N heroSub): "Ditugaskan {pemberi} ke Anda · belum dimulai" / "Dikerjakan sejak {tgl}" / "Diajukan selesai … · menunggu pemeriksaan …". */
+  const picSub = !isPic ? null
+    : f.status === 'belum-dimulai' ? `Ditugaskan ${f.createdBy} ke Anda · belum dimulai`
+    : f.status === 'menunggu-pemeriksaan' && f.submittedAt ? `Diajukan selesai ${formatDate(f.submittedAt)} · menunggu pemeriksaan ${giver}`
+    : (f.status === 'berjalan' || f.status === 'dikembalikan') ? `Dikerjakan${started ? ` sejak ${formatDate(started)}` : ''}`
+    : null;
+  const skkSub = f.status === 'menunggu-pemeriksaan' && f.submittedAt ? `Diajukan selesai ${formatDate(f.submittedAt)} · menunggu pemeriksaan ${giver}`
+    : f.status === 'selesai' ? `Selesai ${formatDate(f.verifiedAt ?? finalDate ?? f.dueAt)} · diperiksa ${f.verifiedBy ?? giver} · ${isOnTime(f) ? 'tepat waktu' : `terlambat ${lateAtFinish(f)} hari kerja`}`
+    : f.status === 'belum-dimulai' ? `Ditugaskan ke ${f.pic} · belum dimulai`
+    : f.status === 'dibatalkan' ? null
+    : `Dikerjakan ${f.pic}${started ? ` sejak ${formatDate(started)}` : ''} · belum diajukan selesai`;
   const titleCard = mobile ? (
     <section className="p-card in-sec tl-mhead" aria-label="Ringkasan tindak lanjut">
       <span className="p-row" style={{ justifyContent: 'space-between' }}><span className="p-mono" style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{f.no}</span>{tags}</span>
@@ -383,16 +397,11 @@ export function TindakLanjutDetailPage() {
     <section className="p-card in-sec tl-head" aria-label="Ringkasan tindak lanjut">
       <span className="p-mono" style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{f.no}</span>
       <h2 className="in-h" style={{ fontSize: 22, lineHeight: '30px' }}>{f.action}</h2>
-      {verify ? (
-        <><span className="tl-meta">Diajukan oleh {f.pic} · {f.submittedAt ? formatWibFull(f.submittedAt) : ''} · {submitWhen}</span>{chips(true)}</>
-      ) : skk ? (
-        <>
-          {f.status === 'menunggu-pemeriksaan' && f.submittedAt
-            ? <span className="tl-meta">Diajukan selesai {formatDate(f.submittedAt)} · menunggu pemeriksaan {giver}</span>
-            : metaLine(false)}
-          {chips(false)}
-        </>
-      ) : metaLine(true)}
+      {verify ? <span className="tl-meta">Diajukan oleh {f.pic} · {f.submittedAt ? formatWibFull(f.submittedAt) : ''} · {submitWhen}</span>
+        : picSub ? <span className="tl-meta">{picSub}</span>
+        : skkSub ? <span className="tl-meta">{skkSub}</span>
+        : metaLine(false)}
+      {penanda}
     </section>
   );
 
@@ -424,33 +433,10 @@ export function TindakLanjutDetailPage() {
     </>
   );
 
-  /** SKK (TLS1): kartu "Pengerjaan" hanya baca: bukti yang diminta, catatan penyelesaian, diajukan, bukti + status per file. */
-  const skkKerja = skk && !isFinal(f) && (
-    <section className="p-card in-sec" aria-label="Pengerjaan">
-      <h2 className="in-h">Pengerjaan</h2>
-      <dl className="lk-kv1">
-        <dt>Bukti yang diminta</dt><dd>{f.expectedEvidence || '—'}</dd>
-        {f.status === 'menunggu-pemeriksaan' && (
-          <>
-            <dt>Catatan penyelesaian</dt><dd>{f.completionNote || '—'}</dd>
-            <dt>Diajukan</dt><dd>{f.pic}{f.submittedAt ? ` · ${formatWibFull(f.submittedAt)}` : ''}</dd>
-          </>
-        )}
-      </dl>
-      {f.status === 'menunggu-pemeriksaan' && f.evidence.length > 0 ? (
-        <>
-          <Evidence f={f} tag={{ text: 'Belum diperiksa', cls: 't-caution' }} />
-          <span className="p-cap">Klik nama file atau ikon mata untuk pratinjau di panel samping.</span>
-        </>
-      ) : (
-        // demo 11 Des ASSUMPTIONS A303: teks usulan, menunggu konfirmasi PM
-        <span className="p-cap">Bukti tampil di sini setelah {f.pic} mengajukan selesai.</span>
-      )}
-      <p className="p-cap" style={{ margin: 0 }}>Catatan progres dan draf bukti tidak ditampilkan untuk SKK.</p>
-    </section>
-  );
+  /** SKK (TLS2/TLS1, 11 Des): kartu Pengerjaan hanya baca per status; draf bukti dan catatan progres tidak dirender (A-6). */
+  const skkKerja = skk && f.status !== 'dibatalkan' && <TlPengerjaanSkk f={f} giver={giver} />;
 
-  const hasil = f.status === 'selesai' && (
+  const hasil = !skk && f.status === 'selesai' && (
     <section className="p-card in-sec tl-verif" aria-label="Hasil">
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><h2 className="in-h" style={{ flex: 1 }}>Hasil</h2><span className="p-tag t-ok">Selesai</span></div>
       <span className="p-cap">{self ? 'Dikerjakan dan diperiksa sendiri oleh' : 'Diperiksa oleh'} {f.verifiedBy} · {f.verifiedAt ? formatWibFull(f.verifiedAt) : ''}</span>
@@ -475,12 +461,12 @@ export function TindakLanjutDetailPage() {
 
   const riwayat = (
     <section className="p-card in-sec" aria-label="Riwayat">
-      <h2 className="in-h">Riwayat · {f.history.length}</h2>
+      <h2 className="in-h">Riwayat · {hist.length}</h2>
       <ol className="p-tl" aria-label="Riwayat tindak lanjut">
         {f.status === 'menunggu-pemeriksaan' && (
           <li className="next"><span className="nd next" aria-hidden="true"></span><div><div className="hd"><b>Menunggu pemeriksaan · {giver}</b></div></div></li>
         )}
-        {[...f.history].reverse().map((h, i) => {
+        {[...hist].reverse().map((h, i) => {
           const r = riwayatOf(h.text, h.by);
           const tone = r.tone || (i === 0 ? 'now' : '');
           return (
@@ -525,8 +511,7 @@ export function TindakLanjutDetailPage() {
       </dl>
     </section>
   );
-  const incStatus = inc && (inc.status === 'ditutup' && closedAtOf(inc) ? `Ditutup ${formatDate(closedAtOf(inc)!)}` : STATUS_LABEL[inc.status]);
-  const sumber = (
+  const sumber = kind === 'insiden' ? <TlSumberInsiden inc={inc} no={f.incidentNo} note={asalNote(f) || undefined} skk={skk} /> : (
     <section className="p-card in-sec tl-src-card" aria-label="Sumber">
       <div className="lk-card-head" style={{ marginBottom: 0 }}>
         <h2 className="in-h">Sumber</h2>
@@ -553,27 +538,10 @@ export function TindakLanjutDetailPage() {
           <span className="p-cap">Kerawanan · <span className="p-mono">{f.krwNo}</span></span>
           <SourceCell f={f} link={!skk} />
         </>
-      ) : (
-        <>
-          <div className="tl-srchd">
-            <SrcIc k={kind} size={20} />
-            <div>
-              <span className="p-cap">Insiden · <span className="p-mono">{f.incidentNo}</span></span>
-              {inc && <b>{inc.title}</b>}
-              {asalNote(f) && <span className="p-cap">{asalNote(f)}</span>}
-            </div>
-          </div>
-          {inc && (
-            <dl className="lk-kv1">
-              <dt>Kategori</dt><dd>{inc.category}</dd>
-              {skk && <><dt>Status insiden</dt><dd>{incStatus}</dd></>}
-              <dt>PIC insiden</dt><dd>{inc.pic ?? '—'}</dd>
-            </dl>
-          )}
-        </>
-      )}
+      ) : null}
     </section>
   );
+  const tlIni = kind === 'insiden' && <TlInsidenIni f={f} list={all} me={me} skk={skk} />;
   const arahanCard = asal === 'arahan' && kind === 'insiden' && (
     <section className="p-card in-sec" aria-label="Arahan SKK">
       <h2 className="in-h">Arahan SKK</h2>
@@ -602,9 +570,10 @@ export function TindakLanjutDetailPage() {
       {hasil}
       {batal}
       {notesCard}
+      {!mobile && <TlRiwayatTerakhir entries={hist} />}
       {mobile && (
         <Link to="?tab=riwayat" className="p-card in-sec" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', textDecoration: 'none', color: 'inherit', minHeight: 48 }}>
-          <b>Riwayat · {f.history.length}</b><Ic d={D.chev} size={18} />
+          <b>Riwayat · {hist.length}</b><Ic d={D.chev} size={18} />
         </Link>
       )}
     </>
@@ -740,13 +709,13 @@ export function TindakLanjutDetailPage() {
     >
       {mobile ? (
         <div className="lk-stack">
-          {tab === 'riwayat' ? (<><Link to="?" className="lk-alink">Kembali ke detail</Link>{riwayat}</>) : (<>{mainDetail}{sumber}{arahanCard}{rincian}</>)}
+          {tab === 'riwayat' ? (<><Link to="?" className="lk-alink">Kembali ke detail</Link>{riwayat}</>) : (<>{mainDetail}{sumber}{tlIni}{arahanCard}{rincian}</>)}
           {footPrimary && <div className="tl-mfoot">{footPrimary}</div>}
         </div>
       ) : (
         <div className="lk-grid">
           <div className="c8 lk-stack">{tab === 'riwayat' ? riwayat : mainDetail}</div>
-          <aside className="c4 lk-stack">{sumber}{arahanCard}{rincian}</aside>
+          <aside className="c4 lk-stack">{sumber}{tlIni}{arahanCard}{rincian}</aside>
         </div>
       )}
     </TlShell>

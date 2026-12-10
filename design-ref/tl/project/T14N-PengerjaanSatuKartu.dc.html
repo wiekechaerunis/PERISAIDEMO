@@ -44,8 +44,8 @@
 .pg-note b{color:var(--ink)}
 </style>
 </helmet>
-<div class="lk-app" style="min-height: 1500px">
-  <dc-import name="Sidebar" wide="true" user="Dedi Kurniawan" role="Pelapor KKKS" active="tindak" task-count="4" h="1500" hint-size="240px,1500px"></dc-import>
+<div class="lk-app" style="min-height: 1780px">
+  <dc-import name="Sidebar" wide="true" user="Dedi Kurniawan" role="Pelapor KKKS" active="tindak" task-count="4" h="1780" hint-size="240px,1780px"></dc-import>
   <div class="lk-main">
     <header class="p-appbar child"><div class="hdr"><button type="button" class="p-sbtoggle" aria-expanded="true" aria-label="Perkecil sidebar"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><a href="TLD1-DitugaskanKeSaya.dc.html" class="p-ibtn" aria-label="Kembali ke Tindak lanjut"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><div class="p-col ttl">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><h1>Detail tindak lanjut</h1><span class="p-tag {{stCls}}">{{stTag}}</span></div>
@@ -54,16 +54,21 @@
     <main class="lk-content">
       <div class="lk-grid">
         <div class="c8 lk-stack">
-          <article class="p-card" style="padding: 24px; display: flex; flex-direction: column; gap: 8px"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0040</span><h2 style="margin: 0; font-size: 22px; line-height: 30px; font-weight: 700">Perbaiki CCTV gerbang 2</h2><span style="color: var(--ink-muted)">Tenggat 4 Nov 2026 · 1 hari lagi · dari Insiden INS-SEN-2026-0003</span></article>
+          <article class="p-card" style="padding: 24px; display: flex; flex-direction: column; gap: 8px"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0040</span><h2 style="margin: 0; font-size: 22px; line-height: 30px; font-weight: 700">Perbaiki CCTV gerbang 2</h2><span style="color: var(--ink-muted)">{{heroSub}}</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px"><span class="lk-meta"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Insiden INS-SEN-2026-0003</span><span class="lk-meta urg"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"/></svg>Tenggat 4 Nov 2026 · 1 hari lagi</span></div>
+            <div style="margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 10px">
+              <span class="p-lbl">Alur tindak lanjut</span>
+              <ol class="p-stepper" aria-label="Alur tindak lanjut" style="display: flex; flex-wrap: nowrap; width: 100%; box-sizing: border-box">
+                <sc-for list="{{steps}}" as="st" hint-placeholder-count="5">
+                  <li class="{{st.cls}}" style="flex: 1 1 0; min-width: 0"><span class="n"><sc-if value="{{st.done}}" hint-placeholder-val="{{true}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; stroke-width: 3"><path d="M20 6 9 17l-5-5"/></svg></sc-if><sc-if value="{{st.num}}" hint-placeholder-val="{{false}}">{{st.n}}</sc-if></span>{{st.l}}</li>
+                </sc-for>
+              </ol>
+              <span class="p-cap" style="color: var(--ink-subtle)">{{stepCap}}</span>
+            </div></article>
 
           <section class="p-card" style="display: flex; flex-direction: column; gap: 18px">
             <div class="lk-card-head" style="margin: 0"><h2 class="p-h2">Pengerjaan</h2></div>
-            <ol class="pg-steps" aria-label="Status tindak lanjut">
-              <li class="done"><span class="n"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px"><path d="M20 6 9 17l-5-5"/></svg></span>Belum dimulai</li><span class="ln {{l1}}"></span>
-              <li class="{{s2}}"><span class="n">2</span>Dikerjakan</li><span class="ln {{l2}}"></span>
-              <li class="{{s3}}"><span class="n">3</span>Menunggu pemeriksaan</li><span class="ln"></span>
-              <li><span class="n">4</span>Selesai</li>
-            </ol>
+            
 
             <sc-if value="{{belum}}" hint-placeholder-val="{{false}}"><div class="p-row" style="justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--surface-subtle)"><span><b>Sudah mulai?</b> <span class="p-cap">Andi Pratama diberi tahu bahwa pekerjaan berjalan.</span></span><button type="button" class="p-btn p-btn-secondary p-btn-sm">Mulai kerjakan</button></div></sc-if>
 
@@ -97,19 +102,55 @@
               <div class="pg-sub-ft"><span class="p-cap">Perlu mengubah bukti? Tarik pengajuan selama belum diperiksa.</span><button type="button" class="p-btn p-btn-secondary p-btn-sm">Tarik pengajuan</button></div>
             </div></sc-if>
           </section>
+
+          <section class="p-card">
+            <div class="lk-card-head" style="margin-bottom: 14px"><h2 class="p-h2">Riwayat terakhir</h2><a href="T14NR-Riwayat.dc.html" class="lk-alink">Lihat semua riwayat</a></div>
+            <ol class="lk-tl">
+              <sc-for list="{{rw}}" as="r" hint-placeholder-count="3">
+                <li><b>{{r.t}}</b><br>{{r.s}}</li>
+              </sc-for>
+            </ol>
+          </section>
         </div>
-        <aside class="c4 lk-stack"><section class="p-card"><div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Rincian</h2></div><dl class="lk-kv1"><dt>Jenis tindakan</dt><dd>Perbaikan aset</dd><dt>Tujuan</dt><dd>Pemulihan</dd><dt>Asal</dt><dd>Ditugaskan langsung</dd><dt>PIC</dt><dd>Dedi Kurniawan</dd><dt>Pemberi tugas</dt><dd>Andi Pratama (PIC insiden) · juga pemeriksa</dd><dt>Tenggat</dt><dd>4 Nov 2026</dd><dt>Tenggat awal</dt><dd>Sama dengan tenggat</dd><dt>Sumber</dt><dd>Insiden <span class="p-mono" style="font-size: 12px">INS-SEN-2026-0003</span></dd></dl></section></aside>
+        <aside class="c4 lk-stack">
+          <section class="p-card">
+            <div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Sumber</h2><a href="https://claude.ai/artifact/AxCr55XPx96uGm3mLYpuwy" target="_blank" rel="noopener" class="lk-alink">Buka insiden</a></div>
+            <div style="display: flex; gap: 12px; align-items: flex-start"><span class="src-ic" style="width: 32px; height: 32px; border-radius: 8px; margin: 0" aria-hidden="true"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span class="p-cap">Insiden · <span class="p-mono" style="font-size: 12px">INS-SEN-2026-0003</span></span><b style="font-weight: 600; line-height: 20px">CCTV gerbang 2 dirusak orang tak dikenal</b><div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px"><span class="p-tag s-low"><span class="dot"></span>Rendah</span><span class="p-tag t-muted">Tanpa keadaan</span></div></div></div>
+            <dl class="lk-kv1" style="margin-top: 14px"><dt>Kategori</dt><dd>Perusakan Material</dd><dt>Status insiden</dt><dd>Dalam penanganan<div class="sub">sejak 27 Okt 2026</div></dd><dt>PIC insiden</dt><dd>Andi Pratama</dd></dl>
+          </section>
+          <section class="p-card">
+            <div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Tindak lanjut insiden ini</h2><span class="p-cap">3</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px">
+              <div class="p-prog" role="progressbar" aria-label="Tindak lanjut selesai" aria-valuenow="1" aria-valuemin="0" aria-valuemax="3"><span style="width: 33%"></span></div>
+              <span class="p-cap">1 dari 3 selesai · 1 menunggu pemeriksaan · 1 milik Anda</span>
+            </div>
+            <div class="lk-stack-sm">
+              <div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle)"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0039</span><span class="p-tag t-ok">Selesai</span></span><span style="font-size: 13px; line-height: 18px">Amankan rekaman CCTV gerbang 1 dan 3</span></div>
+              <div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle)"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0043</span><span class="p-tag t-caution">Menunggu pemeriksaan</span></span><span style="font-size: 13px; line-height: 18px">Pasang papan peringatan di gerbang 2</span></div>
+              <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; margin: 0 -12px; border-radius: var(--radius-lg); background: var(--action-subtle-bg)"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0040 · dibuka</span><span class="p-tag {{stCls}}">{{stTag}}</span></span><span style="font-size: 13px; line-height: 18px; font-weight: 600">Perbaiki CCTV gerbang 2</span><span class="p-cap">PIC Anda</span></div>
+            </div>
+          </section>
+          <section class="p-card"><div class="lk-card-head" style="margin-bottom: 12px"><h2 class="p-h2">Rincian</h2></div><dl class="lk-kv1"><dt>Jenis tindakan</dt><dd>Perbaikan aset</dd><dt>Tujuan</dt><dd>Pemulihan</dd><dt>Asal</dt><dd>Ditugaskan langsung</dd><dt>PIC</dt><dd>Dedi Kurniawan</dd><dt>Pemberi tugas</dt><dd>Andi Pratama (PIC insiden) · juga pemeriksa</dd><dt>Tenggat</dt><dd>4 Nov 2026</dd><dt>Tenggat awal</dt><dd>Sama dengan tenggat</dd></dl></section></aside>
       </div>
       <div class="pg-note"><b>Berlaku sejak 19 Nov (disetujui Mino), menggantikan bagian tengah T13/T13M/T13R/T13A/T14/T23.</b> Catatan progres dan bukti digabung dalam satu kartu Pengerjaan, urut sesuai cara kerja PIC: status di atas, catatan progres (boleh dengan foto progres) di tengah, lalu bagian Selesaikan di bawah berisi bukti yang diminta, unggah bukti, catatan penyelesaian, dan Ajukan selesai. Unggah bukti tidak mengubah status; status berubah hanya lewat Mulai kerjakan (atau catatan progres pertama) dan Ajukan selesai. Bukti terkunci setelah diajukan. Label status mengikuti TLJ-01 (Dikerjakan, Menunggu pemeriksaan) dan keputusan 12A. Prop status: belum / dikerjakan / menunggu. Status Menunggu pemeriksaan (ditambah 19 Nov): bagian Selesaikan berubah jadi ringkasan "Pengajuan selesai" berlatar netral, bukan lime, karena tidak ada aksi lagi untuk PIC. Kunci tampil sekali di judul daftar bukti, catatan penyelesaian tampil sebagai kutipan (bukan kotak isian nonaktif), dan Tarik pengajuan ada di kaki kartu. Catatan progres tetap tampil tetapi tanpa kotak isian.</div>
     </main>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"status":{"editor":"enum","options":["dikerjakan","belum","menunggu"],"default":"dikerjakan"},"$preview":{"width":1366,"height":1500}}'>
+<script type="text/x-dc" data-dc-script data-props='{"status":{"editor":"enum","options":["dikerjakan","belum","menunggu"],"default":"dikerjakan"},"$preview":{"width":1366,"height":1780}}'>
 class Component extends DCLogic {
   renderVals() {
     const b = this.props.status === 'belum'; const m = this.props.status === 'menunggu';
-    return { belum: b, ada: !b, menunggu: m, editable: !m, stTag: b ? 'Belum dimulai' : m ? 'Menunggu pemeriksaan' : 'Dikerjakan', stCls: m ? 't-caution' : 't-info', s2: b ? '' : m ? 'done' : 'on', s3: m ? 'on' : '', l1: b ? '' : 'done', l2: m ? 'done' : '',
+    const labels = ['Dibuat', 'Dikerjakan', 'Diajukan', 'Diperiksa', 'Selesai'];
+    const doneUpTo = b ? 0 : m ? 2 : 0; const onIdx = b ? -1 : m ? 3 : 1;
+    const steps = labels.map((l, i) => { const done = i <= doneUpTo; return { l: l, n: String(i + 1), done: done, num: !done, cls: 'p-step' + (done ? ' done' : '') + (i === onIdx ? ' on' : '') }; });
+    const r0 = { t: 'Dibuat oleh Andi Pratama · PIC Dedi Kurniawan', s: '28 Okt 2026, 09:00 WIB · tenggat 4 Nov 2026' };
+    const r1 = { t: 'Mulai dikerjakan oleh Dedi Kurniawan', s: '28 Okt 2026, 14:10 WIB · dari catatan progres pertama' };
+    const r2 = { t: 'Diajukan selesai oleh Dedi Kurniawan', s: '3 Nov 2026, 10:20 WIB · 2 bukti' };
+    const rw = b ? [r0] : m ? [r2, r1, r0] : [r1, r0];
+    const heroSub = b ? 'Ditugaskan Andi Pratama ke Anda · belum dimulai' : m ? 'Diajukan selesai 3 Nov 2026 · menunggu pemeriksaan Andi Pratama' : 'Dikerjakan sejak 28 Okt 2026';
+    const stepCap = b ? 'Dibuat 28 Okt 2026 · Berikutnya: mulai kerjakan, lalu ajukan selesai dengan bukti' : m ? 'Diajukan 3 Nov 2026 · Berikutnya: Andi Pratama memeriksa bukti' : 'Dibuat 28 Okt 2026 · Dikerjakan sejak 28 Okt 2026 · Berikutnya: ajukan selesai dengan bukti, lalu Andi Pratama memeriksa';
+    return { steps: steps, rw: rw, heroSub: heroSub, stepCap: stepCap, belum: b, ada: !b, menunggu: m, editable: !m, stTag: b ? 'Belum dimulai' : m ? 'Menunggu pemeriksaan' : 'Dikerjakan', stCls: m ? 't-caution' : 't-info', s2: b ? '' : m ? 'done' : 'on', s3: m ? 'on' : '', l1: b ? '' : 'done', l2: m ? 'done' : '',
       doneHint: b ? 'Lampirkan minimal satu bukti untuk mengajukan selesai.' : 'Andi Pratama memeriksa. Bukti terkunci setelah diajukan.' };
   }
 }
