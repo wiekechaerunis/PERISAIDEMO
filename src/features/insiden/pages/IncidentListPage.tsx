@@ -1,5 +1,5 @@
 // Board: Main, Main-Filter (Pelapor), V11/P21 (Pejabat), P11 (PIC), I31 (SKK), S08–S12 (state daftar) — FR-INS-14, 15
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { Icon } from '@/components/ui/Icon';
@@ -13,7 +13,7 @@ import { usePeriod } from '../logic/usePeriod';
 import { useFollowUps } from '@/features/tindak-lanjut/logic/useFollowUps';
 import { KerawananTable } from '../components/KerawananTable';
 import { IncidentTable } from '../components/list/IncidentTable';
-import { EMPTY_FILTERS, FilterPopover, type FilterKey, type Filters } from '../components/list/FilterPopover';
+import { EMPTY_FILTERS, FilterPopover, keadaanFilterLabel, type FilterKey, type Filters } from '../components/list/FilterPopover';
 import { EmptyCard, FailedCard, LimitedPage, LoadingCard } from '../components/list/ListStates';
 import { DeleteDraftDialog } from '../components/detail/DeleteDraftDialog';
 import { deleteDraft } from '@/services/mock/workflow';
@@ -52,8 +52,13 @@ function ListBody({ state }: { state: ListState | null }) {
   const [delNo, setDelNo] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   // S10: contoh pencarian "kebakaran" + Keparahan: Kritis + Status: Ditutup
-  const [f, setF] = useState<Filters>(state === 'filter-kosong' ? { ...EMPTY_FILTERS, sev: ['kritis'], st: ['ditutup'] } : EMPTY_FILTERS);
-  const [search, setSearch] = useState(state === 'filter-kosong' ? 'kebakaran' : '');
+  // INS-10 FR-ANI-99: filter bisa dibawa lewat URL (?keadaan=darurat,krisis&keparahan=…&status=…&kategori=…&wk=…&q=…)
+  const [f, setF] = useState<Filters>(() => (state === 'filter-kosong' ? { ...EMPTY_FILTERS, sev: ['kritis'], st: ['ditutup'] } : filtersFromUrl(params)));
+  const [search, setSearch] = useState(state === 'filter-kosong' ? 'kebakaran' : (params.get('q') ?? ''));
+  useEffect(() => {
+    if (state) return;
+    setParams((p) => filtersToUrl(p, f, search), { replace: true });
+  }, [f, search, state, setParams]);
   // Periode kejadian: yang diterapkan ada di URL; isian panel (draf) baru berlaku saat "Tampilkan n insiden".
   const { period, now, today, setPeriod } = usePeriod();
   const [draft, setDraft] = useState<PeriodDraft>(() => periodToDraft(period));
@@ -75,6 +80,7 @@ function ListBody({ state }: { state: ListState | null }) {
   const text = search.trim().toLowerCase();
   const matches = (r: Incident) =>
       quick.test(r) &&
+      (f.kd.length === 0 || f.kd.includes(r.keadaan && !r.keadaanBerakhir ? r.keadaan : 'tanpa')) &&
       (f.sev.length === 0 || (r.severity !== null && f.sev.includes(r.severity))) &&
       (f.st.length === 0 || f.st.includes(r.status)) &&
       (f.kat.length === 0 || f.kat.includes(r.category)) &&
@@ -93,6 +99,7 @@ function ListBody({ state }: { state: ListState | null }) {
   const applied = [
     ...f.pic.map((l) => ({ label: 'PIC: ' + l, key: 'pic' as FilterKey, v: l })),
     ...f.st.map((l) => ({ label: 'Status: ' + STATUS_LABEL[l as Incident['status']], key: 'st' as FilterKey, v: l })),
+    ...f.kd.map((l) => ({ label: 'Keadaan: ' + keadaanFilterLabel(l), key: 'kd' as FilterKey, v: l })),
     ...f.sev.map((l) => ({ label: 'Keparahan: ' + SEV_LABEL[l as keyof typeof SEV_LABEL], key: 'sev' as FilterKey, v: l })),
     ...f.flags.map((l) => ({ label: l, key: 'flags' as FilterKey, v: l })),
     ...f.kat.map((l) => ({ label: 'Kategori: ' + l, key: 'kat' as FilterKey, v: l })),
@@ -338,4 +345,26 @@ function ListBody({ state }: { state: ListState | null }) {
       )}
     </AppShell>
   );
+}
+
+const URL_KEYS: [keyof Filters, string][] = [['kd', 'keadaan'], ['sev', 'keparahan'], ['st', 'status'], ['kat', 'kategori'], ['wk', 'wk'], ['pic', 'pic'], ['flags', 'lainnya']];
+/** Filter dari URL (tautan Dashboard, FR-ANI-99). Nilai dipisah koma. */
+export function filtersFromUrl(p: URLSearchParams): Filters {
+  const out: Filters = { ...EMPTY_FILTERS };
+  for (const [k, q] of URL_KEYS) {
+    const v = p.get(q);
+    if (v) out[k] = v.split(',').map((x) => x.trim()).filter(Boolean);
+  }
+  return out;
+}
+/** Tulis filter aktif ke URL; parameter lain (tab, periode) tetap. */
+export function filtersToUrl(p: URLSearchParams, f: Filters, search: string): URLSearchParams {
+  const n = new URLSearchParams(p);
+  for (const [k, q] of URL_KEYS) {
+    if (f[k].length) n.set(q, f[k].join(','));
+    else n.delete(q);
+  }
+  if (search.trim()) n.set('q', search.trim());
+  else n.delete('q');
+  return n;
 }

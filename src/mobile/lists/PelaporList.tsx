@@ -11,8 +11,11 @@ interface F {
   st: 'all' | 'open' | 'closed';
   sv: Severity | 'all';
   kt: string;
+  /** INS-09 FR-INS-268: Keadaan di atas Keparahan */
+  kd: 'all' | 'krisis' | 'darurat' | 'mendesak' | 'tanpa';
 }
-const NONE: F = { st: 'all', sv: 'all', kt: 'all' };
+const NONE: F = { st: 'all', sv: 'all', kt: 'all', kd: 'all' };
+const KD: [F['kd'], string][] = [['all', 'Semua'], ['krisis', 'Krisis'], ['darurat', 'Darurat'], ['mendesak', 'Mendesak'], ['tanpa', 'Tanpa keadaan']];
 const ST: [F['st'], string][] = [['all', 'Semua'], ['open', 'Masih berjalan'], ['closed', 'Ditutup']];
 const SV: [F['sv'], string][] = [['all', 'Semua'], ...[...SEVERITIES].reverse().map((s): [Severity, string] => [s, SEV_LABEL[s]])];
 const KT: [string, string][] = [['all', 'Semua'], ...KATEGORI_OPTIONS.map((k): [string, string] => [k, k])];
@@ -21,10 +24,11 @@ const match = (rows: Incident[], f: F) =>
   rows.filter(
     (r) =>
       (f.st === 'all' || (f.st === 'open' ? r.status !== 'ditutup' : r.status === 'ditutup')) &&
+      (f.kd === 'all' || (r.keadaan && !r.keadaanBerakhir ? r.keadaan : 'tanpa') === f.kd) &&
       (f.sv === 'all' || r.severity === f.sv) &&
       (f.kt === 'all' || r.category === f.kt),
   );
-const countOf = (f: F) => (f.st !== 'all' ? 1 : 0) + (f.sv !== 'all' ? 1 : 0) + (f.kt !== 'all' ? 1 : 0);
+const countOf = (f: F) => (f.kd !== 'all' ? 1 : 0) + (f.st !== 'all' ? 1 : 0) + (f.sv !== 'all' ? 1 : 0) + (f.kt !== 'all' ? 1 : 0);
 
 function Chips<T extends string>({ opts, value, onPick }: { opts: [T, string][]; value: T; onPick: (v: T) => void }) {
   return (
@@ -49,7 +53,7 @@ export function PelaporList({ base, role, krwCount }: { base: Incident[]; role: 
     setDraft(f);
     setSheet(true);
   };
-  const desc = [f.sv !== 'all' && `Keparahan ${SEV_LABEL[f.sv as Severity]}`, f.st !== 'all' && `Status ${ST.find((x) => x[0] === f.st)![1]}`, f.kt !== 'all' && `Kategori ${f.kt}`]
+  const desc = [f.kd !== 'all' && `Keadaan ${KD.find((x) => x[0] === f.kd)![1]}`, f.sv !== 'all' && `Keparahan ${SEV_LABEL[f.sv as Severity]}`, f.st !== 'all' && `Status ${ST.find((x) => x[0] === f.st)![1]}`, f.kt !== 'all' && `Kategori ${f.kt}`]
     .filter(Boolean)
     .join(', ');
 
@@ -85,6 +89,10 @@ export function PelaporList({ base, role, krwCount }: { base: Incident[]; role: 
               <div className="p-field">
                 <span className="p-lbl" style={{ color: 'var(--ink)' }}>Status</span>
                 <Chips opts={ST} value={draft.st} onPick={(st) => setDraft({ ...draft, st })} />
+              </div>
+              <div className="p-field">
+                <span className="p-lbl" style={{ color: 'var(--ink)' }}>Keadaan</span>
+                <Chips opts={KD} value={draft.kd} onPick={(kd) => setDraft({ ...draft, kd })} />
               </div>
               <div className="p-field">
                 <span className="p-lbl" style={{ color: 'var(--ink)' }}>Keparahan</span>

@@ -5,10 +5,10 @@ export interface EmailData {
   tombol: string; tautan: string; penutup: string; penerima: string; kategori: string; dasar: string;
 }
 export interface CatalogRow { kode: string; id: string | null; judul: string; catatan?: string; penerima: string; kategori: string; dasar: string }
-export const CATALOG_INTRO = "Setiap email juga tampil sebagai notifikasi lonceng. Satu email per kejadian per insiden, tanpa ringkasan harian untuk insiden (RSK-07). Kerawanan memakai satu ringkasan harian (EK.1). Kategori: Wajib = tidak bisa dimatikan; Info = bisa dimatikan di Akun saya › Notifikasi. Insiden Tinggi atau Kritis langsung diteruskan ke SKK saat diajukan, sebelum diperiksa KKKS; \"penerima kiriman langsung\" = penerima EI.2.";
+export const CATALOG_INTRO = "Setiap email juga tampil sebagai notifikasi lonceng. Satu email per kejadian per insiden, tanpa ringkasan harian untuk insiden (RSK-07). Kerawanan memakai satu ringkasan harian (EK.1). Kategori: Wajib = tidak bisa dimatikan; Info = bisa dimatikan di Akun saya › Notifikasi. SKK Migas hanya menerima insiden yang sudah disetujui Pejabat Berwenang; notifikasi dan email langsung hanya untuk keadaan Darurat atau Krisis (Mendesak cukup tampil di dashboard).";
 export const CATALOG_NOTES: string[] = [
  "Pelapor tidak menerima email saat insidennya disetujui; cukup lonceng (pola Kerawanan: pengaju in-app) [USULAN].",
- "\"Keparahan dinaikkan\" (FR-INS-41) memakai EI.2 dengan label \"Keparahan dinaikkan\" di judul; \"keparahan diturunkan\" memakai EI.4.",
+ "Keadaan naik ke Darurat atau Krisis saat penanganan memakai EI.21; keparahan yang berubah hanya tercatat di Riwayat dan lonceng Pejabat.",
  "Pengingat dan lewat batas pemeriksaan belum diatur di INS-02; diusulkan memakai pola pengingat RSK-07 (titipan PRD).",
  "Ganti PIC memakai EI.8 untuk PIC baru; PIC lama hanya lonceng. Pesan WhatsApp ditautkan dan catatan kronologi baru hanya lonceng.",
  "<b>EK.2 Kerawanan makin rawan</b> (bukan email): Lonceng (seketika) saat pelapor atau pengguna KKKS menandai perkembangan kerawanan sebagai Makin rawan. Penerima: Pejabat Berwenang KKKS cakupan WK. Tidak menunggu ringkasan harian EK.1. Dasar: Keputusan PM 18 Nov. Perlu tidaknya email menyusul belum diputuskan [ASUMSI].",
@@ -26,32 +26,16 @@ export const CATALOG: CatalogRow[] = [
  {
   "kode": "EI.2",
   "id": "ei2",
-  "judul": "Insiden Tinggi dilaporkan, belum diperiksa",
-  "penerima": "Semua Pengawas SKK & Pimpinan SKK + R-06 organisasi pelapor",
+  "judul": "Insiden berkeadaan Darurat/Krisis",
+  "penerima": "Semua Pengawas SKK & Pimpinan SKK",
   "kategori": "Wajib",
-  "dasar": "INS-03 FR-INS-40, 41"
- },
- {
-  "kode": "EI.3",
-  "id": "ei3",
-  "judul": "Insiden Tinggi dilaporkan, kemungkinan sama dengan laporan sebelumnya",
-  "penerima": "Penerima kiriman langsung",
-  "kategori": "Wajib",
-  "dasar": "INS-03 FR-INS-42, P-06"
- },
- {
-  "kode": "EI.4",
-  "id": "ei4",
-  "judul": "Insiden INS-SEN-2026-0007 disetujui",
-  "penerima": "Penerima kiriman langsung",
-  "kategori": "Info [USULAN]",
-  "dasar": "INS-03 FR-INS-42 · INS-02 FR-INS-22"
+  "dasar": "INS-09 FR-INS-212, 227, 260 · dikirim saat Pejabat Berwenang menyetujui"
  },
  {
   "kode": "EI.5",
   "id": "ei5",
   "judul": "Insiden INS-SEN-2026-0007 dibatalkan",
-  "penerima": "Pelapor + penerima kiriman langsung",
+  "penerima": "Pelapor + SKK Migas (bila Darurat/Krisis)",
   "kategori": "Wajib",
   "dasar": "INS-02 FR-INS-26a, 26b · INS-03 FR-INS-42"
  },
@@ -59,7 +43,7 @@ export const CATALOG: CatalogRow[] = [
   "kode": "EI.6",
   "id": "ei6",
   "judul": "Insiden INS-SEN-2026-0009 digabung ke INS-SEN-2026-0007",
-  "penerima": "Pelapor insiden sumber + penerima kiriman langsung",
+  "penerima": "Pelapor insiden sumber + SKK Migas (bila Darurat/Krisis)",
   "kategori": "Info [USULAN]",
   "dasar": "INS-02 FR-INS-25 · INS-03 FR-INS-42"
  },
@@ -86,14 +70,6 @@ export const CATALOG: CatalogRow[] = [
   "penerima": "Semua anggota grup PIC (tambahan; EI.8b tidak ada di katalog board)",
   "kategori": "Wajib",
   "dasar": "INS-03 FR-INS-43"
- },
- {
-  "kode": "EI.10",
-  "id": "ei10",
-  "judul": "Insiden INS-SEN-2026-0007 pengajuannya dibatalkan oleh pelapor",
-  "penerima": "Penerima kiriman langsung",
-  "kategori": "Info [USULAN]",
-  "dasar": "INS-01 U-1 #17 · INS-03 FR-INS-42"
  },
  {
   "kode": "EI.11",
@@ -139,7 +115,7 @@ export const CATALOG: CatalogRow[] = [
   "kode": "EI.16",
   "id": "ei16",
   "judul": "Insiden INS-SEN-2026-0007 ditutup",
-  "penerima": "Pelapor, PIC; penerima kiriman langsung bila Tinggi/Kritis",
+  "penerima": "Pelapor, PIC; SKK Migas bila Darurat/Krisis",
   "kategori": "Info [USULAN]",
   "dasar": "INS-03 FR-INS-55"
  },
@@ -147,7 +123,7 @@ export const CATALOG: CatalogRow[] = [
   "kode": "EI.17",
   "id": "ei17",
   "judul": "Insiden INS-SEN-2026-0007 dibuka kembali",
-  "penerima": "PIC + penerima kiriman langsung",
+  "penerima": "PIC + SKK Migas (bila Darurat/Krisis)",
   "kategori": "Wajib",
   "dasar": "INS-03 FR-INS-57"
  },
@@ -163,7 +139,7 @@ export const CATALOG: CatalogRow[] = [
   "kode": "EI.19",
   "id": null,
   "judul": "Insiden diturunkan jadi kerawanan",
-  "catatan": "Saat insiden Tinggi atau Kritis dijadikan kerawanan. Board email belum dibuat.",
+  "catatan": "Saat insiden dijadikan kerawanan. Board email belum dibuat.",
   "penerima": "Pengawas SKK & Pimpinan SKK sesuai cakupan",
   "kategori": "Info",
   "dasar": "Keputusan PM 18 Nov"
@@ -178,6 +154,30 @@ export const CATALOG: CatalogRow[] = [
   "dasar": "INS-ADJ2 ADJ2-07 [USULAN]"
  },
  {
+  "kode": "EI.21",
+  "id": "ei21",
+  "judul": "Keadaan insiden naik ke Darurat",
+  "penerima": "Semua Pengawas SKK & Pimpinan SKK",
+  "kategori": "Wajib",
+  "dasar": "INS-09 FR-INS-242, 246, 261"
+ },
+ {
+  "kode": "EI.22",
+  "id": "ei22",
+  "judul": "Perbarui keadaan insiden",
+  "penerima": "PIC penanganan insiden",
+  "kategori": "Wajib",
+  "dasar": "INS-09 FR-INS-244, 262 · menggantikan EI.19 selama keadaan aktif"
+ },
+ {
+  "kode": "EI.23",
+  "id": "ei23",
+  "judul": "Keadaan Darurat berakhir",
+  "penerima": "Semua Pengawas SKK & Pimpinan SKK",
+  "kategori": "Info",
+  "dasar": "INS-09 FR-INS-243, 263"
+ },
+ {
   "kode": "EK.1",
   "id": "ek1",
   "judul": "Ringkasan kerawanan · 18 Nov 2026 · WK Andalas Darat",
@@ -187,7 +187,7 @@ export const CATALOG: CatalogRow[] = [
   "dasar": "Keputusan PM 18 Nov: ringkasan harian menggantikan pemeriksaan per laporan kerawanan"
  }
 ];
-export const EMAILS: Record<string, EmailData> = {
+dexport const EMAILS: Record<string, EmailData> = {
  "ei1": {
   "id": "ei1",
   "kode": "EI.1",
@@ -201,7 +201,7 @@ export const EMAILS: Record<string, EmailData> = {
    },
    {
     "k": "Keparahan awal",
-    "v": "Tinggi · menurut pelapor"
+    "v": "Sangat rendah · menurut pelapor"
    },
    {
     "k": "Lokasi",
@@ -222,33 +222,6 @@ export const EMAILS: Record<string, EmailData> = {
   "penerima": "Semua Pejabat Berwenang KKKS (R-06) organisasi pelapor; pelapor sendiri hanya bila ia satu-satunya R-06",
   "kategori": "Wajib",
   "dasar": "INS-01 Ajukan · INS-02 FR-INS-20"
- },
- "ei10": {
-  "id": "ei10",
-  "kode": "EI.10",
-  "judul": "Insiden INS-SEN-2026-0007 pengajuannya dibatalkan oleh pelapor",
-  "nama": "Hendra Wijaya",
-  "konteks": "Budi Santoso membatalkan pengajuan insiden yang Anda terima lewat jalur cepat untuk diperbaiki.",
-  "rows": [
-   {
-    "k": "Insiden",
-    "v": "INS-SEN-2026-0007\nPencurian kabel listrik sumur ADR-07"
-   },
-   {
-    "k": "Ditarik",
-    "v": "28 Okt 2026, 07:20 WIB"
-   },
-   {
-    "k": "Status",
-    "v": "Draft · sedang diperbaiki pelapor"
-   }
-  ],
-  "tombol": "Buka insiden",
-  "tautan": "https://perisai.skkmigas.go.id/insiden/INS-SEN-2026-0007",
-  "penutup": "Notifikasi ini juga tampil di PERISAI.",
-  "penerima": "Penerima kiriman langsung",
-  "kategori": "Info [USULAN]",
-  "dasar": "INS-01 U-1 #17 · INS-03 FR-INS-42"
  },
  "ei11": {
   "id": "ei11",
@@ -321,7 +294,7 @@ export const EMAILS: Record<string, EmailData> = {
    },
    {
     "k": "Keparahan",
-    "v": "Tinggi"
+    "v": "Sangat rendah"
    },
    {
     "k": "Alasan",
@@ -406,7 +379,7 @@ export const EMAILS: Record<string, EmailData> = {
   "kode": "EI.16",
   "judul": "Insiden INS-SEN-2026-0007 ditutup",
   "nama": "Hendra Wijaya",
-  "konteks": "Sari Wulandari menutup insiden yang Anda terima lewat jalur cepat.",
+  "konteks": "Sari Wulandari menutup insiden.",
   "rows": [
    {
     "k": "Insiden",
@@ -436,7 +409,7 @@ export const EMAILS: Record<string, EmailData> = {
   "tombol": "Buka insiden",
   "tautan": "https://perisai.skkmigas.go.id/insiden/INS-SEN-2026-0007",
   "penutup": "Insiden bisa dibuka kembali dalam 30 hari bila kejadian berulang.",
-  "penerima": "Pelapor, PIC; penerima kiriman langsung bila Tinggi/Kritis",
+  "penerima": "Pelapor, PIC; SKK Migas bila Darurat/Krisis",
   "kategori": "Info [USULAN]",
   "dasar": "INS-03 FR-INS-55"
  },
@@ -462,8 +435,8 @@ export const EMAILS: Record<string, EmailData> = {
   ],
   "tombol": "Buka penanganan",
   "tautan": "https://perisai.skkmigas.go.id/insiden/INS-SEN-2026-0007",
-  "penutup": "Penerima jalur cepat juga diberi tahu.",
-  "penerima": "PIC + penerima kiriman langsung",
+  "penutup": "SKK Migas diberi tahu bila insiden berkeadaan Darurat atau Krisis.",
+  "penerima": "PIC + SKK Migas (bila Darurat/Krisis)",
   "kategori": "Wajib",
   "dasar": "INS-03 FR-INS-57"
  },
@@ -497,118 +470,48 @@ export const EMAILS: Record<string, EmailData> = {
  "ei2": {
   "id": "ei2",
   "kode": "EI.2",
-  "judul": "Insiden Tinggi dilaporkan, belum diperiksa",
+  "judul": "Insiden berkeadaan Darurat",
   "nama": "Hendra Wijaya",
-  "konteks": "PT Samudra Energi Nusantara baru saja melaporkan insiden berkeparahan Tinggi. Pemeriksaan KKKS masih berjalan, jadi isinya masih bisa berubah.",
+  "konteks": "Sari Wulandari, Pejabat Berwenang PT Samudra Energi Nusantara, menyetujui insiden berkeadaan Darurat. Insiden sedang ditangani KKKS.",
   "rows": [
    {
     "k": "Insiden",
-    "v": "INS-SEN-2026-0007\nPencurian kabel listrik sumur ADR-07"
+    "v": "INS-SEN-2026-0013\nBlokade akses SP-3 oleh massa"
    },
    {
-    "k": "Kategori",
-    "v": "Pencurian/Perampokan"
+    "k": "Keadaan",
+    "v": "Darurat · karena diliput media setempat"
    },
    {
-    "k": "Keparahan awal",
-    "v": "Tinggi · Belum diperiksa"
+    "k": "Keparahan",
+    "v": "Rendah"
    },
    {
     "k": "Lokasi",
-    "v": "Sumur ADR-07, Kab. Musi Banyuasin · WK Andalas Darat"
+    "v": "Jalan akses SP-3, Kab. Banyuasin · WK Batu Ampar"
    },
    {
     "k": "Waktu kejadian",
-    "v": "28 Okt 2026, 01:00 WIB"
-   },
-   {
-    "k": "Diajukan",
-    "v": "28 Okt 2026, 07:00 WIB"
-   }
-  ],
-  "tombol": "Buka insiden",
-  "tautan": "https://perisai.skkmigas.go.id/insiden/INS-SEN-2026-0007",
-  "penutup": "Anda akan menerima kabar bila insiden ini disetujui, dibatalkan, digabung, atau ditutup.",
-  "penerima": "Semua Pengawas SKK & Pimpinan SKK + R-06 organisasi pelapor",
-  "kategori": "Wajib",
-  "dasar": "INS-03 FR-INS-40, 41"
- },
- "ei3": {
-  "id": "ei3",
-  "kode": "EI.3",
-  "judul": "Insiden Tinggi dilaporkan, kemungkinan sama dengan laporan sebelumnya",
-  "nama": "Hendra Wijaya",
-  "konteks": "PT Samudra Energi Nusantara melaporkan insiden Tinggi yang mirip dengan insiden yang sudah Anda terima. Pejabat Berwenang KKKS akan memutuskan apakah keduanya kejadian yang sama.",
-  "rows": [
-   {
-    "k": "Insiden",
-    "v": "INS-SEN-2026-0009\nKabel pompa ADR-07 dipotong"
-   },
-   {
-    "k": "Kemungkinan sama dengan",
-    "v": "INS-SEN-2026-0007\nPencurian kabel listrik sumur ADR-07"
-   },
-   {
-    "k": "Keparahan awal",
-    "v": "Tinggi · Belum diperiksa"
-   },
-   {
-    "k": "Sumber",
-    "v": "WhatsApp · grup Pam ADR Area 2"
-   },
-   {
-    "k": "Diajukan",
-    "v": "28 Okt 2026, 08:34 WIB"
-   }
-  ],
-  "tombol": "Buka insiden",
-  "tautan": "https://perisai.skkmigas.go.id/insiden/INS-SEN-2026-0009",
-  "penutup": "Bila keduanya digabung, Anda menerima satu kabar \"Digabung ke INS-SEN-2026-0007\".",
-  "penerima": "Penerima kiriman langsung",
-  "kategori": "Wajib",
-  "dasar": "INS-03 FR-INS-42, P-06"
- },
- "ei4": {
-  "id": "ei4",
-  "kode": "EI.4",
-  "judul": "Insiden INS-SEN-2026-0007 disetujui",
-  "nama": "Hendra Wijaya",
-  "konteks": "Sari Wulandari, Pejabat Berwenang PT Samudra Energi Nusantara, menyetujui insiden yang Anda terima lewat jalur cepat. Insiden kini data resmi dan sedang ditangani.",
-  "rows": [
-   {
-    "k": "Insiden",
-    "v": "INS-SEN-2026-0007\nPencurian kabel listrik sumur ADR-07"
-   },
-   {
-    "k": "Klasifikasi",
-    "v": "Pencurian/Perampokan · Keparahan Tinggi · Prioritas Tinggi"
-   },
-   {
-    "k": "PIC penanganan",
-    "v": "Andi Pratama"
-   },
-   {
-    "k": "Tenggat penanganan",
-    "v": "2 Nov 2026"
+    "v": "28 Okt 2026, 05:20 WIB"
    },
    {
     "k": "Disetujui",
-    "v": "28 Okt 2026, 13:20 WIB"
+    "v": "28 Okt 2026, 07:40 WIB"
    }
   ],
   "tombol": "Buka insiden",
-  "tautan": "https://perisai.skkmigas.go.id/insiden/INS-SEN-2026-0007",
-  "penutup": "Bila keparahan resmi lebih rendah dari keparahan awal, email ini menampilkan keduanya.",
-  "penerima": "Penerima kiriman langsung",
-  "kategori": "Info [USULAN]",
-  "dasar": "INS-03 FR-INS-42 · INS-02 FR-INS-22"
+  "tautan": "https://perisai.skkmigas.go.id/insiden/INS-SEN-2026-0013",
+  "penutup": "Update keadaan dikirim KKKS tiap 12 jam sampai keadaan diakhiri.",
+  "penerima": "Semua Pengawas SKK & Pimpinan SKK",
+  "kategori": "Wajib",
+  "dasar": "INS-09 FR-INS-212, 227, 260 · dikirim saat Pejabat Berwenang menyetujui"
  },
  "ei5": {
   "id": "ei5",
   "kode": "EI.5",
   "judul": "Insiden INS-SEN-2026-0007 dibatalkan",
   "nama": "Hendra Wijaya",
-  "konteks": "Sari Wulandari membatalkan insiden yang Anda terima lewat jalur cepat. Insiden ini tidak masuk statistik.",
+  "konteks": "Sari Wulandari membatalkan insiden. Insiden ini tidak masuk statistik.",
   "rows": [
    {
     "k": "Insiden",
@@ -626,7 +529,7 @@ export const EMAILS: Record<string, EmailData> = {
   "tombol": "Buka insiden",
   "tautan": "https://perisai.skkmigas.go.id/insiden/INS-SEN-2026-0007",
   "penutup": "Bila dijadikan kerawanan, email ini memakai judul \"dijadikan kerawanan\" dan menautkan ke laporan kerawanan barunya.",
-  "penerima": "Pelapor + penerima kiriman langsung",
+  "penerima": "Pelapor + SKK Migas (bila Darurat/Krisis)",
   "kategori": "Wajib",
   "dasar": "INS-02 FR-INS-26a, 26b · INS-03 FR-INS-42"
  },
@@ -652,8 +555,8 @@ export const EMAILS: Record<string, EmailData> = {
   ],
   "tombol": "Buka insiden tujuan",
   "tautan": "https://perisai.skkmigas.go.id/insiden/INS-SEN-2026-0007",
-  "penutup": "Penerima jalur cepat menerima kabar yang sama, satu kali.",
-  "penerima": "Pelapor insiden sumber + penerima kiriman langsung",
+  "penutup": "SKK Migas menerima kabar yang sama bila insiden berkeadaan Darurat atau Krisis.",
+  "penerima": "Pelapor insiden sumber + SKK Migas (bila Darurat/Krisis)",
   "kategori": "Info [USULAN]",
   "dasar": "INS-02 FR-INS-25 · INS-03 FR-INS-42"
  },
@@ -701,7 +604,7 @@ export const EMAILS: Record<string, EmailData> = {
    },
    {
     "k": "Keparahan",
-    "v": "Tinggi · Prioritas Tinggi"
+    "v": "Sangat rendah · Keadaan Mendesak"
    },
    {
     "k": "Lokasi",
@@ -736,7 +639,7 @@ export const EMAILS: Record<string, EmailData> = {
    },
    {
     "k": "Keparahan",
-    "v": "Tinggi · Prioritas Tinggi"
+    "v": "Sangat rendah · Keadaan Mendesak"
    },
    {
     "k": "Lokasi",
@@ -792,5 +695,98 @@ export const EMAILS: Record<string, EmailData> = {
   "penerima": "PIC penanganan insiden",
   "kategori": "Wajib",
   "dasar": "INS-ADJ2 ADJ2-07 [USULAN]"
+ },
+ "ei21": {
+  "id": "ei21",
+  "kode": "EI.21",
+  "judul": "Keadaan insiden naik ke Darurat",
+  "nama": "Hendra Wijaya",
+  "konteks": "Andi Pratama, PIC penanganan di PT Samudra Energi Nusantara, mengubah keadaan insiden dari Mendesak menjadi Darurat.",
+  "rows": [
+   {
+    "k": "Insiden",
+    "v": "INS-SEN-2026-0005\nPenghadangan truk logistik oleh warga"
+   },
+   {
+    "k": "Keadaan",
+    "v": "Mendesak → Darurat"
+   },
+   {
+    "k": "Alasan",
+    "v": "Satu petugas dirawat di RS setelah bentrok di lokasi."
+   },
+   {
+    "k": "Diubah",
+    "v": "28 Okt 2026, 10:15 WIB"
+   }
+  ],
+  "tombol": "Buka insiden",
+  "tautan": "https://perisai.skkmigas.go.id/insiden/INS-SEN-2026-0005",
+  "penutup": "Dikirim saat keadaan naik ke Darurat atau Krisis selama penanganan.",
+  "penerima": "Semua Pengawas SKK & Pimpinan SKK",
+  "kategori": "Wajib",
+  "dasar": "INS-09 FR-INS-242, 246, 261"
+ },
+ "ei22": {
+  "id": "ei22",
+  "kode": "EI.22",
+  "judul": "Perbarui keadaan insiden",
+  "nama": "Andi Pratama",
+  "konteks": "Insiden berkeadaan Darurat yang Anda tangani sudah waktunya diperbarui. Tambahkan catatan perkembangan atau akhiri keadaan bila sudah terkendali.",
+  "rows": [
+   {
+    "k": "Insiden",
+    "v": "INS-SEN-2026-0013\nBlokade akses SP-3 oleh massa"
+   },
+   {
+    "k": "Keadaan",
+    "v": "Darurat · update tiap 12 jam"
+   },
+   {
+    "k": "Update terakhir",
+    "v": "28 Okt 2026, 08:00 WIB"
+   },
+   {
+    "k": "Jadwal update",
+    "v": "28 Okt 2026, 20:00 WIB"
+   }
+  ],
+  "tombol": "Perbarui keadaan",
+  "tautan": "https://perisai.skkmigas.go.id/insiden/INS-SEN-2026-0013",
+  "penutup": "Dikirim tiap 12 jam (Krisis tiap 6 jam) sampai keadaan diakhiri.",
+  "penerima": "PIC penanganan insiden",
+  "kategori": "Wajib",
+  "dasar": "INS-09 FR-INS-244, 262 · menggantikan EI.19 selama keadaan aktif"
+ },
+ "ei23": {
+  "id": "ei23",
+  "kode": "EI.23",
+  "judul": "Keadaan Darurat berakhir",
+  "nama": "Hendra Wijaya",
+  "konteks": "Andi Pratama mengakhiri keadaan Darurat pada insiden di PT Samudra Energi Nusantara. Insiden tetap dalam penanganan.",
+  "rows": [
+   {
+    "k": "Insiden",
+    "v": "INS-SEN-2026-0013\nBlokade akses SP-3 oleh massa"
+   },
+   {
+    "k": "Keadaan",
+    "v": "Darurat · 28 Okt 05:20 – 29 Okt 16:10 WIB"
+   },
+   {
+    "k": "Lama keadaan",
+    "v": "1 hari 10 jam"
+   },
+   {
+    "k": "Keterangan PIC",
+    "v": "Massa membubarkan diri setelah mediasi, akses SP-3 dibuka kembali."
+   }
+  ],
+  "tombol": "Buka insiden",
+  "tautan": "https://perisai.skkmigas.go.id/insiden/INS-SEN-2026-0013",
+  "penutup": "Insiden tetap dalam penanganan. Keadaan Mendesak berakhir tanpa email.",
+  "penerima": "Semua Pengawas SKK & Pimpinan SKK",
+  "kategori": "Info",
+  "dasar": "INS-09 FR-INS-243, 263"
  }
 };

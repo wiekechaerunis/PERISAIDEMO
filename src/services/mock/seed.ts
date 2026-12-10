@@ -1,4 +1,5 @@
 import { withHandlingSeed } from './seedHandling';
+import { keadaanSeedIncidents, withKeadaanSeed } from './seedKeadaan';
 import { isEmptyMode } from './demoMode';
 import { alignFollowUpDates, withClosedStory } from './seedClosedStory';
 import { withDemoDetail } from './seedDemoDetail';
@@ -160,7 +161,7 @@ export function seedContoh(): DemoState {
           { at: '2026-10-27T09:10:00', by: 'Sari Wulandari', text: 'Menyetujui insiden. PIC penanganan: Andi Pratama.' },
         ],
       },
-    ] as Incident[]).map(enrich).map((i) => withClosedStory(withDemoDetail(withHandlingSeed([i])[0]))),
+    ] as Incident[]).map(enrich).map((i) => withClosedStory(withDemoDetail(withHandlingSeed([i])[0]))).concat(keadaanSeedIncidents()),
     kerawanan: [
       ['0040', 'Pagar perimeter berlubang di sisi timur', 'Perusakan Material', 'Terminal Arunika'],
       ['0041', 'Orang tak dikenal sering mengamati gerbang 2', 'Lainnya', 'Gerbang 2'],
@@ -186,12 +187,13 @@ export function seedContoh(): DemoState {
     config: {
       // Konfigurasi › Tenggat penanganan (nilai contoh, menunggu SKK)
       deadlines: { kritis: 1, tinggi: 3, sedang: 7, rendah: 14, 'sangat-rendah': 14 },
-      // Konfigurasi › Matriks keparahan (USD). ASSUMPTION: nilai contoh; diselaraskan dengan CFG-MatriksKeparahan di fase 8.
-      lossThresholdsUsd: { rendah: 1_000, sedang: 10_000, tinggi: 100_000, kritis: 1_000_000 },
-      kursIdrPerUsd: 16_500,
+      // Konfigurasi › Matriks keparahan (USD): ambang PTK (INS-09 Tabel F-1). Kurs contoh desain Rp16.000/USD (produksi: JISDOR).
+      lossThresholdsUsd: { rendah: 100_000, sedang: 1_000_000, tinggi: 10_000_000, kritis: 100_000_000 },
+      kursIdrPerUsd: 16_000,
       history: seedConfigHistory(),
     },
   };
   // T4: tanggal tindak lanjut tidak sebelum insiden disetujui
-  return { ...s, followUps: alignFollowUpDates(s.followUps, s.incidents) };
+  const incidents = s.incidents.map(withKeadaanSeed);
+  return { ...s, incidents, followUps: alignFollowUpDates(s.followUps, incidents) };
 }

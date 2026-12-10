@@ -5,7 +5,7 @@ import { MobileShell } from '../ui/MobileShell';
 import { Icon } from '@/components/ui/Icon';
 import { BuatLaporanSheet } from '@/features/insiden/lapor-cepat/BuatLaporanSheet';
 import { formatDateShort } from '@/lib/format';
-import { SEV_LABEL, SEV_TAG_CLS } from '@/lib/severity';
+import { KEADAAN_LABEL, KEADAAN_TAG_CLS, SEV_LABEL, SEV_TAG_CLS } from '@/lib/severity';
 import { STATUS_TAG, type Incident } from '@/services/types';
 import type { Role } from '@/lib/rbac';
 import { statusText } from '@/features/insiden/logic/list';
@@ -120,14 +120,20 @@ export function FilterRow({ n, onClick, count }: { n: number; onClick?: () => vo
   );
 }
 
+/** Tag Keadaan (bila aktif) sebelum tag Keparahan (INS-09 FR-INS-269). */
 export function SevTag({ i, suffix }: { i: Incident; suffix?: string }) {
-  if (!i.severity) return null;
+  const kd = i.keadaan && !i.keadaanBerakhir ? i.keadaan : null;
   return (
-    <span className={'p-tag ' + SEV_TAG_CLS[i.severity]}>
-      <span className="dot"></span>
-      {SEV_LABEL[i.severity]}
-      {suffix}
-    </span>
+    <>
+      {kd && <span className={'p-tag ' + KEADAAN_TAG_CLS[kd]}><span className="dot"></span>{KEADAAN_LABEL[kd]}</span>}
+      {i.severity && (
+        <span className={'p-tag ' + SEV_TAG_CLS[i.severity]}>
+          <span className="dot"></span>
+          {SEV_LABEL[i.severity]}
+          {suffix}
+        </span>
+      )}
+    </>
   );
 }
 

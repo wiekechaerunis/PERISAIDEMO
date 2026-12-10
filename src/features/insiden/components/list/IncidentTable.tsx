@@ -3,7 +3,7 @@ import { LATE_TAG, reportedLate } from '../../logic/late';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/ui/Icon';
 import { formatDateShort, formatDate, formatWib } from '@/lib/format';
-import { SEV_LABEL, SEV_TAG_CLS } from '@/lib/severity';
+import { KEADAAN_LABEL, KEADAAN_TAG_CLS, SEV_LABEL, SEV_TAG_CLS } from '@/lib/severity';
 import { STATUS_TAG, type Incident } from '@/services/types';
 import type { Role } from '@/lib/rbac';
 import { actionFor, closedAtShort, dueIndicator, rowHref, rowMenu, statusText, verifyIndicator, type ListLayout, type RowMenuItem } from '../../logic/list';
@@ -33,6 +33,18 @@ function Tip({ label, text, children }: { label: string; text: string; children:
           {text}
         </span>
       </span>
+    </span>
+  );
+}
+
+/** INS-09 FR-INS-266: kolom Keadaan sebelum Keparahan; keadaan yang sudah berakhir ditulis abu-abu */
+export function KeadaanTag({ r }: { r: Incident }) {
+  if (!r.keadaan) return <span className="sub">—</span>;
+  const aktif = !r.keadaanBerakhir;
+  return (
+    <span className={'p-tag ' + (aktif ? KEADAAN_TAG_CLS[r.keadaan] : 't-muted')} title={aktif ? undefined : 'Keadaan sudah berakhir'}>
+      {aktif && <span className="dot"></span>}
+      {KEADAAN_LABEL[r.keadaan]}{aktif ? '' : ' · berakhir'}
     </span>
   );
 }
@@ -84,6 +96,7 @@ export function IncidentTable({ rows, layout, role, me, showAction, onRowAction 
           <tr>
             <th style={{ paddingLeft: 16 }}>Insiden</th>
             <th>Kategori · lokasi</th>
+            <th>Keadaan</th>
             <th>Keparahan awal</th>
             <th>
               <Tip
@@ -107,6 +120,9 @@ export function IncidentTable({ rows, layout, role, me, showAction, onRowAction 
                 <td>
                   {r.category}
                   <div className="sub">{r.area}</div>
+                </td>
+                <td>
+                  <KeadaanTag r={r} />
                 </td>
                 <td>
                   <SevTag r={r} />
@@ -134,6 +150,7 @@ export function IncidentTable({ rows, layout, role, me, showAction, onRowAction 
           <tr>
             <th style={{ paddingLeft: 16 }}>Insiden</th>
             <th>Kategori · lokasi</th>
+            <th>Keadaan</th>
             <th>Keparahan</th>
             <th>PIC</th>
             <th>
@@ -166,6 +183,9 @@ export function IncidentTable({ rows, layout, role, me, showAction, onRowAction 
                   <div className="sub">{r.area}</div>
                 </td>
                 <td>
+                  <KeadaanTag r={r} />
+                </td>
+                <td>
                   <SevTag r={r} />
                 </td>
                 <td>{r.pic ?? '—'}</td>
@@ -196,6 +216,7 @@ export function IncidentTable({ rows, layout, role, me, showAction, onRowAction 
               <th style={{ paddingLeft: 16 }}>Insiden</th>
               <th>KKKS</th>
               <th>Kategori · lokasi</th>
+              <th>Keadaan</th>
               <th>Keparahan</th>
               <th>Waktu kejadian</th>
               <th style={{ paddingRight: 16 }}>Status</th>
@@ -209,6 +230,9 @@ export function IncidentTable({ rows, layout, role, me, showAction, onRowAction 
                 <td>
                   {r.category}
                   <div className="sub">{r.area}</div>
+                </td>
+                <td>
+                  <KeadaanTag r={r} />
                 </td>
                 <td>
                   <SevTag r={r} />
@@ -232,6 +256,7 @@ export function IncidentTable({ rows, layout, role, me, showAction, onRowAction 
           <tr>
             <th style={{ paddingLeft: 16 }}>Insiden</th>
             <th>Kategori · lokasi</th>
+            <th>Keadaan</th>
             <th>Keparahan</th>
             <th>Waktu kejadian</th>
             <th>Status</th>
@@ -248,6 +273,9 @@ export function IncidentTable({ rows, layout, role, me, showAction, onRowAction 
                 <td>
                   {r.category}
                   <div className="sub">{r.location}</div>
+                </td>
+                <td>
+                  <KeadaanTag r={r} />
                 </td>
                 <td>
                   <SevTag r={r} />

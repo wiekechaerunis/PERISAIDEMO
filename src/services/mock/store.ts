@@ -85,16 +85,17 @@ export const useDemoStore = create<DemoStore>()(
       // v6: Pemantauan WhatsApp v2 (nomor, grup, aturan, ketentuan). State lama diisi seed baru; pesan lama dilengkapi id grup.
       // v8: insiden lama untuk filter Periode kejadian (PERIOD_ARCHIVE_NOS) ditambahkan bila belum ada; data lain tidak diubah.
       // v9: lampiran laporan awal dan data penutupan demo untuk insiden berjalan/ditutup yang belum punya (withDemoDetail).
-      version: 9,
+      // v10 (10 Des, INS-09): keparahan PTK + Keadaan mengubah model insiden dan konfigurasi; insiden dan konfigurasi diganti seed baru.
+      version: 10,
       migrate: (persisted, from) => {
         const p = (persisted ?? {}) as Partial<DemoState>;
         const base = seedState().config;
-        const config = { ...base, ...(p.config ?? {}), history: p.config?.history ?? base.history ?? [] };
+        const config = from < 10 ? base : { ...base, ...(p.config ?? {}), history: p.config?.history ?? base.history ?? [] };
         const seedInc = seedState().incidents;
         const incidents = Array.isArray(p.incidents) && from < 8
           ? [...p.incidents, ...seedInc.filter((i) => PERIOD_ARCHIVE_NOS.includes(i.no) && !p.incidents!.some((x) => x.no === i.no))]
           : p.incidents;
-        const incidents9 = Array.isArray(incidents) && from < 9 ? incidents.map(withDemoDetail) : incidents;
+        const incidents9 = from < 10 ? seedInc : Array.isArray(incidents) && from < 9 ? incidents.map(withDemoDetail) : incidents;
         return {
           ...p, config, incidents: incidents9,
           followUps: from >= 5 && Array.isArray(p.followUps) ? p.followUps : seedFollowUps(),

@@ -8,8 +8,10 @@ import { KATEGORI_OPTIONS, STATUS_OPTIONS } from '../../logic/list';
 import type { PeriodDraft } from '../../logic/period';
 import { PeriodField } from './PeriodField';
 
-export type FilterKey = 'sev' | 'st' | 'pic' | 'flags' | 'kat' | 'wk';
+export type FilterKey = 'kd' | 'sev' | 'st' | 'pic' | 'flags' | 'kat' | 'wk';
 export interface Filters {
+  /** INS-09: Keadaan (krisis, darurat, mendesak, tanpa) */
+  kd: string[];
   sev: string[];
   st: string[];
   pic: string[];
@@ -17,7 +19,10 @@ export interface Filters {
   kat: string[];
   wk: string[];
 }
-export const EMPTY_FILTERS: Filters = { sev: [], st: [], pic: [], flags: [], kat: [], wk: [] };
+export const EMPTY_FILTERS: Filters = { kd: [], sev: [], st: [], pic: [], flags: [], kat: [], wk: [] };
+/** Pilihan Keadaan di filter (FR-INS-267); 'tanpa' = tanpa keadaan */
+export const KEADAAN_FILTER: [string, string][] = [['krisis', 'Krisis'], ['darurat', 'Darurat'], ['mendesak', 'Mendesak'], ['tanpa', 'Tanpa keadaan']];
+export const keadaanFilterLabel = (v: string) => KEADAAN_FILTER.find((k) => k[0] === v)?.[1] ?? v;
 
 const PIC_DEFS = ['Saya', 'Belum ada PIC', 'Andi Pratama', 'Dedi Kurniawan', 'Budi Santoso', 'Tim Pengamanan ADR Area 2'];
 export const WK_DEFS = ['WK Andalas Darat', 'WK Batu Ampar'];
@@ -89,6 +94,14 @@ export function FilterPopover({ f, count, rowCount, toggle, onClear, onApply, pe
               <button key={s} type="button" className="p-chip" aria-pressed={f.st.includes(s)} onClick={() => toggle('st', s)}>
                 {STATUS_LABEL[s]}
               </button>
+            ))}
+          </div>
+        </div>
+        <div className="ls-sec">
+          <span className="p-lbl">Keadaan <span className="ls-o">· bisa pilih lebih dari satu</span></span>
+          <div className="in-chips" style={{ flexWrap: 'wrap' }}>
+            {KEADAAN_FILTER.map(([k, l]) => (
+              <button key={k} type="button" className="p-chip" aria-pressed={f.kd.includes(k)} onClick={() => toggle('kd', k)}>{l}</button>
             ))}
           </div>
         </div>
