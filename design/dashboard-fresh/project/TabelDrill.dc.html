@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Komponen · Tabel insiden (drill-down + pivot)</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/perisailime/tokens.css">
+<link rel="stylesheet" href="ds/perisailime/components/bundle.css">
+<link rel="stylesheet" href="lk.css">
+<link rel="stylesheet" href="ins.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+.td{display:flex;flex-direction:column;gap:12px;font-family:var(--font-sans);color:var(--ink)}
+.td .hd{display:flex;flex-direction:column;gap:2px}
+.td-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);font:600 12px/16px var(--font-sans);color:var(--ink);cursor:pointer}
+.td-btn:hover{background:var(--surface-subtle)}
+.td-toast{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--radius-md);background:var(--status-info-bg);color:var(--status-info-ink);font:500 12px/16px var(--font-sans)}
+.td-toast button{margin-left:auto;border:0;background:none;color:inherit;cursor:pointer;font-size:14px}
+.td-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:32px}
+.td-crumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:600 13px/18px var(--font-sans)}
+.td-crumb button{border:0;background:none;padding:2px 0;color:var(--action-line);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.td-crumb .sep{color:var(--ink-muted)}
+.td-crumb .cur{color:var(--ink)}
+.td-crumb .rst{margin-left:6px;text-decoration:none;color:var(--ink-muted);font-weight:500;font-size:12px}
+.td-grp{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.td-grp .dd{position:relative}
+.td-grp .pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 12px;border:1px solid var(--border-control);border-radius:var(--radius-md);background:var(--surface);font:600 13px/18px var(--font-sans);color:var(--ink);cursor:pointer}
+.td-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;min-width:200px;padding:4px;display:flex;flex-direction:column}
+.td-menu button{display:flex;align-items:center;height:34px;padding:0 10px;border:0;border-radius:var(--radius-sm);background:none;text-align:left;font:500 13px/18px var(--font-sans);color:var(--ink);cursor:pointer}
+.td-menu button:hover{background:var(--surface-subtle)}
+.td-menu button[aria-checked="true"]{background:var(--action-subtle-bg);color:var(--action-subtle-ink);font-weight:600}
+.td-t{width:100%;border-collapse:collapse;table-layout:fixed;font:400 13px/18px var(--font-sans)}
+.td-t th,.td-t td{padding:0 10px;height:44px;border-bottom:1px solid var(--border-subtle);text-align:left;vertical-align:middle}
+.td-t thead th{height:36px;background:var(--surface-subtle);border-bottom:1px solid var(--border);font:600 12px/16px var(--font-sans);color:var(--ink-subtle)}
+.td-t thead th:first-child{border-top-left-radius:var(--radius-md)}
+.td-t thead th:last-child{border-top-right-radius:var(--radius-md)}
+.td-t .num{text-align:right;font-variant-numeric:tabular-nums}
+.td-t .sh{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
+.td-t .num .sh{flex-direction:row-reverse}
+.td-t .sh .ar{font-size:10px;color:var(--ink)}
+.td-t tbody tr:hover{background:var(--surface-subtle)}
+.td-t tbody th{font-weight:600}
+.td-t .nm{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:0;text-align:left;font:600 13px/18px var(--font-sans);color:var(--ink);cursor:pointer}
+.td-t .nm span{overflow-wrap:normal}
+.td-t .nm svg{flex:none;color:var(--ink-muted);opacity:0}
+.td-t tr:hover .nm svg{opacity:1}
+.td-t td{position:relative}
+.td-t .cv{display:inline-flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:28px;border:0;background:none;padding:4px 6px;margin-right:-6px;border-radius:var(--radius-sm);font:500 13px/18px var(--font-sans);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.td-t .cv:hover,.td-t .cv[aria-expanded="true"]{background:var(--action-subtle-bg);color:var(--action-subtle-ink);text-decoration:underline;text-underline-offset:3px}
+.td-t .cv .bar{display:block;width:64px;height:3px;border-radius:2px;background:var(--border-subtle);overflow:hidden}
+.td-t .cv .bar i{display:block;height:100%;background:var(--chart-series-1)}
+.td-t .strong .cv{font-weight:700}
+.td-t .z{color:var(--ink-muted)}
+.td-t tfoot th,.td-t tfoot td{height:40px;border-bottom:0;border-top:1px solid var(--border);font-weight:700;background:var(--surface-subtle)}
+.td-pop{position:absolute;top:calc(100% - 4px);z-index:30;width:288px;padding:6px;display:flex;flex-direction:column;text-align:left}
+.td-pop.l{left:0}.td-pop.r{right:0}
+.td-pop .ph{display:flex;flex-direction:column;gap:2px;padding:6px 32px 8px 8px;border-bottom:1px solid var(--border-subtle);margin-bottom:4px;position:relative}
+.td-pop .ph b{font:600 13px/18px var(--font-sans);color:var(--ink)}
+.td-pop .x{position:absolute;right:2px;top:2px;width:28px;height:28px;border:0;background:none;border-radius:var(--radius-sm);color:var(--ink-muted);cursor:pointer;font-size:16px}
+.td-pop .it{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 8px;border:0;border-radius:var(--radius-sm);background:none;font:500 13px/18px var(--font-sans);color:var(--ink);cursor:pointer;text-align:left}
+.td-pop .it:hover,.td-pop .it[aria-expanded="true"]{background:var(--surface-subtle)}
+.td-pop .it svg{flex:none;color:var(--ink-muted)}
+.td-pop .sub{display:flex;flex-direction:column;margin:0 0 4px 24px;padding-left:8px;border-left:2px solid var(--border)}
+.td-pop .sub .it{height:32px}
+.td-lh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font:400 13px/18px var(--font-sans)}
+.td-l td,.td-l th{padding:0 8px}
+.td-l .nw{white-space:nowrap}
+.td-l .id{white-space:nowrap;font:400 12px/16px var(--font-mono);color:var(--action-line);text-decoration:underline;text-underline-offset:3px}
+.td-l .tt{display:flex;flex-direction:column}
+.td-l .tt b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-l .tt span{font-size:12px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-l tbody tr{cursor:pointer}
+.td-sev{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:var(--radius-pill);font:600 12px/16px var(--font-sans)}
+.td-sev i{width:6px;height:6px;border-radius:50%}
+.td-st{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--radius-pill);font:600 12px/16px var(--font-sans);white-space:nowrap}
+.td-st.op{background:var(--caution-bg);color:var(--caution-ink)}
+.td-st.dn{background:var(--status-neutral-bg);color:var(--status-neutral-ink)}
+.td-l .kb{font-weight:600}
+.td-pg{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.td-pg button{width:32px;height:32px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);cursor:pointer;color:var(--ink)}
+.td-pg button[aria-disabled="true"]{color:var(--ink-disabled);cursor:default}
+.td-foot{margin:0;padding-top:4px}
+.td-grp .pill.empty{color:var(--ink-muted);font-weight:500;border-style:dashed}
+.td-pv{table-layout:auto}
+.td-pv th:first-child{min-width:220px}
+.td-pv .pvx{font-weight:500;color:var(--ink-muted);margin-left:6px}
+.td-pv .pvh{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.td-pv .pvh .dot{width:6px;height:6px;border-radius:50%}
+.td-pv td.tot,.td-pv th.tot{background:var(--surface-subtle);border-left:1px solid var(--border)}
+.td-pv tbody td{border-left:1px solid var(--border-subtle)}
+.td-ctl{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;width:100%;padding:8px 10px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-subtle)}
+.td-gl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.td-gl > .lb{font:600 12px/16px var(--font-sans);color:var(--ink-subtle);margin-right:2px}
+.td-gl .sep{color:var(--ink-muted);font-size:12px}
+.td-gl .dd{position:relative;display:inline-flex}
+.td-chip{display:inline-flex;align-items:stretch;height:30px;border:1px solid var(--border-control);border-radius:var(--radius-md);background:var(--surface);overflow:hidden}
+.td-chip .pill{display:inline-flex;align-items:center;gap:6px;height:100%;padding:0 8px 0 10px;border:0;background:none;font:600 13px/18px var(--font-sans);color:var(--ink);cursor:pointer}
+.td-chip .pill:hover{background:var(--surface-subtle)}
+.td-chip .chx{width:26px;border:0;border-left:1px solid var(--border);background:none;color:var(--ink-muted);cursor:pointer;font-size:14px;padding:0}
+.td-chip .chx:hover{color:var(--ink);background:var(--surface-subtle)}
+.td-add{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border:1px dashed var(--border-control);border-radius:var(--radius-md);background:none;font:600 12px/16px var(--font-sans);color:var(--ink-subtle);cursor:pointer}
+.td-add:hover{color:var(--ink);background:var(--surface)}
+.td-gl .td-menu{left:0;right:auto}
+.td-menu .mh{padding:6px 10px 4px;font:600 11px/14px var(--font-sans);color:var(--ink-muted);text-transform:uppercase;letter-spacing:.04em}
+.td-ca{display:inline-flex;align-items:center;gap:2px;font:500 12px/16px var(--font-sans);color:var(--ink-subtle);margin-left:auto}
+.td-ca button{border:0;background:none;padding:2px 6px;font:inherit;font-weight:600;color:var(--ink-muted);cursor:pointer;border-radius:var(--radius-sm)}
+.td-ca button:hover{color:var(--ink);background:var(--surface-subtle)}
+.td-t tr.grp th,.td-t tr.grp td{background:var(--surface-subtle)}
+.td-t tr.grp .nm,.td-t tr.grp .cv{font-weight:700}
+.td-t tr.ch th .nm{font-weight:500}
+.td-t tr.ch th,.td-t tr.ch td{height:38px}
+.td-t .pvn{display:flex;align-items:center;gap:8px;min-width:0}
+.td-t .pvn .nm{min-width:0}
+.td-t .tg{width:20px;height:20px;flex:none;border:1px solid var(--border-control);border-radius:4px;background:var(--surface);font:600 13px/1 var(--font-sans);color:var(--ink-muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.td-t .tg:hover{color:var(--ink);border-color:var(--ink-muted)}
+.td-t .pvc{margin-left:6px;font-weight:500;font-size:11px;color:var(--ink-muted);white-space:nowrap}
+.td-pvw{overflow-x:auto;margin:0 -2px;padding:0 2px}
+.td-pv{table-layout:auto}
+.td-pv th[scope="row"]{position:sticky;left:0;z-index:1;background:var(--surface)}
+.td-pv tr.grp th[scope="row"]{background:var(--surface-subtle)}
+.td-pv thead th:first-child{position:sticky;left:0;z-index:2}
+.td-pv th:first-child{min-width:240px}
+.td-pv .pvx{font-weight:500;color:var(--ink-muted);margin-left:6px}
+.td-pv .pvh{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.td-pv .pvh .dot{width:6px;height:6px;border-radius:50%}
+.td-pv thead tr.h1 th.cg{text-align:center;border-left:1px solid var(--border)}
+.td-pv thead tr.h2 th{height:30px;font-weight:500}
+.td-pv thead tr.h2 th.c0{border-left:1px solid var(--border)}
+.td-pv td.tot,.td-pv th.tot{background:var(--surface-subtle);border-left:1px solid var(--border)}
+.td-pv tbody td{border-left:1px solid var(--border-subtle)}
+.td-pv tbody td.c0{border-left:1px solid var(--border)}
+</style>
+</helmet>
+
+<section class="p-card td" aria-label="Tabel insiden">
+  <div class="lk-card-head" style="align-items: flex-start; margin-bottom: 0">
+    <div class="hd"><h2 class="p-h2">Tabel insiden</h2><span class="p-cap">{{cap}}</span></div>
+    <button type="button" class="td-btn" onClick="{{csv}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"></path></svg>Unduh CSV</button>
+  </div>
+
+  <sc-if value="{{toastOn}}" hint-placeholder-val="{{false}}"><div class="td-toast" role="status"><span>{{toast}}</span><button type="button" onClick="{{toastX}}" aria-label="Tutup pesan">×</button></div></sc-if>
+
+  <sc-if value="{{showCtl}}" hint-placeholder-val="{{true}}"><div class="td-ctl" role="group" aria-label="Susunan tabel">
+    <sc-for list="{{ctl}}" as="gp" hint-placeholder-count="3"><span class="td-gl" role="group" aria-label="{{gp.l}}"><span class="lb">{{gp.l}}</span>
+      <sc-for list="{{gp.chips}}" as="mn" hint-placeholder-count="2"><sc-if value="{{mn.sep}}" hint-placeholder-val="{{false}}"><span class="sep" aria-hidden="true">{{gp.sep}}</span></sc-if><span class="dd"><span class="td-chip"><button type="button" class="pill" onClick="{{mn.tog}}" aria-haspopup="menu" aria-expanded="{{mn.str}}" aria-label="{{gp.l}} {{mn.n}}: {{mn.v}}">{{mn.v}}<svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="m6 9 6 6 6-6"></path></svg></button><sc-if value="{{mn.x}}" hint-placeholder-val="{{false}}"><button type="button" class="chx" onClick="{{mn.rm}}" aria-label="Hapus {{mn.v}} dari {{gp.l}}">×</button></sc-if></span><sc-if value="{{mn.open}}" hint-placeholder-val="{{false}}"><span class="p-pop td-menu" role="menu"><sc-for list="{{mn.opts}}" as="o" hint-placeholder-count="5"><button type="button" role="menuitemradio" aria-checked="{{o.on}}" onClick="{{o.pick}}">{{o.l}}</button></sc-for></span></sc-if></span></sc-for>
+      <sc-if value="{{gp.canAdd}}" hint-placeholder-val="{{true}}"><span class="dd"><button type="button" class="td-add" onClick="{{gp.addTog}}" aria-haspopup="menu" aria-expanded="{{gp.addStr}}" aria-label="Tambah dimensi ke {{gp.l}}">+ Tambah</button><sc-if value="{{gp.addOpen}}" hint-placeholder-val="{{false}}"><span class="p-pop td-menu" role="menu"><span class="mh">{{gp.addH}}</span><sc-for list="{{gp.addOpts}}" as="o" hint-placeholder-count="4"><button type="button" role="menuitem" onClick="{{o.pick}}">{{o.l}}</button></sc-for></span></sc-if></span></sc-if>
+    </span></sc-for>
+    <sc-if value="{{nested}}" hint-placeholder-val="{{false}}"><span class="td-ca"><button type="button" onClick="{{openAll}}">Buka semua</button><span aria-hidden="true">·</span><button type="button" onClick="{{closeAll}}">Lipat semua</button></span></sc-if>
+  </div></sc-if>
+
+  <sc-if value="{{drilled}}" hint-placeholder-val="{{false}}"><nav class="td-crumb" aria-label="Jejak rincian"><sc-for list="{{crumb}}" as="b" hint-placeholder-count="2"><sc-if value="{{b.link}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{b.go}}">{{b.t}}</button><span class="sep" aria-hidden="true">›</span></sc-if><sc-if value="{{b.cur}}" hint-placeholder-val="{{false}}"><span class="cur" aria-current="location">{{b.t}}</span></sc-if></sc-for><button type="button" class="rst" onClick="{{reset}}">× Reset</button></nav></sc-if>
+
+  <sc-if value="{{showFlat}}" hint-placeholder-val="{{true}}">
+    <table class="td-t">
+      <colgroup><col style="width: 28%"><col style="width: 11%"><col style="width: 10%"><col style="width: 11%"><col style="width: 11%"><col style="width: 10%"><col style="width: 8%"><col style="width: 11%"></colgroup>
+      <thead><tr>
+        <th scope="col" aria-sort="{{hDim.sort}}"><button type="button" class="sh" onClick="{{hDim.go}}">{{rowL}}<span class="ar">{{hDim.a}}</span></button></th>
+        <sc-for list="{{heads}}" as="h" hint-placeholder-count="7"><th scope="col" class="num" aria-sort="{{h.sort}}"><button type="button" class="sh" onClick="{{h.go}}">{{h.l}}<span class="ar">{{h.a}}</span></button></th></sc-for>
+      </tr></thead>
+      <tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="7"><tr class="{{r.rc}}">
+        <th scope="row"><span class="pvn" style="padding-left: {{r.pad}}"><sc-if value="{{r.tg}}" hint-placeholder-val="{{false}}"><button type="button" class="tg" onClick="{{r.tgGo}}" aria-expanded="{{r.tgStr}}" aria-label="{{r.tgAria}}">{{r.tgSym}}</button></sc-if><button type="button" class="nm" onClick="{{r.nameGo}}" aria-label="{{r.aria}}"><span>{{r.v}}<span class="pvc">{{r.cnt}}</span></span><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="m9 6 6 6-6 6"></path></svg></button></span></th>
+        <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="7"><td class="num {{c.cls}}">
+          <sc-if value="{{c.z}}" hint-placeholder-val="{{false}}"><span class="z" aria-label="nol">–</span></sc-if>
+          <sc-if value="{{c.nz}}" hint-placeholder-val="{{true}}"><button type="button" class="cv" onClick="{{c.go}}" aria-haspopup="dialog" aria-expanded="{{c.exp}}" aria-label="{{c.aria}}">{{c.v}}<sc-if value="{{c.bar}}" hint-placeholder-val="{{false}}"><span class="bar" aria-hidden="true"><i style="width: {{c.w}}"></i></span></sc-if></button></sc-if>
+          <sc-if value="{{c.pop}}" hint-placeholder-val="{{false}}"><div class="p-pop td-pop {{c.side}}" role="dialog" aria-label="{{popT}}">
+            <div class="ph"><b>{{popT}}</b><span class="p-cap">{{popS}}</span><button type="button" class="x" onClick="{{popX}}" aria-label="Tutup">×</button></div>
+            <button type="button" class="it" onClick="{{popList}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg><span>Lihat {{popN}} insiden</span></button>
+            <sc-if value="{{canSub}}" hint-placeholder-val="{{true}}"><button type="button" class="it" onClick="{{popSub}}" aria-expanded="{{subStr}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M4 6h16M7 12h10M10 18h4"></path></svg><span style="flex: 1">Rincikan menurut</span><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; transform: {{subRot}}"><path d="m9 6 6 6-6 6"></path></svg></button></sc-if>
+            <sc-if value="{{sub}}" hint-placeholder-val="{{false}}"><div class="sub" role="menu"><sc-for list="{{subOpts}}" as="o" hint-placeholder-count="4"><button type="button" role="menuitem" class="it" onClick="{{o.go}}">{{o.l}}</button></sc-for></div></sc-if>
+            <button type="button" class="it" onClick="{{popFilter}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M3 5h18l-7 8v6l-4-2v-4L3 5z"></path></svg><span>Saring halaman ke “{{popV}}”</span></button>
+          </div></sc-if>
+        </td></sc-for>
+      </tr></sc-for></tbody>
+      <tfoot><tr><th scope="row">Total</th><sc-for list="{{foot}}" as="f" hint-placeholder-count="7"><td class="num">{{f}}</td></sc-for></tr></tfoot>
+    </table>
+  </sc-if>
+
+  <sc-if value="{{showPivot}}" hint-placeholder-val="{{false}}">
+    <div class="td-pvw"><table class="td-t td-pv" style="min-width: {{pvMinW}}">
+      <thead><tr class="h1">
+        <th scope="col" rowspan="{{pvRs}}" aria-sort="{{hDim.sort}}"><button type="button" class="sh" onClick="{{hDim.go}}">{{rowL}}<span class="pvx">↓ × {{colL}} →</span><span class="ar">{{hDim.a}}</span></button></th>
+        <sc-for list="{{pvHead}}" as="h" hint-placeholder-count="6"><th scope="col" colspan="{{h.span}}" class="{{h.cls}}"><span class="pvh"><i class="dot" style="display: {{h.dD}}; background: {{h.dc}}"></i>{{h.l}}</span></th></sc-for>
+        <th scope="col" rowspan="{{pvRs}}" class="num tot" aria-sort="{{hTot.sort}}"><button type="button" class="sh" onClick="{{hTot.go}}">Total<span class="ar">{{hTot.a}}</span></button></th>
+      </tr>
+      <sc-if value="{{pvTwoCol}}" hint-placeholder-val="{{false}}"><tr class="h2"><sc-for list="{{pvHead2}}" as="h" hint-placeholder-count="10"><th scope="col" class="num {{h.cls}}"><span class="pvh"><i class="dot" style="display: {{h.dD}}; background: {{h.dc}}"></i>{{h.l}}</span></th></sc-for></tr></sc-if>
+      </thead>
+      <tbody><sc-for list="{{pvRows}}" as="r" hint-placeholder-count="7"><tr class="{{r.rc}}">
+        <th scope="row"><span class="pvn" style="padding-left: {{r.pad}}"><sc-if value="{{r.tg}}" hint-placeholder-val="{{false}}"><button type="button" class="tg" onClick="{{r.tgGo}}" aria-expanded="{{r.tgStr}}" aria-label="{{r.tgAria}}">{{r.tgSym}}</button></sc-if><button type="button" class="nm" onClick="{{r.nameGo}}" aria-label="{{r.aria}}"><span>{{r.v}}<span class="pvc">{{r.cnt}}</span></span><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="m9 6 6 6-6 6"></path></svg></button></span></th>
+        <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="7"><td class="num {{c.cls}}">
+          <sc-if value="{{c.z}}" hint-placeholder-val="{{false}}"><span class="z" aria-label="nol">–</span></sc-if>
+          <sc-if value="{{c.nz}}" hint-placeholder-val="{{true}}"><button type="button" class="cv" onClick="{{c.go}}" aria-haspopup="dialog" aria-expanded="{{c.exp}}" aria-label="{{c.aria}}">{{c.v}}</button></sc-if>
+          <sc-if value="{{c.pop}}" hint-placeholder-val="{{false}}"><div class="p-pop td-pop {{c.side}}" role="dialog" aria-label="{{popT}}">
+            <div class="ph"><b>{{popT}}</b><span class="p-cap">{{popS}}</span><button type="button" class="x" onClick="{{popX}}" aria-label="Tutup">×</button></div>
+            <button type="button" class="it" onClick="{{popList}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg><span>Lihat {{popN}} insiden</span></button>
+            <sc-if value="{{canSub}}" hint-placeholder-val="{{true}}"><button type="button" class="it" onClick="{{popSub}}" aria-expanded="{{subStr}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M4 6h16M7 12h10M10 18h4"></path></svg><span style="flex: 1">Rincikan menurut</span><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; transform: {{subRot}}"><path d="m9 6 6 6-6 6"></path></svg></button></sc-if>
+            <sc-if value="{{sub}}" hint-placeholder-val="{{false}}"><div class="sub" role="menu"><sc-for list="{{subOpts}}" as="o" hint-placeholder-count="4"><button type="button" role="menuitem" class="it" onClick="{{o.go}}">{{o.l}}</button></sc-for></div></sc-if>
+            <button type="button" class="it" onClick="{{popFilter}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M3 5h18l-7 8v6l-4-2v-4L3 5z"></path></svg><span>Saring halaman ke “{{popV}}”</span></button>
+          </div></sc-if>
+        </td></sc-for>
+      </tr></sc-for></tbody>
+      <tfoot><tr><th scope="row">Total</th><sc-for list="{{pvFoot}}" as="f" hint-placeholder-count="7"><td class="num {{f.cls}}">{{f.v}}</td></sc-for></tr></tfoot>
+    </table></div>
+    <p class="p-cap" style="margin: 0">{{pvNote}}</p>
+  </sc-if>
+
+  <sc-if value="{{showList}}" hint-placeholder-val="{{false}}">
+    <div class="td-lh"><span><b>{{lN}}</b> {{lS}}</span><a class="lk-alink" href="#" style="font-size: 13px">Buka di daftar insiden →</a></div>
+    <table class="td-t td-l">
+      <colgroup><col style="width: 16%"><col style="width: 21%"><col style="width: 16%"><col style="width: 9%"><col style="width: 13%"><col style="width: 7%"><col style="width: 6%"><col style="width: 12%"></colgroup>
+      <thead><tr><th scope="col">Nomor</th><th scope="col">Insiden</th><th scope="col">{{lColL}}</th><th scope="col">Level</th><th scope="col">Waktu kejadian</th><th scope="col" class="num">Kerugian</th><th scope="col">Korban</th><th scope="col">Status</th></tr></thead>
+      <tbody><sc-for list="{{lRows}}" as="i" hint-placeholder-count="10"><tr title="Buka detail {{i.id}}">
+        <td><a class="id" href="#">{{i.id}}</a></td>
+        <td><span class="tt"><b>{{i.t}}</b><span>{{i.kat}}</span></span></td>
+        <td><span class="tt"><b style="font-weight: 500">{{i.c1}}</b><span>{{i.c2}}</span></span></td>
+        <td><span class="td-sev" style="background: {{i.sbg}}; color: {{i.sink}}"><i style="background: {{i.sc}}"></i>{{i.sn}}</span></td>
+        <td><span class="tt"><b style="font-weight: 500">{{i.d}}</b><span>{{i.h}}</span></span></td>
+        <td class="num">{{i.rp}}</td>
+        <td class="{{i.kc}}">{{i.k}}</td>
+        <td><span class="td-st {{i.xc}}">{{i.x}}</span></td>
+      </tr></sc-for></tbody>
+    </table>
+    <div class="td-pg"><span class="p-cap">{{pgT}}</span><button type="button" onClick="{{pgPrev}}" aria-disabled="{{pgPrevDis}}" aria-label="Halaman sebelumnya">‹</button><button type="button" onClick="{{pgNext}}" aria-disabled="{{pgNextDis}}" aria-label="Halaman berikutnya">›</button></div>
+  </sc-if>
+
+  <p class="p-cap td-foot">{{foot2}}</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"peran":{"editor":"enum","options":["skk","kkks"],"default":"skk"},"tingkat":{"editor":"enum","options":["ringkasan","aksi","rincikan","wilayah","insiden","korban","pivot-aksi","menu-kolom","menu-tambah","lipat"],"default":"ringkasan"},"baris":{"editor":"enum","options":["kat","wil","kkks","wk","lv","tw","bln","st"],"default":"kat"},"rincian":{"editor":"enum","options":["","kkks","wk","kat","wil","lv","tw","bln","st"],"default":""},"rincian2":{"editor":"enum","options":["","kkks","wk","kat","wil","lv","tw","bln","st"],"default":""},"kolom":{"editor":"enum","options":["","bln","tw","lv","st","wil","kat"],"default":""},"kolom2":{"editor":"enum","options":["","bln","tw","lv","st","wil","kat"],"default":""},"ukuran":{"editor":"enum","options":["n","rp","tk","md","lk","op"],"default":"n"},"$preview":{"width":1078,"height":760}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p); p = p || {};
+    const kk = p.peran === 'kkks';
+    const t = p.tingkat || 'ringkasan';
+    const s = { path: [], g: p.baris || 'kat', rx: [p.rincian, p.rincian2].filter(Boolean), cols: [p.kolom, p.kolom2].filter(Boolean), cl: {}, m: p.ukuran || 'n', pop: null, sub: false, list: null, pg: 0, sort: null, dd: null, toast: null };
+    if (t === 'menu-kolom') s.dd = 'c0';
+    if (t === 'menu-tambah') s.dd = 'ra';
+    if (t === 'pivot-aksi') s.pop = { rv: ['Pencurian'], cv: ['Apr 2026'], c: s.m };
+    if (t === 'aksi') s.pop = { rv: ['Pencurian'], cv: [], c: 'n' };
+    if (t === 'rincikan') { s.pop = { rv: ['Pencurian'], cv: [], c: 'n' }; s.sub = true; }
+    if (t === 'wilayah') { s.path = [{ d: 'kat', v: 'Pencurian' }]; s.g = kk ? 'wk' : 'wil'; }
+    if (t === 'insiden') { s.path = [{ d: 'kat', v: 'Pencurian' }, kk ? { d: 'wk', v: 'WK Andalas Darat' } : { d: 'wil', v: 'Sumbagsel' }]; s.list = { c: 'n' }; }
+    if (t === 'korban') s.list = { c: 'md' };
+    if (t === 'lipat') s.cl = { 'Unjuk rasa': true, 'Penghentian kegiatan/operasi': true, 'Illegal tapping': true, 'Perusakan material': true, 'Illegal drilling': true, 'Kebakaran': true };
+    this.state = s;
+  }
+
+  // ===== data contoh (9 Des): 93 insiden terverifikasi Jan–9 Des 2026, sama dengan KPI, tren, PDF, dan Excel di board Dashboard; 24 milik PT Samudra Energi Nusantara (= versi KKKS). Kerugian dalam juta Rp, ditampilkan sebagai US$ (kurs contoh Rp16.000) =====
+  data() {
+    if (this._d) return this._d;
+    // [nomor, judul, kategori, wilayah, KKKS, WK, level 0–4, bulan 0–11, tanggal, jam, kerugian (jt Rp), meninggal, luka, status]
+    const R = [["INS-GSH-2026-0001", "Unjuk rasa terkait kompensasi lahan", "Unjuk Rasa", "Jabanusa", "PT Gresik Samudra Hulu", "WK Bengawan Hilir", 1, 0, 3, 0, 0, 0, 0, "Ditutup"], ["INS-LAP-2026-0001", "Pencurian kabel instrumen di area sumur", "Pencurian", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 3, 0, 4, 5, 18, 0, 0, "Ditutup"], ["INS-SEN-2026-0001", "Perampokan peralatan kerja kontraktor", "Perampokan", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Batu Ampar", 1, 0, 6, 10, 11, 0, 0, "Ditutup"], ["INS-LAP-2026-0002", "Perusakan pagar area sumur", "Perusakan Material", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Utara", 2, 0, 5, 15, 13, 0, 0, "Ditutup"], ["INS-LAP-2026-0003", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 0, 0, 7, 20, 2, 0, 0, "Ditutup"], ["INS-SEN-2026-0002", "Pencurian kabel instrumen di area sumur", "Pencurian", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Batu Ampar", 1, 0, 7, 1, 11, 0, 0, "Ditutup"], ["INS-DRH-2026-0001", "Pencurian pipa bekas di laydown area", "Pencurian", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 1, 0, 13, 6, 3, 0, 0, "Ditutup"], ["INS-LBP-2026-0001", "Pencurian kabel instrumen di area sumur", "Pencurian", "Sumbagsel", "PT Lembayung Petro", "WK Lembayung Hulu", 1, 1, 16, 11, 9, 0, 0, "Ditutup"], ["INS-DRH-2026-0002", "Perampokan peralatan kerja kontraktor", "Perampokan", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 0, 1, 17, 16, 1, 0, 0, "Ditutup"], ["INS-DRH-2026-0003", "Perampokan peralatan kerja kontraktor", "Perampokan", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 1, 1, 19, 21, 3, 0, 0, "Ditutup"], ["INS-DRH-2026-0004", "Perampokan peralatan kerja kontraktor", "Perampokan", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 1, 1, 17, 2, 3, 0, 0, "Ditutup"], ["INS-CTE-2026-0001", "Unjuk rasa terkait kompensasi lahan", "Unjuk Rasa", "Kantor Pusat", "PT Citarum Energi", "WK Citarum Hilir", 1, 1, 21, 7, 12, 0, 0, "Ditutup"], ["INS-BJE-2026-0001", "Warga menghentikan pekerjaan seismik", "Blokade", "Sumbagsel", "PT Bara Jambi Energi", "WK Bara Timur", 2, 2, 21, 12, 8, 0, 0, "Ditutup"], ["INS-SEN-2026-0003", "Pencurian besi grating jalur pipa", "Pencurian", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 2, 2, 21, 17, 23, 0, 0, "Ditutup"], ["INS-DRH-2026-0005", "Pencurian kabel instrumen di area sumur", "Pencurian", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 2, 2, 21, 22, 6, 0, 0, "Ditutup"], ["INS-DRH-2026-0006", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 3, 2, 25, 3, 11, 0, 1, "Ditutup"], ["INS-SEN-2026-0004", "Sambungan ilegal pada jalur pipa trunkline", "Pencurian Minyak", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 3, 2, 26, 8, 46, 0, 0, "Ditutup"], ["INS-CTE-2026-0002", "Pencurian kabel instrumen di area sumur", "Pencurian", "Kantor Pusat", "PT Citarum Energi", "WK Citarum Hilir", 1, 2, 27, 13, 11, 0, 0, "Ditutup"], ["INS-PGH-2026-0001", "Perampokan peralatan kerja kontraktor", "Perampokan", "Kantor Pusat", "PT Pantura Gas Hulu", "WK Pantura Pesisir", 1, 9, 22, 18, 13, 0, 0, "Ditutup"], ["INS-LAP-2026-0004", "Pencurian kabel instrumen di area sumur", "Pencurian", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 1, 10, 25, 23, 5, 0, 0, "Ditutup"], ["INS-BJE-2026-0002", "Aktivitas pengeboran ilegal dekat jalur pipa", "Pencurian Minyak", "Sumbagsel", "PT Bara Jambi Energi", "WK Bara Timur", 2, 11, 6, 4, 8, 0, 0, "Ditutup"], ["INS-LAP-2026-0005", "Pencurian pipa bekas di laydown area", "Pencurian", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 1, 11, 8, 9, 5, 0, 0, "Ditutup"], ["INS-LAP-2026-0006", "Perampokan peralatan kerja kontraktor", "Perampokan", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 1, 3, 10, 14, 4, 0, 0, "Ditutup"], ["INS-SEN-2026-0005", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 2, 3, 16, 19, 23, 0, 0, "Ditutup"], ["INS-TMH-2026-0001", "Unjuk rasa terkait kompensasi lahan", "Unjuk Rasa", "Jabanusa", "PT Tanjung Mas Hulu", "WK Bengawan Tengah", 0, 4, 17, 0, 0, 0, 0, "Ditutup"], ["INS-PGH-2026-0002", "Pencurian pipa bekas di laydown area", "Pencurian", "Kantor Pusat", "PT Pantura Gas Hulu", "WK Pantura Pesisir", 1, 4, 20, 5, 13, 0, 0, "Ditutup"], ["INS-SEN-2026-0006", "Perampokan peralatan kerja kontraktor", "Perampokan", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 2, 4, 21, 10, 23, 0, 0, "Ditutup"], ["INS-LBP-2026-0002", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Sumbagsel", "PT Lembayung Petro", "WK Lembayung Hulu", 1, 4, 23, 15, 9, 0, 0, "Ditutup"], ["INS-LAP-2026-0007", "Pencurian kabel instrumen di area sumur", "Pencurian", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 0, 3, 1, 20, 2, 0, 0, "Ditutup"], ["INS-CTE-2026-0003", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Kantor Pusat", "PT Citarum Energi", "WK Citarum Hilir", 3, 4, 28, 1, 46, 0, 0, "Ditutup"], ["INS-TMH-2026-0002", "Unjuk rasa tuntutan tenaga kerja lokal", "Unjuk Rasa", "Jabanusa", "PT Tanjung Mas Hulu", "WK Bengawan Tengah", 1, 4, 1, 6, 0, 0, 0, "Ditutup"], ["INS-LAP-2026-0008", "Pencurian kabel instrumen di area sumur", "Pencurian", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Utara", 0, 4, 2, 11, 3, 0, 0, "Ditutup"], ["INS-PGH-2026-0003", "Pencurian kabel instrumen di area sumur", "Pencurian", "Kantor Pusat", "PT Pantura Gas Hulu", "WK Pantura Pesisir", 2, 4, 6, 16, 26, 0, 0, "Ditutup"], ["INS-LBP-2026-0003", "Penutupan akses lokasi oleh kelompok warga", "Blokade", "Sumbagsel", "PT Lembayung Petro", "WK Lembayung Hulu", 3, 5, 10, 21, 35, 0, 1, "Ditutup"], ["INS-SEN-2026-0007", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 0, 4, 9, 2, 6, 0, 0, "Ditutup"], ["INS-DRH-2026-0007", "Pencurian besi grating jalur pipa", "Pencurian", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 1, 5, 12, 7, 3, 0, 0, "Ditutup"], ["INS-SEN-2026-0008", "Pencurian pipa bekas di laydown area", "Pencurian", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 1, 5, 13, 12, 11, 0, 0, "Ditutup"], ["INS-PGH-2026-0004", "Perampokan peralatan kerja kontraktor", "Perampokan", "Kantor Pusat", "PT Pantura Gas Hulu", "WK Pantura Pesisir", 3, 5, 17, 17, 52, 0, 0, "Ditutup"], ["INS-LAP-2026-0009", "Perusakan pagar area sumur", "Perusakan Material", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 2, 5, 19, 22, 9, 0, 0, "Ditutup"], ["INS-SEN-2026-0009", "Perusakan pagar area sumur", "Perusakan Material", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 3, 5, 18, 3, 46, 0, 1, "Ditutup"], ["INS-CTE-2026-0004", "Pencurian besi grating jalur pipa", "Pencurian", "Kantor Pusat", "PT Citarum Energi", "WK Citarum Hilir", 2, 5, 22, 8, 23, 0, 0, "Ditutup"], ["INS-DRH-2026-0008", "Pencurian pipa bekas di laydown area", "Pencurian", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 0, 6, 25, 13, 1, 0, 0, "Ditutup"], ["INS-LAP-2026-0010", "Pencurian pipa bekas di laydown area", "Pencurian", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Utara", 1, 6, 26, 18, 7, 0, 0, "Ditutup"], ["INS-LAP-2026-0011", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 1, 6, 29, 23, 4, 0, 0, "Ditutup"], ["INS-PGH-2026-0005", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Kantor Pusat", "PT Pantura Gas Hulu", "WK Pantura Pesisir", 2, 6, 3, 4, 26, 0, 0, "Ditutup"], ["INS-LAP-2026-0012", "Perampokan peralatan kerja kontraktor", "Perampokan", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 1, 6, 8, 9, 4, 0, 0, "Ditutup"], ["INS-SEN-2026-0010", "Sambungan ilegal pada jalur pipa trunkline", "Pencurian Minyak", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Batu Ampar", 3, 6, 9, 14, 45, 0, 0, "Ditutup"], ["INS-DRH-2026-0009", "Perampokan peralatan kerja kontraktor", "Perampokan", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 0, 6, 11, 19, 1, 0, 0, "Ditutup"], ["INS-PGH-2026-0006", "Unjuk rasa terkait kompensasi lahan", "Unjuk Rasa", "Kantor Pusat", "PT Pantura Gas Hulu", "WK Pantura Pesisir", 1, 6, 10, 0, 13, 0, 0, "Ditutup"], ["INS-DRH-2026-0010", "Perampokan peralatan kerja kontraktor", "Perampokan", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 2, 7, 13, 5, 5, 0, 0, "Ditutup"], ["INS-CTE-2026-0005", "Pencurian pipa bekas di laydown area", "Pencurian", "Kantor Pusat", "PT Citarum Energi", "WK Citarum Hilir", 2, 7, 19, 10, 23, 0, 0, "Ditutup"], ["INS-CTE-2026-0006", "Perampokan peralatan kerja kontraktor", "Perampokan", "Kantor Pusat", "PT Citarum Energi", "WK Citarum Hilir", 0, 7, 21, 15, 6, 0, 0, "Ditutup"], ["INS-LAP-2026-0013", "Penutupan akses lokasi oleh kelompok warga", "Blokade", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 3, 7, 22, 20, 18, 0, 0, "Ditutup"], ["INS-SEN-2026-0011", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 2, 7, 26, 1, 23, 0, 0, "Ditutup"], ["INS-DRH-2026-0011", "Pencurian kabel instrumen di area sumur", "Pencurian", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 0, 7, 28, 6, 1, 0, 0, "Ditutup"], ["INS-SEN-2026-0012", "Pencurian pipa bekas di laydown area", "Pencurian", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 1, 7, 28, 11, 11, 0, 0, "Ditutup"], ["INS-LBP-2026-0004", "Pencurian kabel instrumen di area sumur", "Pencurian", "Sumbagsel", "PT Lembayung Petro", "WK Lembayung Hulu", 2, 7, 29, 16, 18, 0, 0, "Ditutup"], ["INS-DRH-2026-0012", "Pencurian pipa bekas di laydown area", "Pencurian", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 2, 7, 28, 21, 5, 0, 0, "Ditutup"], ["INS-LBP-2026-0005", "Pencurian besi grating jalur pipa", "Pencurian", "Sumbagsel", "PT Lembayung Petro", "WK Lembayung Hulu", 0, 7, 1, 2, 4, 0, 0, "Ditutup"], ["INS-DRH-2026-0013", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 1, 8, 1, 7, 3, 0, 0, "Ditutup"], ["INS-LAP-2026-0014", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 0, 8, 9, 12, 2, 0, 0, "Ditutup"], ["INS-SEN-2026-0013", "Perusakan papan peringatan jalur pipa", "Perusakan Material", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 3, 8, 10, 17, 46, 0, 0, "Ditutup"], ["INS-LBP-2026-0006", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Sumbagsel", "PT Lembayung Petro", "WK Lembayung Hulu", 1, 8, 10, 22, 9, 0, 0, "Ditutup"], ["INS-CTE-2026-0007", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Kantor Pusat", "PT Citarum Energi", "WK Citarum Hilir", 1, 8, 12, 3, 11, 0, 0, "Ditutup"], ["INS-PGH-2026-0007", "Unjuk rasa tuntutan tenaga kerja lokal", "Unjuk Rasa", "Kantor Pusat", "PT Pantura Gas Hulu", "WK Pantura Pesisir", 0, 9, 19, 8, 7, 0, 0, "Ditutup"], ["INS-LAP-2026-0015", "Pencurian pipa bekas di laydown area", "Pencurian", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Utara", 0, 8, 18, 13, 3, 0, 0, "Ditutup"], ["INS-DRH-2026-0014", "Pencurian kabel instrumen di area sumur", "Pencurian", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 1, 8, 17, 18, 3, 0, 0, "Ditutup"], ["INS-BJE-2026-0003", "Pencurian pipa bekas di laydown area", "Pencurian", "Sumbagsel", "PT Bara Jambi Energi", "WK Bara Timur", 0, 8, 18, 23, 2, 0, 0, "Ditutup"], ["INS-LAP-2026-0016", "Perampokan peralatan kerja kontraktor", "Perampokan", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Utara", 1, 9, 19, 4, 7, 0, 0, "Ditutup"], ["INS-LAP-2026-0017", "Pencurian besi grating jalur pipa", "Pencurian", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 2, 9, 21, 9, 9, 0, 0, "Ditutup"], ["INS-DRH-2026-0015", "Pencurian kabel instrumen di area sumur", "Pencurian", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 1, 3, 3, 14, 3, 0, 0, "Menunggu penutupan"], ["INS-SEN-2026-0014", "Perampokan peralatan kerja kontraktor", "Perampokan", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Batu Ampar", 2, 9, 24, 19, 23, 0, 0, "Ditutup"], ["INS-SEN-2026-0015", "Penghadangan truk logistik di jalan akses", "Blokade", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 2, 9, 25, 0, 23, 0, 0, "Menunggu penutupan"], ["INS-SEN-2026-0016", "Perampokan peralatan kerja kontraktor", "Perampokan", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Batu Ampar", 2, 9, 25, 5, 23, 0, 0, "Menunggu penutupan"], ["INS-SEN-2026-0017", "Sambungan ilegal pada jalur pipa trunkline", "Pencurian Minyak", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 4, 3, 4, 10, 91, 0, 0, "Dalam penanganan"], ["INS-SEN-2026-0018", "Perusakan pagar area sumur", "Perusakan Material", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Batu Ampar", 2, 10, 27, 15, 23, 0, 0, "Menunggu penutupan"], ["INS-LBP-2026-0007", "Sumur bor rakyat di dalam batas WK", "Pencurian Minyak", "Sumbagsel", "PT Lembayung Petro", "WK Lembayung Hulu", 2, 10, 4, 20, 18, 0, 0, "Menunggu penutupan"], ["INS-LAP-2026-0018", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 2, 10, 2, 1, 9, 0, 0, "Menunggu penutupan"], ["INS-SEN-2026-0019", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 1, 10, 6, 6, 11, 0, 0, "Menunggu penutupan"], ["INS-SEN-2026-0020", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Batu Ampar", 0, 10, 6, 11, 6, 0, 0, "Dalam penanganan"], ["INS-DRH-2026-0016", "Pencurian besi grating jalur pipa", "Pencurian", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 1, 10, 6, 16, 3, 0, 0, "Dalam penanganan"], ["INS-LAP-2026-0019", "Pencurian pipa bekas di laydown area", "Pencurian", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 1, 10, 6, 21, 4, 0, 0, "Menunggu penutupan"], ["INS-LAP-2026-0020", "Pencurian baterai di stasiun pengumpul", "Pencurian", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Utara", 1, 10, 8, 2, 7, 0, 0, "Dalam penanganan"], ["INS-BJE-2026-0004", "Perampokan peralatan kerja kontraktor", "Perampokan", "Sumbagsel", "PT Bara Jambi Energi", "WK Bara Timur", 1, 10, 12, 7, 4, 0, 0, "Dalam penanganan"], ["INS-LAP-2026-0021", "Perampokan peralatan kerja kontraktor", "Perampokan", "Sumbagut", "PT Lintas Andalas Petro", "WK Lintas Selatan", 1, 10, 17, 12, 4, 0, 0, "Dalam penanganan"], ["INS-DRH-2026-0017", "Pencurian kabel instrumen di area sumur", "Pencurian", "Sumbagut", "PT Deli Raya Hulu", "WK Deli Hilir", 2, 11, 1, 17, 5, 0, 0, "Dalam penanganan"], ["INS-LBP-2026-0008", "Aktivitas pengeboran ilegal dekat jalur pipa", "Pencurian Minyak", "Sumbagsel", "PT Lembayung Petro", "WK Lembayung Hulu", 2, 11, 7, 22, 18, 0, 0, "Dalam penanganan"], ["INS-SEN-2026-0021", "Warga menghentikan pekerjaan seismik", "Blokade", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 3, 3, 5, 3, 46, 0, 1, "Dalam penanganan"], ["INS-SEN-2026-0022", "Sambungan ilegal pada jalur pipa trunkline", "Pencurian Minyak", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Andalas Darat", 4, 11, 5, 8, 91, 0, 0, "Dalam penanganan"], ["INS-BJE-2026-0005", "Pencurian pipa bekas di laydown area", "Pencurian", "Sumbagsel", "PT Bara Jambi Energi", "WK Bara Timur", 1, 11, 6, 13, 4, 0, 0, "Dalam penanganan"], ["INS-SEN-2026-0023", "Penutupan akses lokasi oleh kelompok warga", "Blokade", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Batu Ampar", 2, 11, 7, 18, 23, 0, 0, "Dalam penanganan"], ["INS-BJE-2026-0006", "Perusakan pagar area sumur", "Perusakan Material", "Sumbagsel", "PT Bara Jambi Energi", "WK Bara Timur", 3, 3, 9, 23, 15, 0, 0, "Dalam penanganan"], ["INS-SEN-2026-0024", "Penghadangan truk logistik di jalan akses", "Blokade", "Sumbagsel", "PT Samudra Energi Nusantara", "WK Batu Ampar", 3, 11, 8, 4, 45, 0, 0, "Dalam penanganan"]];
+    const out = R.map((r) => ({ id: r[0], t: r[1], kat: r[2], wil: r[3], kk: r[4], wk: r[5], lv: r[6], m: r[7], day: r[8], hr: r[9], rp: r[10], md: r[11], lk: r[12], unk: false, st: r[13], own: r[4] === 'PT Samudra Energi Nusantara' }));
+    this._d = out;
+    return out;
+  }
+
+  renderVals() {
+    const kk = (this.props.peran ?? 'skk') === 'kkks';
+    const s = this.state;
+    const set = (o) => this.setState(Object.assign({}, s, o));
+    const LV = [
+      ['Sangat rendah', 'var(--ink-subtle)', 'var(--surface-sunken)', 'var(--ink-subtle)'],
+      ['Rendah', 'var(--sev-low-dot)', 'var(--sev-low-bg)', 'var(--sev-low-ink)'],
+      ['Sedang', 'var(--sev-medium-dot)', 'var(--sev-medium-bg)', 'var(--sev-medium-ink)'],
+      ['Tinggi', 'var(--sev-high-dot)', 'var(--sev-high-bg)', 'var(--sev-high-ink)'],
+      ['Kritis', 'var(--sev-critical-dot)', 'var(--sev-critical-bg)', 'var(--sev-critical-ink)']
+    ];
+    const BL = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const STO = ['Dalam penanganan', 'Menunggu penutupan', 'Ditutup'];
+    const rp = (jt) => { const u = jt * 62.5; if (!u) return 'US$0'; if (u >= 1e6) return 'US$' + (u / 1e6).toFixed(2).replace('.', ',') + ' jt'; return 'US$' + Math.round(u / 1000) + ' rb'; };
+    const DIM = {
+      kat: { l: 'Kategori', f: (i) => i.kat },
+      wil: { l: 'Wilayah SKK', f: (i) => i.wil, ord: ['Sumbagut', 'Sumbagsel', 'Kantor Pusat', 'Jabanusa', 'Kalsul', 'Pamalu'] },
+      kkks: { l: 'KKKS', f: (i) => i.kk },
+      wk: { l: 'Wilayah kerja', f: (i) => i.wk },
+      lv: { l: 'Level', f: (i) => LV[i.lv][0], ord: LV.map(x => x[0]).reverse() },
+      tw: { l: 'Triwulan', f: (i) => ['TW I', 'TW II', 'TW III', 'TW IV'][Math.floor(i.m / 3)] + ' 2026', ord: ['TW I 2026', 'TW II 2026', 'TW III 2026', 'TW IV 2026'] },
+      bln: { l: 'Bulan', f: (i) => BL[i.m] + ' 2026', ord: BL.map(b => b + ' 2026') },
+      st: { l: 'Status penanganan', f: (i) => i.st, ord: STO }
+    };
+    const DIMS = kk ? ['kat', 'wk', 'lv', 'tw', 'bln', 'st'] : ['kat', 'wil', 'kkks', 'wk', 'lv', 'tw', 'bln', 'st'];
+    // Kolom hanya untuk dimensi dengan paling banyak 12 nilai
+    const COLD = (kk ? [] : ['wil']).concat(['kat', 'lv', 'tw', 'bln', 'st']);
+    const MAXR = 3, MAXC = 2;
+    const COLS = [
+      { k: 'n', l: 'Insiden (jumlah)' }, { k: 'pct', l: 'Insiden (%)' }, { k: 'rp', l: 'Kerugian' }, { k: 'tk', l: 'Darurat & Krisis' },
+      { k: 'md', l: 'Meninggal' }, { k: 'lk', l: 'Luka' }, { k: 'op', l: 'Masih terbuka' }
+    ];
+    const MS = { n: 'Insiden (jumlah)', rp: 'Kerugian', tk: 'Darurat & Krisis', md: 'Meninggal', lk: 'Luka', op: 'Masih terbuka' };
+    const COND = { n: null, pct: null, rp: null, tk: (i) => i.lv >= 3, md: (i) => i.md > 0, lk: (i) => i.lk > 0, op: (i) => i.st !== 'Ditutup' };
+    const CONDL = { tk: 'Darurat & Krisis', md: 'ada korban meninggal', lk: 'ada korban luka', op: 'masih terbuka' };
+
+    const all = this.data().filter(i => !kk || i.own);
+    const base = all.filter(i => s.path.every(p => DIM[p.d].f(i) === p.v));
+    const used = s.path.map(p => p.d);
+    const scopeTxt = kk ? 'wilayah kerja Anda' : 'seluruh KKKS';
+
+    // ===== susunan: Baris (maks. 3) dan Kolom (maks. 2) =====
+    const okR = (d) => DIMS.includes(d) && !used.includes(d);
+    const rd = [];
+    [s.g].concat(s.rx || []).forEach(d => { if (d && okR(d) && !rd.includes(d) && rd.length < MAXR) rd.push(d); });
+    if (!rd.length) rd.push(DIMS.find(okR));
+    const g = rd[0];
+    const cd = [];
+    (s.cols || []).forEach(d => { if (d && COLD.includes(d) && !used.includes(d) && !rd.includes(d) && !cd.includes(d) && cd.length < MAXC) cd.push(d); });
+    const m = MS[s.m] ? s.m : 'n';
+    const pivot = cd.length > 0;
+    const pop = s.pop;
+    const key = (a) => (a || []).join('§');
+
+    const agg = (xs) => ({ n: xs.length, rp: xs.reduce((a, i) => a + i.rp, 0), tk: xs.filter(i => i.lv >= 3).length, md: xs.reduce((a, i) => a + i.md, 0), lk: xs.reduce((a, i) => a + i.lk, 0), op: xs.filter(i => i.st !== 'Ditutup').length });
+    const tot = agg(base);
+    const sort = s.sort;
+    const order = (d, vals, xsOf, top) => {
+      const a = vals.slice();
+      if (sort) {
+        const k = sort.k;
+        a.sort((x, y) => { const r = k === 'dim' ? x.localeCompare(y) : (k === 'pct' ? xsOf(x).length - xsOf(y).length : agg(xsOf(x))[k] - agg(xsOf(y))[k]); return sort.dir === 'asc' ? r : -r; });
+      } else if (DIM[d].ord) a.sort((x, y) => DIM[d].ord.indexOf(x) - DIM[d].ord.indexOf(y));
+      else a.sort((x, y) => xsOf(y).length - xsOf(x).length || x.localeCompare(y));
+      return a;
+    };
+
+    // ===== pohon baris: baris induk = subtotal, bisa dilipat =====
+    const cl = s.cl || {};
+    const tree = [];
+    const groupKeys = [];
+    const walk = (xs, depth, vals) => {
+      const d = rd[depth];
+      const gp = {};
+      xs.forEach(i => { const v = DIM[d].f(i); (gp[v] = gp[v] || []).push(i); });
+      order(d, Object.keys(gp), (v) => gp[v], depth === 0).forEach(v => {
+        const rv = vals.concat([v]);
+        const isG = depth < rd.length - 1;
+        const kids = isG ? new Set(gp[v].map(DIM[rd[depth + 1]].f)).size : 0;
+        const open = isG ? !cl[key(rv)] : false;
+        if (isG) groupKeys.push(key(rv));
+        tree.push({ rv, xs: gp[v], depth, isG, open, kids });
+        if (isG && open) walk(gp[v], depth + 1, rv);
+      });
+    };
+    walk(base, 0, []);
+
+    const openPop = (rv, c, sub, cv) => set({ pop: { rv, c, cv: cv || [] }, sub: !!sub, dd: null, toast: null });
+    const isOn = (rv, c, cv) => !!(pop && key(pop.rv) === key(rv) && pop.c === c && key(pop.cv) === key(cv || []));
+    const nameOf = (rv) => rv[rv.length - 1].replace('/', '/​');
+    const rowMeta = (t) => ({
+      rc: t.isG ? 'grp' : (t.depth > 0 ? 'ch' : ''), pad: (t.depth * 28) + 'px',
+      tg: t.isG, tgSym: t.open ? '−' : '+', tgStr: t.open ? 'true' : 'false',
+      tgAria: (t.open ? 'Lipat rincian ' : 'Buka rincian ') + t.rv.join(' › '),
+      tgGo: () => set({ cl: Object.assign({}, cl, { [key(t.rv)]: t.open }), pop: null }),
+      v: nameOf(t.rv), cnt: t.isG ? t.kids + ' ' + DIM[rd[t.depth + 1]].l : '',
+      aria: 'Pilihan untuk ' + t.rv.join(' › '),
+      nameGo: () => openPop(t.rv, pivot ? m : 'n', true)
+    });
+
+    // ===== tabel tanpa kolom: 7 ukuran =====
+    const fmt = (k, a, pct) => k === 'rp' ? rp(a.rp) : k === 'pct' ? Math.round(pct * 100) + '%' : String(a[k]);
+    const rowsV = pivot ? [] : tree.map(t => {
+      const a = agg(t.xs); const pct = tot.n ? a.n / tot.n : 0;
+      return Object.assign(rowMeta(t), {
+        cells: COLS.map((c, ci) => {
+          const val = c.k === 'pct' ? pct : a[c.k];
+          const on = isOn(t.rv, c.k, []);
+          return {
+            side: ci >= 4 ? 'r' : 'l', z: !val, nz: !!val, v: fmt(c.k, a, pct), cls: c.k === 'md' && a.md > 0 ? 'strong' : '',
+            bar: c.k === 'pct', w: Math.round(pct * 100) + '%', exp: on ? 'true' : 'false', pop: on,
+            aria: c.l + ' ' + t.rv.join(' › ') + ': ' + fmt(c.k, a, pct) + '. Klik untuk pilihan',
+            go: () => on ? set({ pop: null, sub: false }) : openPop(t.rv, c.k, false)
+          };
+        })
+      });
+    });
+    const foot = COLS.map(c => c.k === 'pct' ? '100%' : c.k === 'rp' ? rp(tot.rp) : String(tot[c.k]));
+
+    // ===== pivot: Baris × Kolom (1–2 tingkat), satu Nilai =====
+    const fm = (x) => m === 'rp' ? rp(x) : String(x);
+    const valsOf = (d) => { const a = Array.from(new Set(base.map(DIM[d].f))); if (DIM[d].ord) a.sort((x, y) => DIM[d].ord.indexOf(x) - DIM[d].ord.indexOf(y)); else a.sort((x, y) => base.filter(i => DIM[d].f(i) === y).length - base.filter(i => DIM[d].f(i) === x).length || x.localeCompare(y)); return a.slice(0, 12); };
+    let ck = [];
+    if (cd.length === 1) ck = valsOf(cd[0]).map(v => [v]);
+    if (cd.length === 2) { const v2 = valsOf(cd[1]); valsOf(cd[0]).forEach(v => v2.forEach(w => ck.push([v, w]))); }
+    const inCol = (i, c) => cd.every((d, ix) => DIM[d].f(i) === c[ix]);
+    const short = (d, v) => d === 'bln' || d === 'tw' ? v.replace(' 2026', '') : v;
+    const dotOf = (d, v) => { const li = d === 'lv' ? LV.findIndex(x => x[0] === v) : -1; return { dD: li >= 0 ? 'inline-block' : 'none', dc: li >= 0 ? LV[li][1] : 'transparent' }; };
+    const half = Math.floor((ck.length + 1) / 2);
+    const pvRows = !pivot ? [] : tree.map(t => Object.assign(rowMeta(t), {
+      cells: ck.concat([null]).map((c, ci) => {
+        const xs = c ? t.xs.filter(i => inCol(i, c)) : t.xs;
+        const val = agg(xs)[m];
+        const on = isOn(t.rv, m, c || []);
+        const first = cd.length === 2 && c && ci % (ck.length / valsOf(cd[0]).length) === 0;
+        return {
+          side: ci >= half ? 'r' : 'l', z: !val, nz: !!val, v: fm(val),
+          cls: (c ? '' : 'tot ') + (first ? 'c0 ' : '') + (m === 'md' && val > 0 ? 'strong' : ''), exp: on ? 'true' : 'false', pop: on,
+          aria: MS[m] + ' ' + t.rv.join(' › ') + (c ? ' · ' + c.join(' · ') : ' · total') + ': ' + fm(val) + '. Klik untuk pilihan',
+          go: () => on ? set({ pop: null, sub: false }) : openPop(t.rv, m, false, c || [])
+        };
+      })
+    }));
+    let pvHead = [], pvHead2 = [];
+    if (cd.length === 1) pvHead = ck.map(c => Object.assign({ l: short(cd[0], c[0]), span: 1, cls: 'num' }, dotOf(cd[0], c[0])));
+    if (cd.length === 2) {
+      const v1 = valsOf(cd[0]), v2 = valsOf(cd[1]);
+      pvHead = v1.map(v => Object.assign({ l: short(cd[0], v), span: v2.length, cls: 'cg' }, dotOf(cd[0], v)));
+      pvHead2 = ck.map((c, ci) => Object.assign({ l: short(cd[1], c[1]), cls: ci % v2.length === 0 ? 'c0' : '' }, dotOf(cd[1], c[1])));
+    }
+    const pvFoot = !pivot ? [] : ck.map((c, ci) => ({ v: fm(agg(base.filter(i => inCol(i, c)))[m]), cls: cd.length === 2 && ci % valsOf(cd[1]).length === 0 ? 'c0' : '' })).concat([{ v: fm(tot[m]), cls: 'tot' }]);
+
+    // ===== popover aksi (filter = semua nilai baris + kolom sel) =====
+    let popT = '', popS = '', popN = 0, popV = '', subOpts = [];
+    const popPath = () => s.path.concat(pop.rv.map((v, ix) => ({ d: rd[ix], v }))).concat((pop.cv || []).map((v, ix) => ({ d: cd[ix], v })));
+    if (pop) {
+      const pp = popPath();
+      const gx = base.filter(i => pp.slice(s.path.length).every(p => DIM[p.d] && DIM[p.d].f(i) === p.v));
+      const xs = gx.filter(i => !COND[pop.c] || COND[pop.c](i));
+      popN = xs.length;
+      popV = pop.rv.join(' › ') + ((pop.cv || []).length ? ' · ' + pop.cv.join(' · ') : '');
+      popT = popV + (CONDL[pop.c] ? ' · ' + CONDL[pop.c] : '');
+      popS = popN + ' insiden' + (pop.c === 'md' ? ' · ' + gx.reduce((a, i) => a + i.md, 0) + ' orang meninggal' : pop.c === 'lk' ? ' · ' + gx.reduce((a, i) => a + i.lk, 0) + ' orang luka' : pop.c === 'rp' ? ' · ' + rp(xs.reduce((a, i) => a + i.rp, 0)) : '');
+      const usedNext = pp.map(p => p.d);
+      subOpts = DIMS.filter(d => !usedNext.includes(d)).map(d => ({ l: DIM[d].l, go: () => set({ path: pp, g: d, rx: [], cols: (s.cols || []).filter(x => !usedNext.includes(x) && x !== d), cl: {}, pop: null, sub: false, sort: null, list: null, pg: 0 }) }));
+    }
+
+    // ===== kontrol Baris / Kolom / Nilai =====
+    const dd = s.dd;
+    const tog = (k) => () => set({ dd: dd === k ? null : k, pop: null });
+    const setRows = (a) => set({ g: a[0], rx: a.slice(1), cols: cd.filter(x => !a.includes(x)), cl: {}, dd: null, pop: null, sort: null });
+    const setCols = (a) => set({ cols: a, dd: null, pop: null, sort: null });
+    const rowChips = rd.map((d, ix) => ({
+      n: ix + 1, v: DIM[d].l, sep: ix > 0, x: rd.length > 1, rm: () => setRows(rd.filter((_, j) => j !== ix)),
+      open: dd === 'r' + ix, str: dd === 'r' + ix ? 'true' : 'false', tog: tog('r' + ix),
+      opts: DIMS.filter(x => okR(x) && (x === d || !rd.includes(x))).map(x => ({ l: DIM[x].l, on: x === d ? 'true' : 'false', pick: () => { const a = rd.slice(); a[ix] = x; setRows(a); } }))
+    }));
+    const colChips = cd.map((d, ix) => ({
+      n: ix + 1, v: DIM[d].l, sep: ix > 0, x: true, rm: () => setCols(cd.filter((_, j) => j !== ix)),
+      open: dd === 'c' + ix, str: dd === 'c' + ix ? 'true' : 'false', tog: tog('c' + ix),
+      opts: COLD.filter(x => !used.includes(x) && !rd.includes(x) && (x === d || !cd.includes(x))).map(x => ({ l: DIM[x].l, on: x === d ? 'true' : 'false', pick: () => { const a = cd.slice(); a[ix] = x; setCols(a); } }))
+    }));
+    const rowAdd = DIMS.filter(x => okR(x) && !rd.includes(x) && !cd.includes(x));
+    const colAdd = COLD.filter(x => !used.includes(x) && !rd.includes(x) && !cd.includes(x));
+    const ctl = [
+      { l: 'Baris', sep: '›', chips: rowChips, canAdd: rd.length < MAXR && rowAdd.length > 0, addH: 'Rincikan baris menurut', addOpen: dd === 'ra', addStr: dd === 'ra' ? 'true' : 'false', addTog: tog('ra'), addOpts: rowAdd.map(x => ({ l: DIM[x].l, pick: () => setRows(rd.concat([x])) })) },
+      { l: 'Kolom', sep: '×', chips: colChips, canAdd: cd.length < MAXC && colAdd.length > 0, addH: cd.length ? 'Pecah kolom menurut' : 'Jadikan kolom', addOpen: dd === 'ca', addStr: dd === 'ca' ? 'true' : 'false', addTog: tog('ca'), addOpts: colAdd.map(x => ({ l: DIM[x].l, pick: () => setCols(cd.concat([x])) })) }
+    ];
+    if (pivot) ctl.push({ l: 'Nilai', sep: '', canAdd: false, chips: [{ n: 1, v: MS[m], sep: false, x: false, open: dd === 'm', str: dd === 'm' ? 'true' : 'false', tog: tog('m'), opts: Object.keys(MS).map(k => ({ l: MS[k], on: k === m ? 'true' : 'false', pick: () => set({ m: k, dd: null, pop: null }) })) }] });
+
+    // ===== daftar insiden (tingkat paling dalam) =====
+    const lst = s.list;
+    let lXs = [];
+    if (lst) lXs = base.filter(i => !COND[lst.c] || COND[lst.c](i)).sort((a, b) => b.lv - a.lv || b.m - a.m || b.day - a.day);
+    const PG = 10, pages = Math.max(1, Math.ceil(lXs.length / PG)), pg = Math.min(s.pg, pages - 1);
+    const lRows = lXs.slice(pg * PG, pg * PG + PG).map(i => {
+      const k = [i.md ? i.md + ' meninggal' : '', i.lk ? i.lk + ' luka' : ''].filter(Boolean).join(', ');
+      return {
+        id: i.id, t: i.t, kat: i.kat,
+        c1: kk ? i.wk : i.kk, c2: kk ? i.wil : i.wk + ' · ' + i.wil,
+        sn: LV[i.lv][0], sc: LV[i.lv][1], sbg: LV[i.lv][2], sink: LV[i.lv][3],
+        d: i.day + ' ' + BL[i.m] + ' 2026', h: String(i.hr).padStart(2, '0') + ':' + String((i.day * 7) % 60).padStart(2, '0') + ' WIB',
+        rp: rp(i.rp), k: k || (i.unk ? 'Belum diketahui' : '–'), kc: i.md ? 'kb' : (k ? '' : 'p-cap'),
+        x: i.st, xc: i.st === 'Ditutup' ? 'dn' : 'op'
+      };
+    });
+
+    // ===== breadcrumb =====
+    const RESET = { path: [], g: 'kat', rx: [], cols: [], cl: {}, list: null, pop: null, sub: false, sort: null, pg: 0, dd: null };
+    const crumb = [];
+    const drilled = s.path.length > 0 || !!lst;
+    if (drilled) {
+      crumb.push({ t: 'Semua insiden', link: true, cur: false, go: () => set(RESET) });
+      s.path.forEach((p, ix) => {
+        const last = ix === s.path.length - 1 && !lst;
+        crumb.push({ t: DIM[p.d].l + ': ' + p.v, link: !last, cur: last, go: () => set({ path: s.path.slice(0, ix + 1), g: (s.path[ix + 1] || {}).d || g, rx: [], cl: {}, list: null, pop: null, sub: false, sort: null, pg: 0 }) });
+      });
+      if (lst) crumb.push({ t: lXs.length + ' insiden' + (CONDL[lst.c] ? ' · ' + CONDL[lst.c] : ''), link: false, cur: true });
+    }
+
+    // ===== header kolom + sortir =====
+    const hd = (k, l, num) => {
+      const on = sort && sort.k === k;
+      return { l, a: on ? (sort.dir === 'asc' ? '▲' : '▼') : '', sort: on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none', go: () => set({ sort: on ? { k, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { k, dir: num ? 'desc' : 'asc' }, pop: null }) };
+    };
+
+    const unk = (lst ? lXs : base).filter(i => i.unk).length;
+    const pathTxt = s.path.map(p => p.v).join(' · ');
+    const rowL = rd.map(d => DIM[d].l).join(' › ');
+    const colL = cd.map(d => DIM[d].l).join(' × ');
+    const nested = !lst && rd.length > 1;
+    const allCl = (v) => { const o = {}; groupKeys.forEach(k => { o[k] = v; }); return o; };
+    return {
+      cap: lst ? 'Klik baris untuk membuka detail insiden' : tot.n + ' insiden terverifikasi · ' + (pathTxt || scopeTxt) + ' · ' + rowL + (pivot ? ' × ' + colL : '') + ' · klik angka untuk merinci',
+      csv: () => set({ toast: 'Contoh: CSV tampilan ini diunduh (' + (lst ? lXs.length + ' insiden' : tree.length + ' baris') + '). Unduhan tercatat di jejak audit.', pop: null, dd: null }),
+      toastOn: !!s.toast, toast: s.toast || '', toastX: () => set({ toast: null }),
+      drilled, crumb, reset: () => set(RESET),
+      showCtl: !lst, showFlat: !lst && !pivot, showPivot: !lst && pivot, showList: !!lst,
+      ctl, nested, openAll: () => set({ cl: {}, pop: null }), closeAll: () => set({ cl: allCl(true), pop: null }),
+      rowL, colL, hDim: hd('dim', rowL, false),
+      heads: COLS.map(c => hd(c.k, c.l, true)),
+      rows: rowsV, foot,
+      pvRs: cd.length === 2 ? 2 : 1, pvTwoCol: cd.length === 2, pvHead, pvHead2, pvRows, pvFoot, hTot: hd(m, 'Total', true),
+      pvMinW: (280 + rd.length * 20 + (ck.length + 1) * 84) + 'px',
+      pvNote: pivot ? (nested ? 'Baris abu-abu = subtotal; klik − / + untuk melipat atau membuka rinciannya. ' : '') + 'Nilai sel: ' + MS[m] + (m === 'md' || m === 'lk' ? ' (jumlah orang)' : '') + '. Kolom hanya untuk dimensi dengan paling banyak 12 nilai.' : '',
+      popT, popS, popN, popV, subOpts,
+      canSub: subOpts.length > 0,
+      sub: s.sub && subOpts.length > 0, subStr: s.sub ? 'true' : 'false', subRot: s.sub ? 'rotate(90deg)' : 'none',
+      popX: () => set({ pop: null, sub: false }),
+      popSub: () => set({ sub: !s.sub }),
+      popList: () => set({ path: popPath(), list: { c: pop.c }, pop: null, sub: false, pg: 0, dd: null }),
+      popFilter: () => set({ pop: null, sub: false, toast: 'Filter halaman dipasang: ' + popPath().slice(s.path.length).map(p => DIM[p.d].l + ' = ' + p.v).join(', ') + '. Semua kartu di dasbor ikut tersaring (lihat chip Filter aktif).' }),
+      lN: lXs.length + ' insiden', lS: (pathTxt || scopeTxt) + (lst && CONDL[lst.c] ? ' · ' + CONDL[lst.c] : '') + ' · urut level tertinggi lalu terbaru',
+      lColL: kk ? 'Wilayah kerja' : 'KKKS · WK', lRows,
+      pgT: lXs.length ? (pg * PG + 1) + '–' + Math.min(lXs.length, pg * PG + PG) + ' dari ' + lXs.length : '',
+      pgPrevDis: pg === 0 ? 'true' : 'false', pgNextDis: pg >= pages - 1 ? 'true' : 'false',
+      pgPrev: () => { if (pg > 0) set({ pg: pg - 1 }); }, pgNext: () => { if (pg < pages - 1) set({ pg: pg + 1 }); },
+      foot2: 'Insiden (%) = porsi dari ' + tot.n + ' insiden di tampilan ini. Hanya insiden terverifikasi; draf tidak dihitung. Meninggal dan Luka = jumlah orang, dari laporan pelapor dan diganti rincian PIC setelah insiden ditutup' + (unk ? '; ' + unk + ' insiden dengan korban "Belum diketahui" tidak dihitung.' : '.') + ''
+    };
+  }
+}
+</script>
+</body>
+</html>

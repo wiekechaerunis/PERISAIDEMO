@@ -9,7 +9,8 @@ import { buildSheets } from './ins10Report';
 import type { X10Ctx } from './ins10View';
 import type { Incident } from '@/services/types';
 
-const REF = '2026-12-03T08:00:00';
+// Paritas board 10 Des: data per 9 Des 2026
+const REF = '2026-12-09T08:00:00';
 const st = (waspadaHari = 30) => wkStatuses({ rows: INC as any, areas: A0 as any, kerawanan: [], ref: REF, waspadaHari });
 const ctx = (over: Partial<X10Ctx> = {}): X10Ctx => ({
   ref: REF, st: st(), waspadaHari: 30, staleH: { mendesak: 12, darurat: 12, krisis: 6, tanpa: 72 }, fus: [], krw: [], kurs: 16000, periode: { periode: 'tahun' }, place: {}, ...over,
@@ -55,6 +56,8 @@ describe('INS-10 status WK (Tabel W-1)', () => {
     expect(n.k).toBe('h');
     expect(n.since).toBe('2026-10-29');
     expect(n.days).toBe(4);
+    // laporan nihil (Kalsul di board): Normal, bukan Belum ada data
+    expect(wkStatuses({ rows: [], areas: A0 as any, kerawanan: [], ref: REF, waspadaHari: 30, nihil: ['kkr'] }).kkr.k).toBe('h');
   });
 
   it('Belum ada data: WK tanpa laporan abu-abu; mode kosong semua abu-abu tanpa NaN/Infinity/–%', () => {

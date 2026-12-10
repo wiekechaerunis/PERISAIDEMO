@@ -65,8 +65,10 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
     if (!map) return;
     const mr = map.getBoundingClientRect();
     const right = mr.right - (ui.panelCovers ? 376 : 0) - 8;
-    map.querySelectorAll<HTMLElement>('.db-pill').forEach((p) => {
+    const ps = [...map.querySelectorAll<HTMLElement>('.db-pill')];
+    ps.forEach((p) => {
       p.style.marginLeft = '0px';
+      p.style.marginTop = '0px';
       if (pan.x || pan.y) return;
       const r = p.getBoundingClientRect();
       let shift = 0;
@@ -74,6 +76,21 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
       else if (r.right > right) shift = right - r.right;
       if (shift) p.style.marginLeft = `${shift}px`;
     });
+    // Paritas 10 Des (A-4): kartu wilayah tidak saling menimpa, juga saat panel Ringkasan terbuka (geser ke bawah)
+    if (pan.x || pan.y) return;
+    const placed: DOMRect[] = [];
+    ps.map((p) => ({ p, r: p.getBoundingClientRect() }))
+      .sort((a, b) => a.r.top - b.r.top || a.r.left - b.r.left)
+      .forEach(({ p, r }) => {
+        let dy = 0;
+        for (let guard = 0; guard < 8; guard++) {
+          const hit = placed.find((o) => r.left < o.right + 6 && r.right > o.left - 6 && r.top + dy < o.bottom + 6 && r.bottom + dy > o.top - 6);
+          if (!hit) break;
+          dy = hit.bottom + 6 - r.top;
+        }
+        if (dy) p.style.marginTop = `${dy}px`;
+        placed.push(new DOMRect(r.left, r.top + dy, r.width, r.height));
+      });
   });
 
   // B3: legenda ditutup dengan klik di luar atau Esc.
@@ -265,11 +282,11 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
                 ))}
               </svg>
             )}
-            {/* jalur demo 11 Des D1: 6 wilayah diwarnai status WK + garis batas antarwilayah (board Dashboard 9 Des) */}
-            {v.lvl === 'nat' && (v.regs10 ?? []).map((m: any) => (
-              <span key={m.w} className="db-msk" style={{ WebkitMaskImage: m.mask, maskImage: m.mask, background: m.bg, pointerEvents: 'none' }} />
+            {/* Paritas board 10 Des (A-4): bidang wilayah diwarnai status WK terburuk, Pamalu diarsir, garis batas wilayah */}
+            {(v.regs ?? []).map((r: any) => (
+              <span key={r.w} className="db-msk" data-reg={r.w} style={{ WebkitMaskImage: r.mask, maskImage: r.mask, background: r.bg }} />
             ))}
-            {v.lvl === 'nat' && <img src="/peta/reg-lines.svg" alt="" aria-hidden="true" draggable={false} style={{ inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />}
+            {v.showRegLines && <img className="db-regl" src="/peta/reg-lines.svg" alt="" aria-hidden="true" draggable={false} data-testid="reg-lines" />}
             {v.lvl === 'nat' && hovW && (
               <span className="db-msk db-msk-hov" style={{ WebkitMaskImage: `url(/peta/reg-${hovW}.svg)`, maskImage: `url(/peta/reg-${hovW}.svg)` }} />
             )}
@@ -282,7 +299,7 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
             {v.showAreas && <img src={v.areasSrc} alt="" aria-hidden="true" draggable={false} style={{ inset: 0, width: '100%', height: '100%' }} />}
             <Fragment key={v.zKey}>
               {/* 3 Des: tingkat nasional tanpa area panas; kartu wilayah menggantikannya */}
-              {(v.lvl === 'nat' ? [] : v.heat ?? []).map((h: any, i: number) => (
+              {(v.lvl === 'area' ? v.cntB ?? [] : []).map((h: any, i: number) => (
                 <button
                   key={h.area.id}
                   type="button"
@@ -296,14 +313,14 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
                   onMouseLeave={hideCard}
                   style={{ left: h.x, top: h.y, width: h.s, animationDelay: `${i * 20}ms` }}
                 >
-                  <i style={{ background: h.bg }} />
-                  {/* INS-10 FR-ANI-90: lingkaran angka = jumlah insiden; warna dan cahaya = status WK */}
-                  {h.stK ? <em className="db-cntc" data-st={h.stK} style={{ background: h.c, width: 28 / (v.mapK || 1), height: 28 / (v.mapK || 1), fontSize: 12 / (v.mapK || 1) }}>{h.area.n}</em> : <em style={{ background: h.c }} />}
+                  {/* INS-10 FR-ANI-90 + board 10 Des: lingkaran 32 px, latar tinta status, cincin putih 2 px, cahaya sebanding jumlah */}
+                  <em className="db-cntc" data-st={h.stK} style={{ background: h.cBg, color: 'var(--surface)', width: 32 / (v.mapK || 1), height: 32 / (v.mapK || 1), fontSize: 12 / (v.mapK || 1), borderRadius: '50%', boxShadow: `0 0 0 ${2 / (v.mapK || 1)}px var(--surface), 0 0 ${h.g / (v.mapK || 1)}px ${(h.g * 0.6) / (v.mapK || 1)}px ${h.glowC}` }}>{h.area.n}</em>
                 </button>
               ))}
               {(v.lbls ?? []).map((l: any, i: number) => (
                 <span key={i} className="db-lbl" style={{ left: l.x, top: l.y, fontSize: l.fs }}>
                   {l.t}
+                  {l.stL && <span className="lst" style={{ color: l.stInk }}><i style={{ background: l.stDot, borderRadius: '50%' }} />{l.stL}</span>}
                 </span>
               ))}
             </Fragment>
@@ -353,7 +370,8 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
                   {(p.stk ?? []).map((st: any, j: number) => <i key={j} style={{ width: st.w, background: st.c }} />)}
                 </span>
               )}
-              <span className="ws">{p.wl ?? p.wm ?? p.m}</span>
+              <span className="ws">{p.wm ?? p.m}</span>
+              {p.kb && <span className="wk"><i />{p.kbT}</span>}
             </button>
           ))}
         </div>
@@ -368,7 +386,6 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
             <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 18, height: 18 }}><path d="M3 11l9-8 9 8M5 10v10h14V10" /></svg>
           </button>
         )}
-        {/* jalur demo 11 Des D1 (board 9 Des): kontrol −, rumah, lapisan; tanpa "+" (zoom lewat klik wilayah/WK dan gulir) */}
         {/* Iterasi 3: tombol Lapisan */}
         <button type="button" className="db-laybtn" aria-label="Lapisan peta" aria-expanded={v.layOpen} onClick={v.toggleLay}>
           <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 18, height: 18 }}><path d="m12 3 9 5-9 5-9-5 9-5zM3 13l9 5 9-5" /></svg>
@@ -401,7 +418,6 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
         <div className="db-leg" aria-label="Legenda peta">
           {/* INS-10 FR-ANI-93: warna status WK (Tabel W-1), lingkaran jumlah insiden, arti ▲▼ */}
           <div className="row">
-            <span className="p-cap" style={{ fontWeight: 700, color: 'var(--ink)' }}>Status WK</span>
             {(v.stLeg ?? []).map((g: any, i: number) => (
               <span key={i} className="sw" title={g.d}>
                 <i style={{ background: g.c }} />
@@ -410,9 +426,8 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
             ))}
           </div>
           <div className="row">
-            <span className="ramp"><span />Jumlah insiden: makin lebar cahaya makin banyak</span>
+            <span className="sw"><span className="db-lgc" aria-hidden="true">12</span>Jumlah insiden</span>
             <span className="sw">▲▼ vs 30 hari sebelumnya</span>
-            {v.zLoc && <span className="sw">Titik insiden: warna = level</span>}
           </div>
         </div>
       )}

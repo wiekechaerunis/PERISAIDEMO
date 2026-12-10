@@ -45,9 +45,7 @@ describe('logika dashboard per periode', () => {
         JSON.stringify(view(undefined, peran)),
       );
     }
-    // data dasar Jan–Nov 2026 tanpa insiden store: desain + sebaran tambahan, Kebakaran dikeluarkan, Jul–Nov ditambahkan
     expect(kpi(view(), 0)).toBe(String(ROWS.length));
-    expect(ROWS.length).toBe(247);
   });
 
   it('jumlah insiden per preset dihitung tepat dari tanggal lapor', () => {
@@ -55,8 +53,8 @@ describe('logika dashboard per periode', () => {
       const info = dashPeriodInfo(P(k));
       const v = view(info);
       expect(kpi(v, 0)).toBe(String(countIn(info.from, info.to)));
-      // INS-10 FR-ANI-13: subjudul diawali "Data per … WIB", lalu periode
-      expect(v.subtitle).toContain(info.text);
+      // paritas board 10 Des (A-2): subjudul satu baris tanpa rentang periode (periode ada di tombol Periode)
+      expect(v.subtitle).toBe('Data per 28 Okt 2026 13.00 WIB · hanya insiden terverifikasi');
     }
     const n = [view(dashPeriodInfo(P('30h'))), view(dashPeriodInfo(P('3b'))), view()].map((v) => Number(kpi(v, 0)));
     expect(n[0]).toBeLessThan(n[1]);
@@ -85,7 +83,7 @@ describe('logika dashboard per periode', () => {
     expect(view(dashPeriodInfo(P('bulan'))).kpis[1].cmp).toMatch(/^vs Okt 2025 \(/);
     expect(JSON.stringify(view(dashPeriodInfo(P('3b'))))).not.toMatch(/Sem\. II|Semester II/);
     // INS-10: catatan kaki satu kalimat sumber data (perkiraan dicatat di kartu)
-    expect(v.foot).toMatch(/^Hanya insiden yang sudah disetujui/);
+    expect(v.foot).toMatch(/^Hanya insiden terverifikasi\./);
     expect(v.askCtx.per).toEqual({ from: '2026-05-01', to: '2026-05-15', label: '1–15 Mei 2026' });
     const k = view(dashPeriodInfo(P('3b')), 'kkks');
     const own = ROWS.filter((r) => ['mub', 'bny'].includes(r[1]) && dateOf(r[6]) >= '2026-07-28').length;

@@ -1,0 +1,152 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-09T08:24:28Z"
+  },
+  "title": "PERISAI · Dashboard Insiden · Desain v2",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Dashboard-KKKS.dc.html": {
+      "h": 2900,
+      "is_interactive": true,
+      "title": "Dashboard · KKKS · peta terbuka di wilayah kerja sendiri",
+      "w": 1366,
+      "x": 1446,
+      "y": 0
+    },
+    "Dashboard-PDF1.dc.html": {
+      "h": 1123,
+      "paper": "a4",
+      "title": "Laporan PDF · hal. 1 Ringkasan (A4) · SKK nasional",
+      "w": 794,
+      "x": 2892,
+      "y": 0
+    },
+    "Dashboard-PDF2.dc.html": {
+      "h": 1123,
+      "paper": "a4",
+      "title": "Laporan PDF · hal. 2 Perlu perhatian (A4) · SKK nasional",
+      "w": 794,
+      "x": 3766,
+      "y": 0
+    },
+    "Dashboard-PDF3.dc.html": {
+      "h": 1123,
+      "paper": "a4",
+      "title": "Laporan PDF · hal. 3 Upaya & mitigasi (A4) · SKK nasional",
+      "w": 794,
+      "x": 4640,
+      "y": 0
+    },
+    "Dashboard-PDF4.dc.html": {
+      "h": 1123,
+      "paper": "a4",
+      "title": "Laporan PDF · hal. 4 Tren & kategori (A4) · SKK nasional",
+      "w": 794,
+      "x": 5514,
+      "y": 0
+    },
+    "Dashboard-PDF5.dc.html": {
+      "h": 1123,
+      "paper": "a4",
+      "title": "Laporan PDF · hal. 5 Lampiran (A4) · SKK nasional",
+      "w": 794,
+      "x": 6388,
+      "y": 0
+    },
+    "Dashboard.dc.html": {
+      "h": 2900,
+      "is_interactive": true,
+      "title": "Dashboard insiden · SKK · interaktif: klik wilayah/WK untuk zoom, Filter, Ringkasan, Upaya & mitigasi, Tabel insiden",
+      "w": 1366,
+      "x": 0,
+      "y": 0
+    },
+    "TD0-Catatan.dc.html": {
+      "h": 1700,
+      "title": "Catatan · Tabel insiden drill-down: masalah, aturan, korban, gap (usulan 26 Nov)",
+      "w": 1158,
+      "x": 0,
+      "y": 3200
+    },
+    "TabelDrill.dc.html": {
+      "h": 760,
+      "is_interactive": true,
+      "title": "Komponen · TabelDrill (prop peran, tingkat, baris/rincian/rincian2, kolom/kolom2, ukuran) · interaktif",
+      "w": 1078,
+      "x": 1238,
+      "y": 3200
+    },
+    "Sidebar.dc.html": {
+      "x": 2396,
+      "y": 3200,
+      "w": 240,
+      "h": 980,
+      "title": "Komponen · Sidebar (salinan dari canvas Insiden)"
+    },
+    "Dashboard-Terbuka.dc.html": {
+      "h": 2900,
+      "is_interactive": true,
+      "title": "Dashboard · SKK · Legenda dan Ringkasan peta terbuka",
+      "w": 1366,
+      "x": 7262,
+      "y": 0
+    }
+  },
+  "order": [
+    "Sidebar.dc.html",
+    "Dashboard.dc.html",
+    "Dashboard-KKKS.dc.html",
+    "Dashboard-Terbuka.dc.html",
+    "Dashboard-PDF1.dc.html",
+    "Dashboard-PDF2.dc.html",
+    "Dashboard-PDF3.dc.html",
+    "Dashboard-PDF4.dc.html",
+    "Dashboard-PDF5.dc.html",
+    "TD0-Catatan.dc.html",
+    "TabelDrill.dc.html"
+  ],
+  "notes": {
+    "dashNote": {
+      "text": "Catatan desain (9 Des)\n\nDesain mengikuti PRD Analitik Insiden (INS-10). Status WK diwarnai dari Keadaan (Tabel W-1), bukan Keparahan. Level 1 = 6 wilayah (5 Perwakilan + Kantor Pusat); daratan Aceh tidak diwarnai (BPMA). Lingkaran berangka di level wilayah = jumlah insiden, warna dan cahaya mengikuti status WK. Periode bawaan Tahun berjalan, pembanding periode sama tahun lalu.\n\nBoard state lain (zoom wilayah, zoom titik, menu Unduh, Tanya data, varian tabel pivot TD1–TD20) dihapus 9 Des agar canvas ringan; state tersebut bisa dilihat dengan mengklik board Dashboard. Versi lama ada di riwayat versi canvas.\n\nPDF1–PDF5 (9 Des) = contoh unduhan SKK tingkat nasional tanpa filter, isi per halaman mengikuti FR-ANI-70. Semua filter dan zoom ikut ke PDF (FR-ANI-72). Angka sama dengan board Dashboard. Gambar peta di PDF memakai aset yang sama dengan dashboard. Angka contoh, nama KKKS/WK fiktif. DS v2 masih usulan (K1–K6).",
+      "w": 794,
+      "x": 2892,
+      "y": 1243
+    },
+    "dashTitle": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Dashboard insiden · INS-10 · dipindah dari canvas Insiden 9 Des",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "dashXls": {
+      "fill": "green",
+      "text": "Contoh unduhan Excel SKK (9 Des, file dikirim di chat): Contoh-unduhan-Laporan-Insiden-SKK-Jan-9Des-2026.xlsx\n\n9 sheet sesuai FR-ANI-80: Ringkasan · Status WK · Per wilayah · Perlu perhatian · Upaya & mitigasi · Kategori × wilayah · Rekap bulanan format SKK · Daftar insiden · Keterangan. Daftar insiden (93 baris) jadi sumber semua rumus. Angka sama dengan Dashboard, Tabel insiden, dan PDF. Versi KKKS (7 sheet) belum dibuat.",
+      "w": 794,
+      "x": 3766,
+      "y": 1243
+    },
+    "note-2t54db": {
+      "text": "",
+      "w": 240,
+      "x": 3037,
+      "y": -121
+    }
+  },
+  "designSystems": [
+    {
+      "artifact": "https://claude.ai/artifact/F64DT1H6vpiwx4QQNcz42f",
+      "copiedAt": "2026-10-28T09:00:00Z",
+      "namespace": "perisailime",
+      "title": "PERISAI Design System v2 · Lime",
+      "version": "1792993184-ceb0"
+    }
+  ],
+  "attachments": {}
+}

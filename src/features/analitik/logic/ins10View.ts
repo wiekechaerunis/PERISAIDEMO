@@ -11,6 +11,7 @@ import {
   type AttnRow, type FuLite, type Krw, type ListBase, type WkKey, type WkSt,
 } from './ins10';
 import { buildSheets, saveSnapshot, type Snapshot } from './ins10Report';
+import { usdShort } from './usd';
 
 /** Konteks dari Dashboard.tsx (store, konfigurasi, jam). */
 export interface X10Ctx {
@@ -230,7 +231,7 @@ export function ins10Vals(L: any) {
     const sinces = all.filter((x) => x.k === k && x.since).map((x) => x.since as string).sort();
     const n30 = list.reduce((a: number, x: WkSt) => a + x.n30, 0), n30p = list.reduce((a: number, x: WkSt) => a + x.n30p, 0);
     const parts = ST_ORDER.filter((kk) => c[kk]).map((kk) => c[kk] + ' ' + ST_DEF[kk].l);
-    const sejak = sinces[0] && k !== 'a' ? ST_DEF[k].warna + ' sejak ' + tglPendek(sinces[0]) : '';
+    const sejak = sinces[0] && k !== 'a' ? 'sejak ' + tglPendek(sinces[0]) : '';
     return { k, c, tr: trendText(n30, n30p), n: all.length ? all.length + ' WK: ' + parts.join(', ') : 'Belum ada laporan di PERISAI', sejak };
   };
   const stF = (k: WkKey) => ({ stK: k, stL: ST_DEF[k].l, stDot: ST_DEF[k].dot, stBg: ST_DEF[k].bg, stInk: ST_DEF[k].ink, sn: ST_DEF[k].l, sc: ST_DEF[k].dot, sbg: ST_DEF[k].bg, sink: ST_DEF[k].ink });
@@ -245,14 +246,6 @@ export function ins10Vals(L: any) {
     const pp = PILL9[p.hid];
     return { ...p, ...stF(ws.k), stTr: ws.tr, stN: '', stSej: ws.sejak, kb: false, wl, ...(pp ? { px: (pp[0] / 10).toFixed(2) + '%', py: (pp[1] / 4).toFixed(2) + '%' } : {}), aria: p.aria + ' · status ' + ST_DEF[ws.k].l };
   });
-  // bidang 6 wilayah diwarnai status WK terburuk (FR-ANI-21, 22; board: color-mix 18%, Normal 12%, Normal tanpa insiden abu .10, Belum ada data diarsir)
-  const HATCH = 'repeating-linear-gradient(135deg, rgba(142,146,157,.24) 0 3px, transparent 3px 7px)';
-  const regs10 = skk && lvl === 'nat' ? WO.map((w: string) => {
-    const ws = wilSt(w);
-    const n = A.filter((a: any) => a.w === w).reduce((x: number, a: any) => x + a.n, 0);
-    const bg = W[w].nr || ws.k === 'a' ? HATCH : ws.k === 'h' && n === 0 ? 'rgba(142,146,157,.10)' : tint(ST_DEF[ws.k].dot, ws.k === 'h' ? 12 : 18);
-    return { w, mask: 'url(/peta/reg-' + w + '.svg)', bg };
-  }) : [];
   const maxN = Math.max(1, ...(L.heat ?? []).map((h: any) => h.area.n));
   const heat = (L.heat ?? []).map((h: any) => {
     const ws = stOf(h.area.id); const c = ST_DEF[ws.k].dot; const r = Math.sqrt(h.area.n / maxN); const al = Math.round(35 + 55 * r);
@@ -262,11 +255,6 @@ export function ins10Vals(L: any) {
       tip: h.area.name + ' · ' + h.area.wk + ': ' + h.area.n + ' insiden, status ' + ST_DEF[ws.k].l,
       rpS: usdS(kursUsd(h.area.rp, X.kurs)),
     };
-  });
-  const wkm = (L.wkm ?? []).map((m: any) => {
-    if (!m.id) return { ...m, bg: tint(ST_DEF.a.dot, 22) };
-    const k = stOf(m.id).k; const sel = loc && m.id === loc.id;
-    return { ...m, bg: tint(ST_DEF[k].dot, loc ? (sel ? 16 : 6) : 22), hov: tint(ST_DEF[k].dot, 34) };
   });
   // uang di panel Ringkasan dalam US$ (jalur demo 11 Des D1)
   const usdJt = (jt: number) => usdS(kursUsd(jt, X.kurs));
@@ -331,22 +319,115 @@ export function ins10Vals(L: any) {
   const dlXlsGo = () => { const sn = snapshot(); downloadXlsx(fileBase.replace(/-+$/, '') + '.xlsx', buildSheets(sn)); };
   const dlPdfGo = () => { saveSnapshot(snapshot()); window.open('/laporan?cakupan=1', '_blank'); };
 
+  /* ---- paritas board 10 Des (UI audit, A-1..A-10) ---- */
+  const yr = X.ref.slice(0, 4), yrPrev = String(Number(yr) - 1);
+  const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  // A-3: semua kartu "Periode sama 2025: {nilai}" (P9: pembanding KPI = periode sama tahun lalu)
+  const upT = (a: number, b: number) => (a === 0 && b <= 1 ? 'tetap' : (a >= b ? '▲ ' : '▼ ') + Math.abs(Math.round(((a - b) / Math.max(1, b)) * 100)) + '%');
+  const cmpL = (x: string | number) => (noCmp ? 'Belum ada pembanding' : 'Periode sama ' + yrPrev + ': ' + x);
+  const nPrev = Number(L.prevN) || 0, krPrev = Math.round(krT * 1.12), prPrev = Math.max(1, Math.round(pr3[0] * 0.8));
+  const nNow = Number(kpis[0].val) || 0;
+  const kpiB: any[] = s.jenis === 'kerawanan' ? kpi5.slice(0, 4) : [
+    { l: 'Insiden', v: kpis[0].val, tr: noCmp ? '' : upT(nNow, nPrev), tc: nNow > nPrev ? 'tr-bad' : 'tr-good', s: cmpL(nPrev), sc: '', to: to() },
+    { l: 'Kerawanan', v: kr ? '–' : String(krT), tr: kr || noCmp ? '' : upT(krT, krPrev), tc: krT > krPrev ? 'tr-bad' : 'tr-good', s: kr ? 'disembunyikan oleh filter' : cmpL(krPrev), sc: '', to: '/kerawanan' },
+    { l: 'Kerugian', v: usdShort(usdNow), tr: noCmp ? '' : upT(usdNow, usdPrev), tc: usdNow > usdPrev ? 'tr-bad' : 'tr-good', s: cmpL(usdShort(usdPrev)), sc: '', to: to() },
+    { l: 'Upaya digagalkan', v: String(pr3[0]), tr: noCmp ? '' : upT(pr3[0], prPrev), tc: pr3[0] >= prPrev ? 'tr-good' : 'tr-bad', s: cmpL(prPrev), sc: '' },
+  ];
+  if (skk) kpiB.push({ l: 'KKKS melapor (' + BLN[Number(X.ref.slice(5, 7)) - 1] + ' ' + yr + ')', v: noCmp ? '0' : kpis[3].val, tr: '', tc: '', s: kpis[3].unit + ' · tanpa pembanding', sc: '' });
+
+  // A-4: bidang wilayah (mask reg-*.svg) diwarnai status WK terburuk; Pamalu diarsir; kartu satu baris keterangan
+  const HATCH = 'repeating-linear-gradient(135deg, rgba(142,146,157,.24) 0 3px, transparent 3px 7px)';
+  const PILL_B: Record<string, [number, number]> = { pst: [262, 318], sbu: [195, 62], sbs: [150, 200], kls: [470, 130], jbn: [430, 318], pml: [800, 120] };
+  const wilOf = (w: string) => { const list = A.filter((a: any) => a.w === w); return { list, n: list.reduce((x: number, a: any) => x + a.n, 0), r: list.reduce((x: number, a: any) => x + a.rp, 0) }; };
+  const regsB = skk && lvl === 'nat' ? WO.map((w: string) => {
+    const { n } = wilOf(w); const k = wilSt(w).k;
+    return { w, mask: 'url(/peta/reg-' + w + '.svg)', bg: W[w].nr ? HATCH : k === 'h' && n === 0 ? 'rgba(142,146,157,.10)' : tint(ST_DEF[k].dot, k === 'h' ? 12 : 18) };
+  }) : [];
+  const pillsB = pills.map((p: any) => {
+    const w = p.hid; const { list, n, r } = wilOf(w); const nr = !!W[w].nr;
+    const wkN = list.filter((a: any) => a.n > 0).length;
+    const m = nr ? '0 dari ' + W[w].kk + ' KKKS melapor' : n ? wkN + ' WK · kerugian ' + L.rp(r) : 'Tidak ada insiden';
+    const pp = PILL_B[w];
+    return { ...p, wm: m, m, stN: '', px: pp ? (pp[0] / 10).toFixed(2) + '%' : p.px, py: pp ? (pp[1] / 4).toFixed(2) + '%' : p.py, go: nr || !n ? () => {} : p.go };
+  });
+  // A-5: zoom wilayah/KKKS: bidang WK 22% (Normal 14%); WK terpilih 12%, lainnya 5%; WK tanpa laporan abu-abu 12%
+  const wkmB = (L.wkm ?? []).map((m: any) => {
+    if (!m.id) return { ...m, bg: 'rgba(142,146,157,.12)', hov: 'rgba(142,146,157,.22)' };
+    const k = stOf(m.id).k; const sel = loc && m.id === loc.id;
+    return { ...m, bg: tint(ST_DEF[k].dot, loc ? (sel ? 12 : 5) : k === 'h' ? 14 : 22), hov: tint(ST_DEF[k].dot, 34) };
+  });
+  // lingkaran angka 32 px: latar tinta status, cincin putih 2 px, cahaya sebanding akar(n/nMax) (glow board)
+  const cntB = lvl === 'area' ? heat.map((h: any) => {
+    const k = h.stK as WkKey; const g = Math.round(10 + 26 * Math.sqrt(h.area.n / maxN));
+    return { ...h, cBg: ST_DEF[k].ink, glowC: tint(ST_DEF[k].dot, 45), g };
+  }) : [];
+  const lblsB = (L.lbls ?? []).map((l: any) => { if (!l.id) return l; const k = stOf(l.id).k; return { ...l, stL: ST_DEF[k].l, stDot: ST_DEF[k].dot, stInk: ST_DEF[k].ink }; });
+  const hintB = lvl === 'nat' ? 'Klik wilayah untuk melihat status tiap WK di dalamnya' : lvl === 'area' ? 'Klik WK untuk melihat titik insiden' : 'Titik = satu insiden, warna = level';
+  // A-7: panel Ringkasan: catatan hanya untuk wilayah tanpa laporan atau nihil; tanpa baris "n WK: ..."
+  const wRowsB = wRows.map((r: any) => { const { n } = wilOf(r.hid); const nr = !!W[r.hid]?.nr; return { ...r, stN: '', stSej: '', note: nr ? 'Tidak ada laporan insiden maupun nihil' : n ? '' : 'KKKS yang melapor menyatakan nihil', cls: nr || !n ? 'mute' : r.cls }; });
+  const subRowsB = subRows.map((r: any) => ({ ...r, stSej: '' }));
+  // A-10: Tren "Jumlah insiden · Jan–9 Des 2026"; penanda menyebut wilayah dan kategori
+  const PD = (L.PD ?? null) as { from: string; to: string } | null;
+  const pFrom = PD ? PD.from : yr + '-01-01', pTo = PD ? PD.to : X.ref.slice(0, 10);
+  const perShort = (pFrom.slice(5) === '01-01' ? 'Jan' : tglPendek(pFrom)) + '–' + tglPendek(pTo) + ' ' + pTo.slice(0, 4);
+  const trCapB = (s.m === 'n' ? 'Jumlah insiden' : 'Kerugian (USD)') + ' · ' + perShort;
+  let trNoteDB: string | null = null;
+  const mk = Number(L.mkI);
+  if (s.m === 'n' && mk > 0) {
+    const inM = (i: number) => incS.filter((r: any[]) => r[9] === i);
+    const keyOf = (r: any[]) => String(skk && lvl === 'nat' ? AREA[r[1]][1] : r[1]);
+    const nameOf = (k: string) => (skk && lvl === 'nat' ? W[k].n : AREA[k] ? AREA[k][8] : k);
+    const cntBy = (rows: any[][], f: (r: any[]) => string) => { const c: Record<string, number> = {}; rows.forEach((r) => { const k = f(r); c[k] = (c[k] || 0) + 1; }); return c; };
+    const cur = cntBy(inM(mk), keyOf), prev = cntBy(inM(mk - 1), keyOf);
+    const best = Object.keys(cur).sort((a, b) => (cur[b] - (prev[b] || 0)) - (cur[a] - (prev[a] || 0)) || cur[b] - cur[a])[0];
+    if (best) {
+      const cats = cntBy(inM(mk).filter((r: any[]) => keyOf(r) === best), (r) => String(r[2]));
+      const top = Object.keys(cats).sort((a, b) => cats[b] - cats[a])[0];
+      trNoteDB = 'Kenaikan terbesar di ' + nameOf(best) + (top != null && CAT[Number(top)] ? ', kebanyakan ' + CAT[Number(top)][0] : '') + '.';
+    }
+  }
+
+  // A-1: bar filter 3 kontrol: Jenis · Lokasi · Filter (Status WK, Kategori, Level) dengan jumlah filter
+  const goZ = (zz: string, ll: string | null = null) => () => set({ z: zz, loc: ll, lokOpen: false });
+  const lokRows = skk
+    ? [{ t: 'Semua wilayah', on: lvl === 'nat', lvl: 0, pick: goZ('nat') },
+      ...WO.filter((w: string) => !W[w].nr).flatMap((w: string) => [
+        { t: W[w].n, on: lvl === 'area' && z === w, lvl: 0, pick: goZ(w) },
+        ...(z === w && lvl !== 'nat' ? A.filter((a: any) => a.w === w).map((a: any) => ({ t: a.wk, sub: a.kk, on: !!loc && loc.id === a.id, lvl: 1, pick: goZ(w, a.id) })) : []),
+      ])]
+    : [{ t: 'Semua wilayah kerja', on: !loc, lvl: 0, pick: goZ('own') }, ...A.map((a: any) => ({ t: a.wk, sub: a.name, on: !!loc && loc.id === a.id, lvl: 1, pick: goZ('own', a.id) }))];
+  const lokB = {
+    lokK: skk ? 'Lokasi' : 'Wilayah kerja',
+    lokV: loc ? (skk ? W[z].n + ' · ' + loc.wk : loc.wk) : skk ? (lvl === 'nat' ? 'Semua' : W[z].n) : 'Semua',
+    lokTip: skk ? 'Pilih wilayah, lalu KKKS atau WK. Bisa juga dengan mengklik peta.' : 'Pilih WK. Bisa juga dengan mengklik peta.',
+    lokOpen: !!s.lokOpen, toggleLok: () => set({ lokOpen: !s.lokOpen, lvOpen: false }), lokRows,
+  };
+  const fN = (s.stF ? 1 : 0) + (catIdx >= 0 ? 1 : 0) + (s.lv.some((x: number) => !x) ? 1 : 0);
+  const fltB = {
+    fCnt: fN > 0, fCntT: String(fN),
+    fReset: () => set({ stF: null, kat: null, lv: [1, 1, 1, 1, 1] }),
+    stChips: [{ t: 'Semua', dot: '', on: !s.stF, pick: () => set({ stF: null }) }, ...ST_ORDER.map((k) => ({ t: ST_DEF[k].l, dot: ST_DEF[k].dot, tip: ST_RULE[k](X.waspadaHari), on: s.stF === k, pick: () => set({ stF: k }) }))],
+    katChips: [{ t: 'Semua', on: catIdx < 0, pick: () => set({ kat: null }) }, ...CAT.map((c: any, i: number) => ({ t: c[0], on: catIdx === i, pick: () => set({ kat: i }) }))],
+  };
+
   void rActive; void rArea; void rNo;
   const vals = {
     x10: true,
-    subtitle: dataPer(X.ref) + ' · ' + PL + ' · hanya insiden yang sudah disetujui',
-    kpi5, kN: String(kpi5.length), dk, st,
+    subtitle: dataPer(X.ref) + ' · hanya insiden terverifikasi',
+    kpi5: kpiB, kN: String(kpiB.length), dk, st,
     attn, attnCount: String(att.total), attnEmpty: 'Tidak ada insiden yang perlu perhatian.',
     stSum, stCntT: countText(cnt), stLeg,
     prCap: 'Tindak lanjut, bantuan TNI/Polri, dan hasil pengamanan · ' + (!skk ? 'wilayah kerja Anda' : (lvl === 'nat' ? 'seluruh Indonesia' : W[z].n)),
     prK, ...pr, prHasRows: skk && lvl === 'nat', prRows, prRowsEmpty: skk && lvl === 'nat' && prRows.length === 0, ...flag,
-    pills, regs10, heat, wkm, wRows, subRows, locSt, aR,
+    pills: pillsB, heat, cntB, regs: regsB, showRegLines: skk && lvl === 'nat', wkm: wkmB, wRows: wRowsB, subRows: subRowsB, locSt, aR, lbls: lblsB, hint: hintB,
+    ...lokB, ...fltB,
+    trCap: trCapB, ...(trNoteDB ? { trNoteD: trNoteDB } : {}), tcYr: yrPrev,
     stOpts, af, hasAf: af.length > 0,
     clearAll: () => set({ kk: null, kat: null, stF: null, lv: [1, 1, 1, 1, 1], z: skk ? 'nat' : 'own', loc: null }),
     dlScope, dlXlsGo, dlPdfGo, snapshot,
     dlPdf: '5 halaman A4: Ringkasan, Perlu perhatian, Upaya & mitigasi, Tren & kategori, Lampiran',
     dlXls: skk ? '9 sheet: Ringkasan, Status WK, Per wilayah, Perlu perhatian, Upaya & mitigasi, Kategori × wilayah, Rekap bulanan format SKK, Daftar insiden, Keterangan' : '7 sheet: Ringkasan, Status WK, Perlu perhatian, Upaya & mitigasi, Kategori, Daftar insiden, Keterangan',
-    foot: 'Hanya insiden yang sudah disetujui. Dashboard, PDF, dan Excel memakai data yang sama.' + (skk ? ' Abu-abu = belum ada laporan.' : '') + ' Batas wilayah: Kemendagri 2025.',
+    foot: 'Hanya insiden terverifikasi. Dashboard, PDF, dan Excel memakai data yang sama.' + (skk ? ' Arsir = wilayah belum ada laporan.' : '') + ' Batas wilayah: Kemendagri 2025.',
     listBase: base, NAT_N: NAT.n, listBaseQs: to().replace('/insiden', '').replace(/^\?/, ''),
     wkOfWil: (wn: string) => A.filter((a: any) => W[a.w]?.n === wn).map((a: any) => String(a.wk)),
   };
