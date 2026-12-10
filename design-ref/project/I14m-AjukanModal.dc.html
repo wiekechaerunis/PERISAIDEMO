@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Ringkasan · modal Ajukan laporan</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/perisailime/tokens.css">
+<link rel="stylesheet" href="ds/perisailime/components/bundle.css">
+<link rel="stylesheet" href="lk.css">
+<link rel="stylesheet" href="ins.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:var(--ink)}
+.am-scrim{position:absolute;inset:0;background:rgba(28,29,33,.48);z-index:20}
+.am-pos{position:absolute;left:0;right:0;top:180px;display:flex;justify-content:center;z-index:21}
+.am-dlg{width:600px;background:var(--surface);border-radius:var(--radius-xl,16px);box-shadow:0 24px 64px -16px rgba(28,29,33,.45);font-family:var(--font-sans);font-size:14px;line-height:21px;color:var(--ink);display:flex;flex-direction:column}
+.am-dlg .dh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:24px 28px 0}
+.am-dlg .dh h3{margin:0;font-size:20px;line-height:28px;font-weight:700}
+.am-dlg .db{display:flex;flex-direction:column;gap:16px;padding:12px 28px 24px}
+.am-dlg .df{display:flex;justify-content:flex-end;gap:8px;padding:16px 28px;border-top:1px solid var(--border-subtle)}
+.am-dlg .df .p-btn{height:40px;padding:0 18px;font-size:14px}
+.am-sum{margin:0;padding:14px 16px;border-radius:var(--radius-lg);background:var(--surface-subtle);display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 16px}
+.am-sum dt{font-size:13px;font-weight:600;color:var(--ink-muted)}.am-sum dd{margin:0}
+.chk{border-radius:var(--radius-lg);box-shadow:inset 0 0 0 1px var(--border);overflow:hidden}
+.chk .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--surface-subtle);border-bottom:1px solid var(--border-subtle);font-size:13px}
+.chk .hd b{font-weight:600}
+.chk .pp{display:flex;flex-direction:column}
+.chk .pr{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:13px}
+.chk .pr+.pr{border-top:1px solid var(--border-subtle)}
+.mnm{flex:1;display:flex;flex-direction:column;line-height:17px}.mnm span{font-size:12px;color:var(--ink-muted)}
+.am-note{display:flex;gap:10px;padding:12px 14px;border-radius:var(--radius-lg);background:var(--surface-subtle);font-size:13px;line-height:19px}
+.am-note.fast{background:var(--caution-bg,#FFF4E5)}
+.am-note .ic{flex:none;margin-top:1px;color:var(--ink-muted)}
+.am-note p{margin:0}.am-note p+p{margin-top:4px}
+.am-dlg .is-disabled{opacity:.45;pointer-events:none}
+.chk.err{box-shadow:inset 0 0 0 1.5px var(--error-ink)}
+.p-help.err{color:var(--error-ink)}
+.chk .hd label{display:flex;align-items:center;gap:8px;font-weight:600}
+.cbx-w{position:relative}
+.cbx-w .p-input.cbx{height:auto;min-height:var(--control-height);padding:6px 10px 6px 8px;flex-wrap:wrap;gap:6px;cursor:pointer;width:100%;border:0;font:inherit;text-align:left}
+.cbx-w .p-input.cbx .car{margin-left:auto;color:var(--ink-muted);flex:none}
+.cbx-w .p-input.cbx .ph{padding-left:4px}
+.cbx-w .p-pop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;overflow:hidden}
+.cbx-w .p-pop .srch{margin:8px 8px 0}
+.cbx-w .p-pop .p-list{max-height:260px;overflow:auto}
+.cbx-w .p-pop .p-opt{height:auto;min-height:44px;padding:6px 10px;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.cbx-w .p-pop .p-opt.all{min-height:40px;font-weight:600}
+.cbx-w .p-pop .sep{height:1px;background:var(--border-subtle);margin:2px 0}
+.cbx-w .p-pop .ft{padding:8px 12px;border-top:1px solid var(--border-subtle)}
+</style>
+</helmet>
+<div style="position: relative; width: 1366px; height: 1380px; overflow: hidden">
+  <dc-import name="I14-Ringkasan" kd="{{sevProp}}" hint-size="1366px,1380px"></dc-import>
+  <div class="am-scrim"></div>
+  <div class="am-pos">
+    <div class="am-dlg" role="dialog" aria-modal="true" aria-labelledby="am-t">
+      <div class="dh"><h3 id="am-t">Ajukan laporan?</h3><a href="I14-Ringkasan.dc.html" class="p-ibtn ghost" style="width: 28px; height: 28px" aria-label="Tutup dialog"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div>
+      <div class="db">
+        <span>Laporan dikirim ke pemeriksa sesuai alur persetujuan insiden.</span>
+        <dl class="am-sum">
+          <dt>Nomor</dt><dd><span class="p-mono" style="font-size: 12px">INS-SEN-2026-0007</span></dd>
+          <dt>Judul</dt><dd style="font-weight: 600">Pencurian kabel listrik sumur ADR-07</dd>
+          <dt>Keparahan</dt><dd><span class="{{sevCls}}"><span class="dot"></span>{{sevLbl}}</span></dd>
+          <dt>Keadaan</dt><dd><span class="{{kdCls}}"><span class="dot"></span>{{kdLbl}}</span></dd>
+        </dl>
+        <div class="p-field" style="gap: 6px">
+          <span class="p-lbl" style="color: var(--ink)">Diperiksa oleh<sc-if value="{{pilih}}" hint-placeholder-val="{{true}}"> <span style="color: var(--error-ink)">*</span></sc-if></span>
+          <sc-if value="{{pilih}}" hint-placeholder-val="{{true}}"><div class="cbx-w">
+            <button type="button" class="{{cbxCls}}" role="combobox" aria-haspopup="listbox" aria-expanded="{{openStr}}" aria-label="Diperiksa oleh" onClick="{{tog}}">
+              <sc-if value="{{none}}" hint-placeholder-val="{{false}}"><span class="ph">Pilih pemeriksa</span></sc-if>
+              <sc-for list="{{chips}}" as="c" hint-placeholder-count="6"><span class="p-pill"><b>{{c.l}}</b><span role="button" aria-label="Hapus {{c.l}}" onClick="{{c.rm}}" style="display: inline-flex"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px"><path d="M18 6 6 18M6 6l12 12"/></svg></span></span></sc-for>
+              <svg class="p-ic car" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <sc-if value="{{open}}" hint-placeholder-val="{{false}}"><div class="p-pop" role="listbox" aria-multiselectable="true" aria-label="{{judul}}">
+              <div class="p-input srch"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; color: var(--ink-muted)"><path d="M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z"/></svg><span class="ph">Cari nama atau jabatan</span></div>
+              <div class="p-list">
+                <button type="button" class="p-opt all" onClick="{{togAll}}"><span class="{{allCb}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Pilih semua<span class="p-cap" style="margin-left: auto; font-weight: 500">{{cnt}}</span></button>
+                <div class="sep" aria-hidden="true"></div>
+                <sc-for list="{{ppl}}" as="o" hint-placeholder-count="5"><button type="button" class="p-opt" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}"><span class="{{o.cb}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="mnm"><b>{{o.n}}<sc-if value="{{o.me}}" hint-placeholder-val="{{false}}"> <span style="font-weight: 500; color: var(--ink-muted)">(Anda)</span></sc-if></b><span>{{o.r}}</span></span></button></sc-for>
+              </div>
+              <div class="ft p-cap">{{popFt}}</div>
+            </div></sc-if>
+          </div></sc-if>
+          <sc-if value="{{tetap}}" hint-placeholder-val="{{false}}"><div class="chk"><div class="pp"><sc-for list="{{ppl}}" as="o" hint-placeholder-count="1"><div class="pr"><span class="mnm"><b>{{o.n}}</b><span>{{o.r}}</span></span></div></sc-for></div></div></sc-if>
+          <span class="{{helpCls}}">{{help}}</span>
+          <sc-if value="{{selfWarn}}" hint-placeholder-val="{{false}}"><div class="am-note fast" role="note"><span class="ic"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><div><p><b>Anda juga termasuk pemeriksa.</b> Sebaiknya laporan diperiksa orang lain; hapus centang nama Anda bila ada pemeriksa lain.</p><p>Bila Anda tetap memeriksanya sendiri, sistem tidak memblokir, dan tindakan itu tercatat di Riwayat dan Jejak audit.</p></div></div></sc-if>
+        </div>
+        <div class="{{noteCls}}"><span class="ic"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z"/></svg></span><div><p>Laporan terkunci sampai diperiksa. Bisa dibatalkan selama belum diperiksa.</p><p>{{skkTxt}}</p></div></div>
+      </div>
+      <div class="df"><a href="I14-Ringkasan.dc.html" class="p-btn p-btn-secondary">Batal</a><a href="I15-Detail.dc.html" class="{{ajCls}}" aria-disabled="{{kosong}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>Ajukan laporan</a></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kd":{"editor":"enum","options":["mendesak","darurat"],"default":"mendesak"},"konfig":{"editor":"enum","options":["bawaan","grup","individu"],"default":"bawaan"},"kosong":{"editor":"enum","options":["false","true"],"default":"false"},"sendiri":{"editor":"enum","options":["false","true"],"default":"false"},"buka":{"editor":"enum","options":["false","true"],"default":"false"},"$preview":{"width":1366,"height":1380}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = {}; }
+  renderVals() {
+    const kd = this.props.kd || (this.props.sev === 'sedang' ? 'darurat' : 'mendesak'); const hi = kd === 'darurat';
+    const k = this.props.konfig || 'bawaan';
+    const pilih = k !== 'individu';
+    const P = k === 'grup' ? [['HS','Hendra Saputra','Senior Manager Security'],['RL','Rina Lestari','Supervisor Security Area 2'],['AP','Agus Pratama','Supervisor Security Area 2']]
+      : k === 'individu' ? [['HS','Hendra Saputra','Senior Manager Security']]
+      : [['SW','Sari Wulandari','Manager HSSE'],['HS','Hendra Saputra','Senior Manager Security'],['DA','Dewi Anggraini','VP HSSE'],['RH','Rudi Hartono','Manager Security Area 1'],['NK','Nina Kusuma','Manager Security Area 2'],['YP','Yoga Pradana','Superintendent Security']];
+    const me = this.props.sendiri === 'true';
+    if (me && pilih) P.push(['BS','Budi Santoso','Supervisor Security · pelapor']);
+    const s = this.state;
+    const all = P.map((_, i) => i);
+    const sel = Array.isArray(s.sel) ? s.sel : (pilih && this.props.kosong === 'true' ? [] : all);
+    const open = s.open === undefined ? this.props.buka === 'true' : s.open;
+    const kosong = pilih && sel.length === 0;
+    const isAll = sel.length === P.length;
+    const ck = (on) => on ? 'p-check on' : 'p-check';
+    const judul = k === 'grup' ? 'Grup Pemeriksa Area 2' : k === 'individu' ? 'Pemeriksa yang ditetapkan' : 'Semua Pejabat Berwenang';
+    const names = sel.map((i) => P[i][1] + (P[i][0] === 'BS' ? ' (Anda)' : ''));
+    const chips = names.map((l, j) => ({ l, rm: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ sel: sel.filter((x) => x !== sel[j]) }); } }));
+    const more = 0;
+    return {
+      sevProp: kd, sevCls: 'p-tag s-vlow', sevLbl: 'Sangat rendah', kdCls: hi ? 'p-tag s-high' : 'p-tag s-med', kdLbl: hi ? 'Darurat' : 'Mendesak', skkTxt: hi ? 'Darurat: SKK Migas diberi tahu setelah disetujui.' : 'Mendesak: tampil di dashboard SKK Migas setelah disetujui.',
+      fast: hi, noteCls: hi ? 'am-note fast' : 'am-note',
+      pilih, tetap: !pilih, kosong: kosong ? 'true' : 'false',
+      open: pilih && open, openStr: open ? 'true' : 'false', tog: () => this.setState({ open: !open }),
+      cbxCls: 'p-input cbx' + (kosong ? ' err' : open ? ' focus' : ''),
+      none: kosong, chips, hasMore: more > 0, moreTxt: '+' + more + ' lainnya',
+      allOn: isAll, allCb: isAll ? 'p-check on' : (sel.length ? 'p-check ind' : 'p-check'), togAll: () => this.setState({ sel: isAll ? [] : all }),
+      judul, cnt: sel.length + ' dari ' + P.length + ' · ' + judul,
+      popFt: k === 'grup' ? 'Anggota grup diatur admin di alur persetujuan insiden.' : 'Daftar dari role Pejabat Berwenang di organisasi Anda.',
+      ppl: P.map((p, i) => { const on = sel.includes(i); return { i: p[0], n: p[1], r: p[2], me: p[0] === 'BS', on, sel: on ? 'true' : 'false', cb: ck(on), pick: () => this.setState({ sel: on ? sel.filter((x) => x !== i) : sel.concat([i]).sort((a, b) => a - b) }) }; }),
+      selfWarn: me && pilih && sel.includes(P.length - 1),
+      helpCls: kosong ? 'p-help err' : 'p-help',
+      help: kosong ? 'Pilih minimal satu pemeriksa.'
+        : k === 'individu' ? 'Ditetapkan admin di alur persetujuan insiden, jadi tidak bisa diganti di sini.'
+        : k === 'grup' ? 'Grup diatur admin di alur persetujuan insiden. Semua anggota terpilih; kurangi bila perlu. Yang memeriksa lebih dulu menyelesaikan tugas.'
+        : 'Bawaan karena admin belum mengatur pemeriksa lain. Semua terpilih; kurangi bila perlu. Yang memeriksa lebih dulu menyelesaikan tugas.',
+      ajCls: kosong ? 'p-btn p-btn-primary is-disabled' : 'p-btn p-btn-primary'
+    };
+  }
+}
+</script>
+</body>
+</html>

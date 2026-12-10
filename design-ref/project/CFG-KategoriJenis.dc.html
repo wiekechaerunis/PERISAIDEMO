@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Konfigurasi Modul · Kategori &amp; jenis insiden</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/perisailime/tokens.css">
+<link rel="stylesheet" href="ds/perisailime/components/bundle.css">
+<link rel="stylesheet" href="lk.css">
+<link rel="stylesheet" href="ins.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:var(--ink)}
+.kj-t td{vertical-align:middle}
+.kj-t tr.jen td{background:var(--surface-subtle)}
+.kj-t tr.off td .kj-n{color:var(--ink-muted)}
+.kj-n{font-weight:600;color:var(--ink)}
+.kj-code{font-family:var(--font-mono);font-size:12px;color:var(--ink-muted)}
+.kj-tg{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 6px;margin-left:-6px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--ink)}
+.kj-tg:hover{background:var(--surface-sunken)}
+.kj-tg:focus-visible{outline:2px solid var(--focus-ring,#1C1D21);outline-offset:1px}
+.kj-sw{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:32px;cursor:pointer;font-size:13px}
+.kj-sw:focus-visible{outline:2px solid var(--focus-ring,#1C1D21);outline-offset:2px;border-radius:var(--radius-sm)}
+.kj-sw[disabled]{cursor:not-allowed;opacity:.6}
+.kj-in{display:inline-block;width:20px}
+.kj-add{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:32px;cursor:pointer;font-size:12px;font-weight:600;color:var(--ink-subtle)}
+.kj-add:hover{color:var(--ink)}
+.kj-hd{all:unset;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--radius-sm);color:var(--ink-muted);cursor:grab}
+.kj-mv{display:inline-flex;gap:4px}
+.kj-us{font-size:11px;font-weight:600;color:var(--status-info-ink)}
+</style>
+</helmet>
+<div class="lk-app p-app" style="min-height: 1100px">
+  <dc-import name="Sidebar" active="pengaturan" user="{{userName}}" role="{{userRole}}" task-count="0" h="1100" hint-size="240px,1100px"></dc-import>
+  <div class="lk-main">
+    <header class="p-appbar child"><div class="hdr">
+      <button type="button" class="p-sbtoggle" aria-expanded="true" aria-label="Perkecil sidebar"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+      <a href="CFG-Daftar.dc.html" class="p-ibtn" aria-label="Kembali ke Konfigurasi Modul"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="p-col ttl"><h1>Kategori &amp; jenis insiden</h1><ol class="p-crumb"><li><a href="CFG-Daftar.dc.html">Konfigurasi Modul</a></li><li aria-hidden="true">›</li><li>Insiden</li><li aria-hidden="true">›</li><li aria-current="page">Kategori &amp; jenis insiden</li></ol></div>
+      <div class="acts"></div>
+      <span class="p-vsep" aria-hidden="true"></span>
+      <div class="util"><button type="button" class="p-ai"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg><span class="lbl">Tanya AI</span></button><button type="button" class="p-ibtn ghost p-bell" aria-label="Notifikasi"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></button></div>
+    </div><nav class="p-tabs" role="tablist" aria-label="Daftar dan riwayat perubahan"><sc-if value="{{isDaftar}}" hint-placeholder-val="{{true}}"><a href="CFG-KategoriJenis.dc.html" role="tab" aria-selected="true" aria-current="page">Daftar</a><a href="CFG-KategoriJenis-Riwayat.dc.html" role="tab" aria-selected="false">Riwayat perubahan<span class="p-count" style="background: var(--surface-sunken); color: var(--ink-muted)">{{histN}}</span></a></sc-if><sc-if value="{{isRiwayat}}" hint-placeholder-val="{{false}}"><a href="CFG-KategoriJenis.dc.html" role="tab" aria-selected="false">Daftar</a><a href="CFG-KategoriJenis-Riwayat.dc.html" role="tab" aria-selected="true" aria-current="page">Riwayat perubahan<span class="p-count" style="background: var(--action); color: var(--on-action)">{{histN}}</span></a></sc-if></nav></header>
+    <main class="lk-content" style="padding-bottom: 0">
+      <sc-if value="{{isDaftar}}" hint-placeholder-val="{{true}}">
+      <div class="p-note" style="font-size: 13px; line-height: 19px"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; flex: none; margin-top: 1px; color: var(--status-info-ink)"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01"/></svg><span>Kategori dan jenis ini berlaku untuk semua KKKS. Nama baru langsung tampil di semua insiden dan kodenya tetap. Kategori atau jenis nonaktif tidak tampil di laporan baru; insiden yang sudah diajukan tetap menampilkannya.</span></div>
+      <sc-if value="{{readOnly}}" hint-placeholder-val="{{false}}"><div class="p-banner lk-banner-info"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; flex: none"><path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z"/></svg><span>Anda hanya bisa melihat daftar ini. Perubahan dilakukan Admin SKK.</span></div></sc-if>
+
+      <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
+        <section class="p-card" style="padding: 0">
+          <div class="lk-es">
+            <svg class="il" viewBox="0 0 120 96" width="120" height="96" aria-hidden="true"><rect class="so" x="14" y="18" width="92" height="66" rx="10"/><rect class="pa ln" x="24" y="10" width="72" height="66" rx="8"/><path class="ln" d="M38 30h44M38 44h30M38 58h22"/><circle class="ac ln" cx="88" cy="70" r="12"/><path class="ln" d="M88 64v12M82 70h12"/></svg>
+            <b>Belum ada kategori insiden</b>
+            <span class="p-cap" style="max-width: 420px">Selama daftar ini kosong, form lapor menampilkan "Kategori insiden belum disiapkan Admin SKK" dan laporan tidak bisa diajukan.</span>
+            <button type="button" class="p-btn p-btn-primary" style="margin-top: 8px" onClick="{{openTambah}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M12 5v14M5 12h14"/></svg>Tambah kategori</button>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{hasList}}" hint-placeholder-val="{{true}}">
+        <section class="p-card" style="padding: 0">
+          <div class="p-toolbar" style="padding: 16px 20px 12px">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><h2 class="p-h2">{{listTitle}}</h2><span class="p-cap">{{listCap}}</span></div>
+            <sc-if value="{{showActs}}" hint-placeholder-val="{{true}}"><button type="button" class="p-btn p-btn-primary p-btn-sm" onClick="{{openTambah}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M12 5v14M5 12h14"/></svg>Tambah kategori</button></sc-if>
+          </div>
+
+          <sc-if value="{{isUrut}}" hint-placeholder-val="{{false}}">
+            <table class="p-table lk-tbl kj-t">
+              <thead><tr><th style="padding-left: 20px; width: 56px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Pegangan</span></th><th style="width: 64px">Urutan</th><th style="width: 96px">Kode</th><th>Nama</th><th>Jenis</th><th style="padding-right: 20px; width: 120px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Pindah</span></th></tr></thead>
+              <tbody><sc-for list="{{urutRows}}" as="u" hint-placeholder-count="11"><tr class="{{u.cls}}">
+                <td style="padding-left: 20px"><span class="kj-hd" aria-hidden="true"><svg class="p-ic" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></span></td>
+                <td><span class="kj-code">{{u.no}}</span></td>
+                <td><span class="kj-code">{{u.code}}</span></td>
+                <td><span class="kj-n">{{u.name}}</span><sc-if value="{{u.moved}}" hint-placeholder-val="{{false}}"><span class="p-cap" style="display: block">dipindah dari urutan {{u.from}}</span></sc-if><sc-if value="{{u.fixed}}" hint-placeholder-val="{{false}}"><span class="p-cap" style="display: block">Selalu terakhir <span class="kj-us">USULAN</span></span></sc-if></td>
+                <td><span class="p-cap">{{u.jen}}</span></td>
+                <td style="padding-right: 20px"><sc-if value="{{u.movable}}" hint-placeholder-val="{{true}}"><span class="kj-mv"><button type="button" class="p-ibtn" aria-label="{{u.upLbl}}" onClick="{{u.up}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="m18 15-6-6-6 6"/></svg></button><button type="button" class="p-ibtn" aria-label="{{u.downLbl}}" onClick="{{u.down}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="m6 9 6 6 6-6"/></svg></button></span></sc-if></td></tr></sc-for></tbody>
+            </table>
+            <div style="padding: 12px 20px; border-top: 1px solid var(--border-subtle)"><span class="p-cap">Seret lewat pegangan di kiri, atau pakai tombol naik dan turun. Urutan berlaku di form lapor, koreksi Pemeriksaan, filter daftar, Analitik, dan ekspor untuk semua KKKS. Jenis diurutkan di dalam kategorinya.</span></div>
+          </sc-if>
+
+          <sc-if value="{{isTable}}" hint-placeholder-val="{{true}}">
+            <table class="p-table lk-tbl kj-t">
+              <thead><tr><th style="padding-left: 20px; width: 104px">Kode</th><th>Nama</th><th style="width: 140px">Jenis</th><th style="width: 150px">Status</th><th style="width: 140px">Dipakai di</th><th style="width: 180px">Terakhir diubah</th><th style="padding-right: 20px; width: 96px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Aksi</span></th></tr></thead>
+              <tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="12"><tr class="{{r.cls}}">
+                <td style="padding-left: 20px"><sc-if value="{{r.isJen}}" hint-placeholder-val="{{false}}"><span class="kj-in"></span></sc-if><span class="kj-code">{{r.code}}</span></td>
+                <td><sc-if value="{{r.isJen}}" hint-placeholder-val="{{false}}"><span class="kj-in"></span></sc-if><span class="kj-n">{{r.name}}</span><sc-if value="{{r.fixed}}" hint-placeholder-val="{{false}}"><span class="p-cap" style="display: block">Pelapor mengisi keterangan bebas · selalu terakhir <span class="kj-us">USULAN</span></span></sc-if></td>
+                <td><sc-if value="{{r.hasJen}}" hint-placeholder-val="{{false}}"><button type="button" class="kj-tg" aria-expanded="{{r.exp}}" onClick="{{r.toggle}}">{{r.jenTxt}}<svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; transform: rotate({{r.rot}})"><path d="m6 9 6 6 6-6"/></svg></button></sc-if><sc-if value="{{r.noJenTxt}}" hint-placeholder-val="{{false}}"><span class="p-cap">{{r.jenTxt}}</span></sc-if><sc-if value="{{r.addFirst}}" hint-placeholder-val="{{true}}"><button type="button" class="kj-add" onClick="{{r.openJen}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M12 5v14M5 12h14"/></svg>Tambah jenis</button></sc-if></td>
+                <td><sc-if value="{{r.swOn}}" hint-placeholder-val="{{true}}"><button type="button" class="kj-sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.swLbl}}" onClick="{{r.sw}}"><span class="{{r.swCls}}"></span>{{r.stTxt}}</button></sc-if><sc-if value="{{r.swOff}}" hint-placeholder-val="{{false}}"><button type="button" class="kj-sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.swLbl}}" disabled="disabled"><span class="{{r.swCls}}"></span>{{r.stTxt}}</button></sc-if></td>
+                <td><span>{{r.used}}</span></td>
+                <td><span>{{r.at}}</span><span class="sub" style="display: block">{{r.by}}</span></td>
+                <td style="padding-right: 20px"><sc-if value="{{r.canEdit}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; gap: 2px"><button type="button" class="p-ibtn ghost" style="width: 32px; height: 32px" aria-label="Ganti nama {{r.name}}" title="Ganti nama" onClick="{{r.rename}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><sc-if value="{{r.canDel}}" hint-placeholder-val="{{false}}"><button type="button" class="p-ibtn ghost" style="width: 32px; height: 32px; color: var(--danger-ink, #B42318)" aria-label="Hapus {{r.name}}" title="Hapus" onClick="{{r.del}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></sc-if></span></sc-if></td></tr><sc-if value="{{r.addJen}}" hint-placeholder-val="{{false}}"><tr class="jen"><td style="padding-left: 20px"></td><td colspan="6"><span class="kj-in"></span><button type="button" class="kj-add" onClick="{{r.openJen}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M12 5v14M5 12h14"/></svg>{{r.addLbl}}</button></td></tr></sc-if></sc-for></tbody>
+            </table>
+          </sc-if>
+        </section>
+      </sc-if>
+
+      </sc-if>
+
+      <sc-if value="{{isRiwayat}}" hint-placeholder-val="{{false}}">
+        <section class="p-card" style="padding: 0">
+          <div class="p-toolbar" style="padding: 16px 20px 12px"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><h2 class="p-h2">Riwayat perubahan</h2><span class="p-cap">Tambah, ganti nama, nonaktifkan, aktifkan kembali, dan hapus. Tercatat juga di Jejak audit.</span></div><a href="#" class="lk-alink">Buka di Jejak audit</a></div>
+          <table class="p-table lk-tbl">
+            <thead><tr><th style="padding-left: 20px; width: 180px">Waktu</th><th style="width: 220px">Pelaku</th><th>Perubahan</th><th style="padding-right: 20px; width: 220px">Kategori atau jenis</th></tr></thead>
+            <tbody><sc-for list="{{hist}}" as="h" hint-placeholder-count="5"><tr><td style="padding-left: 20px"><span>{{h.d}}</span><span class="sub" style="display: block">{{h.tm}}</span></td><td><span>{{h.by}}</span><span class="sub" style="display: block">{{h.role}}</span></td><td><span>{{h.t}}</span></td><td style="padding-right: 20px"><span class="kj-code">{{h.code}}</span> <span>{{h.obj}}</span></td></tr></sc-for></tbody>
+          </table>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{isUrut}}" hint-placeholder-val="{{false}}"><div class="lk-ffoot" role="region" aria-label="Aksi urutan" style="margin: 0 -24px"><span class="p-cap">{{urutCap}}</span><div style="display: flex; gap: 8px; align-items: center"><button type="button" class="p-btn p-btn-secondary" onClick="{{stopUrut}}">Batal</button><sc-if value="{{urutDirty}}" hint-placeholder-val="{{false}}"><button type="button" class="p-btn p-btn-primary" onClick="{{stopUrut}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M20 6 9 17l-5-5"/></svg>Simpan urutan</button></sc-if><sc-if value="{{urutClean}}" hint-placeholder-val="{{true}}"><button type="button" class="p-btn p-btn-primary" disabled="disabled" style="opacity: .45"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M20 6 9 17l-5-5"/></svg>Simpan urutan</button></sc-if></div></div></sc-if>
+      <div style="height: 24px"></div>
+    </main>
+  </div>
+
+  <sc-if value="{{dlg}}" hint-placeholder-val="{{false}}"><div class="lk-scrim" onClick="{{closeDlg}}"></div></sc-if>
+
+  <sc-if value="{{dTambah}}" hint-placeholder-val="{{false}}"><div class="lk-dlgpos"><div class="p-dialog" role="dialog" aria-modal="true" aria-labelledby="kj-dt">
+    <div class="dh"><div style="display: flex; flex-direction: column; gap: 2px"><h3 id="kj-dt">{{tTitle}}</h3><span class="p-cap">{{tSub}} · kode <span class="kj-code">{{tCode}}</span> dibuat otomatis</span></div><button type="button" class="p-ibtn ghost" aria-label="Tutup" onClick="{{closeDlg}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="db">
+      <div class="p-field"><label class="p-lbl" for="kj-nama" style="color: var(--ink)">Nama<span class="p-req">*</span></label><span id="kj-nama" class="{{tInCls}}" role="textbox" aria-required="true"><sc-if value="{{tHasVal}}" hint-placeholder-val="{{true}}"><span>{{tVal}}</span></sc-if><sc-if value="{{tNoVal}}" hint-placeholder-val="{{false}}"><span class="ph">{{tPh}}</span></sc-if></span><sc-if value="{{tErr}}" hint-placeholder-val="{{false}}"><span class="p-help err"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v4M12 16h.01"/></svg>{{tErrTxt}}</span></sc-if><sc-if value="{{tOk}}" hint-placeholder-val="{{true}}"><span class="p-help row"><span>{{tHelp}}</span><span>{{tCount}}</span></span></sc-if></div>
+    </div>
+    <div class="df"><button type="button" class="p-btn p-btn-secondary" onClick="{{closeDlg}}">Batal</button><button type="button" class="p-btn p-btn-primary" onClick="{{closeDlg}}">Simpan</button></div>
+  </div></div></sc-if>
+
+  <sc-if value="{{dGanti}}" hint-placeholder-val="{{false}}"><div class="lk-dlgpos"><div class="p-dialog" role="dialog" aria-modal="true" aria-labelledby="kj-dg">
+    <div class="dh"><div style="display: flex; flex-direction: column; gap: 2px"><h3 id="kj-dg">Ganti nama kategori</h3><span class="p-cap"><span class="kj-code">KI06</span> · Blokade</span></div><button type="button" class="p-ibtn ghost" aria-label="Tutup" onClick="{{closeDlg}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="db">
+      <div class="p-field"><label class="p-lbl" for="kj-gn" style="color: var(--ink)">Nama baru<span class="p-req">*</span></label><span id="kj-gn" class="p-input focus" role="textbox" aria-required="true"><span>Blokade akses</span></span><span class="p-help row"><span>1–100 karakter, belum dipakai kategori lain.</span><span>13/100</span></span></div>
+      <div class="p-banner" style="align-items: flex-start"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; flex: none; margin-top: 1px"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>Nama baru tampil di <b>12 insiden</b>. Kode KI06 tetap.</span></div>
+    </div>
+    <div class="df"><button type="button" class="p-btn p-btn-secondary" onClick="{{closeDlg}}">Batal</button><button type="button" class="p-btn p-btn-primary" onClick="{{closeDlg}}">Simpan nama</button></div>
+  </div></div></sc-if>
+
+  <sc-if value="{{dNon}}" hint-placeholder-val="{{false}}"><div class="lk-dlgpos"><div class="p-dialog" role="dialog" aria-modal="true" aria-labelledby="kj-dn">
+    <div class="dh"><h3 id="kj-dn">Nonaktifkan Unjuk Rasa?</h3><button type="button" class="p-ibtn ghost" aria-label="Tutup" onClick="{{closeDlg}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="db">
+      <p style="margin: 0; font-size: 14px; line-height: 21px">Tidak tampil lagi di form lapor. <b>2 draf</b> perlu ganti kategori; <b>9 insiden</b> yang sudah diajukan tidak berubah.</p>
+    </div>
+    <div class="df"><button type="button" class="p-btn p-btn-secondary" onClick="{{closeDlg}}">Batal</button><button type="button" class="p-btn p-btn-danger" onClick="{{closeDlg}}">Nonaktifkan</button></div>
+  <sc-if value="{{dHapus}}" hint-placeholder-val="{{false}}"><div class="lk-dlgpos"><div class="p-dialog" role="dialog" aria-modal="true" aria-labelledby="kj-dh">
+    <div class="dh"><h3 id="kj-dh">Hapus Sabotase?</h3><button type="button" class="p-ibtn ghost" aria-label="Tutup" onClick="{{closeDlg}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="db">
+      <p style="margin: 0; font-size: 14px; line-height: 21px">Kategori ini belum pernah dipakai. Setelah dihapus, tidak tampil lagi di mana pun.</p>
+    </div>
+    <div class="df"><button type="button" class="p-btn p-btn-secondary" onClick="{{closeDlg}}">Batal</button><button type="button" class="p-btn p-btn-danger" onClick="{{closeDlg}}">Hapus</button></div>
+  </div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["lihat","hanya-lihat","kosong"],"default":"lihat"},"tab":{"editor":"enum","options":["daftar","riwayat"],"default":"daftar"},"dialog":{"editor":"enum","options":["tidak","tambah","tambah-jenis","tambah-galat-kosong","tambah-galat-duplikat","ganti-nama","nonaktif","hapus"],"default":"tidak"},"$preview":{"width":1366,"height":1100}}'>
+const KAT = [
+  ['KI01', 'Pencurian', [], 42],
+  ['KI02', 'Perampokan', [], 3],
+  ['KI03', 'Pencurian Minyak', [['KI03-01', 'Drilling', 6], ['KI03-02', 'Tapping', 21], ['KI03-03', 'Dari tangki/fasilitas', 2]], 29],
+  ['KI04', 'Perusakan Material', [], 17],
+  ['KI05', 'Pemerasan', [], 4],
+  ['KI06', 'Blokade', [], 12],
+  ['KI07', 'Penyanderaan', [['KI07-01', 'Aset', 1], ['KI07-02', 'Orang', 0]], 1],
+  ['KI08', 'Sabotase', [], 0],
+  ['KI09', 'Unjuk Rasa', [], 9],
+  ['KI10', 'Trespassing', [['KI10-01', 'Offshore (DTT)', 5], ['KI10-02', 'Onshore', 8]], 13],
+  ['KI11', 'Lainnya', [], 6]
+];
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const P = p || {};
+    this.state = { exp: { KI03: true }, off: {}, dlg: P.dialog || 'tidak', mode: P.mode || 'lihat', tab: P.tab || 'daftar', order: KAT.map((k) => k[0]), moved: P.mode === 'urutan' ? { KI06: 2 } : {} };
+    if (P.mode === 'urutan') { const o = this.state.order.slice(); o.splice(5, 1); o.splice(1, 0, 'KI06'); this.state.order = o; }
+  }
+  renderVals() {
+    const s = this.state;
+    const ro = s.mode === 'hanya-lihat';
+    const empty = s.mode === 'kosong';
+    const urut = s.mode === 'urutan';
+    const byCode = {}; KAT.forEach((k) => { byCode[k[0]] = k; });
+    const rows = [];
+    const KS = KAT.slice().sort((x, y) => (x[0] === 'KI11') - (y[0] === 'KI11') || x[1].localeCompare(y[1], 'id'));
+    KS.forEach(([code, name, jen, used]) => {
+      const fixed = code === 'KI11';
+      const isOff = !!s.off[code];
+      const o = !!s.exp[code];
+      rows.push({ cls: isOff ? 'off' : '', code, name, isJen: false, fixed, hasJen: jen.length > 0, noJen: jen.length === 0, jenTxt: jen.length ? jen.length + ' jenis' : '–', exp: o ? 'true' : 'false', rot: o ? '0deg' : '-90deg',
+        toggle: () => { const e = Object.assign({}, s.exp); e[code] = !o; this.setState({ exp: e }); },
+        swOn: !ro && !fixed, swOff: ro || fixed, on: isOff ? 'false' : 'true', swCls: isOff ? 'p-switch' : 'p-switch on', stTxt: isOff ? 'Nonaktif' : 'Aktif',
+        sw: () => { if (isOff) { const f = Object.assign({}, s.off); delete f[code]; this.setState({ off: f }); } else if (code === 'KI09') { this.setState({ dlg: 'nonaktif' }); } else { const f = Object.assign({}, s.off); f[code] = true; this.setState({ off: f }); } },
+        used: used + ' insiden', at: '3 Des 2026', by: 'Sistem', canEdit: !ro && !fixed, rename: () => this.setState({ dlg: 'ganti-nama' }), canDel: !ro && !fixed && used === 0 && jen.every((j) => j[2] === 0), del: () => this.setState({ dlg: 'hapus' }), addJen: false, addFirst: jen.length === 0 && !ro && !fixed, noJenTxt: jen.length === 0 && (ro || fixed), openJen: () => this.setState({ dlg: 'tambah-jenis' }) });
+      if (jen.length && o) {
+        jen.forEach(([jc, jn, ju]) => {
+          const jOff = !!s.off[jc];
+          rows.push({ cls: jOff ? 'jen off' : 'jen', code: jc, name: jn, isJen: true, fixed: false, hasJen: false, noJen: true, addFirst: false, noJenTxt: false, jenTxt: '', exp: 'false', rot: '0deg', toggle: () => {},
+            swOn: !ro, swOff: ro, on: jOff ? 'false' : 'true', swCls: jOff ? 'p-switch' : 'p-switch on', stTxt: jOff ? 'Nonaktif' : 'Aktif',
+            sw: () => { const f = Object.assign({}, s.off); if (jOff) delete f[jc]; else f[jc] = true; this.setState({ off: f }); },
+            used: ju + ' insiden', at: '3 Des 2026', by: 'Sistem', canEdit: !ro, rename: () => this.setState({ dlg: 'ganti-nama' }), canDel: !ro && ju === 0, del: () => this.setState({ dlg: 'hapus' }), addJen: false, openJen: () => {} });
+        });
+        if (!ro) { const last = rows[rows.length - 1]; last.addJen = true; last.addLbl = 'Tambah jenis ' + name; last.openJen = () => this.setState({ dlg: 'tambah-jenis' }); }
+      }
+    });
+    rows.forEach((r) => { r.swLbl = 'Status ' + r.name; if (!r.addLbl) r.addLbl = ''; });
+    const urutRows = s.order.map((c, i) => { const k = byCode[c]; const fixed = c === 'KI11'; return { cls: s.moved[c] ? 'jen' : '', no: String(i + 1), code: c, name: k[1], jen: k[2].length ? k[2].map((j) => j[1]).join(', ') : '–', fixed, upLbl: 'Naikkan ' + k[1], downLbl: 'Turunkan ' + k[1], movable: !fixed, moved: !!s.moved[c], from: String(s.moved[c] || ''),
+      up: () => { if (i === 0) return; const o = s.order.slice(); o.splice(i, 1); o.splice(i - 1, 0, c); const m = Object.assign({}, s.moved); if (!m[c]) m[c] = i + 1; this.setState({ order: o, moved: m }); },
+      down: () => { if (i >= s.order.length - 2) return; const o = s.order.slice(); o.splice(i, 1); o.splice(i + 1, 0, c); const m = Object.assign({}, s.moved); if (!m[c]) m[c] = i + 1; this.setState({ order: o, moved: m }); } }; });
+    const nMoved = Object.keys(s.moved).length;
+    const d = s.dlg;
+    const tJen = d === 'tambah-jenis';
+    const tKosong = d === 'tambah-galat-kosong';
+    const tDup = d === 'tambah-galat-duplikat';
+    const nKat = KAT.length;
+    const nJen = KAT.reduce((a, k) => a + k[2].length, 0);
+    const H = (d, tm, by, role, t, code, obj) => ({ d, tm, by, role, t, code, obj });
+    let hist = [
+      H('20 Jan 2027', '14:05 WIB', 'Rina Hapsari', 'Admin SKK', 'Jenis ditambah: Dari tangki/fasilitas', 'KI03-03', 'Pencurian Minyak'),
+      H('12 Jan 2027', '09:40 WIB', 'Rina Hapsari', 'Admin SKK', 'Ganti nama: "Blokade area" menjadi "Blokade" (12 insiden ikut berubah)', 'KI06', 'Blokade'),
+      H('3 Des 2026', '09:00 WIB', 'Sistem', 'Isi awal Go-Live', 'Isi awal: 11 kategori dan 6 jenis dari rapat SKK–KKKS 2 Des 2026 (INS-ADJ2 ADJ2-01)', '–', 'Semua')
+    ];
+    if (empty) hist = [ H('3 Des 2026', '09:00 WIB', 'Sistem', 'Isi awal Go-Live', 'Halaman dibuat, daftar masih kosong', '–', '–') ];
+    return {
+      userName: ro ? 'Sari Wulandari' : 'Rina Hapsari', userRole: ro ? 'Pejabat Berwenang KKKS' : 'Admin SKK',
+      isDaftar: s.tab !== 'riwayat', isRiwayat: s.tab === 'riwayat', histN: String(empty ? 1 : 3),
+      readOnly: ro, isEmpty: empty, hasList: !empty, showActs: !ro && !urut, isUrut: urut, isTable: !urut,
+      listTitle: urut ? 'Atur urutan kategori' : 'Daftar kategori',
+      listCap: urut ? 'Urutan tampil untuk semua KKKS' : nKat + ' kategori',
+      rows, urutRows, urutDirty: nMoved > 0, urutClean: nMoved === 0, urutCap: nMoved > 0 ? nMoved + ' kategori dipindah, belum disimpan' : 'Belum ada perubahan urutan',
+      startUrut: () => this.setState({ mode: 'urutan' }), stopUrut: () => this.setState({ mode: 'lihat', moved: {}, order: KAT.map((k) => k[0]) }),
+      openTambah: () => this.setState({ dlg: 'tambah' }),
+      dlg: d !== 'tidak', closeDlg: () => this.setState({ dlg: 'tidak' }),
+      dTambah: d === 'tambah' || tJen || tKosong || tDup, dGanti: d === 'ganti-nama', dNon: d === 'nonaktif', dHapus: d === 'hapus',
+      tTitle: tJen ? 'Tambah jenis' : 'Tambah kategori', tSub: tJen ? 'Kategori: Pencurian Minyak (KI03)' : 'Berlaku untuk semua KKKS',
+      tVal: tKosong ? '' : (tDup ? 'blokade' : (tJen ? 'Penggelapan BBM' : 'Penculikan')), tHasVal: !tKosong, tNoVal: tKosong, tPh: tJen ? 'mis. Penggelapan BBM' : 'mis. Penculikan',
+      tInCls: (tKosong || tDup) ? 'p-input err' : 'p-input focus',
+      tErr: tKosong || tDup, tOk: !(tKosong || tDup),
+      tErrTxt: tKosong ? 'Nama wajib diisi.' : 'Nama ini sudah dipakai di daftar kategori.',
+      tHelp: tJen ? '1–100 karakter, unik di dalam kategori ini.' : '1–100 karakter, belum dipakai kategori lain.',
+      tCount: tJen ? '15/100' : '10/100',
+      tCode: tJen ? 'KI03-04' : 'KI12',
+      hist
+    };
+  }
+}
+</script>
+</body>
+</html>

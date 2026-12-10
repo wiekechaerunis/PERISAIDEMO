@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Tugas saya · verifikasi insiden</title>
+<title>Tugas saya · pemeriksaan insiden</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/perisailime/tokens.css">
 <link rel="stylesheet" href="ds/perisailime/components/bundle.css">
@@ -23,7 +23,7 @@
 <div class="lk-app" style="min-height: 840px">
   <dc-import name="Sidebar" user="Sari Wulandari" role="Pejabat Berwenang KKKS" active="tugas" task-count="{{n}}" h="840" hint-size="240px,840px"></dc-import>
   <div class="lk-main">
-    <header class="p-appbar top"><div class="hdr"><button type="button" class="p-sbtoggle" aria-expanded="true" aria-controls="nav-utama" aria-label="Perkecil sidebar" title="Perkecil sidebar"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><div class="p-col ttl"><h1>Tugas saya</h1><span class="sub">Pengajuan dari semua modul yang menunggu keputusan, verifikasi, atau tinjauan Anda.</span></div><div class="acts" style="position: relative"></div><span class="p-vsep" aria-hidden="true"></span><div class="util"><button type="button" class="p-ai"><span aria-hidden="true" style="display: inline-flex"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><span class="lbl">Tanya AI</span></button><button type="button" class="p-ibtn ghost p-bell" aria-label="Notifikasi, 3 belum dibaca"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="p-count">3</span></button></div></div></header>
+    <header class="p-appbar top"><div class="hdr"><button type="button" class="p-sbtoggle" aria-expanded="true" aria-controls="nav-utama" aria-label="Perkecil sidebar" title="Perkecil sidebar"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><div class="p-col ttl"><h1>Tugas saya</h1><span class="sub">Pengajuan dari semua modul yang menunggu keputusan, pemeriksaan, atau tinjauan Anda.</span></div><div class="acts" style="position: relative"></div><span class="p-vsep" aria-hidden="true"></span><div class="util"><button type="button" class="p-ai"><span aria-hidden="true" style="display: inline-flex"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><span class="lbl">Tanya AI</span></button><button type="button" class="p-ibtn ghost p-bell" aria-label="Notifikasi, 3 belum dibaca"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="p-count">3</span></button></div></div></header>
     <main class="lk-content">
       <section class="p-card" style="padding: 0">
         <div class="p-toolbar" style="padding: 16px 20px 12px">
@@ -51,11 +51,11 @@
 class Component extends DCLogic {
   renderVals() {
     const T = (t, d, st, cls, m, kk, wk, at, from, cta, href, old) => ({ t, d, st, cls, m, kk, wk, at, from, cta, href, old: !!old, notOld: !old });
-    const K = 'PT Sumber Energi Nusantara', W = 'WK Andalas Darat';
+    const K = 'PT Samudra Energi Nusantara', W = 'WK Andalas Darat';
     const rows = [
       T('Perusakan pagar perimeter terminal', 'INS-SEN-2026-0006 · Sedang · Perusakan material · batas periksa terlewat 1 hari kerja', 'Lewat batas', 't-caution', 'Insiden', K, W, '27 Okt 2026, 08:30', 'dari Rina Lestari', 'Periksa', 'VS5-LewatBatas.dc.html', true),
-      T('Pencurian kabel listrik sumur ADR-07', 'INS-SEN-2026-0007 · Tinggi · Pencurian/Perampokan · batas 29 Okt 07:00', 'Menunggu pemeriksaan', 't-caution', 'Insiden', K, W, '28 Okt 2026, 07:00', 'dari Budi Santoso', 'Periksa', 'V12-Review.dc.html'),
-      T('Kabel pompa ADR-07 dipotong', 'INS-SEN-2026-0009 · Tinggi · kemungkinan ganda dengan INS-SEN-2026-0007', 'Kemungkinan ganda', 't-info', 'Insiden', K, W, '28 Okt 2026, 09:40', 'dari Andi Pratama', 'Tinjau', 'V21-ReviewGanda.dc.html'),
+      T('Pencurian kabel listrik sumur ADR-07', 'INS-SEN-2026-0007 · Sangat rendah · Mendesak · Pencurian/Perampokan · batas 29 Okt 07:00', 'Menunggu pemeriksaan', 't-caution', 'Insiden', K, W, '28 Okt 2026, 07:00', 'dari Budi Santoso', 'Periksa', 'V12-Review.dc.html'),
+      T('Kabel pompa ADR-07 dipotong', 'INS-SEN-2026-0009 · Sangat rendah · kemungkinan ganda dengan INS-SEN-2026-0007', 'Kemungkinan ganda', 't-info', 'Insiden', K, W, '28 Okt 2026, 09:40', 'dari Andi Pratama', 'Tinjau', 'V21-ReviewGanda.dc.html'),
       T('Pre-WP&B 2027', 'Total Rp30.900.000.000 · perlu persetujuan sebelum diajukan ke SKK', 'Menunggu persetujuan Anda', 't-caution', 'Anggaran WP&B', K, W, '28 Okt 2026, 10:05', 'dari Admin KKKS', 'Tinjau', '#')
     ];
     return { rows, n: String(rows.length) };

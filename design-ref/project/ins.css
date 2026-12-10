@@ -1,6 +1,24 @@
 /* PERISAI · Insiden · pola tambahan di atas DS v2 Lime (bundle.css) + lk.css. Nilai dari tokens.css.
    [G] = pola yang belum ada di DS v2. */
 
+/* [G] Kartu keputusan (verifikasi/penutupan) di kolom kanan ikut saat halaman di-scroll */
+.lk-grid > aside{align-self:stretch}
+.lk-grid > aside > .in-warn-card{position:sticky;top:16px;z-index:2;max-height:calc(100vh - 32px);overflow-y:auto}
+
+/* [G] Diperiksa oleh (pola WFL-01 FR-WF-37, sama dengan WP&B): multi-select, bawaan semua terpilih */
+.in-kk{display:flex;flex-direction:column;gap:8px}
+.in-kk .kk-r{display:flex;gap:10px;align-items:flex-start;width:100%;padding:10px 12px;border:1px solid var(--border-subtle);border-radius:10px;background:#fff;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.in-kk .kk-r.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.in-kk .rd{flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;border:1.5px solid var(--border-control);box-sizing:border-box}
+.in-kk .kk-r.on .rd{border:5px solid var(--ink)}
+.in-kk .kk-r b{display:block;font-size:13px;line-height:18px;font-weight:600}
+.in-kk .kk-r .p-cap{display:block}
+.in-kk .kk-ppl{display:flex;flex-direction:column;gap:2px;padding:4px;border:1px solid var(--border-subtle);border-radius:10px;background:#fff}
+.in-kk .kk-p{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 8px;border:0;border-radius:8px;background:none;font:inherit;font-size:13px;text-align:left;cursor:pointer;color:var(--ink)}
+.in-kk .kk-p.on{background:var(--surface-subtle);font-weight:600}
+.in-kk .kk-p .ck{margin-left:auto}
+.in-m .in-kk .kk-r,.in-m .in-kk .kk-p{min-height:44px}
+
 /* [G] Skala keparahan 5 level (18 Nov 2026). DS v2 baru punya 4 token sev (low/medium/high/critical).
    Level 1 "Sangat rendah" sementara memakai warna netral sampai token --sev-minimal-* ditambah ke DS. */
 .in-sev.n5{grid-template-columns:repeat(5,minmax(0,1fr)) !important}
@@ -8,28 +26,25 @@
 .in-sev .vl[aria-checked="true"]{background:var(--surface-subtle) !important;box-shadow:inset 0 0 0 1.5px var(--ink-muted) !important}
 .in-sev .alt{display:block;margin-top:4px;font-size:11px;line-height:14px;color:var(--ink-muted);font-weight:500}
 /* [G] Keparahan otomatis (18 Nov): hasil saran sistem + tombol Ubah, pemilih 5 level ringkas */
-.in-sevauto{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:var(--radius-lg);background:var(--surface-subtle)}
+.in-sevauto{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:var(--radius-lg);background:var(--surface-subtle)}
 .in-sevauto .r1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .in-sevauto .r1 .p-tag{height:28px;font-size:14px;font-weight:700}
 .in-seg5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.in-seg5 button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 8px;border:0;border-radius:var(--radius-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);font:inherit;font-size:13px;font-weight:600;line-height:16px;color:var(--ink);white-space:nowrap;cursor:pointer}
+.in-seg5 button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 8px;border:0;border-radius:var(--radius-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);font:inherit;font-size:13px;font-weight:600;line-height:16px;color:var(--ink);white-space:nowrap;cursor:pointer;flex-wrap:wrap;row-gap:2px;text-align:center}
 .in-seg5 button i{width:8px;height:8px;border-radius:50%;flex:none}
-.in-seg5 button .s{font-size:11px;font-weight:500;color:var(--ink-muted)}
+.in-seg5 button .s{font-size:11px;font-weight:500;color:var(--ink-muted)}.in-seg5 button .s:not(:empty){flex-basis:100%;line-height:14px}
 .in-seg5 button[aria-checked="true"]{background:var(--action-subtle-bg);box-shadow:inset 0 0 0 1.5px var(--action-line)}
 .p-tag.s-vlow{background:var(--surface-subtle);color:var(--ink-muted)}
 .p-tag.s-vlow .dot{background:var(--ink-subtle)}
 /* [G] Komposisi hasil keparahan: level besar di baris 1, "setara · status" kecil di baris 2, Ubah di kanan */
-.in-sevauto .r1{display:grid!important;grid-template-columns:auto auto 1fr auto;align-items:center;column-gap:6px;row-gap:2px}
-.in-sevauto .r1>:nth-child(1){grid-column:1/4;grid-row:1}
-.in-sevauto .r1>:nth-child(2){grid-column:1;grid-row:2}
-.in-sevauto .r1>:nth-child(3){grid-column:2;grid-row:2}
-.in-sevauto .r1>:nth-child(4){display:none}
-.in-sevauto .r1>:nth-child(5){grid-column:4;grid-row:1/3}
-.in-sevauto .r1 .p-tag[class*=" s-"]{background:none!important;box-shadow:none!important;padding:0!important;height:auto!important;font-size:20px!important;line-height:26px!important;font-weight:700!important;color:var(--ink)!important;gap:8px!important;justify-self:start}
+.in-sevauto .r1{display:flex!important;align-items:center;gap:10px;flex-wrap:nowrap}
+.in-sevauto .r1>.p-btn{margin-left:auto}
+.in-sevauto .r1 .p-tag[class*=" s-"]{background:none!important;box-shadow:none!important;padding:0!important;height:auto!important;font-size:16px!important;line-height:22px!important;font-weight:700!important;color:var(--ink)!important;gap:6px!important;justify-self:start}
+.in-sevauto .r1 .p-tag[class*=" s-"] .dot{width:8px!important;height:8px!important}
+.in-sevauto+.in-bn,.in-sevauto~.in-bn,.in-sec .in-bn.caution{padding:8px 12px;font-size:13px;line-height:18px}
+.in-sevauto .r1 .p-btn{height:28px}
 .in-sevauto .r1 .p-tag[class*=" s-"] .dot{width:10px;height:10px}
-.in-sevauto .r1 .p-tag[class*=" t-"]{background:none!important;box-shadow:none!important;padding:0!important;height:auto!important;font-size:12px!important;font-weight:500!important;color:var(--ink-muted)!important}
-.in-sevauto .r1 .p-tag.t-caution{color:var(--caution-ink)!important;font-weight:600!important}
-.in-sevauto .r1 .p-tag[class*=" t-"]::before{content:"· "}
+.in-sevauto .r1 .p-tag[class*=" t-"]{height:22px!important;font-size:12px!important;font-weight:600!important}
 /* [G] Copilot desktop: panel setinggi layar, menempel saat scroll; percakapan scroll di dalam, kolom ketik selalu di bawah */
 .lk-grid aside .p-card.cp{position:sticky!important;top:16px;height:min(720px, calc(100vh - 32px))!important;max-height:720px;display:flex!important;flex-direction:column!important;overflow:hidden!important}
 .lk-grid aside .p-card.cp .cp-th{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
@@ -275,7 +290,8 @@
 .in-more.up .p-ic{transform:rotate(180deg)}
 .in-tlr.rail{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px}
 .in-tlr.rail b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:18px}
-.in-tlr.rail .m{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.in-tlr.rail .m{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px}
+.in-tlr.rail .m > .in-due{margin-right:auto}
 .in-tlr.rail .who{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-muted)}
 .in-m .in-kr .hd{display:block}
 .in-m .in-kr .body{flex:none;padding:0;display:block;overflow:visible;gap:0}
@@ -316,7 +332,8 @@
 .in-wh .no{flex:none;width:28px;height:28px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;background:var(--action);color:var(--on-action);font-size:13px;font-weight:700;margin-top:-2px}
 .in-wh>div{display:flex;flex-direction:column;gap:2px}
 .in-opt{font-size:11px;font-weight:600;color:var(--ink-muted);background:var(--surface-subtle);border-radius:var(--radius-sm);padding:1px 6px;margin-left:6px;vertical-align:2px}
-.in-wsfoot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-radius:var(--radius-xl,16px);background:var(--surface);box-shadow:0 0 0 1px var(--border)}
+.in-wsfoot{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 32px;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -4px 16px rgba(28,29,33,.06)}
+.lk-main > .in-wsfoot{margin-top:auto}
 .in-wsfoot .p-cap{max-width:360px}
 .in-mini{gap:10px}
 .lk-side.wide{width:640px}

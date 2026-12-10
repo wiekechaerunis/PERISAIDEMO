@@ -34,12 +34,11 @@
           <button type="button" class="p-btn p-btn-secondary p-btn-sm"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M3 6h18M7 12h10M10 18h4"/></svg>Filter</button>
         </div>
         <sc-if value="{{isFilter}}" hint-placeholder-val="{{false}}"><div class="lk-applied"><span class="p-pill">Modul: <b>{{fName}}</b><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M18 6 6 18M6 6l12 12"/></svg></span><a href="CFG-Daftar.dc.html" class="p-tbtn" style="text-decoration: none">Hapus filter</a></div></sc-if>
-        <div class="p-note" style="margin: 0 20px 12px; align-items: flex-start"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; flex: none"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01"/></svg><span>Siapa yang menyetujui, termasuk persetujuan SKK, diatur di menu <b>Persetujuan</b>.</span></div>
         <table class="p-table lk-tbl pg-t">
           <thead><tr><th style="padding-left: 20px">Konfigurasi</th><th>Nilai saat ini</th><th>Terakhir diubah</th><th style="padding-right: 20px; width: 72px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Aksi</span></th></tr></thead>
           <tbody><sc-for list="{{groups}}" as="g" hint-placeholder-count="2"><tr class="pg-grp"><td colspan="4" style="padding: 0"><button type="button" class="pg-tg" aria-expanded="{{g.exp}}" onClick="{{g.toggle}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; transform: rotate({{g.rot}})"><path d="m6 9 6 6 6-6"/></svg>{{g.t}}<span class="n">· {{g.n}}</span><sc-if value="{{g.closed}}" hint-placeholder-val="{{false}}"><span class="pg-sum">{{g.sum}}</span></sc-if></button></td></tr><sc-for list="{{g.vis}}" as="r" hint-placeholder-count="2"><tr>
             <td style="padding-left: 20px"><a href="{{r.href}}" class="pg-n">{{r.t}}</a><span class="pg-d">{{r.d}}</span></td>
-            <td><sc-if value="{{r.isTag}}" hint-placeholder-val="{{false}}"><span class="p-tag {{r.cls}}">{{r.v}}</span></sc-if><sc-if value="{{r.isTxt}}" hint-placeholder-val="{{true}}"><span>{{r.v}}</span></sc-if><sc-if value="{{r.hasEx}}" hint-placeholder-val="{{false}}"><span class="sub p-cap">Nilai contoh, menunggu SKK</span></sc-if></td>
+            <td><sc-if value="{{r.isTag}}" hint-placeholder-val="{{false}}"><span class="p-tag {{r.cls}}">{{r.v}}</span></sc-if><sc-if value="{{r.isTxt}}" hint-placeholder-val="{{true}}"><span>{{r.v}}</span></sc-if></td>
             <td><span>{{r.at}}</span><span class="sub">{{r.by}}</span></td>
             <td style="padding-right: 20px"><a href="{{r.href}}" class="p-tbtn" style="text-decoration: none; display: inline-flex; align-items: center">Buka</a></td></tr></sc-for></sc-for></tbody>
         </table>
@@ -55,19 +54,22 @@ class Component extends DCLogic {
     const R = (t, d, v, href, at, by, tag, ex) => ({ t, d, v, href, at, by, isTag: !!tag, isTxt: !tag, cls: tag || '', hasEx: !!ex });
     const G = [
       { k: 'ins', t: 'Insiden', rows: [
-        R('Matriks keparahan', 'Ambang dampak per level untuk saran keparahan.', '5 level · versi 2', 'CFG-MatriksKeparahan.dc.html', '18 Nov 2026', 'Rina Hapsari', '', true),
-        R('Tenggat penanganan', 'Batas waktu menyelesaikan insiden per keparahan, sejak registrasi.', '1–14 hari', 'CFG-Tenggat.dc.html', '18 Nov 2026', 'Sistem', '', true) ] },
+        R('Matriks keparahan', 'Ambang keparahan per aspek dan pemicu keadaan. Setiap simpan membuat versi baru.', 'Versi 2', 'CFG-MatriksKeparahan.dc.html', '8 Des 2026', 'Sistem'),
+        R('Pemeriksaan laporan masuk', 'Tanda otomatis saat laporan diajukan: terlambat, kemungkinan ganda, foto.', '3 pemeriksaan', 'CFG-PemeriksaanLaporan.dc.html', '8 Des 2026', 'Sistem'),
+        R('Waktu penanganan', 'Tenggat, update keadaan, pengingat PIC, batas buka kembali, Arahan SKK.', 'Tenggat 1–14 hari kerja', 'CFG-Tenggat.dc.html', '8 Des 2026', 'Sistem'),
+        R('Kategori & jenis insiden', 'Pilihan kategori dan jenis di form lapor insiden.', '11 kategori', 'CFG-KategoriJenis.dc.html', '3 Des 2026', 'Sistem'),
+        R('Penyebab & faktor pendukung', 'Pilihan penyebab dan faktor pendukung di form penutupan insiden.', '6 penyebab · 6 faktor', 'CFG-PenyebabFaktor.dc.html', '3 Des 2026', 'Sistem') ] },
       { k: 'wpb', t: 'Anggaran WP&B', rows: [
-        R('Kategori anggaran', 'Kategori pengamanan untuk Pre-WP&B, Pleno, dan Revisi WP&B, beserta kode CSV (KAT-01 FR-KAT-01–07).', '11 aktif', '#', '20 Okt 2026', 'Sistem'),
-        R('Kurs USD per tahun anggaran', 'Untuk padanan USD di form, detail, dan MoM. Nilai tetap disimpan dalam Rupiah (FR-KAT-09).', '2027 · Rp17.500', '#', '20 Okt 2026', 'Sistem'),
-        R('Ambang Cek sebelum kirim', 'Perubahan dari nilai disetujui tahun sebelumnya yang dimunculkan sebagai pengingat di form Pre-WP&B (FR-KAT-10).', '10%', '#', '20 Okt 2026', 'Sistem') ] },
+        R('Kategori anggaran', 'Kategori pengamanan untuk Pre-WP&B, Pleno, dan Revisi WP&B.', '11 aktif', '#', '20 Okt 2026', 'Sistem'),
+        R('Kurs USD per tahun anggaran', 'Padanan USD di form, detail, dan MoM.', '2027 · Rp17.500', '#', '20 Okt 2026', 'Sistem'),
+        R('Ambang Cek sebelum kirim', 'Selisih dari tahun lalu yang memicu pengingat di form Pre-WP&B.', '10%', '#', '20 Okt 2026', 'Sistem') ] },
       { k: 'pst', t: 'Persetujuan Teknis', rows: [
-        R('Komponen biaya Perstek', 'Kerangka komponen yang muncul otomatis di form Perstek (FR-PST-02, 20).', '4 aktif · 1 nonaktif', '#', '30 Okt 2026', 'Sari Wulandari'),
-        R('Pengingat masa berlaku', 'Ambang nilai, jendela pengingat, dan interval pengulangan untuk Perstek dan kontrak BUJP (FR-PST-14, 15; FR-KBJ-14).', 'Rp75 M · 12 / 6 bulan · tiap 30 hari', '#', '20 Okt 2026', 'Sistem') ] },
+        R('Komponen biaya Perstek', 'Komponen yang muncul otomatis di form Perstek.', '4 aktif · 1 nonaktif', '#', '30 Okt 2026', 'Sari Wulandari'),
+        R('Pengingat masa berlaku', 'Kapan pengingat Perstek dan kontrak BUJP dikirim.', 'Rp75 M · 12 / 6 bulan · tiap 30 hari', '#', '20 Okt 2026', 'Sistem') ] },
       { k: 'kbj', t: 'Kontrak BUJP', rows: [
-        R('Label sisa waktu kontrak', 'Rentang hari untuk label sisa waktu kontrak di daftar dan detail (FR-KBJ-32).', '4 rentang', '#', '20 Okt 2026', 'Sistem') ] },
+        R('Label sisa waktu kontrak', 'Rentang hari untuk label sisa waktu kontrak.', '4 rentang', '#', '20 Okt 2026', 'Sistem') ] },
       { k: 'pks', t: 'PKS/PKT', rows: [
-        R('Titik pengingat', 'Kapan pengingat masa berlaku PKS/PKT dikirim ke SKK dan KKKS (FR-PKS-12, 24).', '90 / 60 / 30 hari', '#', '20 Okt 2026', 'Sistem') ] },
+        R('Titik pengingat', 'Kapan pengingat masa berlaku PKS/PKT dikirim.', '90 / 60 / 30 hari', '#', '20 Okt 2026', 'Sistem') ] },
       { k: 'real', t: 'Realisasi & Monev', rows: [
         R('Parameter Realisasi & Monev', 'Usulan, PRD menyusul.', 'Usulan', '#', '—', '—', 't-info') ] }
     ];

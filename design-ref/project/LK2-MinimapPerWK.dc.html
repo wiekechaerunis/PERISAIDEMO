@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pilih lokasi kejadian · Minimap lokasi · WK Batu Ampar dan WK tanpa batas</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/perisailime/tokens.css">
+<link rel="stylesheet" href="ds/perisailime/components/bundle.css">
+<link rel="stylesheet" href="lk.css">
+<link rel="stylesheet" href="ins.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 780px; display: flex; gap: 20px; align-items: flex-start; padding: 20px; box-sizing: border-box; background: var(--surface-subtle)">
+  <div style="width: 360px"><dc-import name="InsLokasi" kasus="blok0005" hint-size="360px,420px"></dc-import></div>
+  <div style="width: 360px"><dc-import name="InsLokasi" kasus="pagar0006" hint-size="360px,460px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":780,"height":500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

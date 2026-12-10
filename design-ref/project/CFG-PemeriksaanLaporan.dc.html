@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Konfigurasi Modul · Pemeriksaan laporan masuk</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/perisailime/tokens.css">
+<link rel="stylesheet" href="ds/perisailime/components/bundle.css">
+<link rel="stylesheet" href="lk.css">
+<link rel="stylesheet" href="ins.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:var(--ink)}
+.cf-sec{display:flex;flex-direction:column;gap:2px;padding:16px 20px;border-bottom:1px solid var(--border-subtle)}
+.cf-row{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:center;padding:12px 20px;border-top:1px solid var(--border-subtle)}
+.cf-row .l b{display:block;font-size:14px;line-height:20px;font-weight:600}
+.cf-row .l>span{display:block;font-size:12px;line-height:16px;color:var(--ink-muted);margin-top:2px}
+.cf-val{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.cf-old{display:block;font-size:12px;line-height:16px;color:var(--ink-muted);text-align:right;margin-top:4px}
+.cf-chg{box-shadow:inset 0 0 0 1.5px var(--status-caution-ink,#7A5A00)!important}
+.cf-ro{font-size:14px;font-weight:600}
+.cf-unit{font-size:13px;line-height:20px;color:var(--ink-muted);white-space:nowrap;min-width:92px}
+.cf-when{font-size:12px;line-height:16px;color:var(--ink-muted);padding:10px 20px;border-top:1px solid var(--border-subtle);background:var(--surface-subtle)}
+.cf-sw{width:36px;height:20px;border-radius:999px;background:var(--ink);position:relative;display:inline-block}
+.cf-sw::after{content:"";position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.cf-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cf-chip{display:inline-flex;align-items:center;font-size:12px;line-height:16px;padding:3px 8px;border-radius:999px;background:var(--surface-sunken);color:var(--ink)}
+.cf-chip.mv{box-shadow:inset 0 0 0 1.5px var(--status-caution-ink,#7A5A00);background:var(--status-caution-bg,#FFF4D6)}
+.cf-dl li{font-size:13px;line-height:19px;margin:0 0 8px}
+.cf-dl li b{display:block}
+.cf-dl li span{color:var(--ink-muted)}
+</style>
+</helmet>
+<div class="lk-app p-app" style="min-height: 1640px; position: relative">
+  <dc-import name="Sidebar" active="pengaturan" user="{{user}}" role="{{roleName}}" task-count="0" h="1640" hint-size="240px,1640px"></dc-import>
+  <div class="lk-main">
+    <header class="p-appbar child"><div class="hdr">
+      <button type="button" class="p-sbtoggle" aria-expanded="true" aria-label="Perkecil sidebar"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+      <a href="CFG-Daftar.dc.html" class="p-ibtn" aria-label="Kembali ke Konfigurasi Modul"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="p-col ttl"><h1>Pemeriksaan laporan masuk</h1><ol class="p-crumb"><li><a href="CFG-Daftar.dc.html">Konfigurasi Modul</a></li><li aria-hidden="true">›</li><li>Insiden</li><li aria-hidden="true">›</li><li aria-current="page">Pemeriksaan laporan masuk</li></ol></div>
+      <div class="acts"></div>
+      <span class="p-vsep" aria-hidden="true"></span>
+      <div class="util"><button type="button" class="p-ai"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg><span class="lbl">Tanya AI</span></button><button type="button" class="p-ibtn ghost p-bell" aria-label="Notifikasi"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></button></div>
+    </div><nav class="p-tabs" role="tablist" aria-label="Pengaturan dan riwayat"><sc-if value="{{onSet}}" hint-placeholder-val="{{true}}"><a href="#" role="tab" aria-selected="true" aria-current="page">Pengaturan</a><a href="#" role="tab" aria-selected="false" onClick="{{goHist}}">Riwayat<span class="p-count" style="background: var(--surface-sunken); color: var(--ink-muted)">{{histN}}</span></a></sc-if><sc-if value="{{onHist}}" hint-placeholder-val="{{false}}"><a href="#" role="tab" aria-selected="false" onClick="{{goSet}}">Pengaturan</a><a href="#" role="tab" aria-selected="true" aria-current="page">Riwayat<span class="p-count" style="background: var(--surface-sunken); color: var(--ink-muted)">{{histN}}</span></a></sc-if></nav></header>
+    <main class="lk-content" style="padding-bottom: 0">
+      <div class="lk-stack">
+        <span class="p-cap" style="margin-top: -4px">Tanda otomatis saat laporan diajukan, untuk pelapor dan pemeriksa. Berlaku untuk semua KKKS.</span>
+        <sc-if value="{{ro}}" hint-placeholder-val="{{false}}"><div class="p-banner info" role="status" style="display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-radius: var(--radius-md); background: var(--surface-subtle)"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01"/></svg><span>Hanya Admin SKK yang bisa mengubah nilai ini.</span></div></sc-if>
+        <sc-if value="{{onSet}}" hint-placeholder-val="{{true}}"><div class="lk-stack">
+<section class="p-card" style="padding: 0; overflow: hidden"><div class="cf-sec"><h2 class="p-h2">Batas lapor</h2><span class="p-cap">Laporan yang diajukan melewati batas ini ditandai Terlambat di daftar dan detail.</span></div><div class="cf-row"><div class="l"><b>Ada keadaan (Mendesak, Darurat, Krisis)</b><span>Sejak waktu kejadian</span></div><div><div class="cf-val"><sc-if value="{{edit}}" hint-placeholder-val="{{true}}"><span class="{{l0.cls}}" style="height: 32px; width: 72px"><span class="num" style="flex: 1; text-align: right">{{l0.v}}</span></span><span class="cf-unit">{{l0.unit}}</span></sc-if><sc-if value="{{ro}}" hint-placeholder-val="{{false}}"><span class="cf-ro">{{l0.v}} {{l0.unit}}</span></sc-if></div><sc-if value="{{l0.chg}}" hint-placeholder-val="{{false}}"><span class="cf-old">sebelumnya {{l0.old}} {{l0.unit}}</span></sc-if></div></div><div class="cf-row"><div class="l"><b>Tanpa keadaan</b><span>Sejak waktu kejadian</span></div><div><div class="cf-val"><sc-if value="{{edit}}" hint-placeholder-val="{{true}}"><span class="{{l1.cls}}" style="height: 32px; width: 72px"><span class="num" style="flex: 1; text-align: right">{{l1.v}}</span></span><span class="cf-unit">{{l1.unit}}</span></sc-if><sc-if value="{{ro}}" hint-placeholder-val="{{false}}"><span class="cf-ro">{{l1.v}} {{l1.unit}}</span></sc-if></div><sc-if value="{{l1.chg}}" hint-placeholder-val="{{false}}"><span class="cf-old">sebelumnya {{l1.old}} {{l1.unit}}</span></sc-if></div></div><div class="cf-row"><div class="l"><b>Pengingat mendekati batas</b><span>Ke pelapor yang masih punya draf, sebelum batas lapor</span></div><div><div class="cf-val"><sc-if value="{{edit}}" hint-placeholder-val="{{true}}"><span class="{{l2.cls}}" style="height: 32px; width: 72px"><span class="num" style="flex: 1; text-align: right">{{l2.v}}</span></span><span class="cf-unit">{{l2.unit}}</span></sc-if><sc-if value="{{ro}}" hint-placeholder-val="{{false}}"><span class="cf-ro">{{l2.v}} {{l2.unit}}</span></sc-if></div><sc-if value="{{l2.chg}}" hint-placeholder-val="{{false}}"><span class="cf-old">sebelumnya {{l2.old}} {{l2.unit}}</span></sc-if></div></div><div class="cf-when">Berlaku untuk laporan yang diajukan setelah disimpan. Tanda di daftar ikut nilai ini, mis. "Dilaporkan > {{l1.v}} jam".</div></section><section class="p-card" style="padding: 0; overflow: hidden"><div class="cf-sec"><h2 class="p-h2">Deteksi laporan ganda</h2><span class="p-cap">Laporan baru ditandai Kemungkinan ganda bila kategori sama, lokasi dan waktu kejadian berdekatan.</span></div><div class="cf-row"><div class="l"><b>Jarak lokasi</b><span>Radius dari titik laporan lain</span></div><div><div class="cf-val"><sc-if value="{{edit}}" hint-placeholder-val="{{true}}"><span class="{{d0.cls}}" style="height: 32px; width: 72px"><span class="num" style="flex: 1; text-align: right">{{d0.v}}</span></span><span class="cf-unit">{{d0.unit}}</span></sc-if><sc-if value="{{ro}}" hint-placeholder-val="{{false}}"><span class="cf-ro">{{d0.v}} {{d0.unit}}</span></sc-if></div><sc-if value="{{d0.chg}}" hint-placeholder-val="{{false}}"><span class="cf-old">sebelumnya {{d0.old}} {{d0.unit}}</span></sc-if></div></div><div class="cf-row"><div class="l"><b>Selisih waktu kejadian</b><span>Sebelum dan sesudah waktu kejadian laporan lain</span></div><div><div class="cf-val"><sc-if value="{{edit}}" hint-placeholder-val="{{true}}"><span class="{{d1.cls}}" style="height: 32px; width: 72px"><span class="num" style="flex: 1; text-align: right">{{d1.v}}</span></span><span class="cf-unit">{{d1.unit}}</span></sc-if><sc-if value="{{ro}}" hint-placeholder-val="{{false}}"><span class="cf-ro">{{d1.v}} {{d1.unit}}</span></sc-if></div><sc-if value="{{d1.chg}}" hint-placeholder-val="{{false}}"><span class="cf-old">sebelumnya {{d1.old}} {{d1.unit}}</span></sc-if></div></div><div class="cf-when">Berlaku untuk laporan yang diajukan setelah disimpan.</div></section><section class="p-card" style="padding: 0; overflow: hidden"><div class="cf-sec"><h2 class="p-h2">Cek waktu dan lokasi foto</h2><span class="p-cap">Membandingkan data foto (EXIF) dengan waktu dan lokasi kejadian.</span></div><div class="cf-row"><div class="l"><b>Selisih waktu · diberi tanda</b><span>Foto tetap diterima, pemeriksa melihat tanda</span></div><div><div class="cf-val"><sc-if value="{{edit}}" hint-placeholder-val="{{true}}"><span class="{{f0.cls}}" style="height: 32px; width: 72px"><span class="num" style="flex: 1; text-align: right">{{f0.v}}</span></span><span class="cf-unit">{{f0.unit}}</span></sc-if><sc-if value="{{ro}}" hint-placeholder-val="{{false}}"><span class="cf-ro">{{f0.v}} {{f0.unit}}</span></sc-if></div><sc-if value="{{f0.chg}}" hint-placeholder-val="{{false}}"><span class="cf-old">sebelumnya {{f0.old}} {{f0.unit}}</span></sc-if></div></div><div class="cf-row"><div class="l"><b>Selisih waktu · ditolak</b><span>Foto tidak bisa dilampirkan</span></div><div><div class="cf-val"><sc-if value="{{edit}}" hint-placeholder-val="{{true}}"><span class="{{f1.cls}}" style="height: 32px; width: 72px"><span class="num" style="flex: 1; text-align: right">{{f1.v}}</span></span><span class="cf-unit">{{f1.unit}}</span></sc-if><sc-if value="{{ro}}" hint-placeholder-val="{{false}}"><span class="cf-ro">{{f1.v}} {{f1.unit}}</span></sc-if></div><sc-if value="{{f1.chg}}" hint-placeholder-val="{{false}}"><span class="cf-old">sebelumnya {{f1.old}} {{f1.unit}}</span></sc-if></div></div><div class="cf-row"><div class="l"><b>Selisih lokasi · diberi tanda</b><span>Jarak titik foto dari titik kejadian</span></div><div><div class="cf-val"><sc-if value="{{edit}}" hint-placeholder-val="{{true}}"><span class="{{f2.cls}}" style="height: 32px; width: 72px"><span class="num" style="flex: 1; text-align: right">{{f2.v}}</span></span><span class="cf-unit">{{f2.unit}}</span></sc-if><sc-if value="{{ro}}" hint-placeholder-val="{{false}}"><span class="cf-ro">{{f2.v}} {{f2.unit}}</span></sc-if></div><sc-if value="{{f2.chg}}" hint-placeholder-val="{{false}}"><span class="cf-old">sebelumnya {{f2.old}} {{f2.unit}}</span></sc-if></div></div><div class="cf-when">Berlaku untuk laporan yang belum diajukan.</div></section>        </div></sc-if>
+        <sc-if value="{{onHist}}" hint-placeholder-val="{{false}}"><section class="p-card" style="display: flex; flex-direction: column; gap: 12px"><h2 class="p-h2">Riwayat perubahan</h2><ol class="lk-tl"><sc-for list="{{hist}}" as="h" hint-placeholder-count="2"><li><b>{{h.t}}</b> oleh {{h.by}}<br>{{h.at}}</li></sc-for></ol></section></sc-if>
+      </div>
+      <sc-if value="{{editFoot}}" hint-placeholder-val="{{true}}"><div class="lk-ffoot" role="region" aria-label="Aksi formulir" style="margin: 16px -24px 0"><span class="p-cap">{{footCap}}</span><div style="display: flex; gap: 8px; align-items: center"><button type="button" class="p-btn p-btn-secondary" onClick="{{reset}}">Batal</button><sc-if value="{{dirty}}" hint-placeholder-val="{{false}}"><button type="button" class="p-btn p-btn-primary" onClick="{{ask}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M20 6 9 17l-5-5"/></svg>Simpan</button></sc-if><sc-if value="{{clean}}" hint-placeholder-val="{{true}}"><button type="button" class="p-btn p-btn-primary" disabled="disabled" style="opacity: .45"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M20 6 9 17l-5-5"/></svg>Simpan</button></sc-if></div></div></sc-if>
+    </main>
+  </div>
+  <sc-if value="{{saved}}" hint-placeholder-val="{{false}}"><div class="p-toast" role="status" style="position: absolute; right: 24px; bottom: 88px"><span class="ti"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px"><path d="M20 6 9 17l-5-5"/></svg></span><span class="msg">{{toast}}</span></div></sc-if>
+  <sc-if value="{{dlg}}" hint-placeholder-val="{{false}}"><div class="in-scrim"></div><div class="in-dlg" style="width: 560px" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><div class="p-dialog"><div class="dh"><h3 id="dlg-t">{{dlgT}}</h3><button type="button" class="p-ibtn ghost" style="width: 28px; height: 28px" aria-label="Tutup dialog" onClick="{{back}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="db"><ol class="cf-dl" style="margin: 0; padding-left: 18px"><sc-for list="{{chg}}" as="c" hint-placeholder-count="2"><li><b>{{c.t}}</b><span>{{c.w}}</span></li></sc-for></ol></div><div class="df"><button type="button" class="p-btn p-btn-secondary" onClick="{{back}}">Periksa lagi</button><button type="button" class="p-btn p-btn-primary" onClick="{{save}}"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M20 6 9 17l-5-5"/></svg>{{dlgBtn}}</button></div></div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["lihat","diubah","dialog","disimpan"],"default":"lihat"},"role":{"editor":"enum","options":["skk","kkks"],"default":"skk"},"tab":{"editor":"enum","options":["pengaturan","riwayat"],"default":"pengaturan"},"$preview":{"width":1366,"height":1640}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { m: (p || {}).mode || 'lihat', t: (p || {}).tab || 'pengaturan' }; }
+  renderVals() {
+    const ro = this.props.role === 'kkks';
+    const m = ro ? 'lihat' : this.state.m;
+    const ch = m === 'diubah' || m === 'dialog'; const sv = m === 'disimpan';
+    const base = { ro, edit: !ro, user: ro ? 'Budi Santoso' : 'Rina Hapsari', roleName: ro ? 'Admin KKKS' : 'Admin SKK',
+      onSet: this.state.t !== 'riwayat', onHist: this.state.t === 'riwayat', editFoot: !ro && this.state.t !== 'riwayat',
+      goHist: () => this.setState({ t: 'riwayat' }), goSet: () => this.setState({ t: 'pengaturan' }),
+      dlg: m === 'dialog', saved: sv, dirty: ch, clean: !ch,
+      reset: () => this.setState({ m: 'lihat' }), ask: () => this.setState({ m: 'dialog' }), back: () => this.setState({ m: 'diubah' }), save: () => this.setState({ m: 'disimpan' }) };
+    const V = (v, old, unit) => ({ v, old, unit, chg: ch && old !== undefined && old !== v, cls: (ch && old !== undefined && old !== v) ? 'p-input cf-chg' : 'p-input' });
+    const o = {};
+    o.l0 = V('6','6','jam'); o.l1 = V(ch||sv ? '36' : '24','24','jam'); o.l2 = V('1','1','jam sebelum');
+    o.d0 = V('1.000','1.000','m'); o.d1 = V('6','6','± jam');
+    o.f0 = V('6','6','jam'); o.f1 = V('72','72','jam'); o.f2 = V('5','5','km');
+    let hist = [ { t: 'Nilai awal: batas lapor 6/24 jam, pengingat 1 jam, ganda 1.000 m ±6 jam, foto 6/72 jam 5 km', by: 'Sistem', at: '8 Des 2026, 09:00 WIB' } ];
+    if (sv) hist = [ { t: 'Batas lapor tanpa keadaan 24 → 36 jam', by: 'Rina Hapsari, Admin SKK', at: '8 Des 2026, 14:10 WIB' } ].concat(hist);
+    return { ...base, ...o, hist, histN: String(hist.length),
+      chg: [ { t: 'Batas lapor tanpa keadaan 24 → 36 jam', w: 'Berlaku untuk laporan yang diajukan setelah disimpan. Tanda berubah menjadi "Dilaporkan > 36 jam"; laporan lama tidak diubah.' } ],
+      dlgT: 'Simpan 1 perubahan?', dlgBtn: 'Simpan',
+      footCap: ch ? '1 perubahan belum disimpan' : (sv ? 'Terakhir diubah Rina Hapsari · 8 Des 2026, 14:10 WIB' : 'Terakhir diubah Sistem · 8 Des 2026, 09:00 WIB'),
+      toast: 'Perubahan disimpan. Berlaku untuk laporan yang diajukan setelah ini.' };
+  }
+}
+</script>
+</body>
+</html>
