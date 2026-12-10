@@ -366,9 +366,13 @@ perisaidemo (3 Des 2026)". Bila board dan prompt berbeda, prompt yang dipakai. I
 | A291 | Kolom Menunggu | Hari kerja sejak `at` tugas (masuk); 0 → "Hari ini". Kolom Masuk tetap. |
 | A292 | Mikrofon (P8) | Tombol Rekam suara dihapus dari kotak Asisten desktop, AI sheet mobile, dan kartu Asisten langkah 1 mobile; kalimat "Ketik atau rekam suara" diganti "Ketik ceritamu.". Logika rekam tetap ada tetapi tidak bisa dipicu. Kotak Asisten WhatsApp (`features/whatsapp`) di luar cakupan, belum diubah. |
 | A293 | Penanganan awal di draf lama | Validasi memakai `initialAction ?? ''` supaya draf tersimpan tanpa isian ini tidak error. |
+| A294 | "Hari ini" Analitik saat digabung (keputusan pengguna 10 Des) | Pertentangan di luar tabel P1–P9: board "Data per 9 Des 2026 08.00" (93 insiden, US$86 rb) vs jalur demo 11 Des (satu DEMO_NOW 28 Okt 2026 13.00 untuk Dashboard, periode, Tindak lanjut). Pengguna memilih 28 Okt. Tampilan board A-1..A-10 dipakai; penyelarasan data dasar ke board (A-11, `dashboardBoard.ts`) dan mask wilayah par-a tidak dipakai. Akibatnya angka KPI, kartu wilayah, dan subjudul tidak sama persis dengan board; KPI KKKS menulis "KKKS melapor (Okt 2026)". |
+| A295 | Tim terlibat satu sumber | Kartu Tim terlibat di Detail (PIC, Pejabat, SKK) dan Dashboard memakai `timOf()` (`src/features/insiden/logic/tim.ts`). Isian Tim terlibat dari Tangani insiden bagian 2 (`closure.team`, D-8) dibaca lebih dulu, lalu `detail.tim`, lalu turunan "Yang menangani". Kartu `TeamReadCard` par-d tidak dipakai supaya kartu tidak dobel; kartu tidak tampil bila tim kosong. |
+| A296 | Kunci internal "verifikasi" | Supaya cek grep kosong untuk modul Insiden dan TL, kunci status TL `menunggu-verifikasi` → `menunggu-pemeriksaan`, jenis tugas `tl-verifikasi` → `tl-periksa`, tata letak daftar `verifikasi` → `pemeriksaan`. Store naik ke v11 dan mengubah status TL yang tersimpan; teks UI sudah "Menunggu pemeriksaan" sebelumnya. |
 
 ### Menunggu PM
 
+0. **Tanggal data Analitik (A294):** board memakai data per 9 Des; demo memakai 28 Okt. Perlu keputusan apakah board diperbarui ke tanggal demo atau data demo dipindah ke 9 Des setelah weekly 11 Des.
 1. **Batas pemeriksaan (P5):** prototype menghitung 1 jam setelah registrasi; board I15/V11 sehari setelah registrasi ("Lewat 1 hari kerja"). Logika tidak diubah; hanya format label disamakan.
 2. **Menu Konfigurasi untuk Admin KKKS (P7):** board punya varian Hanya lihat untuk KKKS, tetapi sidebar Admin KKKS tidak menampilkan menu Konfigurasi Modul. Sidebar tidak diubah.
 3. **Nama dialog dan tombol tambah TL (P3):** dipakai TLF1 ("Tambah tindak lanjut" + "Simpan tindak lanjut") sebagai keputusan sementara; P13 masih "Tugaskan".
