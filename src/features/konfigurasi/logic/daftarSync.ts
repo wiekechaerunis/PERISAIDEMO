@@ -3,6 +3,7 @@
 // - KATEGORI_NAMES (= KATEGORI_OPTIONS): semua kategori termasuk nonaktif → filter Daftar insiden, pemetaan insiden lama.
 // - CAT (data Analitik): nama kategori diganti di tempat saat diganti nama (indeks tidak diubah supaya data dasar tetap benar).
 // - CAUSE_OPTS / FACTOR_OPTS: penyebab dan faktor aktif → form penutupan.
+import { TUMPAHAN_KATEGORI, TUMPAHAN_KEYS } from '@/lib/severity';
 import { KATEGORI, KATEGORI_NAMES } from '@/features/insiden/logic/kategori';
 import { CAUSE_OPTS, FACTOR_OPTS } from '@/features/insiden/logic/penyebab';
 import { CAT } from '@/data/dashboard';
@@ -32,6 +33,8 @@ export function syncDaftar(d: DaftarState) {
     k.key ?? k.code.toLowerCase(), k.name, k.desc ?? '', (k.jenis ?? []).filter((j) => j.active).map((j) => j.name),
   ]));
   refill(KATEGORI_NAMES, d.kategori.map((k) => k.name));
+  // pertanyaan Tumpahan mengikuti kunci kategori, jadi tetap muncul setelah ganti nama
+  refill(TUMPAHAN_KATEGORI, d.kategori.filter((k) => TUMPAHAN_KEYS.includes(k.key ?? k.code.toLowerCase())).map((k) => k.name));
   refill(CAUSE_OPTS, sortPilihan(d.penyebab));
   refill(FACTOR_OPTS, sortPilihan(d.faktor));
 }

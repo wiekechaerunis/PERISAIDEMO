@@ -66,6 +66,8 @@ export const TUMPAHAN_OPTS: [Tumpahan, string][] = [
 export const TUMPAHAN_LABEL = Object.fromEntries(TUMPAHAN_OPTS) as Record<Tumpahan, string>;
 /** Tumpahan hanya ditanyakan untuk kategori ini (FR-INS-216) */
 export const TUMPAHAN_KATEGORI = ['Pencurian Minyak', 'Sabotase', 'Perusakan Material'];
+/** Kunci kategori tumpahan; nama aktif diisi ulang saat kategori diganti nama di Konfigurasi (daftarSync) */
+export const TUMPAHAN_KEYS = ['pm', 'sb', 'pk'];
 export const askTumpahan = (category: string | null | undefined) =>
   !!category && TUMPAHAN_KATEGORI.some((k) => k.toLowerCase() === category.toLowerCase());
 
