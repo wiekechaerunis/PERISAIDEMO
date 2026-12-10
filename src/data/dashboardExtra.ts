@@ -212,7 +212,9 @@ function julNovRows(INC: unknown[][], A0: unknown[][]): unknown[][] {
         seq[code] += 1;
         const pool = GEN_TITLE[cat] ?? ['Kejadian keamanan di area operasi'];
         const t = cat === 'Pencurian Minyak' ? pool[jenis === 'Drilling' ? 1 : jenis === 'Tapping' ? 0 : 2] : pool[k % pool.length];
-        rows.push([`INS-${code}-2026-${String(seq[code]).padStart(4, '0')}`, id, KATEGORI_NAMES.indexOf(cat), lv, st, late, `${day} ${MON_ALL[m]}`, t, st === 2 ? 3 + (k % 10) : 0, m, jenis, 0, null]);
+        // jalur demo 11 Des: DEMO_NOW 28 Okt 2026, jadi baris "November" dicatat di Oktober (tanggal 1–27), tanpa insiden di masa depan
+        const mm = Math.min(m, 9);
+        rows.push([`INS-${code}-2026-${String(seq[code]).padStart(4, '0')}`, id, KATEGORI_NAMES.indexOf(cat), lv, st, late, `${day} ${MON_ALL[mm]}`, t, st === 2 ? 3 + (k % 10) : 0, mm, jenis, 0, null]);
       }
     }
   });

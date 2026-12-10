@@ -45,12 +45,15 @@ describe('INS-10 status WK (Tabel W-1)', () => {
     expect(Object.values(s).some((x) => x.k === 'm')).toBe(false);
   });
 
+  // jalur demo 11 Des: data "November" dicatat di Oktober (DEMO_NOW 28 Okt), jadi kejadian terakhir WK Sengkang 14 Okt
   it('jendela Waspada dari Konfigurasi: WK dengan kejadian terakhir 19 hari lalu Waspada di 30 hari, Normal di 14 hari', () => {
     syncDashboard(seedState().incidents, []);
-    expect(st(30).wjo).toMatchObject({ k: 'k', last: '2026-11-14' });
-    const n = st(14).wjo;
+    const ref = '2026-11-02T08:00:00';
+    const at = (h: number) => wkStatuses({ rows: INC as any, areas: A0 as any, kerawanan: [], ref, waspadaHari: h }).wjo;
+    expect(at(30)).toMatchObject({ k: 'k', last: '2026-10-14' });
+    const n = at(14);
     expect(n.k).toBe('h');
-    expect(n.since).toBe('2026-11-29');
+    expect(n.since).toBe('2026-10-29');
     expect(n.days).toBe(4);
   });
 

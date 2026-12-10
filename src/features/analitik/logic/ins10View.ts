@@ -3,6 +3,7 @@
 // src/generated/DashboardLogic.ts (patch scripts/dashboard-ins10.mjs) dengan variabel lokal renderVals(); hasilnya
 // menimpa kunci lama di objek `v` (KPI, Perlu perhatian, Upaya & mitigasi, warna status WK di peta, tautan ke Daftar insiden,
 // unduhan). Aturan murni ada di ./ins10.ts.
+import { demoNow } from '@/services/mock/clock';
 import { downloadXlsx } from '@/lib/xlsx';
 import {
   ACTIVE_ST, ST_DEF, ST_ORDER, ST_RULE, STATUS_ID, attention, bantuanOf, countBy, countText, dataPer, fuStatusText, isDK, kursUsd, listUrl,
@@ -41,7 +42,7 @@ const ST_TXT = ['Dalam penanganan', 'Menunggu penutupan', 'Ditutup'];
 
 export function ins10Vals(L: any) {
   const { skk, s, set, lvl, z, loc, A, SC, incS, AREA, W, WO, WKX, CAT, LV, prT, PRW, krT, upN, kpis, ALL, NAT, prevR, PL, go, catIdx } = L;
-  const X: X10Ctx = L.props.x10 ?? { ref: '2026-12-03T08:00:00', st: {}, waspadaHari: 30, staleH: { mendesak: 12, darurat: 12, krisis: 6, tanpa: 72 }, fus: [], krw: [], kurs: 16000, periode: {}, place: {} };
+  const X: X10Ctx = L.props.x10 ?? { ref: demoNow(), st: {}, waspadaHari: 30, staleH: { mendesak: 12, darurat: 12, krisis: 6, tanpa: 72 }, fus: [], krw: [], kurs: 16000, periode: {}, place: {} };
   const INC: any[] = L.INC;
   const stOf = (id: string): WkSt => X.st[id] ?? { k: 'a', since: null, days: null, n30: 0, n30p: 0, last: null };
   const areaLite = (id: string) => { const a = AREA[id]; return a ? { id, w: a[1], name: a[2], kk: a[7], wk: a[8] } : undefined; };

@@ -1,7 +1,6 @@
 // Transisi tindak lanjut (TLJ-01 v1.5): tambah, mulai, catatan, bukti, ajukan, tarik, setujui, kembalikan, ubah tenggat, ganti PIC,
 // batalkan, perpanjangan tenggat. Fungsi murni gaya workflow.ts: menerima Slice (perlu `followUps`), mengembalikan DecisionResult.
 import type { FollowUp, FollowUpExtension, FollowUpSource, FollowUpTujuan, Incident, TimelineEntry } from '../types';
-import { isEmptyMode } from './demoMode';
 import { demoNow } from './clock';
 import type { DecisionResult, Slice } from './workflow';
 import { addWorkingDays as addWd, WORK_CALENDAR, workingDaysBetween as wdBetween } from '@/lib/workdays';
@@ -12,8 +11,9 @@ export const TL_NOW = '2026-11-05T09:12:00';
 /** Waktu pembuatan tindak lanjut baru di dialog Tambah (T1): 30 Okt 2026, 16:05, sehingga 5 hari kerja = 6 Nov 2026. */
 export const TL_CREATE_NOW = '2026-10-30T16:05:00';
 /** Jam TL dari jam demo bersama (gladi 3 Des H7). Data contoh: tidak lebih awal dari jam seed TL supaya seed tetap konsisten. */
-export const tlNow = (): string => (demoNow() > TL_NOW || isEmptyMode() ? demoNow() : TL_NOW);
-export const tlCreateNow = (): string => (demoNow() > TL_CREATE_NOW || isEmptyMode() ? demoNow() : TL_CREATE_NOW);
+// Jalur demo 11 Des: satu DEMO_NOW untuk semua modul, jadi TL memakai jam demo langsung (dulu minimal TL_NOW / TL_CREATE_NOW).
+export const tlNow = (): string => demoNow();
+export const tlCreateNow = (): string => demoNow();
 export const MAX_ACTION = 300;
 export const MIN_ACTION = 10;
 export const MAX_EVIDENCE_HINT = 200;

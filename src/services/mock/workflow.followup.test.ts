@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setDemoNow, resetDemoClock } from './clock';
 import { seedState } from './seed';
 import type { DecisionResult } from './workflow';
 import {
@@ -12,6 +13,9 @@ const base = () => {
   const s = seedState();
   return { ...s, incidents: s.incidents.map((i) => (i.no === 'INS-SEN-2026-0007' ? { ...i, status: 'dalam-penanganan' as const, pic: 'Andi Pratama' } : i)) };
 };
+// data contoh TL disusun untuk 5 Nov 2026 (TL_NOW); jalur demo memakai satu jam demo (28 Okt), jadi jam diset eksplisit di uji ini
+beforeEach(() => setDemoNow('2026-11-05T09:12:00'));
+afterEach(() => resetDemoClock());
 const st = (r: DecisionResult) => {
   if (!r.ok) throw new Error(r.reason);
   return r.state;

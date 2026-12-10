@@ -87,7 +87,7 @@ describe('Angka per bulan satu sumber: Tabel insiden (Kolom Bulan) = Tren per bu
   it('sebaran bulan KKKS Jan–Jun = 3, 4, 3, 5, 5, 4 (seed: bulan kejadian dipindah, bukan angka); Jan–Des 12 batang', () => {
     const { v } = dash('kkks');
     expect(v.trend.map((b: any) => b.lbl).slice(0, 6)).toEqual(['3', '4', '3', '5', '5', '4']);
-    expect(v.trend).toHaveLength(12);
+    expect(v.trend).toHaveLength(10); // jalur demo 11 Des: periode berakhir di DEMO_NOW 28 Okt (Jan–Okt)
   });
 });
 

@@ -16,9 +16,8 @@ import { wkStatuses } from '@/features/analitik/logic/ins10';
 import type { X10Ctx } from '@/features/analitik/logic/ins10View';
 import '@/styles/dashboard-ins10.css';
 
-/** "Hari ini" dashboard: data per 3 Des 2026 08.00 WIB, atau jam demo bila sudah lewat (INS-10 FR-ANI-13). */
-const DATA_ASOF = '2026-12-03T08:00:00';
-export const dashRef = () => (demoNow() > DATA_ASOF ? demoNow() : DATA_ASOF);
+/** "Hari ini" dashboard = jam demo bersama DEMO_NOW (jalur demo 11 Des; sebelumnya minimal 3 Des 2026 08.00). */
+export const dashRef = () => demoNow();
 
 export type { DashboardProps };
 

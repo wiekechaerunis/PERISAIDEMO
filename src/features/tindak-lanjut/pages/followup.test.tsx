@@ -11,6 +11,8 @@ import { PicHandlingPage } from '@/features/insiden/pages/PicHandlingPage';
 import { TindakLanjutDetailPage } from './TindakLanjutDetailPage';
 import { TindakLanjutBaruPage } from './TindakLanjutBaruPage';
 import { TindakLanjutListPage } from './TindakLanjutListPage';
+import { setDemoNow } from '@/services/mock/clock';
+import { TL_NOW } from '@/services/mock/workflow.followup';
 
 const INS = 'INS-SEN-2026-0007';
 /** TL Rudi (PIC) dengan pemberi tugas Andi, sumber INS-0010 Dalam penanganan. TL-0041 kini Diperiksa sendiri oleh Andi (K6). */
@@ -49,6 +51,8 @@ const stripValue = (key: string) => document.querySelector(`[data-strip="${key}"
 beforeEach(() => {
   localStorage.clear();
   store().resetDemo();
+  // data contoh TL disusun untuk 5 Nov 2026 (TL_NOW); jalur demo memakai satu jam demo, jadi jam diset eksplisit di uji ini
+  setDemoNow(TL_NOW);
   runIncident();
 });
 
@@ -348,6 +352,7 @@ describe('Modul Tindak lanjut · Tugas saya dan pembuatan', () => {
   });
 
   it('Buat tindak lanjut dari halaman Tangani: Tujuan wajib, PIC combobox, 5 hari kerja = 6 Nov, toast U-1 #5', () => {
+    setDemoNow('2026-10-30T16:05:00'); // TL_CREATE_NOW: 5 hari kerja = 6 Nov
     asRole('pic');
     render(
       <MemoryRouter initialEntries={[`/tindak-lanjut/baru?insiden=${INS}&dari=pic`]}>

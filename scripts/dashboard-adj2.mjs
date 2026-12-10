@@ -12,10 +12,10 @@ export const ADJ2_PATCHES = [
   // ===== periode 12 bulan, data per 3 Des 2026 =====
   ['const MOI = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, Mei: 5, Jun: 6 };', "const MOI = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, Mei: 5, Jun: 6, Jul: 7, Agu: 8, Sep: 9, Okt: 10, Nov: 11, Des: 12 };\n    const sorot = this.props.sorot || null;"],
   [/const moCov = \[31, 28, 31, 30, 31, 30\]\.map\(\(dn, i\) => \{ if \(pFull\) return 1; let c = 0; for \(let d = 1; d <= dn; d\+\+\) \{ const t = '2026-' \+ pad2\(i \+ 1\) \+ '-' \+ pad2\(d\); if \(t >= PD\.from && t <= PD\.to\) c\+\+; \} return c \/ dn; \}\);/,
-    () => "const cFrom = PD ? PD.from : '2026-01-01', cTo = PD ? PD.to : '2026-12-03';\n    const moCov = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].map((dn, i) => { let c = 0; for (let d = 1; d <= dn; d++) { const t = '2026-' + pad2(i + 1) + '-' + pad2(d); if (t >= cFrom && t <= cTo) c++; } return c / dn; });"],
+    () => "const cFrom = PD ? PD.from : '2026-01-01', cTo = PD ? PD.to : '2026-10-28';\n    const moCov = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].map((dn, i) => { let c = 0; for (let d = 1; d <= dn; d++) { const t = '2026-' + pad2(i + 1) + '-' + pad2(d); if (t >= cFrom && t <= cTo) c++; } return c / dn; });"],
   ['const dttF = pFull ? 1 : sum([35, 27, 70, 122, 66, 102].map((v, i) => v * moCov[i])) / 422;', 'const DTT_TOT = sum(DTT_MONTH); const dttF = pFull ? 1 : sum(DTT_MONTH.map((v, i) => v * moCov[i])) / DTT_TOT;'],
-  ["const PL = PD ? PD.text : 'Semua waktu (1 Jan – 30 Jun 2026)';", "const PL = PD ? PD.text : 'Semua waktu (1 Jan – 3 Des 2026)';"],
-  ["const PCMP = 'vs ' + (PD ? PD.prev : '1 Jan–30 Jun 2025'), PRVL = PD ? PD.prevLong : '1 Jan – 30 Jun 2025';", "const PCMP = 'vs ' + (PD ? PD.prev : '1 Jan–3 Des 2025'), PRVL = PD ? PD.prevLong : '1 Jan – 3 Des 2025';"],
+  ["const PL = PD ? PD.text : 'Semua waktu (1 Jan – 30 Jun 2026)';", "const PL = PD ? PD.text : 'Semua waktu (1 Jan – 28 Okt 2026)';"],
+  ["const PCMP = 'vs ' + (PD ? PD.prev : '1 Jan–30 Jun 2025'), PRVL = PD ? PD.prevLong : '1 Jan – 30 Jun 2025';", "const PCMP = 'vs ' + (PD ? PD.prev : '1 Jan–28 Okt 2025'), PRVL = PD ? PD.prevLong : '1 Jan – 28 Okt 2025';"],
   ['(i === 0 && dttOn ? Math.round(422 * dttF) : 0));', '(i === 0 && dttOn ? Math.round(DTT_TOT * dttF) : 0));'],
   // ===== titik insiden: badge Baru dan sorotan =====
   ["hari: r[8], area: loc.name, wk: loc.wk, kk: loc.kk }; };", "hari: r[8], area: loc.name, wk: loc.wk, kk: loc.kk, baru: !!r[11], hl: r[0] === sorot }; };"],
@@ -27,7 +27,7 @@ export const ADJ2_PATCHES = [
   // ===== pembanding tahun lalu dari data dasar =====
   ['const prevN0 = isNat ? (dttOn ? 455 : 92) : (isOwn ? 21 :', 'const prevN0 = isNat ? (dttOn ? DASH_LIVE.prev.nat + Math.round(DTT_TOT * 0.9) : DASH_LIVE.prev.nat) : (isOwn ? DASH_LIVE.prev.own :'],
   ['prevR0 = isNat ? 1100 : (isOwn ? 600 :', 'prevR0 = isNat ? DASH_LIVE.prev.rNat : (isOwn ? DASH_LIVE.prev.rOwn :'],
-  ["label: 'KKKS melapor (Jun 2026)'", "label: 'KKKS melapor (Nov 2026)'"],
+  ["label: 'KKKS melapor (Jun 2026)'", "label: 'KKKS melapor (Okt 2026)'"],
   // ===== Temuan AI (kalimat) dihitung dari data =====
   [/\] : skk \? \[\n *seg\(PL \+ ' mencatat '[\s\S]*?\n *\];\n/,
     () => String.raw`] : skk ? (() => {

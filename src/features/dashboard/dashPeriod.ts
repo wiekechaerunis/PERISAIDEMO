@@ -3,16 +3,20 @@
 // dengan jam demo, 7 hari / 30 hari / Bulan ini / 3 bulan terakhir tidak akan berisi data sama sekali. Lihat DEVIATIONS D-D1.
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { DEMO_START, DEMO_START_KOSONG } from '@/services/mock/clock';
+import { isEmptyMode } from '@/services/mock/demoMode';
 import { choiceLabel, parsePeriod, periodLabel, rangeCaption, rangeOf, withPeriod, type Period } from '@/features/insiden/logic/period';
 
 /** Tanggal acuan "hari ini" untuk preset dashboard. */
-// Demo 4 Des 2026: data dashboard 1 Jan – 3 Des 2026 (data dasar Jan–Nov + insiden aplikasi).
-export const DASH_NOW = '2026-12-03T23:59:00';
+// Jalur demo 11 Des: satu jam demo (DEMO_NOW) untuk semua modul. Data contoh: 28 Okt 2026; Mulai kosong: 3 Des 2026.
+const DAY0 = (isEmptyMode() ? DEMO_START_KOSONG : DEMO_START).slice(0, 10);
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+export const DASH_NOW = DAY0 + 'T23:59:00';
 export const DASH_TODAY = DASH_NOW.slice(0, 10);
 /** Rentang data demo dashboard. */
 export const DATA_FROM = '2026-01-01';
-export const DATA_TO = '2026-12-03';
-export const DATA_CAPTION = '1 Jan – 3 Des 2026';
+export const DATA_TO = DAY0;
+export const DATA_CAPTION = `1 Jan – ${Number(DAY0.slice(8, 10))} ${BLN[Number(DAY0.slice(5, 7)) - 1]} 2026`;
 
 /** Periode yang dioper ke logika dashboard (props.periode). */
 export interface DashPeriodInfo {
