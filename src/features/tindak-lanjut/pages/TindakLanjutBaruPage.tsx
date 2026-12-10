@@ -1,12 +1,13 @@
-// Board: T1 (Tambah tindak lanjut) dan T1b (Jadikan tindak lanjut dari saran). Rute /tindak-lanjut/baru?insiden=...&dari=pic|saran&langkah=...
-// Tampil sebagai halaman Tangani insiden (P14) dengan dialog terbuka, persis latar board T1.
-import { useSearchParams } from 'react-router-dom';
-import { TlArahanFormPage } from './TlArahanFormPage';
+// Rute /tindak-lanjut/baru.
+// - ?insiden=…[&dari=pic|saran][&langkah=…][&tujuan=pencegahan]: halaman Tangani insiden dengan dialog Buat tindak lanjut terbuka.
+//   `tujuan=pencegahan` dipakai tombol "Buat tindak lanjut pencegahan" di Dashboard insiden (INS-10).
+// - tanpa insiden: daftar Tindak lanjut dengan dialog Arahan SKK terbuka (satu dialog untuk semua sumber manual, FR-TL-05).
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { PicHandlingPage } from '@/features/insiden/pages/PicHandlingPage';
 
 export function TindakLanjutBaruPage() {
   const [params] = useSearchParams();
   const no = params.get('insiden');
-  if (!no) return <TlArahanFormPage />;
+  if (!no) return <Navigate to="/tindak-lanjut?tambah=arahan" replace />;
   return <PicHandlingPage mode="tangani" incidentNo={no} tlNew={{ dari: params.get('dari') ?? 'pic', langkah: params.get('langkah') }} />;
 }
