@@ -93,7 +93,7 @@ describe('Kartu Pengerjaan · aturan status', () => {
   it('tarik pengajuan: kembali Dikerjakan dan bukti bisa diubah lagi', async () => {
     const { submitDone, withdrawSubmission, removeEvidence } = await import('./workflow.followup');
     let s = seedState();
-    const f = s.followUps!.find((x) => x.status === 'berjalan' && x.pic === 'Rudi Hartono')!;
+    const f = s.followUps!.find((x) => x.status === 'berjalan' && x.pic === 'Rudi Hartono' && x.evidence.length > 0)!;
     s = { ...s, ...st(submitDone(s, f.no, 'Rudi Hartono', 'Selesai.')) };
     expect(s.followUps!.find((x) => x.no === f.no)!.status).toBe('menunggu-verifikasi');
     expect(removeEvidence(s, f.no, 'Rudi Hartono', f.evidence[0].name).ok).toBe(false);

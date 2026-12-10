@@ -32,7 +32,7 @@ describe('Alur 0007 (skenario 2–7)', () => {
     expect(handleDaysOf(inc(), registeredAt(inc()))).toBe(3);
 
     // 3. Andi: TL dari saran (PIC Rudi), catatan, 5 isian penutupan + bukti, ajukan penutupan
-    run(addFollowUp(s, { incidentNo: NO, action: 'Lakukan patroli tambahan.', pic: 'Rudi Hartono', dueDate: '2026-11-06', source: 'saran-verifikator', sourceLabel: 'Sari Wulandari', by: 'Andi Pratama' }));
+    run(addFollowUp(s, { incidentNo: NO, action: 'Lakukan patroli tambahan.', pic: 'Rudi Hartono', dueDate: '2026-11-06', source: 'saran-verifikator', sourceLabel: 'Sari Wulandari', tujuan: 'pencegahan', by: 'Andi Pratama' }));
     const tl = s.followUps![0];
     run(saveNote(s, NO, 'Andi Pratama', 'Kabel diganti, pompa menyala.'));
     for (const p of [

@@ -1,17 +1,69 @@
-// Seed tindak lanjut (fase 6) mengikuti contoh board T3, T4, T4b, T5, T6, T7: semua bersumber INS-SEN-2026-0007.
+// Seed tindak lanjut. Inti (0034, 0039, 0041) mengikuti desain Insiden; K6 (10 Des): TL-0041 = pagar beton, PIC Andi, Diperiksa sendiri.
 // Tidak mengimpor seed.ts agar tidak melingkar. Waktu layar TL memakai TL_NOW (workflow.followup.ts).
 import type { FollowUp } from '../types';
 
 
 type X = Pick<FollowUp, 'no' | 'incidentNo' | 'action' | 'pic' | 'createdBy' | 'dueAt' | 'status'> & Partial<FollowUp>;
+// TLJ-01 v1.5: sumber Insiden selalu punya Tujuan (bawaan seed Pemulihan bila tidak disebut); semua seed punya Jenis tindakan.
 const tl = (x: X): FollowUp => ({
   source: 'manual', createdAt: '2026-10-20T09:00:00', evidence: [], notes: [],
   history: [{ at: x.createdAt ?? '2026-10-20T09:00:00', by: x.createdBy, text: `Membuat tindak lanjut dan menugaskan ke ${x.pic}.` }],
+  ...(x.incidentNo ? { tujuan: 'pemulihan' as const } : {}),
+  jenis: 'Pengamanan fisik',
   ...x,
 });
 const files = (...n: [string, number][]) => n.map(([name, sizeKb]) => ({ name, sizeKb }));
 
 const EXTRA: FollowUp[] = [
+  // TLJ-01 v1.5 · perpanjangan menunggu (SK-05): asal Arahan SKK pada sumber Insiden; PIC Rudi, pemberi tugas Andi.
+  tl({
+    no: 'TL-SEN-2026-0028', incidentNo: 'INS-SEN-2026-0010', source: 'arahan-skk', sourceLabel: 'Hendra Wijaya', tujuan: 'pencegahan', jenis: 'Patroli',
+    action: 'Jadwalkan patroli drone balasan di sekitar sumur ADR-07 tiap malam', pic: 'Rudi Hartono', createdBy: 'Andi Pratama',
+    createdAt: '2026-10-29T10:00:00', dueAt: '2026-11-06T17:00:00', status: 'berjalan', expectedEvidence: 'Jadwal patroli dan log 3 malam',
+    notes: [{ at: '2026-11-03T15:00:00', by: 'Rudi Hartono', text: 'Jadwal disusun, menunggu baterai cadangan dari vendor.' }],
+    ext: { at: '2026-11-04T10:00:00', by: 'Rudi Hartono', date: '2026-11-13', reason: 'Material dari vendor terlambat', status: 'menunggu' },
+    history: [
+      { at: '2026-10-29T10:00:00', by: 'Andi Pratama', text: 'Membuat tindak lanjut dari arahan SKK dan menugaskan ke Rudi Hartono.' },
+      { at: '2026-11-03T15:00:00', by: 'Rudi Hartono', text: 'Mulai dikerjakan.' },
+      { at: '2026-11-04T10:00:00', by: 'Rudi Hartono', text: 'Meminta perpanjangan ke 2026-11-13. Alasan: Material dari vendor terlambat' },
+    ],
+  }),
+  // TLJ-01 v1.5 · perpanjangan disetujui lalu Selesai: tenggat awal tetap dipakai untuk ketepatan (FR-TL-33).
+  tl({
+    no: 'TL-SEN-2026-0024', incidentNo: 'INS-SEN-2026-0005', tujuan: 'pencegahan', jenis: 'Pengamanan fisik',
+    action: 'Pasang portal besi di jalan akses SP Batu Ampar', pic: 'Dedi Kurniawan', createdBy: 'Andi Pratama', createdAt: '2026-10-16T09:00:00',
+    dueAt: '2026-10-30T17:00:00', dueAtOriginal: '2026-10-23T17:00:00', status: 'selesai', expectedEvidence: 'Foto portal terpasang dan terkunci',
+    evidence: files(['portal-batu-ampar.jpg', 2200]), submittedAt: '2026-10-28T11:00:00', finishedAt: '2026-10-28T11:00:00', verifiedAt: '2026-10-29T09:00:00', verifiedBy: 'Andi Pratama',
+    ext: { at: '2026-10-22T10:00:00', by: 'Dedi Kurniawan', date: '2026-10-30', reason: 'Pengelasan menunggu izin warga sekitar', status: 'disetujui', decidedAt: '2026-10-22T14:00:00', decidedBy: 'Andi Pratama', approvedDate: '2026-10-30' },
+    history: [
+      { at: '2026-10-16T09:00:00', by: 'Andi Pratama', text: 'Membuat tindak lanjut dan menugaskan ke Dedi Kurniawan.' },
+      { at: '2026-10-19T09:00:00', by: 'Dedi Kurniawan', text: 'Mulai dikerjakan.' },
+      { at: '2026-10-22T10:00:00', by: 'Dedi Kurniawan', text: 'Meminta perpanjangan ke 2026-10-30. Alasan: Pengelasan menunggu izin warga sekitar' },
+      { at: '2026-10-22T14:00:00', by: 'Andi Pratama', text: 'Menyetujui perpanjangan ke 2026-10-30.' },
+      { at: '2026-10-28T11:00:00', by: 'Dedi Kurniawan', text: 'Mengajukan selesai. Terlambat 3 hari kerja.' },
+      { at: '2026-10-29T09:00:00', by: 'Andi Pratama', text: 'Diperiksa selesai.' },
+    ],
+  }),
+  // TLJ-01 v1.5 · sumber Rencana mitigasi: tanpa Batalkan (FR-TL-37); SKK belum boleh melihat (belum final).
+  tl({
+    no: 'TL-SEN-2026-0032', incidentNo: '', sourceKind: 'mitigasi', risk: { no: 'RSK-SEN-2026-0012', title: 'Pencurian kabel di cluster sumur ADR' }, jenis: 'Teknologi/CCTV',
+    action: 'Pasang sensor getar pada kotak panel cluster ADR', pic: 'Dedi Kurniawan', createdBy: 'Sari Wulandari', createdAt: '2026-10-21T08:00:00',
+    dueAt: '2026-11-20T17:00:00', status: 'berjalan', expectedEvidence: 'Foto sensor terpasang dan uji alarm',
+    history: [
+      { at: '2026-10-21T08:00:00', by: 'Sistem', text: 'Membuat tindak lanjut dari rencana mitigasi dan menugaskan ke Dedi Kurniawan.' },
+      { at: '2026-10-26T09:00:00', by: 'Dedi Kurniawan', text: 'Mulai dikerjakan.' },
+    ],
+  }),
+  // TLJ-01 v1.5 · sumber dibatalkan → tindak lanjut ikut batal oleh sistem (FR-TL-36, TL-K4).
+  tl({
+    no: 'TL-SEN-2026-0026', incidentNo: '', sourceKind: 'kerawanan', krwNo: 'KRW-SEN-2026-0044', jenis: 'Perbaikan aset',
+    action: 'Ganti gembok pintu pompa ADR-07', pic: 'Rudi Hartono', createdBy: 'Sari Wulandari', createdAt: '2026-10-15T09:00:00',
+    dueAt: '2026-10-22T17:00:00', status: 'dibatalkan', cancelReason: 'Sumber KRW-SEN-2026-0044 dibatalkan', cancelledAt: '2026-10-19T10:00:00', cancelledBy: 'Sistem',
+    history: [
+      { at: '2026-10-15T09:00:00', by: 'Sari Wulandari', text: 'Membuat tindak lanjut dan menugaskan ke Rudi Hartono.' },
+      { at: '2026-10-19T10:00:00', by: 'Sistem', text: 'Dibatalkan: Sumber KRW-SEN-2026-0044 dibatalkan' },
+    ],
+  }),
   // Kasus "arahan-belum" (PgKartu) dari sisi PIC demo Rudi Hartono. Nomor 0042 dipilih agar nomor TL berikutnya tetap 0046.
   tl({
     no: 'TL-SEN-2026-0042', incidentNo: '', sourceKind: 'arahan', source: 'arahan-skk', action: 'Tambah titik patroli di jalur pipa KM 12', pic: 'Rudi Hartono',
@@ -114,7 +166,7 @@ export function seedFollowUps(): FollowUp[] {
   return [
     {
       no: 'TL-SEN-2026-0034', incidentNo: 'INS-SEN-2026-0007', action: 'Pasang lampu sorot di gerbang ADR-07',
-      pic: 'Rudi Hartono', dueAt: '2026-11-03T17:00:00', status: 'dikembalikan', source: 'manual', createdBy: 'Andi Pratama',
+      pic: 'Rudi Hartono', dueAt: '2026-11-03T17:00:00', status: 'dikembalikan', source: 'manual', createdBy: 'Andi Pratama', tujuan: 'pencegahan', jenis: 'Pengamanan fisik',
       createdAt: '2026-10-28T16:05:00', expectedEvidence: 'Foto lampu menyala malam hari',
       evidence: [{ name: 'lampu-sorot-gerbang.jpg', sizeKb: 2310 }], notes: [],
       submittedAt: '2026-10-29T10:30:00', completionNote: 'Lampu sorot terpasang di gerbang.',
@@ -127,7 +179,7 @@ export function seedFollowUps(): FollowUp[] {
     },
     {
       no: 'TL-SEN-2026-0039', incidentNo: 'INS-SEN-2026-0007', action: 'Pasang gembok anti potong di panel ADR-07',
-      pic: 'Dedi Kurniawan', dueAt: '2026-11-05T17:00:00', status: 'menunggu-verifikasi', source: 'manual', createdBy: 'Andi Pratama',
+      pic: 'Dedi Kurniawan', dueAt: '2026-11-05T17:00:00', status: 'menunggu-verifikasi', source: 'manual', createdBy: 'Andi Pratama', tujuan: 'pencegahan', jenis: 'Pengamanan fisik',
       createdAt: '2026-10-29T09:00:00', expectedEvidence: 'Foto gembok terpasang',
       evidence: [{ name: 'gembok-panel-adr07.jpg', sizeKb: 1900 }], notes: [], submittedAt: '2026-11-04T10:00:00', completionNote: 'Gembok anti potong terpasang di panel.',
       history: [
@@ -137,10 +189,10 @@ export function seedFollowUps(): FollowUp[] {
     },
     {
       no: 'TL-SEN-2026-0041', incidentNo: 'INS-SEN-2026-0007', action: 'Perbaiki pagar sisi panel ADR-07 dengan panel beton',
-      pic: 'Rudi Hartono', dueAt: '2026-11-06T17:00:00', status: 'belum-dimulai', source: 'manual', createdBy: 'Andi Pratama',
+      pic: 'Andi Pratama', dueAt: '2026-11-06T17:00:00', status: 'belum-dimulai', source: 'manual', createdBy: 'Andi Pratama', tujuan: 'pemulihan', jenis: 'Perbaikan aset',
       createdAt: '2026-10-30T16:05:00', expectedEvidence: 'Foto pagar setelah diperbaiki',
       evidence: [], notes: [],
-      history: [{ at: '2026-10-30T16:05:00', by: 'Andi Pratama', text: 'Membuat tindak lanjut dan menugaskan ke Rudi Hartono.' }],
+      history: [{ at: '2026-10-30T16:05:00', by: 'Andi Pratama', text: 'Membuat tindak lanjut dan menugaskan ke Andi Pratama.' }],
     },
     // Data tambahan modul Tindak Lanjut (artifact TLJ-01: T11, T11b, T21, T22, T35): organisasi yang sama, sumber insiden, kerawanan, dan arahan SKK.
     ...EXTRA,

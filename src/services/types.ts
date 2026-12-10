@@ -406,6 +406,27 @@ export const FOLLOWUP_TAG: Record<FollowUpStatus, string> = {
   dibatalkan: 't-muted',
 };
 
+/** Tujuan tindak lanjut bersumber Insiden (TLJ-01 A-10, Tabel F-1). */
+export type FollowUpTujuan = 'pemulihan' | 'pencegahan';
+export const TUJUAN_LABEL: Record<FollowUpTujuan, string> = { pemulihan: 'Pemulihan', pencegahan: 'Pencegahan' };
+/** Jenis tindakan (Tabel F-1). */
+export const JENIS_TINDAKAN = ['Lapor aparat', 'Perbaikan aset', 'Pengamanan fisik', 'Patroli', 'Teknologi/CCTV', 'Lainnya'] as const;
+/** Permintaan perpanjangan tenggat oleh PIC (TLJ-01 FR-TL-30 s.d. 33). Hanya permintaan terakhir disimpan; jejaknya di Riwayat. */
+export interface FollowUpExtension {
+  at: string;
+  by: string;
+  /** tenggat yang diminta YYYY-MM-DD */
+  date: string;
+  reason: string;
+  status: 'menunggu' | 'disetujui' | 'ditolak' | 'gugur' | 'ditarik';
+  decidedAt?: string;
+  decidedBy?: string;
+  /** tanggal yang disetujui (boleh diubah pemberi tugas) */
+  approvedDate?: string;
+  /** alasan tolak atau sebab gugur */
+  note?: string;
+}
+
 export interface FollowUpFile {
   name: string;
   sizeKb: number;
@@ -442,8 +463,15 @@ export interface FollowUp {
   verifiedAt?: string;
   verifiedBy?: string;
   /** jenis sumber (bawaan insiden); kerawanan memakai krwNo, arahan memakai arahan */
-  sourceKind?: 'insiden' | 'kerawanan' | 'arahan';
+  sourceKind?: 'insiden' | 'kerawanan' | 'arahan' | 'mitigasi';
   krwNo?: string;
+  /** sumber Rencana mitigasi (modul risiko belum ada di prototipe): nomor dan judul risiko */
+  risk?: { no: string; title: string };
+  /** Tujuan (wajib untuk sumber Insiden) dan Jenis tindakan (Tabel F-1) */
+  tujuan?: FollowUpTujuan;
+  jenis?: string;
+  /** permintaan perpanjangan terakhir */
+  ext?: FollowUpExtension;
   arahan?: { date: string; channel: string; giver: string; title: string; doc?: string };
   /** tenggat awal bila pernah diubah (KPI memakai ini) */
   dueAtOriginal?: string;
