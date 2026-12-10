@@ -420,6 +420,8 @@ export interface ModuleConfig {
   penanganan?: import('@/features/konfigurasi/logic/values').PenangananCfg;
   /** riwayat perubahan, terbaru di depan; opsional agar state lama tetap valid */
   history?: ConfigChange[];
+  /** KIN-02 4.4–4.5: daftar Kategori & jenis, Penyebab & faktor (opsional; bawaan = isi awal board) */
+  daftar?: import('@/features/konfigurasi/logic/daftar').DaftarState;
 }
 
 /** Tindak lanjut (fase 6, modul INS-06): tugas lanjutan ber-PIC dan bertenggat sendiri yang bersumber dari insiden. */

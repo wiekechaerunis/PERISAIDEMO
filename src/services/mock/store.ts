@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { setActiveConfig } from './configRef';
+import { syncDaftar } from '@/features/konfigurasi/logic/daftarSync';
+import { daftarOf } from '@/features/konfigurasi/logic/daftar';
 import { demoMode, setDemoMode, type DemoMode } from './demoMode';
 import { resetDemoClock, tickAction } from './clock';
 import { persist } from 'zustand/middleware';
@@ -115,4 +117,6 @@ export const useDemoStore = create<DemoStore>()(
 
 // KIN-02: logika murni (tanda lapor terlambat, deteksi ganda, buka kembali) membaca konfigurasi aktif
 setActiveConfig(useDemoStore.getState().config);
-useDemoStore.subscribe((s, p) => { if (s.config !== p.config) setActiveConfig(s.config); });
+// KIN-02 4.4–4.5: form lapor, filter Daftar insiden, Analitik, dan form penutupan membaca daftar Konfigurasi yang sama
+syncDaftar(daftarOf(useDemoStore.getState().config));
+useDemoStore.subscribe((s, p) => { if (s.config !== p.config) { setActiveConfig(s.config); syncDaftar(daftarOf(s.config)); } });
