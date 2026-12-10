@@ -299,3 +299,21 @@ perisaidemo (3 Des 2026)". Bila board dan prompt berbeda, prompt yang dipakai. I
 | A229 | PDF mengikuti filter | Unduh PDF menyimpan snapshot tampilan ke localStorage lalu membuka `/laporan?cakupan=1` (5 halaman sederhana dari snapshot). `/laporan` tanpa parameter tetap menampilkan contoh board (teks "Diunduh oleh" dibuang, K7). Jejak Audit unduhan tidak dicatat (tanpa backend). |
 | A230 | Daftar insiden ≠ angka dashboard | Data dasar dashboard (±240 insiden) tidak ada di store Daftar insiden, jadi jumlah baris Daftar hanya sama untuk insiden store (mis. Darurat & Krisis). |
 | A231 | Periode | Bawaan Tahun berjalan (tanpa parameter URL); Semua waktu disimpan sebagai `?periode=semua`. Pilihan periode belum diganti ke 7 opsi PRD (Semester berjalan, 12 bulan terakhir, Tahun lalu belum ada); "Belum ada pembanding" hanya di mode kosong. |
+
+## Paritas 1:1 dengan desain (UI audit 10 Des 2026)
+
+| ID | Topik | Asumsi / keputusan |
+|---|---|---|
+| A232 | Sumber audit | `docs/ui-audit-10des.md` tidak tersedia di repo; selisih dicek langsung dari kode board (artifact Desain v2, Tindak lanjut, Dashboard insiden) yang ditarik ulang 10 Des ke `design-ref/`. |
+| A233 | Label peran di kartu profil (X-1) | Persona PIC dan teknisi KKKS (Andi, Rudi) tampil "Pelapor KKKS" di kartu profil sidebar; menu ganti peran (demo) tetap menulis jabatan supaya persona bisa dibedakan. Dedi Kurniawan bukan persona demo (hanya pilihan PIC). |
+| A234 | Panah kembali form (X-4) | Saat dicek di 1366 px, panah kembali sudah memunculkan "Tinggalkan halaman ini?" bila ada perubahan (sama dengan klik menu). Tidak ada perubahan perilaku; bila temuan audit berasal dari layar lain, perlu contoh langkahnya. |
+| A235 | Bar tombol form (X-3) | Bar Sebelumnya/Simpan draf/Berikutnya menempel di bawah viewport lewat kelas tata letak yang sudah ada (`rf-sticky`), juga saat konten pendek. |
+
+### Menunggu PM
+
+1. **Batas pemeriksaan (P5):** prototype menghitung 1 jam setelah registrasi; board I15/V11 sehari setelah registrasi ("Lewat 1 hari kerja"). Logika tidak diubah; hanya format label disamakan.
+2. **Menu Konfigurasi untuk Admin KKKS (P7):** board punya varian Hanya lihat untuk KKKS, tetapi sidebar Admin KKKS tidak menampilkan menu Konfigurasi Modul. Sidebar tidak diubah.
+3. **Nama dialog dan tombol tambah TL (P3):** dipakai TLF1 ("Tambah tindak lanjut" + "Simpan tindak lanjut") sebagai keputusan sementara; P13 masih "Tugaskan".
+4. **Kartu "Butuh penanganan dari Anda" (D-7)** vs susunan P12 (kartu Tenggat penanganan dan Saran dari pemeriksa terpisah) — lihat GAP-PARITAS-10DES.md.
+5. **Board yang perlu diperbarui desainer:** CFG-Tenggat (baris Jendela status Waspada), TLF1 (satuan Minggu/Bulan).
+6. **Status saat melapor (P4/K3):** dipertahankan mengikuti INS-09 walau tidak ada di board I13/I14 terbaru.
