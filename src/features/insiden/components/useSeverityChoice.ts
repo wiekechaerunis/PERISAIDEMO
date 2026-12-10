@@ -2,7 +2,7 @@
 // Saran sistem dari matriks; pelapor boleh memilih level lain dengan alasan; Pejabat menetapkan level resmi; AI tidak memilih.
 // Dipakai form desktop dan mobile supaya perilakunya sama.
 import { useEffect } from 'react';
-import { SEV_LABEL, isHighOrCritical, sevRank, type Severity } from '@/lib/severity';
+import { SEV_LABEL, sevRank, type Severity } from '@/lib/severity';
 import type { ModuleConfig } from '@/services/types';
 import { unknownImpacts, type ReportDraft } from '../logic/draft';
 import { suggestedSeverityOf } from '../logic/submit';
@@ -35,8 +35,6 @@ export function severityChoiceOf(d: ReportDraft, cfg: ModuleConfig) {
   return { suggested, level, unknown, noSug, differs };
 }
 
-/** Notifikasi langsung ke SKK memakai level yang lebih tinggi di antara saran dan pilihan pelapor (usulan PM 3 Des). */
-export const notifiesSkk = (suggested: Severity | null, level: Severity | null) => isHighOrCritical(level) || isHighOrCritical(suggested);
 
 export function useSeverityChoice(d: ReportDraft, cfg: ModuleConfig, patch: (p: Partial<ReportDraft>) => void): SeverityChoice {
   const c = severityChoiceOf(d, cfg);
@@ -51,7 +49,7 @@ export function useSeverityChoice(d: ReportDraft, cfg: ModuleConfig, patch: (p: 
   return { ...c, pick };
 }
 
-/** Level tertinggi di antara dua level (untuk jalur cepat SKK). */
+/** Level tertinggi di antara dua level. */
 export const maxSeverity = (a: Severity | null, b: Severity | null): Severity | null =>
   !a ? b : !b ? a : sevRank(a) >= sevRank(b) ? a : b;
 

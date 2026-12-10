@@ -15,7 +15,7 @@ const icn = { width: 18, height: 18, color: 'var(--ink-muted)', marginTop: 1 } a
 const field = { display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 } as const;
 const dd = { margin: 0, display: 'flex', flexDirection: 'column', gap: 2 } as const;
 
-const AXIS_LABEL = { prop: 'Properti atau operasi', man: 'Manusia', ling: 'Lingkungan pengamanan', data: 'Data dan informasi' } as const;
+const AXIS_LABEL = { prop: 'Properti atau operasi', man: 'Manusia', ling: 'Perhatian media', data: 'Data dan informasi' } as const;
 const AXIS_ORDER = ['prop', 'man', 'ling', 'data'] as const;
 
 /** `onUpdateImpact`: tombol Perbarui dampak di kartu Dampak (ADJ-07; PIC dan Pejabat selama Dalam penanganan). */

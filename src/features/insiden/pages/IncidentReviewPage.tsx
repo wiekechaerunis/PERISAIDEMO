@@ -168,6 +168,7 @@ function ReviewBody({ incident, onNote }: { incident: Incident; onNote: (n: Note
       approve(s, incident.no, {
         by, category: officialCategory(form), severity: form.severity, severityReason: changed ? form.reason.trim() : undefined,
         priority: form.priority, pic: picName(form), picKind: form.picKind, steps: form.steps, dueDays: due.days, dueReason: due.reason,
+        keadaan: form.keadaan, keadaanReason: form.keadaanReason,
       }),
     );
     if (!r.ok) return fail(r);

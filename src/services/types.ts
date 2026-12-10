@@ -100,6 +100,11 @@ export interface IncidentDetail {
   handledOther?: string;
   /** nama lokasi dari peta (judul kartu Lokasi) */
   locationName?: string;
+  /** INS-09 (10 Des): isian pemicu keadaan baru */
+  evakuasi?: import('@/lib/severity').Evakuasi | null;
+  tumpahan?: import('@/lib/severity').Tumpahan | null;
+  sistem?: import('@/lib/severity').Sistem | null;
+  korbanLuar?: boolean;
 }
 
 /** Hasil pengamanan (F2, wajib) dan status proses hukum (F3, opsional) pada Data penutupan. */
@@ -300,8 +305,26 @@ export interface Incident {
   revisionReason?: string;
   cancelReason?: string;
   restricted?: boolean;
-  /** SKK sudah diberi tahu (Tinggi/Kritis) */
+  /** @deprecated jalur cepat dihapus (INS-09 FR-INS-213); tidak dipakai lagi */
   skkNotified?: boolean;
+  /** INS-09 Keadaan: pilihan resmi (pelapor → Pejabat → PIC). null/undefined = tanpa keadaan */
+  keadaan?: import('@/lib/severity').Keadaan | null;
+  /** saran sistem saat diajukan / dampak terakhir diperbarui */
+  keadaanSaran?: import('@/lib/severity').Keadaan | null;
+  /** alasan pelapor bila keadaan lebih rendah/kosong dari saran */
+  keadaanAlasan?: string;
+  /** keadaan dinyatakan (ISO WIB); berakhir + keterangan + oleh */
+  keadaanMulai?: string;
+  keadaanBerakhir?: string;
+  keadaanKeteranganAkhir?: string;
+  keadaanBerakhirOleh?: string;
+  /** update keadaan terakhir dan jadwal berikutnya (Tiap 12/6 jam) */
+  keadaanUpdateTerakhir?: string;
+  updateBerikutnya?: string;
+  /** SKK diberi tahu keadaan Darurat/Krisis (setelah disetujui atau naik saat penanganan) */
+  skkKeadaanNotifiedAt?: string;
+  /** kurs Rp per USD yang dipakai saat diajukan (produksi: JISDOR tanggal kejadian) */
+  kursUsd?: number;
   hiddenFor?: import('@/lib/rbac').Role[];
   /** Dinaikkan dari kerawanan (fase 5): alasan, pelaku, waktu; `verifiedBy` terisi bila langsung disetujui */
   raisedReason?: string;
@@ -381,6 +404,10 @@ export interface ModuleConfig {
   lossThresholdsUsd: LossThresholds;
   /** ASSUMPTION: kurs tunggal untuk demo; board memakai kurs per tanggal kejadian */
   kursIdrPerUsd: number;
+  /** KIN-02: pemetaan isian → level aspek, pemicu keadaan, batas waktu keadaan (opsional; bawaan PTK) */
+  aspek?: import('@/lib/severity').AspekMap;
+  pemicu?: import('@/lib/severity').PemicuMap;
+  waktuKeadaan?: import('@/lib/severity').KeadaanWaktu;
   /** riwayat perubahan, terbaru di depan; opsional agar state lama tetap valid */
   history?: ConfigChange[];
 }

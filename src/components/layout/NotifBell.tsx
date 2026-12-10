@@ -1,8 +1,9 @@
 // Lonceng notifikasi in-app (demo 4 Des 2026, P0-4 dan P1-4). Notifikasi diturunkan dari data insiden, jadi insiden baru
 // ikut memicunya, bukan hanya seed:
-// - Pengawas SKK: insiden Tinggi/Kritis yang sudah disetujui Pejabat (INS-ADJ2 "tidak butuh adjustment", INS-08 DL-261).
-// - Pengawas SKK (gladi 3 Des G1): laporan Tinggi/Kritis yang baru diajukan (jalur cepat, belum diperiksa KKKS), dan keparahan yang naik
-//   menjadi Tinggi/Kritis selama penanganan (Dampak akhir).
+// - Pengawas SKK (INS-09, 10 Des): insiden berkeadaan Darurat/Krisis setelah disetujui Pejabat, keadaan naik ke Darurat/Krisis
+//   saat penanganan, dan keadaan Darurat/Krisis berakhir. Diturunkan dari entri Riwayat "SKK Migas diberi tahu: …".
+//   Insiden yang belum disetujui tidak pernah tampil untuk SKK. Mendesak hanya tampil di dashboard.
+// - PIC: pengingat update keadaan (Tiap 12/6 jam) bila jadwalnya lewat.
 // - Pejabat Berwenang: keparahan berubah selama penanganan (naik langsung berlaku; turun menunggu konfirmasi).
 // - PIC: pengingat "Perbarui perkembangan insiden" (EI19, ADJ2-07 usulan) untuk seed INS-SEN-2026-0002.
 // PRODUKSI: notifikasi dari layanan notifikasi; status dibaca per pengguna.
@@ -10,8 +11,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDemoStore } from '@/services/mock/store';
 import { DEMO_USERS, type Role } from '@/lib/rbac';
-import { SEV_LABEL, isHighOrCritical } from '@/lib/severity';
-import { submittedAt } from '@/features/insiden/logic/late';
+import { KEADAAN_LABEL, SEV_LABEL, notifiesSkkKeadaan } from '@/lib/severity';
+import { demoNow } from '@/services/mock/clock';
+import { keadaanAktif } from '@/features/insiden/logic/keadaan';
+import { formatWibFull } from '@/lib/format';
 import type { Incident } from '@/services/types';
 import { Icon } from '../ui/Icon';
 
@@ -29,35 +32,25 @@ export const PERKEMBANGAN_NO = 'INS-SEN-2026-0002';
 export function notifsFor(role: Role, incidents: Incident[]): NotifItem[] {
   const out: NotifItem[] = [];
   if (role === 'pengawas' || role === 'pimpinan') {
-    // jalur cepat: laporan Tinggi/Kritis yang baru diajukan, belum diperiksa KKKS
     incidents
-      .filter((i) => i.status === 'review-internal' && (isHighOrCritical(i.severity) || i.skkNotified))
-      .forEach((i) => out.push({
-        id: `skk-baru-${i.no}`,
-        title: `${i.no} · ${i.title} · ${i.severity ? SEV_LABEL[i.severity] : '—'} · belum diperiksa KKKS`,
-        body: i.org,
-        href: `/insiden/${i.no}`,
-        at: submittedAt(i) ?? i.occurredAt,
-      }));
-    // keparahan naik ke Tinggi/Kritis selama penanganan
-    incidents
-      .filter((i) => i.levelChange?.dir === 'up' && isHighOrCritical(i.levelChange.to) && !isHighOrCritical(i.levelChange.from))
-      .forEach((i) => out.push({
-        id: `skk-naik-${i.no}-${i.levelChange!.at}`,
-        title: `Keparahan naik ke ${SEV_LABEL[i.levelChange!.to]}: ${i.no}`,
-        body: `${i.title} · ${i.org}`,
-        href: `/insiden/${i.no}`,
-        at: i.levelChange!.at,
-      }));
-    incidents
-      .filter((i) => i.skkNotified && (i.severity === 'tinggi' || i.severity === 'kritis') && COUNTED.includes(i.status))
-      .forEach((i) => out.push({
-        id: `skk-${i.no}`,
-        title: `Insiden ${SEV_LABEL[i.severity!]} disetujui: ${i.no}`,
-        body: `${i.title} · ${i.org}`,
-        href: `/insiden/${i.no}`,
-        at: i.verifiedAt ?? i.occurredAt,
-      }));
+      .filter((i) => COUNTED.includes(i.status))
+      .forEach((i) => {
+        const entries = (i.timeline ?? []).filter((e) => e.text.startsWith('SKK Migas diberi tahu'));
+        entries.forEach((e) => out.push({
+          id: `skk-kd-${i.no}-${e.at}`,
+          title: `${i.no} · ${e.text.split(': ').slice(1).join(': ').replace(/\.$/, '') || 'keadaan'}`,
+          body: `${i.title} · ${i.org}`,
+          href: `/insiden/${i.no}`,
+          at: e.at,
+        }));
+        // data contoh tanpa entri Riwayat: insiden Darurat/Krisis yang sudah disetujui
+        if (!entries.length && notifiesSkkKeadaan(i.keadaan) && i.skkKeadaanNotifiedAt) {
+          out.push({
+            id: `skk-kd-${i.no}`, title: `${i.no} · keadaan ${KEADAAN_LABEL[i.keadaan!]}`, body: `${i.title} · ${i.org}`,
+            href: `/insiden/${i.no}`, at: i.skkKeadaanNotifiedAt,
+          });
+        }
+      });
   }
   if (role === 'pejabat') {
     incidents
@@ -72,6 +65,20 @@ export function notifsFor(role: Role, incidents: Incident[]): NotifItem[] {
           at: lc.at,
         });
       });
+  }
+  if (role === 'pic' || role === 'pic-tl') {
+    const me = DEMO_USERS[role].name;
+    const now = demoNow();
+    // INS-09 FR-INS-244: pengingat update keadaan (Tiap 12 jam Mendesak/Darurat, 6 jam Krisis) sampai keadaan diakhiri
+    incidents
+      .filter((i) => i.pic === me && i.status === 'dalam-penanganan' && keadaanAktif(i) && i.updateBerikutnya && i.updateBerikutnya <= now)
+      .forEach((i) => out.push({
+        id: `kd-upd-${i.no}-${i.updateBerikutnya}`,
+        title: `Perbarui keadaan ${i.no}`,
+        body: `Keadaan ${KEADAAN_LABEL[i.keadaan!]} · jadwal update ${formatWibFull(i.updateBerikutnya!)}. ${i.title}`,
+        href: `/insiden/${i.no}`,
+        at: i.updateBerikutnya!,
+      }));
   }
   if (role === 'pic') {
     const i = incidents.find((x) => x.no === PERKEMBANGAN_NO && x.status === 'dalam-penanganan');

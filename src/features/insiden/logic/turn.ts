@@ -1,7 +1,6 @@
 // Alat demo (3 Des 2026): penanda "Berikutnya" di menu peran, supaya PM tahu peran mana yang bertindak berikutnya.
 // Bukan fitur produk (ASSUMPTIONS A148). Dihitung dari insiden yang sedang dibuka atau terakhir diubah.
 import { DEMO_USERS, type Role } from '@/lib/rbac';
-import { isHighOrCritical } from '@/lib/severity';
 import type { FollowUp, Incident } from '@/services/types';
 import { isPicOf } from './handling';
 
@@ -34,7 +33,6 @@ export function turnMarks(i: Incident | undefined, followUps: FollowUp[]): TurnM
       break;
     case 'review-internal':
       if (!i.reviewers || i.reviewers.includes(SARI)) next('pejabat', `Periksa ${i.no}`);
-      if (isHighOrCritical(i.severity) || i.skkNotified) m.pengawas = { kind: 'notified', text: `Lihat ${i.no} · belum diperiksa` };
       break;
     case 'perlu-perbaikan':
       next(roleOf(i.reporter), `Perbaiki ${i.no}`);

@@ -54,7 +54,7 @@ export function severityParts(f: RaiseForm): string[] {
     else parts.push('kerugian properti, operasi tidak terganggu');
   }
   if (f.axes.includes('man')) KB.filter((x) => x[0] in f.casualties).forEach((x) => parts.push(x[3]));
-  if (f.axes.includes('ling')) parts.push(`sebaran ${f.envNote.toLowerCase()}`);
+  if (f.axes.includes('ling')) parts.push(f.envNote.toLowerCase());
   if (f.axes.includes('data')) parts.push(`${f.dataNote.toLowerCase()} bocor`);
   return parts;
 }

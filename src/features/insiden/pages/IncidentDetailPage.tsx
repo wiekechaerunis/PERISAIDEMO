@@ -1,6 +1,7 @@
 // Board: I15 (Pelapor, setelah diajukan), I23 (dari WhatsApp), I32 (SKK, belum diperiksa), V14 (disetujui),
 // S07 (Batalkan pengajuan, ADJ-17), S12 (Terbatas). B-18: tab Detail | Riwayat (n). B-19/B-20: Ringkasan + kartu Lokasi terpisah.
 // ?state=memuat|gagal menampilkan state Memuat / Gagal dimuat (bentuk detail dari S08/S11).
+import { skkCanSee } from '@/features/insiden/logic/list';
 import { TlCard } from '@/features/tindak-lanjut/components/TlCard';
 import { HandlingResultCard } from '../components/closure/P22Parts';
 import { useState } from 'react';
@@ -39,7 +40,8 @@ export function IncidentDetailPage() {
   const tab = useDetailTab();
   const [toast, setToast] = useState<ToastMsg | null>(null);
 
-  const incident = all.find((i) => i.no === no);
+  // INS-09 FR-INS-270: SKK tidak melihat insiden yang belum disetujui, termasuk lewat tautan langsung
+  const incident = all.find((i) => i.no === no && (!isSkk(role) || skkCanSee(i)));
   const WA_SOURCE = useWaSource(incident);
   const me = DEMO_USERS[role].name;
   const view = params.get('state');
@@ -150,14 +152,8 @@ export function IncidentDetailPage() {
       riwayatCount={history.length}
       toast={toast}
       onToastClose={() => setToast(null)}
-      overlay={showDialog ? <WithdrawDialog no={i.no} skkNotified={!!i.skkNotified || i.severity === 'tinggi' || i.severity === 'kritis'} onCancel={() => setConfirm(false)} onConfirm={doWithdraw} /> : null}
+      overlay={showDialog ? <WithdrawDialog no={i.no} skkNotified={false} onCancel={() => setConfirm(false)} onConfirm={doWithdraw} /> : null}
     >
-      {skkRole && inReview && (
-        <div className="in-bn info sm" style={{ alignSelf: 'flex-start' }}>
-          <Ic d="info" size={16} />
-          <div className="body"><b>Belum diperiksa KKKS.</b> Laporan ini dikirim lewat jalur cepat sebelum diperiksa Pejabat Berwenang KKKS; isi masih bisa berubah.</div>
-        </div>
-      )}
       {i.status === 'dibatalkan' && !i.mergedInto && (
         <div className="in-bn err" role="status">
           <Ic d="warn" size={18} />

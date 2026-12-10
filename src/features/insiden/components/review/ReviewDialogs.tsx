@@ -157,7 +157,7 @@ export function MergeDialog({ incident: i, parent, onClose, onConfirm, onOther }
         </div>
       </div>
       <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6, color: 'var(--ink-subtle)' }}>
-        {[`${n} foto, pelapor, dan ${i.source === 'wa' ? 'pesan WhatsApp' : 'sumber'} pindah ke kronologinya`, 'Tidak dihitung dua kali di statistik', 'Tanpa notifikasi jalur cepat baru'].map((t) => (
+        {[`${n} foto, pelapor, dan ${i.source === 'wa' ? 'pesan WhatsApp' : 'sumber'} pindah ke kronologinya`, 'Tidak dihitung dua kali di statistik', 'Tanpa notifikasi baru ke SKK Migas'].map((t) => (
           <li key={t} style={{ display: 'flex', gap: 8 }}>
             <span style={{ color: 'var(--ink-muted)', display: 'inline-flex', marginTop: 2 }}><Ic d="M20 6 9 17l-5-5" size={14} /></span><span>{t}</span>
           </li>
@@ -236,7 +236,7 @@ export function CancelDupDialog({ incident: i, onClose, onConfirm }: { incident:
       <Reason label="Alasan pembatalan" value={reason} onChange={setReason} error={tried && !reason.trim() ? 'Tulis alasan pembatalan.' : undefined} placeholder="mis. Laporan ganda dari INS-SEN-2026-0007, tidak ada informasi baru." />
       <div className="p-banner" role="status" style={{ alignItems: 'flex-start' }}>
         <Ic d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" size={16} />
-        <span style={{ flex: 1 }}>{isHighOrCritical(i.severity) || i.skkNotified ? 'Pelapor dan SKK Migas (sudah menerima jalur cepat) diberi tahu.' : 'Pelapor diberi tahu.'}</span>
+        <span style={{ flex: 1 }}>Pelapor diberi tahu.</span>
       </div>
     </Modal>
   );

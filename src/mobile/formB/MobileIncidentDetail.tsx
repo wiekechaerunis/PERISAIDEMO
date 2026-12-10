@@ -1,6 +1,7 @@
 // Board mobile: M8 (Pelapor, setelah diajukan + toast), M6 (SKK belum diperiksa), M11 (dari WhatsApp), MS07 (Batalkan pengajuan, ADJ-17), MS12 (Terbatas).
 // Dipakai dispatcher `/insiden/:no` untuk status Menunggu pemeriksaan, Perlu perbaikan, Dibatalkan, Digabung, Terbatas.
 // Perilaku sama dengan IncidentDetailPage: Batalkan pengajuan lewat decide(withdraw), ?state=memuat|gagal.
+import { skkCanSee } from '@/features/insiden/logic/list';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useDemoStore } from '@/services/mock/store';
@@ -67,7 +68,7 @@ function Skeleton({ h }: { h: number }) {
 }
 
 const whoOf = (bold: string, rest?: string) => {
-  if (bold === 'SKK Migas diberi tahu') return 'Semua Pengawas SKK · jalur cepat';
+  if (bold === 'SKK Migas diberi tahu') return 'Semua Pengawas SKK';
   return (rest ?? '').replace(/^( oleh | · )/, '');
 };
 
@@ -84,7 +85,8 @@ export function MobileIncidentDetail() {
   const [routeOpen, setRouteOpen] = useState(!!routeToast);
   useEffect(() => setRouteOpen(!!routeToast), [routeToast]);
 
-  const incident = all.find((i) => i.no === no);
+  // INS-09 FR-INS-270: SKK tidak melihat insiden yang belum disetujui, termasuk lewat tautan langsung
+  const incident = all.find((i) => i.no === no && (!isSkk(role) || skkCanSee(i)));
   const WA_SOURCE = useWaSource(incident);
   const me = DEMO_USERS[role].name;
   const view = params.get('state');
@@ -209,7 +211,6 @@ export function MobileIncidentDetail() {
                 <dl className="kv">
                   <dt>Status</dt><dd>Menunggu pemeriksaan → Draf</dd>
                   <dt>Pemeriksa</dt><dd>Tugas pemeriksaan dibatalkan dan pemeriksa diberi tahu</dd>
-                  {(!!i.skkNotified || isHighOrCritical(sev)) && (<><dt>SKK Migas</dt><dd>Diberi tahu bahwa pengajuan dibatalkan</dd></>)}
                 </dl>
                 <label className="p-field" style={{ gap: 6 }}>
                   <span className="p-lbl" style={{ color: 'var(--ink)' }}>Alasan membatalkan pengajuan<span className="p-req">*</span></span>

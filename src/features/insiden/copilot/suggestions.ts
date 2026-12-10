@@ -44,7 +44,7 @@ export function buildSuggestions(step: CopilotStep, x: Extraction): Suggestion[]
   return out;
 }
 
-const AXIS_LABEL = { prop: 'Properti atau operasi', man: 'Manusia', ling: 'Lingkungan pengamanan', data: 'Data dan informasi' } as const;
+const AXIS_LABEL = { prop: 'Properti atau operasi', man: 'Manusia', ling: 'Perhatian media', data: 'Data dan informasi' } as const;
 
 /**
  * Semua kartu saran dari satu pembacaan cerita (satu percakapan menyeluruh, tidak per langkah).

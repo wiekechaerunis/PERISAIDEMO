@@ -2,7 +2,8 @@
 import { demoNow } from '@/services/mock/clock';
 import type { DemoState, Incident, Kerawanan, Priority } from '../types';
 import { addWorkingDays } from '@/lib/workdays';
-import { isHighOrCritical, type Severity } from '@/lib/severity';
+import { KEADAAN_LABEL, notifiesSkkKeadaan, updateJam, type Keadaan, type Severity } from '@/lib/severity';
+import { addHours, waktuOf } from '@/features/insiden/logic/keadaan';
 
 import { nextNumber } from '@/features/insiden/logic/submit';
 
@@ -36,6 +37,9 @@ export interface ApproveInput {
   /** hari kerja; kosong = bawaan konfigurasi. Beda dari bawaan wajib beralasan. */
   dueDays?: number;
   dueReason?: string;
+  /** INS-09 FR-INS-226: keadaan resmi; undefined = tetap pilihan pelapor. Beda dari pelapor wajib beralasan. */
+  keadaan?: Keadaan | null;
+  keadaanReason?: string;
 }
 
 /** Setujui: Menunggu pemeriksaan → Dalam penanganan, PIC ditetapkan, tenggat dari Konfigurasi › Tenggat. */
@@ -50,14 +54,29 @@ export function approve(s: Slice, no: string, a: ApproveInput): DecisionResult {
   if (!Number.isInteger(days) || days < 1) return { ok: false, reason: 'Isi bilangan bulat, minimal 1 hari kerja.' };
   const dueChanged = days !== defDays;
   if (dueChanged && !a.dueReason?.trim()) return { ok: false, reason: 'Alasan perubahan tenggat wajib diisi.' };
+  const kd: Keadaan | null = a.keadaan === undefined ? (i.keadaan ?? null) : a.keadaan;
+  const kdChanged = kd !== (i.keadaan ?? null);
+  if (kdChanged && (a.keadaanReason?.trim().length ?? 0) < 10) return { ok: false, reason: 'Tulis alasan memilih keadaan ini (min. 10 karakter).' };
+  const now = demoNow();
+  // INS-09 FR-INS-212/227: SKK diberi tahu setelah disetujui, hanya bila Darurat/Krisis (lonceng + email); Mendesak hanya dashboard
+  const notify = notifiesSkkKeadaan(kd);
   const next: Incident = {
     ...i, status: 'dalam-penanganan', category: a.category, severity: a.severity, priority: a.priority,
     pic: a.pic, picKind: a.picKind, forwardedSteps: a.steps,
     officialSeverityReason: changed ? a.severityReason : undefined,
     handleDueAt: `${addWorkingDays(demoNow(), days).slice(0, 10)}T07:00:00`, handleDays: days,
     verifyDueAt: undefined, late: false, possibleDuplicate: false,
-    skkNotified: i.skkNotified || isHighOrCritical(a.severity),
-    timeline: [...(i.timeline ?? []), stamp(a.by, `Menyetujui insiden. PIC penanganan: ${a.pic}.${dueChanged ? ` Tenggat ${days} hari kerja (bawaan ${defDays}). Alasan: ${a.dueReason!.trim()}` : ''}`)],
+    keadaan: kd,
+    keadaanMulai: kd ? (i.keadaanMulai ?? i.occurredAt) : undefined,
+    keadaanUpdateTerakhir: kd ? now : undefined,
+    updateBerikutnya: kd ? addHours(now, updateJam(kd, waktuOf(s.config))) : undefined,
+    skkKeadaanNotifiedAt: notify ? now : undefined,
+    timeline: [
+      ...(i.timeline ?? []),
+      stamp(a.by, `Menyetujui insiden. PIC penanganan: ${a.pic}.${dueChanged ? ` Tenggat ${days} hari kerja (bawaan ${defDays}). Alasan: ${a.dueReason!.trim()}` : ''}`),
+      ...(kdChanged ? [stamp(a.by, `Keadaan: ${i.keadaan ? KEADAAN_LABEL[i.keadaan] : 'Tanpa keadaan'} → ${kd ? KEADAAN_LABEL[kd] : 'Tanpa keadaan'}. Alasan: ${a.keadaanReason!.trim()}`)] : []),
+      ...(notify ? [stamp('Sistem', `SKK Migas diberi tahu: keadaan ${KEADAAN_LABEL[kd!]}.`)] : []),
+    ],
   };
   return { ok: true, state: put(s, next) };
 }
@@ -105,7 +124,7 @@ export function markRestricted(s: Slice, no: string, by: string): DecisionResult
   return { ok: true, state: put(s, { ...i, restricted: true, timeline: [...(i.timeline ?? []), stamp(by, 'Menandai insiden sebagai terbatas.')] }) };
 }
 
-/** Jadikan kerawanan: alasan wajib; insiden diganti kerawanan baru; SKK diberi tahu bila Tinggi/Kritis. */
+/** Jadikan kerawanan: alasan wajib; insiden diganti kerawanan baru. SKK belum pernah melihat insiden yang belum disetujui. */
 export function makeKerawanan(s: Slice, no: string, _by: string, reason: string): DecisionResult {
   const i = find(s, no);
   const bad = ensureReview(i);
@@ -116,7 +135,7 @@ export function makeKerawanan(s: Slice, no: string, _by: string, reason: string)
     wk: i.wk, org: i.org, reporter: i.reporter, observedAt: i.occurredAt, convertedFrom: i.no, convertReason: reason,
   };
   return {
-    ok: true, skkNotified: isHighOrCritical(i.severity),
+    ok: true, skkNotified: false,
     state: { ...s, incidents: s.incidents.filter((x) => x.no !== no), kerawanan: [krw, ...s.kerawanan] },
   };
 }

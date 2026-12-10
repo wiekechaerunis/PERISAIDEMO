@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { demoNow } from '@/services/mock/clock';
 import { persist } from 'zustand/middleware';
-import type { CasualtyKind, OpsImpact, Severity } from '@/lib/severity';
+import type { CasualtyKind, Evakuasi, Keadaan, OpsImpact, Severity, Sistem, Tumpahan } from '@/lib/severity';
 import type { HasImpactAnswer, ReportKind } from '@/lib/reportType';
 import type { HandledBy } from '@/services/ai/types';
 
@@ -82,8 +82,22 @@ export interface ReportDraft {
   ongoing: boolean;
   /** jumlah orang per kondisi; kunci hadir = kondisi dipilih. 'belum' tidak bisa digabung dengan lainnya. */
   casualties: Partial<Record<CasualtyKind, number>>;
+  /** Perhatian media (sumbu 'ling', FR-INS-215): label pilihan MEDIA_OPTS; dulu "Sebaran dampak" */
   envNote: string;
+  /** Data dicuri atau bocor (sumbu 'data'): label DATA_BOCOR_OPTS */
   dataNote: string;
+  /** INS-09 (10 Des): Jaringan atau sistem terganggu (sumbu 'data'), pemicu keadaan */
+  sistem: Sistem | null;
+  /** Evakuasi personel (selalu ditanyakan untuk insiden) */
+  evakuasi: Evakuasi | null;
+  /** Tumpahan (hanya kategori Pencurian Minyak, Sabotase, Perusakan Material) */
+  tumpahan: Tumpahan | null;
+  /** Korban di luar kemampuan KKKS menanggulangi (FR-INS-276) */
+  korbanLuar: boolean;
+  /** Keadaan pilihan pelapor; keadaanManual = berbeda dari saran (alasan wajib bila lebih rendah) */
+  keadaan: Keadaan | null;
+  keadaanManual: boolean;
+  keadaanAlasan: string;
   severity: Severity | null;
   severityManual: boolean;
   severityReason: string;
@@ -112,6 +126,7 @@ export const emptyDraft = (): ReportDraft => ({
   hasImpact: null, kind: 'insiden', date: '', time: '', title: '', locationName: '', lat: null, lng: null,
   wk: '', patokan: '', story: '', infoSource: null, reportedBy: '', statusAwal: null, lateReason: '', category: null, categoryOther: '', jenis: null, jenisOther: '', securityImpact: '',
   axes: [], lossIdr: null, lossUnknown: false, ops: null, opsUnknown: false, opsHours: null, ongoing: false, casualties: {}, envNote: '', dataNote: '',
+  sistem: null, evakuasi: null, tumpahan: null, korbanLuar: false, keadaan: null, keadaanManual: false, keadaanAlasan: '',
   severity: null, severityManual: false, severityReason: '', handledBy: [], handledOther: null, initialAction: '', reviewers: null, attachments: [], aiFilled: [],
 });
 
@@ -148,7 +163,7 @@ export const useDraftStore = create<DraftStore>()(
     }),
     {
       name: 'perisai-insiden-demo/draft/v1',
-      version: 2,
+      version: 3,
       // draf lama belum punya field baru (mis. initialAction): lengkapi dari draf kosong
       migrate: (persisted) => {
         const p = persisted as { draft?: Partial<ReportDraft> };
@@ -171,7 +186,7 @@ export function unknownImpacts(d: ReportDraft): string[] {
   if (d.axes.includes('prop') && d.lossUnknown) out.push('kerugian');
   if (d.axes.includes('prop') && d.opsUnknown) out.push('kondisi operasi');
   if (d.axes.includes('man') && 'belum' in d.casualties) out.push('kondisi korban');
-  if (d.axes.includes('ling') && d.envNote === UNKNOWN) out.push('sebaran dampak');
-  if (d.axes.includes('data') && d.dataNote === UNKNOWN) out.push('besar data bocor');
+  if (d.axes.includes('ling') && d.envNote === UNKNOWN) out.push('perhatian media');
+  if (d.kind === 'insiden' && d.tumpahan === 'belum') out.push('tumpahan');
   return out;
 }

@@ -2,11 +2,11 @@
 import type { Incident, Priority } from '@/services/types';
 import { PIC_GROUPS, PIC_PEOPLE } from '@/services/mock/workflow';
 import { formatWibFull } from '@/lib/format';
-import { SEVERITIES, SEV_DOT, SEV_LABEL, type Severity } from '@/lib/severity';
+import { KEADAAN, SEVERITIES, SEV_DOT, SEV_LABEL, type Keadaan, type Severity } from '@/lib/severity';
 import { initials } from '@/lib/rbac';
 import { Icon } from '@/components/ui/Icon';
 import { KAT, KAT_LAIN, MAX_LAIN, jenisOf } from '../step2Data';
-import { MAX_REASON, severityChanged, severityHelp, type ReviewErrors, type ReviewForm, type DeadlineInfo } from '../../logic/review';
+import { MAX_REASON, keadaanBedaSaran, keadaanChanged, keadaanText, severityChanged, severityHelp, type ReviewErrors, type ReviewForm, type DeadlineInfo } from '../../logic/review';
 import { Ic, SelectField, SevDot } from './parts';
 
 interface Props {
@@ -111,6 +111,37 @@ export function DecisionCard({ incident: i, form: f, onChange, dueIso, deadline,
               <span className="p-help err" role="alert"><Icon name="warn" size={14} />{errors.reason}</span>
             ) : (
               <span className="p-help row"><span>Keparahan awal dan resmi tampil berdampingan di Detail.</span><span>{f.reason.length}/{MAX_REASON}</span></span>
+            )}
+          </div>
+        )}
+        <SelectField
+          label={(
+            <span className="p-lbl" style={{ color: 'var(--ink)' }}>
+              Keadaan{keadaanBedaSaran(i) && <span className="p-tag t-caution" style={{ height: 20, fontSize: 11, marginLeft: 8 }}>Beda dari saran</span>}
+            </span>
+          )}
+          ariaLabel="Keadaan" display={<b style={{ fontWeight: 600 }}>{keadaanText(f.keadaan)}</b>}
+          selected={f.keadaan ?? 'tanpa'} onPick={(k) => onChange({ keadaan: k === 'tanpa' ? null : (k as Keadaan) })}
+          options={[{ key: 'tanpa', label: 'Tanpa keadaan' }, ...KEADAAN.map((k) => ({ key: k, label: keadaanText(k) }))]}
+          help={(
+            <span className="p-help">
+              Pilihan pelapor: {keadaanText(i.keadaan)} · saran sistem: {keadaanText(i.keadaanSaran)}
+              {keadaanBedaSaran(i) && i.keadaanAlasan ? `. Alasan pelapor: ${i.keadaanAlasan}` : ''}. Darurat dan Krisis langsung diberi tahu ke SKK Migas setelah disetujui.
+            </span>
+          )}
+        />
+        {keadaanChanged(f, i) && (
+          <div className="p-field">
+            <span className="p-lbl" style={{ color: 'var(--ink)' }}>Alasan perubahan keadaan<span className="p-req">*</span></span>
+            <textarea
+              className={'p-input p-area' + (err && errors.keadaanReason ? ' err' : '')} aria-label="Alasan perubahan keadaan" maxLength={MAX_REASON}
+              placeholder="mis. Operasi sudah pulih sebelum laporan masuk." value={f.keadaanReason ?? ''} onChange={(e) => onChange({ keadaanReason: e.target.value })}
+              style={{ minHeight: 64 }}
+            />
+            {err && errors.keadaanReason ? (
+              <span className="p-help err" role="alert"><Icon name="warn" size={14} />{errors.keadaanReason}</span>
+            ) : (
+              <span className="p-help row"><span>Tercatat di Riwayat dan dipakai untuk notifikasi SKK Migas.</span><span>{(f.keadaanReason ?? '').length}/{MAX_REASON}</span></span>
             )}
           </div>
         )}

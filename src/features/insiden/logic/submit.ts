@@ -1,7 +1,8 @@
-import { UNKNOWN, type ReportDraft } from './draft';
+import type { ReportDraft } from './draft';
 import { demoNow } from '@/services/mock/clock';
 import type { Incident, Kerawanan, ModuleConfig } from '@/services/types';
-import { SEV_LABEL, isHighOrCritical, suggestSeverity, type ImpactInput } from '@/lib/severity';
+import { KEADAAN_LABEL, SEV_LABEL, keadaanButuhAlasan, type ImpactInput } from '@/lib/severity';
+import { impactInputOfIsian, saranKeadaanOf, saranKeparahanOf } from './keadaan';
 import { reservedNos } from '@/data/dashboardLive';
 
 
@@ -24,20 +25,20 @@ export function nextNumber(prefix: 'INS-SEN' | 'KRW-SEN' | 'TL-SEN', existing: s
 }
 
 export function impactInputOf(d: ReportDraft, cfg: ModuleConfig): ImpactInput {
-  return {
-    // B-11: isian "Belum diketahui" tidak dihitung; saran memakai dampak yang sudah diketahui saja
-    ops: d.axes.includes('prop') && !d.opsUnknown ? d.ops : null,
-    casualties: d.axes.includes('man') ? d.casualties : {},
-    environment: d.axes.includes('ling') && d.envNote !== UNKNOWN,
-    data: d.axes.includes('data') && d.dataNote !== UNKNOWN,
-    lossIdr: d.axes.includes('prop') && !d.lossUnknown ? (d.lossIdr ?? 0) : 0,
-    kursIdrPerUsd: cfg.kursIdrPerUsd,
-  };
+  // B-11: isian "Belum diketahui" tidak dihitung; saran memakai dampak yang sudah diketahui saja (PTK, prompt 10 Des)
+  return impactInputOfIsian(d, cfg);
 }
 
-/** Saran keparahan sistem dari draf (Konfigurasi › Matriks keparahan). */
-export const suggestedSeverityOf = (d: ReportDraft, cfg: ModuleConfig) =>
-  suggestSeverity(impactInputOf(d, cfg), cfg.lossThresholdsUsd);
+/** Saran keparahan sistem dari draf (Tabel F-1 PTK). null bila tidak ada aspek yang terisi. */
+export const suggestedSeverityOf = (d: ReportDraft, cfg: ModuleConfig) => {
+  const s = saranKeparahanOf(d, cfg);
+  return s.aspek.length ? s.level : null;
+};
+
+/** Saran keadaan dari draf (Tabel R-1) */
+export const suggestedKeadaanOf = (d: ReportDraft, cfg: ModuleConfig) => saranKeadaanOf(d, cfg);
+/** Keadaan yang berlaku untuk draf: pilihan pelapor bila diubah, selain itu saran */
+export const keadaanOfDraft = (d: ReportDraft, cfg: ModuleConfig) => (d.keadaanManual ? d.keadaan : saranKeadaanOf(d, cfg).keadaan);
 
 export const occurredIso = (d: ReportDraft) => `${d.date || demoNow().slice(0, 10)}T${d.time || '00:00'}:00`;
 
@@ -51,6 +52,12 @@ export function buildIncident(d: ReportDraft, no: string, reporter: string, org:
     ? `Keparahan dipilih pelapor: ${SEV_LABEL[severity!]}${suggested ? ` (saran sistem ${SEV_LABEL[suggested]})` : ''}.`
     : null;
   const category = d.category === 'Lainnya' && d.categoryOther ? d.categoryOther : (d.category ?? 'Lainnya');
+  const sug = saranKeadaanOf(d, cfg).keadaan;
+  const kd = d.keadaanManual ? d.keadaan : sug;
+  const kdLower = d.keadaanManual && keadaanButuhAlasan(kd, sug);
+  const kdText = d.keadaanManual && kd !== sug
+    ? `Keadaan dipilih pelapor: ${kd ? KEADAAN_LABEL[kd] : 'Tanpa keadaan'} (saran sistem ${sug ? KEADAAN_LABEL[sug] : 'tanpa keadaan'}).${kdLower && d.keadaanAlasan.trim() ? ` Alasan: ${d.keadaanAlasan.trim()}` : ''}`
+    : null;
   return {
     no, title: d.title, category, location: d.patokan || d.locationName, area: `${d.locationName} · ${d.wk}`,
     wk: d.wk, org, severity, occurredAt: occurredIso(d), status: 'review-internal', pic: null, reporter,
@@ -63,14 +70,20 @@ export function buildIncident(d: ReportDraft, no: string, reporter: string, org:
       infoSource: d.infoSource ?? undefined, reportedBy: d.infoSource === 'pihak-lain' && d.reportedBy.trim() ? d.reportedBy.trim() : undefined,
       statusAwal: d.statusAwal ?? undefined, lateReason: d.lateReason.trim() || undefined, lossUnknown: d.lossUnknown, opsUnknown: d.opsUnknown, envNote: d.envNote, dataNote: d.dataNote,
       handledOther: d.handledOther ?? undefined, locationName: d.locationName,
+      evakuasi: d.evakuasi, tumpahan: d.tumpahan, sistem: d.axes.includes('data') ? d.sistem : null, korbanLuar: d.korbanLuar || undefined,
       attachments: d.attachments.map((a) => ({ name: a.name, sizeKb: a.sizeKb, caption: a.caption, kind: a.kind, takenAt: a.takenAt, lat: a.lat, lng: a.lng, durationSec: a.durationSec })),
       origin: d.origin,
       reporterSeverity: severity, severityReason: picked ? d.severityReason.trim() : '', suggestedSeverity: suggested, jenis: d.jenis,
     },
-    // jalur cepat SKK memakai level tertinggi di antara saran dan pilihan pelapor (usulan PM 3 Des)
-    skkNotified: isHighOrCritical(severity) || isHighOrCritical(suggested) || undefined,
+    // INS-09: keadaan dari pelapor (saran atau pilihan); SKK baru diberi tahu setelah Pejabat menyetujui
+    keadaan: kd,
+    keadaanSaran: sug,
+    keadaanAlasan: kdLower ? d.keadaanAlasan.trim() : undefined,
+    keadaanMulai: kd ? occurredIso(d) : undefined,
+    kursUsd: cfg.kursIdrPerUsd,
     timeline: [
       { at: demoNow(), by: reporter, text: 'Mengajukan laporan.' },
+      ...(kdText ? [{ at: demoNow(), by: reporter, text: kdText }] : []),
       ...(pickedText ? [{ at: demoNow(), by: reporter, text: pickedText + (d.severityReason.trim() ? ` Alasan: ${d.severityReason.trim()}` : '') }] : []),
     ],
   };

@@ -2,6 +2,7 @@
 import { Icon } from '@/components/ui/Icon';
 import type { ReportDraft } from '../logic/draft';
 import { AiTag, FieldError } from './AiTag';
+import { ImpactExtras } from './ImpactExtras';
 import {
   AXES, DATA_OPTS, KB, OPS, SEBARAN, bareInput, toggleCasualty, type Step2Errors,
 } from './step2Data';
@@ -27,9 +28,9 @@ export function ImpactAxes({ draft, onPatch, aiFilled, errors, hideAxisPicker }:
     const on = has(a);
     const axes = on ? draft.axes.filter((x) => x !== a) : [...draft.axes, a];
     const p: Partial<ReportDraft> = { axes };
-    // pilihan awal sama dengan board: Setempat / Data terbatas
-    if (!on && a === 'ling' && !draft.envNote) p.envNote = SEBARAN[0];
-    if (!on && a === 'data' && !draft.dataNote) p.dataNote = DATA_OPTS[0];
+    // INS-09: Perhatian media dan isian data tidak punya pilihan awal (dipilih pelapor)
+    if (on && a === 'man') p.korbanLuar = false;
+    if (on && a === 'data') p.sistem = null;
     onPatch(p);
   };
 
@@ -75,7 +76,9 @@ export function ImpactAxes({ draft, onPatch, aiFilled, errors, hideAxisPicker }:
               <span className={draft.lossUnknown ? 'p-check on' : 'p-check'}><Icon name="check" size={11} /></span>
               Belum diketahui, masih dihitung
             </button>
-            <span className="p-help">Isi dalam Rupiah. Sistem mengonversi ke USD dengan kurs tanggal kejadian untuk menghitung saran keparahan.</span>
+            <span className="p-help">{draft.lossUnknown
+            ? 'Laporan tetap bisa diajukan. PIC atau Pejabat Berwenang memperbaruinya selama penanganan; saran keparahan dihitung dari isian lain dulu dan ikut diperbarui.'
+            : 'Isi dalam Rupiah. Sistem mengonversi ke USD dengan kurs tanggal kejadian untuk menghitung saran keparahan.'}</span>
           </div>
           <div className="p-field">
             <span className="p-lbl" style={{ color: 'var(--ink)' }}>Kondisi operasi<span className="p-req">*</span><AiTag on={ai('ops')} /></span>
@@ -160,22 +163,25 @@ export function ImpactAxes({ draft, onPatch, aiFilled, errors, hideAxisPicker }:
                 ))}
               </div>
             )}
+            <span className="p-help">Termasuk sakit atau keracunan akibat kejadian.</span>
           </div>
+          <ImpactExtras part="man" draft={draft} onPatch={onPatch} errors={errors} />
         </>
       )}
 
       {has('ling') && (
         <>
           <Divider />
-          <Group t="Lingkungan pengamanan" />
+          <Group t="Perhatian media" />
           <div className="p-field">
-            <span className="p-lbl" style={{ color: 'var(--ink)' }}>Sebaran dampak<span className="p-req">*</span></span>
-            <div className="in-chips" role="radiogroup" aria-label="Sebaran dampak">
+            <span className="p-lbl" style={{ color: 'var(--ink)' }}>Seberapa luas diliput media?<span className="p-req">*</span></span>
+            <div className="in-chips" role="radiogroup" aria-label="Perhatian media" style={{ flexWrap: 'wrap' }}>
               {SEBARAN.map((l) => (
                 <button key={l} type="button" role="radio" className="p-chip" aria-pressed={draft.envNote === l} onClick={() => onPatch({ envNote: l })}>{l}</button>
               ))}
             </div>
-            <span className="p-help">Seberapa luas gangguan ini dirasakan atau jadi perhatian: hanya di lokasi, se-kabupaten/provinsi, nasional, atau sampai luar negeri.</span>
+            <span className="p-help">Tidak dipilih berarti tidak ada perhatian media.</span>
+            <FieldError text={errors.media} />
           </div>
         </>
       )}
@@ -185,14 +191,23 @@ export function ImpactAxes({ draft, onPatch, aiFilled, errors, hideAxisPicker }:
           <Divider />
           <Group t="Data dan informasi" />
           <div className="p-field">
-            <span className="p-lbl" style={{ color: 'var(--ink)' }}>Seberapa besar data yang dicuri atau bocor?<span className="p-req">*</span></span>
+            <span className="p-lbl" style={{ color: 'var(--ink)' }}>Data dicuri atau bocor<span className="p-req">*</span></span>
             <div className="in-chips" role="radiogroup" aria-label="Data dan informasi">
               {DATA_OPTS.map((l) => (
                 <button key={l} type="button" role="radio" className="p-chip" aria-pressed={draft.dataNote === l} onClick={() => onPatch({ dataNote: l })}>{l}</button>
               ))}
             </div>
-            <span className="p-help">Mis. dokumen, peta, atau data sistem yang diambil atau tersebar.</span>
+            <span className="p-help">Mis. dokumen, peta, atau data sistem yang diambil atau tersebar. Hanya dicatat.</span>
+            <FieldError text={errors.dataNote} />
           </div>
+          <ImpactExtras part="data" draft={draft} onPatch={onPatch} errors={errors} />
+        </>
+      )}
+
+      {draft.kind === 'insiden' && (
+        <>
+          <Divider />
+          <ImpactExtras part="umum" draft={draft} onPatch={onPatch} errors={errors} />
         </>
       )}
     </>

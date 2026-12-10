@@ -2,7 +2,6 @@
 import type { Incident, IncidentDetail, TimelineEntry } from '@/services/types';
 import { siteArea } from '../../logic/submit';
 import { DEMO_USERS, canCreateReport, isSkk, type Role } from '@/lib/rbac';
-import { isHighOrCritical } from '@/lib/severity';
 import { formatRupiah, formatWibFull } from '@/lib/format';
 import { ORG } from '@/services/mock/seed';
 import { emptyDraft, type ReportDraft } from '../../logic/draft';
@@ -122,30 +121,19 @@ function entryItem(e: TimelineEntry, i: Incident, dup?: Incident): TlItem {
     const why = e.text.split(': ').slice(1).join(': ');
     return { cls: '', icon: 'undo', bold: 'Pengajuan dibatalkan', rest: ` oleh ${e.by}`, dt: why ? `Alasan: ${why}` : undefined, tm: wib(e.at) };
   }
-  if (e.text.startsWith('SKK Migas diberi tahu'))
-    return { cls: '', icon: 'send', bold: 'SKK Migas diberi tahu', rest: ' · jalur cepat', tm: wib(e.at) };
+  if (e.text.startsWith('SKK Migas diberi tahu')) {
+    const why = e.text.split(': ').slice(1).join(': ').replace(/.$/, '');
+    return { cls: '', icon: 'send', bold: 'SKK Migas diberi tahu', rest: why ? ' · ' + why : '', tm: wib(e.at) };
+  }
   return { cls: '', icon: 'check', bold: e.text, rest: ` · ${e.by}`, tm: wib(e.at) };
 }
 
-/** Riwayat terbaru di atas. Jalur cepat SKK dan "Menunggu pemeriksaan" diturunkan dari status bila belum tercatat di timeline. */
+/** Riwayat terbaru di atas. "Menunggu pemeriksaan" diturunkan dari status bila belum tercatat di timeline. */
 export function buildTimeline(i: Incident, dup?: Incident): TlItem[] {
   const entries = i.timeline ?? [];
   const items: TlItem[] = [];
   for (const e of entries) {
     items.push(entryItem(e, i, dup));
-    if (
-      e.text.startsWith('Mengajukan laporan') &&
-      isHighOrCritical(i.severity) &&
-      !entries.some((x) => x.text.startsWith('SKK Migas diberi tahu'))
-    ) {
-      items.push({
-        cls: '', icon: 'send', bold: 'SKK Migas diberi tahu', rest: ' · jalur cepat', tm: wib(addMinutes(e.at, 1)),
-        dt:
-          i.possibleDuplicate && dup
-            ? `Dengan keterangan kemungkinan sama dengan ${dup.no}`
-            : 'Hendra Wijaya, Pengawas SKK · Rudi Hartono, Pimpinan SKK',
-      });
-    }
   }
   const out = items.reverse();
   if (out.length) out[0] = { ...out[0], cls: 'now' };

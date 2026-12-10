@@ -1,11 +1,11 @@
 // Modal "Ajukan laporan?" (board I14m, I14ma, I14mb, I14mk; B-14, ADJ-01). Ringkasan Nomor/Judul/Keparahan, Diperiksa oleh (combobox
-// pilih-banyak), info terkunci (+ SKK untuk Tinggi/Kritis), Batal / Ajukan laporan. Kosong → galat dan tombol nonaktif.
+// pilih-banyak), info terkunci (+ SKK setelah disetujui bila Darurat/Krisis, INS-09), Batal / Ajukan laporan. Kosong → galat dan tombol nonaktif.
 // Pelapor juga pemeriksa → "(Anda)" + peringatan, tidak diblokir.
 import { useEffect, useRef } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { ReviewerSelect } from '@/components/ui/ReviewerSelect';
-import { SEV_LABEL, SEV_TAG_CLS, type Severity } from '@/lib/severity';
-import { maxSeverity, notifiesSkk, pickedByReporter, severityLine } from './useSeverityChoice';
+import { KEADAAN_LABEL, KEADAAN_TAG_CLS, SEV_LABEL, SEV_TAG_CLS, notifiesSkkKeadaan, type Keadaan, type Severity } from '@/lib/severity';
+import { pickedByReporter, severityLine } from './useSeverityChoice';
 
 interface Props {
   no: string;
@@ -15,6 +15,8 @@ interface Props {
   suggested?: Severity | null;
   manual?: boolean;
   reason?: string;
+  /** Keadaan yang diajukan (INS-09) */
+  keadaan?: Keadaan | null;
   options: string[];
   /** null = semua terpilih */
   reviewers: string[] | null;
@@ -30,7 +32,7 @@ interface Props {
 export const AJUKAN_HELP =
   'Bawaan karena admin belum mengatur pemeriksa lain. Semua terpilih; kurangi bila perlu. Yang memeriksa lebih dulu menyelesaikan tugas.';
 
-export function AjukanModal({ no, title, severity, suggested = null, manual = false, reason = '', options, reviewers, onReviewers, me, confirmLabel = 'Ajukan laporan', onCancel, onConfirm }: Props) {
+export function AjukanModal({ no, title, severity, suggested = null, manual = false, reason = '', keadaan = null, options, reviewers, onReviewers, me, confirmLabel = 'Ajukan laporan', onCancel, onConfirm }: Props) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     ref.current?.focus();
@@ -41,8 +43,7 @@ export function AjukanModal({ no, title, severity, suggested = null, manual = fa
   const picked = reviewers ?? options;
   const empty = picked.length === 0;
   const selfPicked = options.includes(me) && picked.includes(me);
-  const fast = notifiesSkk(suggested, severity);
-  const top = maxSeverity(suggested, severity);
+  const fast = notifiesSkkKeadaan(keadaan);
   const picked2 = pickedByReporter(severity, suggested, manual);
   return (
     <>
@@ -70,6 +71,8 @@ export function AjukanModal({ no, title, severity, suggested = null, manual = fa
                   </>
                 )}
               </dd>
+              <dt>Keadaan</dt>
+              <dd>{keadaan ? <span className={'p-tag ' + KEADAAN_TAG_CLS[keadaan]}><span className="dot"></span>{KEADAAN_LABEL[keadaan]}</span> : 'Tanpa keadaan'}</dd>
             </dl>
             <ReviewerSelect
               id="aj-rev" options={options} value={reviewers} onChange={onReviewers} allowEmpty self={me} help={AJUKAN_HELP}
@@ -86,8 +89,8 @@ export function AjukanModal({ no, title, severity, suggested = null, manual = fa
             <div className={fast ? 'am-note fast' : 'am-note'}>
               <span className="ic"><Icon name="lock" size={16} /></span>
               <div>
-                <p>Isi dan lampiran terkunci sampai diverifikasi. Perlu mengubah? Batalkan pengajuan selama belum diperiksa.</p>
-                {fast && top && <p><b>SKK Migas langsung diberi tahu</b> karena {top === severity ? 'keparahan' : 'saran sistem'} {SEV_LABEL[top]}.</p>}
+                <p>Isi dan lampiran terkunci sampai diperiksa. Perlu mengubah? Batalkan pengajuan selama belum diperiksa.</p>
+                {fast && keadaan && <p>SKK Migas langsung diberi tahu setelah Pejabat Berwenang menyetujui, karena keadaan {KEADAAN_LABEL[keadaan]}.</p>}
               </div>
             </div>
           </div>

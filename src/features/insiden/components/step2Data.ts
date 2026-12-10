@@ -1,6 +1,7 @@
 // Data dan aturan murni langkah 2 "Kejadian & dampak" (board I13, S14, S15, S17, S18, S01).
-import type { CasualtyKind, OpsImpact, Severity } from '@/lib/severity';
+import { DATA_BOCOR_OPTS, MEDIA_OPTS, askTumpahan, korbanLuarBerlaku, type CasualtyKind, type DataBocor, type Media, type OpsImpact, type Severity } from '@/lib/severity';
 import { UNKNOWN, type Axis, type ReportDraft } from '../logic/draft';
+export { korbanLuarBerlaku };
 import type { HandledBy } from '@/services/ai/types';
 import { KATEGORI } from '../logic/kategori';
 
@@ -20,7 +21,7 @@ export const jenisOf = (category: string | null): string[] => KAT.find((k) => k[
 export const AXES: [Axis, string][] = [
   ['prop', 'Properti atau operasi'],
   ['man', 'Manusia'],
-  ['ling', 'Lingkungan pengamanan'],
+  ['ling', 'Perhatian media'],
   ['data', 'Data dan informasi'],
 ];
 export const OPS: [OpsImpact, string][] = [
@@ -30,15 +31,25 @@ export const OPS: [OpsImpact, string][] = [
 ];
 /** [kunci, label, level, frasa untuk alasan saran] */
 export const KB: [CasualtyKind, string, Severity | null, string][] = [
-  ['p3k', 'Luka ringan (P3K)', 'sangat-rendah', 'korban luka ringan (P3K)'],
+  ['p3k', 'Luka ringan atau gejala ringan (P3K)', 'sangat-rendah', 'korban luka ringan (P3K)'],
   ['klinik', 'Dibawa ke klinik atau rumah sakit', 'rendah', 'korban dibawa ke klinik'],
-  ['berat', 'Luka berat atau cacat', 'tinggi', 'korban luka berat atau cacat'],
-  ['meninggal', 'Meninggal', 'kritis', 'korban meninggal'],
+  ['berat', 'Luka berat atau cacat tetap', 'sedang', 'korban luka berat atau cacat'],
+  ['meninggal', 'Meninggal', 'tinggi', 'korban meninggal'],
   ['belum', 'Belum diketahui', null, 'kondisi korban belum diketahui'],
 ];
-/** B-11: pilihan terakhir "Belum diketahui" (tidak dihitung dalam saran) */
-export const SEBARAN = ['Setempat', 'Regional', 'Nasional', 'Internasional', 'Belum diketahui'];
-export const DATA_OPTS = ['Data terbatas', 'Data penting skala besar', 'Belum diketahui'];
+/** Perhatian media (FR-INS-215, menggantikan Sebaran dampak). Label disimpan di `envNote`; "Belum diketahui" terakhir. */
+export const SEBARAN = MEDIA_OPTS.map((o) => o[1]);
+/** Data dicuri atau bocor (FR-INS-275): label disimpan di `dataNote` */
+export const DATA_OPTS = DATA_BOCOR_OPTS.map((o) => o[1]);
+/** Nilai lama Sebaran dampak (sebelum 10 Des) → Perhatian media */
+const LEGACY_MEDIA: Record<string, Media> = { Setempat: 'setempat', Regional: 'setempat-luas', Nasional: 'nasional', Internasional: 'internasional' };
+/** label envNote → kunci media; null bila sumbu tidak dipilih atau kosong */
+export const mediaOf = (axes: Axis[], envNote: string | undefined): Media | null => {
+  if (!axes.includes('ling') || !envNote) return null;
+  return MEDIA_OPTS.find((o) => o[1] === envNote)?.[0] ?? LEGACY_MEDIA[envNote] ?? null;
+};
+export const dataBocorOf = (axes: Axis[], dataNote: string | undefined): DataBocor | null =>
+  axes.includes('data') && dataNote ? (DATA_BOCOR_OPTS.find((o) => o[1] === dataNote)?.[0] ?? null) : null;
 /** Lainnya pada "Sudah ada yang menangani?" (B-12): maks. 50 karakter */
 export const MAX_LAIN_TIM = 50;
 export const MAX_TINDAKAN = 500;
@@ -79,18 +90,20 @@ export function severityParts(d: ReportDraft): string[] {
   }
   if (d.axes.includes('prop') && d.lossUnknown) parts.push('kerugian belum diketahui');
   if (d.axes.includes('man')) KB.filter((x) => x[0] in d.casualties).forEach((x) => parts.push(x[3]));
-  if (d.axes.includes('ling')) parts.push(d.envNote === UNKNOWN ? 'sebaran belum diketahui' : `sebaran ${(d.envNote || 'Setempat').toLowerCase()}`);
+  if (d.axes.includes('ling')) parts.push(d.envNote === UNKNOWN ? 'perhatian media belum diketahui' : (d.envNote || 'perhatian media').toLowerCase());
   if (d.axes.includes('data')) parts.push(d.dataNote === UNKNOWN ? 'besar data bocor belum diketahui' : `${(d.dataNote || 'Data terbatas').toLowerCase()} bocor`);
   return parts;
 }
 
 export type Step2Errors = Partial<Record<
-  'category' | 'categoryOther' | 'jenisOther' | 'securityImpact' | 'axes' | 'ops' | 'opsHours' | 'casualties' | 'severityReason' | 'severity' | 'handledOther',
+  'category' | 'categoryOther' | 'jenisOther' | 'securityImpact' | 'axes' | 'ops' | 'opsHours' | 'casualties' | 'severityReason' | 'severity' | 'handledOther'
+  | 'media' | 'dataNote' | 'sistem' | 'evakuasi' | 'tumpahan' | 'keadaanAlasan' | 'keadaanTime',
   string
 >>;
 
-/** Validasi langkah 2 (S01, I13ue). `differs` = level beda dari saran; `noLevel` = belum bisa disarankan dan belum dipilih. */
-export function validateStep2(d: ReportDraft, differs: boolean, noLevel = false): Step2Errors {
+/** Validasi langkah 2 (S01, I13ue). `differs` = level beda dari saran; `noLevel` = belum bisa disarankan dan belum dipilih;
+ *  `keadaanReason` = pilihan keadaan lebih rendah/kosong dari saran (alasan wajib, FR-INS-208). */
+export function validateStep2(d: ReportDraft, differs: boolean, noLevel = false, keadaanReason = false): Step2Errors {
   const e: Step2Errors = {};
   if (noLevel) e.severity = 'Pilih tingkat keparahan dulu sebelum lanjut.';
   if (!d.category) e.category = 'Pilih kategori kejadian.';
@@ -107,7 +120,17 @@ export function validateStep2(d: ReportDraft, differs: boolean, noLevel = false)
     }
   }
   if (d.axes.includes('man') && Object.keys(d.casualties).length === 0) e.casualties = 'Pilih kondisi korban.';
-  if (differs && d.severityReason.trim().length < MIN_ALASAN) e.severityReason = 'Tulis alasan minimal 10 karakter.';
+  if (d.axes.includes('ling') && !d.envNote) e.media = 'Pilih perhatian media.';
+  if (d.axes.includes('data')) {
+    if (!d.dataNote) e.dataNote = 'Pilih besar data yang dicuri atau bocor.';
+    if (!d.sistem) e.sistem = 'Pilih apakah jaringan atau sistem terganggu.';
+  }
+  if (d.kind === 'insiden') {
+    if (!d.evakuasi) e.evakuasi = 'Pilih evakuasi personel.';
+    if (askTumpahan(d.category) && !d.tumpahan) e.tumpahan = 'Pilih tumpahan minyak atau gas.';
+  }
+  if (differs && d.severityReason.trim().length < MIN_ALASAN) e.severityReason = 'Tulis alasan memilih level ini (min. 10 karakter).';
+  if (keadaanReason && d.keadaanAlasan.trim().length < MIN_ALASAN) e.keadaanAlasan = 'Tulis alasan memilih keadaan ini (min. 10 karakter).';
   if (d.handledOther !== null && !d.handledOther.trim()) e.handledOther = 'Sebutkan siapa yang menangani.';
   return e;
 }

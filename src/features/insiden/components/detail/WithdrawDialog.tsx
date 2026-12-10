@@ -6,7 +6,7 @@ export const MAX_ALASAN_BATAL = 500;
 
 interface Props {
   no: string;
-  /** tampilkan baris "SKK Migas" (hanya bila SKK sudah diberi tahu lewat jalur cepat, keparahan Tinggi/Kritis) */
+  /** @deprecated SKK tidak menerima insiden sebelum disetujui (INS-09); selalu false */
   skkNotified: boolean;
   onCancel: () => void;
   onConfirm: (reason: string) => void;
@@ -43,7 +43,7 @@ export function WithdrawDialog({ no, skkNotified, onCancel, onConfirm }: Props) 
             <dl className="p-kv">
               <dt>Status</dt><dd>Menunggu pemeriksaan → Draf</dd>
               <dt>Pemeriksa</dt><dd>Tugas pemeriksaan dibatalkan dan pemeriksa diberi tahu</dd>
-              {skkNotified && (<><dt>SKK Migas</dt><dd>Diberi tahu bahwa pengajuan dibatalkan, karena sebelumnya sudah menerima jalur cepat</dd></>)}
+              {skkNotified && (<><dt>SKK Migas</dt><dd>Diberi tahu bahwa pengajuan dibatalkan</dd></>)}
             </dl>
             <div className="p-field">
               <span className="p-lbl" style={{ color: 'var(--ink)' }}>Alasan membatalkan pengajuan<span className="p-req">*</span></span>

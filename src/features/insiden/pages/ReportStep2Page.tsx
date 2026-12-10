@@ -8,8 +8,10 @@ import { CategoryFields } from '../components/CategoryFields';
 import { ImpactAxes } from '../components/ImpactAxes';
 import { SeverityAuto } from '../components/SeverityAuto';
 import { useSeverityChoice } from '../components/useSeverityChoice';
+import { KeadaanCard, useKeadaanChoice } from '../components/KeadaanCard';
+import { saranKeparahanOf } from '../logic/keadaan';
 import { AiTag, FieldError } from '../components/AiTag';
-import { MAX_DAMPAK, MAX_LAIN_TIM, MAX_TINDAKAN, TIMS, bareInput, severityParts, toggleExclusive, validateStep2 } from '../components/step2Data';
+import { MAX_DAMPAK, MAX_LAIN_TIM, MAX_TINDAKAN, TIMS, bareInput, toggleExclusive, validateStep2 } from '../components/step2Data';
 import { Icon } from '@/components/ui/Icon';
 import { useDraftStore } from '../logic/draft';
 import { saveDraftNow } from '../logic/draftSave';
@@ -27,7 +29,9 @@ export function ReportStep2Page() {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const { suggested, level, unknown, noSug, differs, pick: pickLevel } = useSeverityChoice(draft, config, patch);
-  const all = validateStep2(draft, differs, noSug && !level);
+  const kc = useKeadaanChoice(draft, config, patch);
+  const all = validateStep2(draft, differs, noSug && !level, kc.needReason);
+  if (kc.needTime) all.keadaanTime = 'Isi jam kejadian. Wajib bila ada keadaan.';
   const errors = tried ? all : {};
   // ADJ2-07 (usulan): Status saat melapor wajib (form web)
   const statusErr = draft.kind === 'insiden' && !draft.statusAwal;
@@ -78,8 +82,17 @@ export function ReportStep2Page() {
       <section className="p-card in-sec">
         <h2 className="in-h">Seberapa parah?</h2>
         <SeverityAuto
-          suggested={suggested} level={level} parts={severityParts(draft)} unknown={unknown} reason={draft.severityReason}
+          suggested={suggested} level={level} alasan={saranKeparahanOf(draft, config).alasan} unknown={unknown} reason={draft.severityReason}
           reasonError={errors.severityReason} levelError={!!errors.severity} onPick={pickLevel} onReason={(t) => patch({ severityReason: t })}
+        />
+      </section>
+
+      <section className="p-card in-sec">
+        <h2 className="in-h">Keadaan</h2>
+        <KeadaanCard
+          choice={kc} reason={draft.keadaanAlasan} onReason={(t) => patch({ keadaanAlasan: t })} reasonError={errors.keadaanAlasan}
+          timeError={tried ? errors.keadaanTime : kc.needTime ? 'Isi jam kejadian. Wajib bila ada keadaan.' : undefined}
+          onFixTime={() => navigate(STEP_ROUTES.temuan)}
         />
       </section>
 
@@ -135,7 +148,7 @@ export function ReportStep2Page() {
           <textarea
             className="p-input p-area" aria-label="Tindakan awal" maxLength={MAX_TINDAKAN}
             style={{ minHeight: 64, border: 0, font: 'inherit', resize: 'vertical', width: '100%', boxSizing: 'border-box' }}
-            placeholder="mis. Area diamankan, panel ditutup sementara, Polsek dihubungi." value={draft.initialAction}
+            placeholder={draft.handledBy.includes('belum') ? 'mis. Memantau dari jarak aman, sudah lapor ke Danru, menunggu tim.' : 'mis. Area diamankan, panel ditutup sementara, Polsek dihubungi.'} value={draft.initialAction}
             onChange={(e) => patch({ initialAction: e.target.value })}
           />
           <span className="p-help row"><span>Yang sudah dilakukan di lokasi.</span><span>{draft.initialAction.length}/{MAX_TINDAKAN}</span></span>

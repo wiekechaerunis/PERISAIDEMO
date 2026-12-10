@@ -28,12 +28,15 @@ export function scopedIncidents(all: Incident[], role: Role): Incident[] {
   return pool.filter((i) => {
     if (i.hiddenFor?.includes(role)) return false;
     if (i.status === 'digabung' || i.status === 'dibatalkan') return false;
-    if (skk) return i.status !== 'draf' && i.status !== 'perlu-perbaikan';
+    if (skk) return skkCanSee(i);
     // HAK-02: semua insiden di WK dalam cakupan pengguna, ditambah yang ia laporkan atau tangani di luar cakupan
     const u = DEMO_USERS[role];
     return i.org === ORG && (!u.scope || u.scope.includes(i.wk) || i.reporter === u.name || i.pic === u.name);
   });
 }
+
+/** INS-09 FR-INS-213/270: SKK hanya melihat insiden yang sudah disetujui (tanpa draf, perlu perbaikan, dan Menunggu pemeriksaan). */
+export const skkCanSee = (i: Pick<Incident, 'status'>) => i.status !== 'draf' && i.status !== 'perlu-perbaikan' && i.status !== 'review-internal';
 
 /** Insiden dalam cakupan peran, 30 hari terakhir (dipakai Tugas saya, hitungan lonceng, dan daftar mobile). */
 export function visibleIncidents(all: Incident[], role: Role): Incident[] {

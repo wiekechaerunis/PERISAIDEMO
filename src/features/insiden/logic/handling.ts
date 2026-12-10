@@ -2,11 +2,11 @@
 import { demoNow } from '@/services/mock/clock';
 import type { Incident, TimelineEntry } from '@/services/types';
 import { DEMO_USERS, type Role } from '@/lib/rbac';
-import { SEV_LABEL, isHighOrCritical } from '@/lib/severity';
+import { SEV_LABEL } from '@/lib/severity';
 import { formatDateShort, formatWibFull } from '@/lib/format';
 
 import { GROUP_MEMBERS, GROUP_NAME, handlingOf } from '@/services/mock/workflow.handling';
-import { addMinutes, registeredAt } from '../components/detail/detailLogic';
+import { registeredAt } from '../components/detail/detailLogic';
 import { dueIndicator } from './list';
 import type { HandledBy } from '@/services/ai/types';
 
@@ -70,12 +70,9 @@ export function historyEntries(i: Incident, due: string | undefined, hideNotes =
     if (e.text.startsWith('Menambah catatan')) return;
     if (e.text.startsWith('Mengajukan laporan')) {
       list.push({ key, kind: 'sys', nd: 'ok', icon: 'check', bold: 'Diajukan', rest: ` · ${e.by}`, tm: wib(e.at), at: e.at });
-      if (isHighOrCritical(i.severity) && !tl.some((x) => x.text.startsWith('SKK Migas diberi tahu'))) {
-        const at = addMinutes(e.at, 1);
-        list.push({ key: key + 'k', kind: 'sys', nd: 'ok', icon: 'check', bold: 'SKK Migas diberi tahu', rest: ' · jalur cepat', tm: wib(at), at });
-      }
     } else if (e.text.startsWith('SKK Migas diberi tahu')) {
-      list.push({ key, kind: 'sys', nd: 'ok', icon: 'check', bold: 'SKK Migas diberi tahu', rest: ' · jalur cepat', tm: wib(e.at), at: e.at });
+      const why = e.text.split(': ').slice(1).join(': ').replace(/\.$/, '');
+      list.push({ key, kind: 'sys', nd: 'ok', icon: 'check', bold: 'SKK Migas diberi tahu', rest: why ? ` · ${why}` : '', tm: wib(e.at), at: e.at });
     } else if (e.text.startsWith('Menyetujui insiden')) {
       list.push({ key, kind: 'sys', nd: 'ok', icon: 'check', bold: 'Disetujui', rest: ` · ${e.by}`, tm: wib(e.at), at: e.at,
         body: `PIC ${i.pic ?? '-'}${i.handleDueAt ? ` · tenggat ${wib(i.handleDueAt)}` : ''}` });

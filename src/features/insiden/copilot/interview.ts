@@ -223,7 +223,7 @@ export function nextQuestion(c: Ctx): Question | null {
     case 'env':
       return {
         slot, typed: false,
-        text: 'Seberapa luas sebaran dampaknya ke lingkungan pengamanan?',
+        text: 'Seberapa luas kejadian ini diliput media?',
         chips: [...SEBARAN.map((x) => ({ id: x, label: x })), SKIP],
       };
     case 'data':

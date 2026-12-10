@@ -22,7 +22,11 @@ import { extLabel, formatSize } from '../logic/attachments';
 import { STATUS_AWAL_LABEL, UNKNOWN, sourceText, useDraftStore, type Axis, type ReportDraft } from '../logic/draft';
 import { saveDraftNow } from '../logic/draftSave';
 import { stepsOf, STEP_ROUTES } from '../logic/steps';
-import { maxSeverity, notifiesSkk, pickedByReporter, severityLine } from '@/features/insiden/components/useSeverityChoice';
+import { pickedByReporter, severityLine } from '@/features/insiden/components/useSeverityChoice';
+import { keadaanChoiceOf } from '../components/KeadaanCard';
+import { saranKeparahanOf } from '../logic/keadaan';
+import { locate } from '../logic/geo';
+import { EVAKUASI_LABEL, KEADAAN_LABEL, KEADAAN_TAG_CLS, SISTEM_LABEL, TUMPAHAN_LABEL, askTumpahan, notifiesSkkKeadaan, teksSaranKeadaan } from '@/lib/severity';
 import { buildIncident, nextNumber, occurredIso, siteArea, suggestedSeverityOf } from '../logic/submit';
 import { needsLateReason } from '../logic/late';
 
@@ -31,7 +35,7 @@ const hhmm = () => demoNow().slice(11, 16);
 const AXIS_LABEL: Record<Axis, string> = {
   prop: 'Properti atau operasi',
   man: 'Manusia',
-  ling: 'Lingkungan pengamanan',
+  ling: 'Perhatian media',
   data: 'Data dan informasi',
 };
 const AXIS_ORDER: Axis[] = ['prop', 'man', 'ling', 'data'];
@@ -66,6 +70,7 @@ function missingOf(d: ReportDraft): Missing[] {
   if (d.kind === 'insiden' && needsLateReason(d.date, d.time) && !d.lateReason.trim()) m.push({ label: 'Alasan terlambat lapor', to: STEP_ROUTES.temuan, msg: 'Isi alasan terlambat lapor.' });
   if (d.kind === 'insiden' && !d.statusAwal) m.push({ label: 'Status saat melapor', to: STEP_ROUTES.kejadian, msg: 'Pilih status saat melapor.' });
   if (!d.date || !d.time) m.push({ label: 'Waktu kejadian', to: STEP_ROUTES.temuan });
+  if (d.kind === 'insiden' && !d.evakuasi) m.push({ label: 'Evakuasi personel', to: STEP_ROUTES.kejadian, msg: 'Pilih evakuasi personel.' });
   if (!d.locationName.trim()) m.push({ label: 'Lokasi kejadian', to: STEP_ROUTES.temuan });
   if (!d.category) m.push({ label: 'Kategori', to: STEP_ROUTES.kejadian });
   if (!d.securityImpact.trim()) m.push({ label: 'Dampak keamanan', to: STEP_ROUTES.kejadian });
@@ -111,26 +116,23 @@ export function ReportStep4Page() {
 
   const sev = draft.severity ?? suggestedSeverityOf(draft, config);
   const sevSug = suggestedSeverityOf(draft, config);
-  // jalur cepat SKK memakai level tertinggi di antara saran dan pilihan pelapor (usulan PM 3 Des)
-  const fast = notifiesSkk(sevSug, sev);
+  // INS-09: SKK diberi tahu menurut Keadaan, setelah Pejabat Berwenang menyetujui (jalur cepat dihapus)
+  const kc = keadaanChoiceOf(draft, config);
+  const keadaan = kc.keadaan;
+  const fast = notifiesSkkKeadaan(keadaan);
+  const loc = draft.lat !== null && draft.lng !== null ? locate(draft.lat, draft.lng) : null;
   const sevPicked = pickedByReporter(sev, sevSug, draft.severityManual);
   const sevLbl = sev ? SEV_LABEL[sev] : 'Belum ditentukan';
   const missing = missingOf(draft);
+  if (kc.needTime && draft.date) missing.push({ label: 'Jam kejadian', to: STEP_ROUTES.temuan, msg: 'Isi jam kejadian. Wajib bila ada keadaan.' });
+  if (kc.needReason && draft.keadaanAlasan.trim().length < 10) missing.push({ label: 'Alasan keadaan', to: STEP_ROUTES.kejadian, msg: 'Tulis alasan memilih keadaan ini (min. 10 karakter).' });
   const nomor = draft.no ?? nextNumber('INS-SEN', incidents.map((i) => i.no));
   const category = draft.category === 'Lainnya' && draft.categoryOther ? draft.categoryOther : (draft.category ?? '—');
   const lokasi = draft.patokan || draft.locationName || '—';
   const unaffected = AXIS_ORDER.filter((a) => !draft.axes.includes(a)).map((a) => AXIS_LABEL[a]);
   const affected = AXIS_ORDER.filter((a) => draft.axes.includes(a)).map((a) => AXIS_LABEL[a]);
   const withCaption = draft.attachments.filter((a) => a.caption.trim()).length;
-  const sevWhy =
-    sevPicked && draft.severityReason
-      ? 'Alasan: ' + draft.severityReason
-      : [
-          opsText(draft) === 'Tidak terdampak' ? null : 'Operasi ' + lowerFirst(opsText(draft)),
-          casualtyText(draft) === 'Tidak terdampak' ? 'tanpa korban' : lowerFirst(casualtyText(draft)),
-        ]
-          .filter(Boolean)
-          .join(', ');
+  const sevWhy = sevPicked && draft.severityReason ? 'Alasan: ' + draft.severityReason : saranKeparahanOf(draft, config).alasan;
 
   const me = DEMO_USERS[role].name;
   // ADJ-01: pengaju yang juga pemeriksa tetap muncul. Demo: ?pemeriksa=sendiri menambahkan pengguna aktif ke daftar (board I14ma).
@@ -168,7 +170,7 @@ export function ReportStep4Page() {
     });
     allowLeaveOnce();
     navigate(`/insiden/${no}`, {
-      state: { toast: again ? 'Laporan diajukan ulang. Waktu registrasi tetap.' : fast ? 'Insiden diajukan. SKK Migas sudah diberi tahu.' : 'Insiden diajukan.' },
+      state: { toast: again ? 'Laporan diajukan ulang. Waktu registrasi tetap.' : fast ? 'Insiden diajukan.' : 'Insiden diajukan.' },
     });
     resetDraft();
   };
@@ -222,6 +224,7 @@ export function ReportStep4Page() {
         <div className="lk-card-head" style={{ marginBottom: 0 }}>
           <div className="hero-top">
             <span className="p-tag t-info">Insiden</span>
+            {keadaan && <span className={'p-tag ' + KEADAAN_TAG_CLS[keadaan]}><span className="dot"></span>{KEADAAN_LABEL[keadaan]}</span>}
             <span className={'p-tag ' + (sev ? SEV_TAG_CLS[sev] : 't-draft')}><span className="dot"></span>{sevLbl}</span>
           </div>
           <Link to={STEP_ROUTES.temuan} className="p-tbtn">Ubah</Link>
@@ -233,6 +236,9 @@ export function ReportStep4Page() {
           <dd>
             {lokasi}
             <span className="p-cap" style={{ display: 'block' }}>{[siteArea(draft.locationName) || draft.locationName, draft.wk].filter(Boolean).join(' · ')}</span>
+            {loc && (loc.outside
+              ? <span className="p-tag t-caution" style={{ height: 20, marginTop: 4 }}>Di luar cakupan WK</span>
+              : <span className="p-tag t-ok" style={{ height: 20, marginTop: 4 }}>Dalam {loc.wk}</span>)}
           </dd>
           <dt>Kategori</dt>
           <dd>
@@ -295,8 +301,23 @@ export function ReportStep4Page() {
             {severityLine(sev, sevSug, draft.severityManual)}
             <span className="p-cap" style={{ display: 'block' }}>{sevWhy}</span>
           </dd>
-          {draft.axes.includes('ling') && (<><dt>Sebaran dampak</dt><dd>{draft.envNote || '—'}</dd></>)}
-          {draft.axes.includes('data') && (<><dt>Data dan informasi</dt><dd>{draft.dataNote || '—'}</dd></>)}
+          <dt>Keadaan</dt>
+          <dd>
+            {keadaan ? KEADAAN_LABEL[keadaan] : 'Tanpa keadaan'}
+            {kc.differs
+              ? ' · dipilih pelapor (saran sistem ' + (kc.saran.keadaan ? KEADAAN_LABEL[kc.saran.keadaan] : 'tanpa keadaan') + ')'
+              : kc.saran.status === 'belum' ? '' : ' · sesuai saran sistem'}
+            <span className="p-cap" style={{ display: 'block' }}>{kc.differs && draft.keadaanAlasan.trim() ? 'Alasan: ' + draft.keadaanAlasan : teksSaranKeadaan(kc.saran)}</span>
+          </dd>
+          {draft.axes.includes('ling') && (<><dt>Perhatian media</dt><dd>{draft.envNote || '—'}</dd></>)}
+          {draft.axes.includes('data') && (
+            <>
+              <dt>Data dicuri atau bocor</dt><dd>{draft.dataNote || '—'}</dd>
+              <dt>Jaringan atau sistem terganggu</dt><dd>{draft.sistem ? SISTEM_LABEL[draft.sistem] : '—'}</dd>
+            </>
+          )}
+          {draft.kind === 'insiden' && (<><dt>Evakuasi personel</dt><dd>{draft.evakuasi ? EVAKUASI_LABEL[draft.evakuasi] : '—'}</dd></>)}
+          {askTumpahan(draft.category) && (<><dt>Tumpahan</dt><dd>{draft.tumpahan ? TUMPAHAN_LABEL[draft.tumpahan] : '—'}</dd></>)}
           <dt>Penanganan di lokasi</dt>
           <dd>
             {handledText(draft)}
@@ -336,19 +357,14 @@ export function ReportStep4Page() {
   );
 
   const cpTxt = fast
-    ? sevPicked && sevSug && sev !== maxSeverity(sev, sevSug)
-      ? `Saran sistem ${SEV_LABEL[sevSug]}, jadi SKK Migas tetap langsung diberi tahu setelah Anda mengajukan, meski Anda memilih ${sevLbl}.`
-      : `Keparahan ${sevLbl}, jadi SKK Migas langsung diberi tahu setelah Anda mengajukan.`
-    : `Keparahan ${sevLbl}, jadi laporan masuk ke Pejabat Berwenang dulu; SKK Migas tidak langsung diberi tahu.`;
+    ? `Keadaan ${KEADAAN_LABEL[keadaan!]}, jadi SKK Migas langsung diberi tahu setelah Pejabat Berwenang menyetujui.`
+    : keadaan
+      ? `Keadaan Mendesak: laporan masuk ke Pejabat Berwenang dulu; setelah disetujui tampil di dashboard SKK Migas tanpa notifikasi.`
+      : `Laporan masuk ke Pejabat Berwenang dulu; SKK Migas melihatnya setelah disetujui.`;
 
   const aside = (
     <>
-      {failed && fast && (
-        <div className="p-note" style={{ alignItems: 'flex-start' }}>
-          <Icon name="info" size={16} style={{ flex: 'none', marginTop: 1 }} />
-          <span>Belum terkirim, jadi SKK Migas juga belum diberi tahu.</span>
-        </div>
-      )}
+
       <section className="p-card">
         <div className="lk-card-head" style={{ marginBottom: 12 }}><h2 className="p-h2">Pengajuan</h2></div>
         <dl className="lk-kv1">
@@ -427,7 +443,7 @@ export function ReportStep4Page() {
     <>
     {confirm && (
       <AjukanModal
-        no={nomor} title={draft.title} severity={sev} suggested={sevSug} manual={draft.severityManual} reason={draft.severityReason} options={options} reviewers={draft.reviewers} confirmLabel={resubmit ? 'Ajukan ulang' : undefined}
+        no={nomor} title={draft.title} keadaan={keadaan} severity={sev} suggested={sevSug} manual={draft.severityManual} reason={draft.severityReason} options={options} reviewers={draft.reviewers} confirmLabel={resubmit ? 'Ajukan ulang' : undefined}
         onReviewers={(v) => patchDraft({ reviewers: v })} me={me} onCancel={() => setConfirm(false)} onConfirm={doSubmit}
       />
     )}

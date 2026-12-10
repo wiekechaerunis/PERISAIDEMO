@@ -8,11 +8,14 @@ import { useCopilotStore } from '@/features/insiden/copilot/copilotStore';
 import { CopilotFace } from '@/features/insiden/copilot/parts';
 import { SeverityAuto } from '@/features/insiden/components/SeverityAuto';
 import { useSeverityChoice } from '@/features/insiden/components/useSeverityChoice';
+import { KeadaanCard, useKeadaanChoice } from '@/features/insiden/components/KeadaanCard';
+import { ImpactExtras } from '@/features/insiden/components/ImpactExtras';
+import { saranKeparahanOf } from '@/features/insiden/logic/keadaan';
 import { STEP_ROUTES, stepsOf } from '@/features/insiden/logic/steps';
 import { FieldError } from '@/features/insiden/components/AiTag';
 import {
   AXES, DATA_OPTS, JENIS_LAIN, KAT, KAT_LAIN, KB, MAX_DAMPAK, MAX_LAIN, OPS, SEBARAN, TIMS,
-  jenisOf, severityParts, toggleCasualty, toggleExclusive, validateStep2,
+  jenisOf, toggleCasualty, toggleExclusive, validateStep2,
 } from '@/features/insiden/components/step2Data';
 import { useDemoStore } from '@/services/mock/store';
 import { AiTagM, StepBar, StepFoot, bare, useDraftActions } from './parts';
@@ -38,13 +41,15 @@ export function MobileReportStep2Page() {
   const menu = useDraftActions();
 
   const { suggested, level, unknown, noSug, differs, pick: pickLevel } = useSeverityChoice(draft, config, patch);
-  const all = validateStep2(draft, differs, noSug && !level);
+  const kc = useKeadaanChoice(draft, config, patch);
+  const all = validateStep2(draft, differs, noSug && !level, kc.needReason);
+  if (kc.needTime) all.keadaanTime = 'Isi jam kejadian. Wajib bila ada keadaan.';
   const errors = tried ? all : {};
   const nErr = Object.keys(all).length;
   const ai = (f: string) => draft.aiFilled.includes(f);
   const has = (a: (typeof AXES)[number][0]) => draft.axes.includes(a);
   const jl = jenisOf(draft.category);
-  const parts = severityParts(draft);
+  const alasan = saranKeparahanOf(draft, config).alasan;
 
   const next = () => {
     setTried(true);
@@ -55,9 +60,9 @@ export function MobileReportStep2Page() {
   const toggleAxis = (a: (typeof AXES)[number][0]) => {
     const on = has(a);
     const p: Partial<typeof draft> = { axes: on ? draft.axes.filter((x) => x !== a) : [...draft.axes, a] };
-    // pilihan awal sama dengan board: Setempat / Data terbatas
-    if (!on && a === 'ling' && !draft.envNote) p.envNote = SEBARAN[0];
-    if (!on && a === 'data' && !draft.dataNote) p.dataNote = DATA_OPTS[0];
+    // INS-09: tanpa pilihan awal
+    if (on && a === 'man') p.korbanLuar = false;
+    if (on && a === 'data') p.sistem = null;
     patch(p);
   };
   const applyKat = (label: string) => {
@@ -230,21 +235,25 @@ export function MobileReportStep2Page() {
                   ))}
                 </div>
               )}
+              <span className="p-help">Termasuk sakit atau keracunan akibat kejadian.</span>
             </div>
+            <ImpactExtras part="man" mobile draft={draft} onPatch={patch} errors={errors} />
           </>
         )}
 
         {has('ling') && (
           <>
             <Divider />
-            <Group t="Lingkungan pengamanan" />
+            <Group t="Perhatian media" />
             <div className="p-field">
-              <span className="p-lbl" style={{ color: 'var(--ink)' }}>Sebaran dampak<span className="p-req">*</span></span>
-              <div className="in-chips" role="radiogroup" aria-label="Sebaran dampak" style={{ flexWrap: 'wrap' }}>
+              <span className="p-lbl" style={{ color: 'var(--ink)' }}>Seberapa luas diliput media?<span className="p-req">*</span></span>
+              <div className="in-chips" role="radiogroup" aria-label="Perhatian media" style={{ flexWrap: 'wrap' }}>
                 {SEBARAN.map((l) => (
                   <button key={l} type="button" role="radio" className="p-chip" aria-pressed={draft.envNote === l} style={MIN44} onClick={() => patch({ envNote: l })}>{l}</button>
                 ))}
               </div>
+              <span className="p-help">Tidak dipilih berarti tidak ada perhatian media.</span>
+              <FieldError text={errors.media} />
             </div>
           </>
         )}
@@ -254,13 +263,22 @@ export function MobileReportStep2Page() {
             <Divider />
             <Group t="Data dan informasi" />
             <div className="p-field">
-              <span className="p-lbl" style={{ color: 'var(--ink)' }}>Seberapa besar data yang dicuri atau bocor?<span className="p-req">*</span></span>
+              <span className="p-lbl" style={{ color: 'var(--ink)' }}>Data dicuri atau bocor<span className="p-req">*</span></span>
               <div className="in-chips" role="radiogroup" aria-label="Data dan informasi" style={{ flexWrap: 'wrap' }}>
                 {DATA_OPTS.map((l) => (
                   <button key={l} type="button" role="radio" className="p-chip" aria-pressed={draft.dataNote === l} style={MIN44} onClick={() => patch({ dataNote: l })}>{l}</button>
                 ))}
               </div>
+              <span className="p-help">Hanya dicatat.</span>
+              <FieldError text={errors.dataNote} />
             </div>
+            <ImpactExtras part="data" mobile draft={draft} onPatch={patch} errors={errors} />
+          </>
+        )}
+        {draft.kind === 'insiden' && (
+          <>
+            <Divider />
+            <ImpactExtras part="umum" mobile draft={draft} onPatch={patch} errors={errors} />
           </>
         )}
       </div>
@@ -268,8 +286,16 @@ export function MobileReportStep2Page() {
       <div className="sec">
         <h2>Seberapa parah?</h2>
         <SeverityAuto
-          mobile suggested={suggested} level={level} parts={parts} unknown={unknown} reason={draft.severityReason}
+          mobile suggested={suggested} level={level} alasan={alasan} unknown={unknown} reason={draft.severityReason}
           reasonError={errors.severityReason} levelError={!!errors.severity} onPick={pickLevel} onReason={(t) => patch({ severityReason: t })}
+        />
+      </div>
+
+      <div className="sec">
+        <h2>Keadaan</h2>
+        <KeadaanCard
+          mobile choice={kc} reason={draft.keadaanAlasan} onReason={(t) => patch({ keadaanAlasan: t })} reasonError={errors.keadaanAlasan}
+          timeError={kc.needTime ? 'Isi jam kejadian. Wajib bila ada keadaan.' : undefined} onFixTime={() => navigate(STEP_ROUTES.temuan)}
         />
       </div>
 

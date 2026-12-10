@@ -4,10 +4,10 @@
 // ≥ 10 karakter; notifikasi SKK memakai level tertinggi di antara saran dan pilihan pelapor.
 import { useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
-import { SEVERITIES, SEV_DOT, SEV_LABEL, SEV_TAG_CLS, isHighOrCritical, type Severity } from '@/lib/severity';
+import { SEVERITIES, SEV_DOT, SEV_LABEL, SEV_TAG_CLS, type Severity } from '@/lib/severity';
 import { FieldError } from './AiTag';
 import { MAX_ALASAN } from './step2Data';
-import { cannotSuggest, notifiesSkk } from './useSeverityChoice';
+import { cannotSuggest } from './useSeverityChoice';
 
 export { cannotSuggest } from './useSeverityChoice';
 
@@ -16,8 +16,10 @@ interface Props {
   suggested: Severity | null;
   /** level yang berlaku; sama dengan saran bila tidak diubah; null bila belum dipilih */
   level: Severity | null;
-  /** rincian untuk kalimat "Dari dampak: …" */
-  parts: string[];
+  /** rincian lama "Dari dampak: …" (dipakai bila `alasan` kosong) */
+  parts?: string[];
+  /** alasan saran PTK (FR-INS-205), mis. "Sangat rendah karena kerugian ± USD 1.156 …" */
+  alasan?: string;
   /** ada dampak terpilih yang ditandai Belum diketahui */
   unknown?: boolean;
   reason: string;
@@ -30,7 +32,7 @@ interface Props {
   mobile?: boolean;
 }
 
-export function SeverityAuto({ suggested, level, parts, unknown = false, reason, reasonError, levelError, onPick, onReason, mobile }: Props) {
+export function SeverityAuto({ suggested, level, parts = [], alasan, unknown = false, reason, reasonError, levelError, onPick, onReason, mobile }: Props) {
   const noSug = cannotSuggest(suggested, unknown);
   const [editing, setEditing] = useState(false);
   const differs = !noSug && level !== null && level !== suggested;
@@ -38,7 +40,7 @@ export function SeverityAuto({ suggested, level, parts, unknown = false, reason,
   const open = editing || noSug || differs;
   const why = noSug
     ? 'Dampak belum diketahui, jadi sistem belum bisa menyarankan level. Pilih level sesuai perkiraan Anda; Pejabat Berwenang menetapkan level resmi saat memeriksa.'
-    : (parts.length ? `Dari dampak: ${parts.join(', ')}.` : 'Pilih apa saja yang terdampak dulu.') +
+    : (alasan ? alasan : parts.length ? `Dari dampak: ${parts.join(', ')}.` : 'Pilih apa saja yang terdampak dulu.') +
       (unknown ? ' Saran sementara: bisa naik setelah dampak yang belum diketahui diperbarui selama penanganan.' : '');
   const tag = noSug
     ? level
@@ -49,8 +51,6 @@ export function SeverityAuto({ suggested, level, parts, unknown = false, reason,
       : { cls: 'p-tag t-info', t: unknown ? 'Otomatis · sementara' : 'Otomatis' };
   const showErr = !!levelError && !level;
   const touch = mobile ? { minHeight: 44 } : undefined;
-  const skk = notifiesSkk(suggested, level);
-  const bySug = skk && !isHighOrCritical(level) && suggested !== null;
   return (
     <>
       <div className="in-sevauto" style={showErr ? { boxShadow: 'inset 0 0 0 1.5px var(--error-ink)' } : undefined}>
@@ -97,15 +97,6 @@ export function SeverityAuto({ suggested, level, parts, unknown = false, reason,
           />
           <span className="p-help row"><span>Saran dan pilihan Anda tampil berdampingan di Detail.</span><span>{reason.length}/{MAX_ALASAN}</span></span>
           <FieldError text={reasonError} />
-        </div>
-      )}
-      {skk && (
-        <div className="in-bn caution" style={{ marginTop: 12 }}>
-          <Icon name="bell" size={18} />
-          <div className="body">
-            <b>SKK Migas langsung diberi tahu</b> saat diajukan.
-            {bySug && <><br /><span className="p-cap">Karena saran sistem {SEV_LABEL[suggested!]}.</span></>}
-          </div>
         </div>
       )}
     </>

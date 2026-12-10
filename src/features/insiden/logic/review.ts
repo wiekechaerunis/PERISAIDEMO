@@ -1,12 +1,14 @@
 // Aturan murni layar Review/pemeriksaan Pejabat Berwenang (board V12, V13, V21, VS1, VS5).
+import { KEADAAN_LABEL, KURS_CONTOH, LOSS_PTK, saranKeparahan, type Keadaan } from '@/lib/severity';
+import { impactInputOfIsian, isianOfIncident } from './keadaan';
+import type { ModuleConfig } from '@/services/types';
 import { demoNow } from '@/services/mock/clock';
 import type { Incident, Priority } from '@/services/types';
 import { STATUS_LABEL } from '@/services/types';
 
 import { PIC_GROUPS, PIC_PEOPLE } from '@/services/mock/workflow';
 import { SEV_LABEL, SEV_TAG_CLS, type Severity } from '@/lib/severity';
-import { formatRupiah } from '@/lib/format';
-import { KAT, KAT_LAIN, KB } from '../components/step2Data';
+import { KAT, KAT_LAIN } from '../components/step2Data';
 
 export const MIN_REASON = 10;
 export const MAX_REASON = 500;
@@ -24,6 +26,9 @@ export interface ReviewForm {
   group: string;
   /** teks saran langkah yang dipilih dari panel bahan pertimbangan */
   steps: string[];
+  /** INS-09 FR-INS-225/226: keadaan resmi (awal = pilihan pelapor) dan alasan bila diubah Pejabat */
+  keadaan?: Keadaan | null;
+  keadaanReason?: string;
 }
 
 const KAT_LABELS = KAT.map((k) => k[1]);
@@ -42,8 +47,16 @@ export function initialForm(i: Incident, picKind: 'perorangan' | 'grup' = 'peror
     person: PIC_PEOPLE[0].name,
     group: PIC_GROUPS[0].name,
     steps: [],
+    keadaan: i.keadaan ?? null,
+    keadaanReason: '',
   };
 }
+
+/** Keadaan diubah Pejabat dari pilihan pelapor */
+export const keadaanChanged = (f: ReviewForm, i: Incident) => f.keadaan !== undefined && (f.keadaan ?? null) !== (i.keadaan ?? null);
+/** Pilihan pelapor beda dari saran sistem (tanda "Beda dari saran") */
+export const keadaanBedaSaran = (i: Incident) => (i.keadaan ?? null) !== (i.keadaanSaran ?? null);
+export const keadaanText = (k: Keadaan | null | undefined) => (k ? KEADAAN_LABEL[k] : 'Tanpa keadaan');
 
 export const officialCategory = (f: ReviewForm) => (f.category === KAT_LAIN && f.categoryOther.trim() ? f.categoryOther.trim() : f.category);
 export const picName = (f: ReviewForm) => (f.picKind === 'grup' ? f.group : f.person);
@@ -52,30 +65,27 @@ export const severityChanged = (f: ReviewForm, i: Incident) => f.severity !== i.
 export interface ReviewErrors {
   reason?: string;
   categoryOther?: string;
+  keadaanReason?: string;
 }
 export function reviewErrors(f: ReviewForm, i: Incident): ReviewErrors {
   const e: ReviewErrors = {};
   if (severityChanged(f, i) && f.reason.trim().length < MIN_REASON) e.reason = `Tulis alasan perubahan keparahan, minimal ${MIN_REASON} karakter.`;
   if (f.category === KAT_LAIN && !f.categoryOther.trim()) e.categoryOther = 'Sebutkan kategori kejadian.';
+  if (keadaanChanged(f, i) && (f.keadaanReason ?? '').trim().length < MIN_REASON) e.keadaanReason = 'Tulis alasan memilih keadaan ini (min. 10 karakter).';
   return e;
 }
 
-/** Penjelasan di bawah "Keparahan resmi": "Menurut pelapor: Tinggi · saran sistem: Tinggi, karena …" (B-10: tanpa "setara"). */
+/** Penjelasan di bawah "Keparahan resmi": "Menurut pelapor: Rendah · saran sistem: Sangat rendah karena …" (alasan PTK, FR-INS-224). */
 export function severityHelp(i: Incident): string {
   const d = i.detail;
   const rep = d?.reporterSeverity ?? i.severity;
   let t = `Menurut pelapor: ${rep ? SEV_LABEL[rep] : 'belum ada'}`;
-  if (d?.suggestedSeverity) {
-    const why: string[] = [];
-    if (d.ops === 'berhenti') why.push(d.opsHours ? `operasi berhenti ${d.opsHours} jam` : 'operasi berhenti');
-    else if (d.ops === 'sebagian') why.push('operasi terganggu sebagian');
-    for (const [k, n] of Object.entries(d.casualties) as [string, number][]) {
-      const kb = KB.find((x) => x[0] === k);
-      if (kb && n > 0) why.push(kb[3]);
-    }
-    if (d.lossIdr) why.push(`kerugian ${formatRupiah(d.lossIdr)}`);
-    t += ` · saran sistem: ${SEV_LABEL[d.suggestedSeverity]}${why.length ? `, karena ${why.join(', ')}` : ''}`;
+  const isian = isianOfIncident(i);
+  if (isian) {
+    const sg = saranKeparahan(impactInputOfIsian(isian, { kursIdrPerUsd: i.kursUsd ?? KURS_CONTOH } as ModuleConfig), LOSS_PTK);
+    if (sg.level) t += ` · saran sistem: ${sg.alasan.replace(/\.$/, '')}`;
   }
+  if (d?.severityReason) t += `. Alasan pelapor: ${d.severityReason}`;
   return t;
 }
 

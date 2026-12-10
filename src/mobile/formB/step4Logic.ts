@@ -7,7 +7,7 @@ import { STEP_ROUTES } from '@/features/insiden/logic/steps';
 export const AXIS_LABEL: Record<Axis, string> = {
   prop: 'Properti atau operasi',
   man: 'Manusia',
-  ling: 'Lingkungan pengamanan',
+  ling: 'Perhatian media',
   data: 'Data dan informasi',
 };
 export const AXIS_ORDER: Axis[] = ['prop', 'man', 'ling', 'data'];

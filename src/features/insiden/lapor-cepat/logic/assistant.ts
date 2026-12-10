@@ -142,7 +142,7 @@ export function nextQuestion(d: Pick<ReportDraft, 'kind' | 'hasImpact' | 'catego
 export const AXIS_CHIPS: [Axis, string][] = [
   ['prop', 'Properti atau operasi'],
   ['man', 'Manusia'],
-  ['ling', 'Lingkungan pengamanan'],
+  ['ling', 'Perhatian media'],
   ['data', 'Data dan informasi'],
 ];
 const OPS_CHIPS = ['Masih mati', 'Kurang dari 1 jam', '1–6 jam', 'Lebih dari 6 jam', 'Tidak terganggu'];

@@ -15,7 +15,9 @@ import { extLabel, formatSize } from '@/features/insiden/logic/attachments';
 import { useDraftStore } from '@/features/insiden/logic/draft';
 import { duplicateCandidates } from '@/features/insiden/logic/review';
 import { STEP_ROUTES } from '@/features/insiden/logic/steps';
-import { maxSeverity, notifiesSkk, pickedByReporter, severityLine } from '@/features/insiden/components/useSeverityChoice';
+import { pickedByReporter, severityLine } from '@/features/insiden/components/useSeverityChoice';
+import { keadaanChoiceOf } from '@/features/insiden/components/KeadaanCard';
+import { EVAKUASI_LABEL, KEADAAN_LABEL, KEADAAN_TAG_CLS, notifiesSkkKeadaan, teksSaranKeadaan } from '@/lib/severity';
 import { buildIncident, nextNumber, occurredIso, suggestedSeverityOf } from '@/features/insiden/logic/submit';
 import { MobileShell } from '../ui/MobileShell';
 import { DuplicateSheet } from './DuplicateSheet';
@@ -71,7 +73,10 @@ export function MobileReportStep4Page() {
 
   const sev = draft.severity ?? suggestedSeverityOf(draft, config);
   const sevSug = suggestedSeverityOf(draft, config);
-  const fast = notifiesSkk(sevSug, sev);
+  // INS-09: SKK menurut Keadaan, setelah disetujui (jalur cepat dihapus)
+  const kc = keadaanChoiceOf(draft, config);
+  const keadaan = kc.keadaan;
+  const fast = notifiesSkkKeadaan(keadaan);
   const sevLbl = sev ? SEV_LABEL[sev] : 'Belum ditentukan';
   const missing = missingOf(draft);
   const category = draft.category === 'Lainnya' && draft.categoryOther ? draft.categoryOther : (draft.category ?? '—');
@@ -97,7 +102,7 @@ export function MobileReportStep4Page() {
   const doSubmit = () => {
     const no = nextNumber('INS-SEN', useDemoStore.getState().incidents.map((i) => i.no));
     addIncident(buildIncident(draft, no, DEMO_USERS[role].name, ORG, config));
-    navigate(`/insiden/${no}`, { state: { toast: fast ? 'Insiden diajukan. SKK Migas sudah diberi tahu.' : 'Insiden diajukan.' } });
+    navigate(`/insiden/${no}`, { state: { toast: 'Insiden diajukan.' } });
     resetDraft();
     useLcStore.getState().reset();
     useChat.getState().reset();
@@ -225,7 +230,7 @@ export function MobileReportStep4Page() {
       {failed && fast && (
         <div className="in-bn caution" style={BANNER}>
           <Pi d={D.warn} />
-          <div className="body">Belum terkirim, jadi SKK Migas juga belum diberi tahu. Draf Anda aman.</div>
+          <div className="body">Belum terkirim. Draf Anda aman.</div>
         </div>
       )}
 
@@ -272,6 +277,12 @@ export function MobileReportStep4Page() {
             {severityLine(sev, sevSug, draft.severityManual)}
             {pickedByReporter(sev, sevSug, draft.severityManual) && draft.severityReason && <span className="p-cap" style={{ display: 'block' }}>Alasan: {draft.severityReason}</span>}
           </dd>
+          <dt>Keadaan</dt>
+          <dd>
+            {keadaan ? <span className={'p-tag ' + KEADAAN_TAG_CLS[keadaan]}><span className="dot"></span>{KEADAAN_LABEL[keadaan]}</span> : 'Tanpa keadaan'}
+            <span className="p-cap" style={{ display: 'block' }}>{kc.differs && draft.keadaanAlasan.trim() ? 'Alasan: ' + draft.keadaanAlasan : teksSaranKeadaan(kc.saran)}</span>
+          </dd>
+          {draft.kind === 'insiden' && (<><dt>Evakuasi personel</dt><dd>{draft.evakuasi ? EVAKUASI_LABEL[draft.evakuasi] : '—'}</dd></>)}
           <dt>Sudah menangani</dt>
           <dd>{draft.handledBy.length ? `${draft.handledBy.map((h) => HANDLED_LABEL[h]).join(', ')} (menurut pelapor)` : '—'}</dd>
         </dl>
@@ -335,14 +346,14 @@ export function MobileReportStep4Page() {
             <div className="r">
               <span className="ic"><Pi d={D.bell} size={15} /></span>
               <span>
-                <b>SKK Migas langsung diberi tahu</b>{sev && sevSug && sev !== maxSeverity(sev, sevSug) ? 'Saran sistem ' : 'Keparahan '}<b style={{ display: 'inline', margin: 0 }}>{sev && sevSug && sev !== maxSeverity(sev, sevSug) ? SEV_LABEL[sevSug] : sevLbl}</b> langsung dikirim ke semua Pengawas SKK, sebelum diperiksa. Pastikan keparahannya sudah sesuai.
+                <b>SKK Migas diberi tahu setelah disetujui</b>Keadaan <b style={{ display: 'inline', margin: 0 }}>{keadaan ? KEADAAN_LABEL[keadaan] : ''}</b>: SKK Migas langsung diberi tahu setelah Pejabat Berwenang menyetujui.
               </span>
             </div>
           ) : (
             <div className="r">
               <span className="ic"><Pi d={D.user} size={15} /></span>
               <span>
-                <b>Pejabat Berwenang diberi tahu</b>Laporan masuk ke Pejabat Berwenang untuk diperiksa. Keparahan <b style={{ display: 'inline', margin: 0 }}>{sevLbl}</b> tidak langsung dikirim ke SKK Migas.
+                <b>Pejabat Berwenang diberi tahu</b>Laporan masuk ke Pejabat Berwenang untuk diperiksa. SKK Migas melihatnya setelah disetujui.
               </span>
             </div>
           )}

@@ -272,10 +272,10 @@ export function RaiseFormView({ k, mode, cfg, initial, nextNo, onCancel, onSubmi
             {has('ling') && (
               <>
                 <Divider />
-                <Group t="Lingkungan pengamanan" />
+                <Group t="Perhatian media" />
                 <div className="p-field">
-                  <Lbl req>Sebaran dampak</Lbl>
-                  <div className="in-chips" role="radiogroup" aria-label="Sebaran dampak">
+                  <Lbl req>Seberapa luas diliput media?</Lbl>
+                  <div className="in-chips" role="radiogroup" aria-label="Perhatian media">
                     {SEBARAN.map((l) => (
                       <button key={l} type="button" role="radio" className="p-chip" aria-pressed={f.envNote === l} onClick={() => patch({ envNote: l })}>{l}</button>
                     ))}
