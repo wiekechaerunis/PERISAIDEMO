@@ -85,7 +85,7 @@ function DaftarBody({ page }: { page: 'kategori' | 'penyebab' }) {
     return (
       <span style={{ display: 'inline-flex', gap: 4 }}>
         <button type="button" className="p-ibtn ghost" aria-label={`Ganti nama ${it.name}`} title="Ganti nama" onClick={() => open({ t: 'ganti', kind, code: it.code }, it.name)}><Ic d={P_EDIT} size={16} /></button>
-        {used === 0 && <button type="button" className="p-ibtn ghost" aria-label={`Hapus ${it.name}`} title="Hapus" onClick={() => open({ t: 'hapus', kind, code: it.code })}><Ic d={P_TRASH} size={16} /></button>}
+        {used === 0 && <button type="button" className="p-ibtn ghost" aria-label={`Hapus ${it.name}`} title="Hapus" style={{ color: 'var(--status-danger-ink, #B42318)' }} onClick={() => open({ t: 'hapus', kind, code: it.code })}><Ic d={P_TRASH} size={16} /></button>}
       </span>
     );
   };
@@ -95,12 +95,12 @@ function DaftarBody({ page }: { page: 'kategori' | 'penyebab' }) {
       <span className={'p-switch' + (it.active ? ' on' : '')}></span>{it.active ? 'Aktif' : 'Nonaktif'}
     </button>
   );
-  const When = ({ it }: { it: DaftarItem }) => { const w = splitWib(it.at); return <><span>{w.d}</span><span className="sub">{it.by}</span></>; };
+  const When = ({ it }: { it: DaftarItem }) => { const w = splitWib(it.at); return <><span style={{ display: 'block', whiteSpace: 'nowrap' }}>{w.d}</span><span className="sub" style={{ display: 'block' }}>{it.by}</span></>; };
 
   // ─── isi ───
   const kategoriTable = () => (
     <table className="p-table lk-tbl kj-t" style={{ width: '100%' }}>
-      <thead><tr><th style={{ paddingLeft: 20, width: 96 }}>Kode</th><th>Nama</th><th style={{ width: 130 }}>Jenis</th><th style={{ width: 130 }}>Status</th><th style={{ width: 110 }}>Dipakai di</th><th style={{ width: 130 }}>Terakhir diubah</th><th style={{ paddingRight: 20, width: 88 }}><span className="sr-only" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>Aksi</span></th></tr></thead>
+      <thead><tr><th style={{ paddingLeft: 20, width: 120 }}>Kode</th><th>Nama</th><th style={{ width: 130 }}>Jenis</th><th style={{ width: 130 }}>Status</th><th style={{ width: 110 }}>Dipakai di</th><th style={{ width: 130 }}>Terakhir diubah</th><th style={{ paddingRight: 20, width: 88 }}><span className="sr-only" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>Aksi</span></th></tr></thead>
       <tbody>
         {d.kategori.flatMap((k) => {
           const fixed = k.name === LAINNYA;
@@ -113,7 +113,8 @@ function DaftarBody({ page }: { page: 'kategori' | 'penyebab' }) {
               <td>
                 {jen.length > 0 ? (
                   <button type="button" className="kj-tg" aria-expanded={o} onClick={() => setExp((e) => ({ ...e, [k.code]: !o }))}>
-                    <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 14, height: 14, transform: `rotate(${o ? '0deg' : '-90deg'})` }}><path d={P_CHEV} /></svg>{jen.length} jenis
+                    {jen.length} jenis
+                    <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 14, height: 14, transform: `rotate(${o ? '0deg' : '-90deg'})` }}><path d={P_CHEV} /></svg>
                   </button>
                 ) : !ro && !fixed ? (
                   <button type="button" className="kj-add" onClick={() => open({ t: 'tambah', kind: 'kategori', parent: k.code })}><Ic d={P_PLUS} size={14} />Tambah jenis</button>
@@ -128,7 +129,7 @@ function DaftarBody({ page }: { page: 'kategori' | 'penyebab' }) {
           if (o) {
             jen.forEach((j) => rows.push(
               <tr key={j.code} className={'jen' + (j.active ? '' : ' off')}>
-                <td style={{ paddingLeft: 20 }}><span className="kj-in"></span><span className="kj-code">{j.code}</span></td>
+                <td style={{ paddingLeft: 20, whiteSpace: 'nowrap' }}><span className="kj-in"></span><span className="kj-code">{j.code}</span></td>
                 <td><span className="kj-in"></span><span className="kj-n">{j.name}</span></td>
                 <td></td>
                 <td><Switch kind="kategori" it={j} isJenis /></td>
@@ -213,10 +214,10 @@ function DaftarBody({ page }: { page: 'kategori' | 'penyebab' }) {
             <h2 className="p-h2">{LIST_TITLE[kind]}</h2>
             <span className="p-cap">{kind === 'penyebab' ? `PIC memilih satu · ${list.length} penyebab` : `PIC boleh memilih lebih dari satu · ${list.length} faktor`}</span>
           </div>
-          {!ro && <button type="button" className="p-btn p-btn-primary p-btn-sm" onClick={() => open({ t: 'tambah', kind })}>{kind === 'penyebab' ? 'Tambah penyebab' : 'Tambah faktor'}</button>}
+          {!ro && <button type="button" className="p-btn p-btn-primary p-btn-sm" onClick={() => open({ t: 'tambah', kind })}><Ic d={P_PLUS} size={16} />{kind === 'penyebab' ? 'Tambah penyebab' : 'Tambah faktor'}</button>}
         </div>
         <table className="p-table lk-tbl kj-t" style={{ width: '100%' }}>
-          <thead><tr><th style={{ paddingLeft: 20, width: 96 }}>Kode</th><th>Nama</th><th style={{ width: 130 }}>Status</th><th style={{ width: 110 }}>Dipakai di</th><th style={{ width: 130 }}>Terakhir diubah</th><th style={{ paddingRight: 20, width: 88 }}><span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>Aksi</span></th></tr></thead>
+          <thead><tr><th style={{ paddingLeft: 20, width: 120 }}>Kode</th><th>Nama</th><th style={{ width: 130 }}>Status</th><th style={{ width: 110 }}>Dipakai di</th><th style={{ width: 130 }}>Terakhir diubah</th><th style={{ paddingRight: 20, width: 88 }}><span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>Aksi</span></th></tr></thead>
           <tbody>
             {list.map((it) => (
               <tr key={it.code} className={it.active ? '' : 'off'}>
@@ -249,10 +250,10 @@ function DaftarBody({ page }: { page: 'kategori' | 'penyebab' }) {
             const w = splitWib(h.at);
             return (
               <tr key={i}>
-                <td style={{ paddingLeft: 20 }}><span>{w.d}</span><span className="sub">{w.tm}</span></td>
-                <td><span>{h.by}</span><span className="sub">{h.role}</span></td>
+                <td style={{ paddingLeft: 20 }}><span style={{ display: 'block' }}>{w.d}</span><span className="sub" style={{ display: 'block' }}>{w.tm}</span></td>
+                <td><span style={{ display: 'block' }}>{h.by}</span><span className="sub" style={{ display: 'block' }}>{h.role}</span></td>
                 <td>{h.t}</td>
-                <td style={{ paddingRight: 20 }}><span className="kj-code">{h.code}</span> <span>{h.obj}</span>{h.list && <span className="sub">{h.list}</span>}</td>
+                <td style={{ paddingRight: 20 }}><span className="kj-code">{h.code}</span> <span>{h.obj}</span>{h.list && <span className="sub" style={{ display: 'block' }}>{h.list}</span>}</td>
               </tr>
             );
           })}
@@ -294,7 +295,7 @@ function DaftarBody({ page }: { page: 'kategori' | 'penyebab' }) {
                   {!ro && !urut && (
                     <>
                       <button type="button" className="p-btn p-btn-secondary p-btn-sm" onClick={() => { setUrut(orig); setMoved({}); }}>Atur urutan</button>
-                      <button type="button" className="p-btn p-btn-primary p-btn-sm" onClick={() => open({ t: 'tambah', kind: 'kategori' })}>Tambah kategori</button>
+                      <button type="button" className="p-btn p-btn-primary p-btn-sm" onClick={() => open({ t: 'tambah', kind: 'kategori' })}><Ic d={P_PLUS} size={16} />Tambah kategori</button>
                     </>
                   )}
                 </div>
