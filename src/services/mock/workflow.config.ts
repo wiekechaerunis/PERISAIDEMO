@@ -108,3 +108,27 @@ export function updateLossThresholds(c: ModuleConfig, input: LossInput, actor: C
   };
   return { ok: true, config: { ...c, lossThresholdsUsd: next, history: withHistory(c, entry) }, changed: diffs.length, version };
 }
+
+// ───────────── KIN-02 (10 Des): simpan per halaman, satu entri riwayat, versi matriks ─────────────
+export type SectionKey = 'matriks' | 'laporan' | 'penanganan';
+export interface SectionSave {
+  /** konfigurasi baru (sudah tervalidasi di halaman) */
+  next: ModuleConfig;
+  /** ringkasan perubahan per bagian, mis. "Tenggat Sedang 7 → 5 hari kerja" */
+  changes: string[];
+  /** dasar perubahan (wajib ≥ 10 karakter untuk matriks) */
+  basis?: string;
+}
+
+/** Simpan satu halaman Konfigurasi Insiden: matriks = versi baru (berlaku saat disimpan). */
+export function saveSection(c: ModuleConfig, key: SectionKey, s: SectionSave, actor: ConfigActor, at: string): ConfigResult {
+  if (!canEditConfig(actor.role)) return fail(ERR_FORBIDDEN);
+  if (!s.changes.length) return fail(ERR_NO_CHANGE);
+  if (key === 'matriks' && (s.basis?.trim().length ?? 0) < 10) return fail('Tulis dasar perubahan (min. 10 karakter).', { basis: 'Tulis dasar perubahan (min. 10 karakter).' });
+  const version = key === 'matriks' ? matrixVersion(c) + 1 : undefined;
+  const entry: ConfigChange = {
+    key, at, by: actor.name, role: actor.roleLabel, text: s.changes.join('; '),
+    ...(key === 'matriks' ? { version, effectiveFrom: at.slice(0, 10), basis: s.basis!.trim() } : {}),
+  };
+  return { ok: true, config: { ...s.next, history: withHistory(c, entry) }, changed: s.changes.length, version };
+}

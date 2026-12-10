@@ -1,4 +1,5 @@
 import type { ReportDraft } from './draft';
+import { matrixVersion } from '@/services/mock/workflow.config';
 import { demoNow } from '@/services/mock/clock';
 import type { Incident, Kerawanan, ModuleConfig } from '@/services/types';
 import { KEADAAN_LABEL, SEV_LABEL, keadaanButuhAlasan, type ImpactInput } from '@/lib/severity';
@@ -81,6 +82,8 @@ export function buildIncident(d: ReportDraft, no: string, reporter: string, org:
     keadaanAlasan: kdLower ? d.keadaanAlasan.trim() : undefined,
     keadaanMulai: kd ? occurredIso(d) : undefined,
     kursUsd: cfg.kursIdrPerUsd,
+    batasLaporJam: kd ? (cfg.waktuKeadaan?.batasLaporKeadaan ?? 6) : (cfg.waktuKeadaan?.batasLaporTanpa ?? 24),
+    matriksVersi: matrixVersion(cfg),
     timeline: [
       { at: demoNow(), by: reporter, text: 'Mengajukan laporan.' },
       ...(kdText ? [{ at: demoNow(), by: reporter, text: kdText }] : []),

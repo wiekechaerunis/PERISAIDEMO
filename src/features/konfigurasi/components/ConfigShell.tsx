@@ -133,5 +133,6 @@ export function LimitedConfig() {
 /** Hanya Admin SKK yang melihat isi; peran lain mendapat state terbatas. */
 export function AdminGate({ children }: { children: ReactNode }) {
   const role = useDemoStore((s) => s.role);
-  return canEditConfig(role) ? <>{children}</> : <LimitedConfig />;
+  // KIN-02 FR-KIN-24: Admin KKKS melihat halaman Konfigurasi Insiden hanya baca
+  return canEditConfig(role) || role === 'admin-kkks' ? <>{children}</> : <LimitedConfig />;
 }

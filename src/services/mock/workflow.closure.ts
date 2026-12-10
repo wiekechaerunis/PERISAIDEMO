@@ -1,8 +1,9 @@
 // Transisi insiden yang sudah berjalan (Pejabat Berwenang): Tutup, Kembalikan ke PIC, Ganti PIC, Ubah tenggat,
 // Buka kembali, Jadikan arahan tindak lanjut (FR-INS-44..52, 58). Fungsi murni gaya workflow.ts.
+import { activeConfig } from './configRef';
 import { demoNow } from '@/services/mock/clock';
 import type { FollowUp, FollowUpItem, Incident } from '../types';
-import { isHighOrCritical } from '@/lib/severity';
+import { notifiesSkkKeadaan } from '@/lib/severity';
 import { formatDate, formatWibFull } from '@/lib/format';
 
 import { CLOSED_AT } from './seedExtra';
@@ -10,10 +11,12 @@ import type { DecisionResult, Slice } from './workflow';
 import { buildFollowUp, cancelOpenFollowUps, addWorkingDays } from './workflow.followup';
 
 export const REOPEN_DAYS = 30;
+/** Batas buka kembali berlaku (KIN-02 FR-KIN-44, berlaku langsung termasuk insiden yang sudah ditutup) */
+export const reopenDays = () => activeConfig()?.penanganan?.bukaKembaliHari ?? REOPEN_DAYS;
 export const MIN_REASON = 10;
 export const MSG_DUE_PAST = 'Pilih tenggat setelah hari ini.';
 export const MSG_DUE_REASON = `Tulis alasan minimal ${MIN_REASON} karakter.`;
-export const msgReopenLate = (no: string) => `Insiden ini ditutup lebih dari ${REOPEN_DAYS} hari lalu. Laporkan sebagai insiden baru dan tautkan ke ${no}.`;
+export const msgReopenLate = (no: string) => `Insiden ini ditutup lebih dari ${reopenDays()} hari lalu. Laporkan sebagai insiden baru dan tautkan ke ${no}.`;
 
 const MS = (iso: string) => new Date(iso + 'Z').getTime();
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 19);
@@ -26,7 +29,7 @@ const stamp = (at: string, by: string, text: string) => ({ at, by, text });
 /** Waktu penutupan insiden (data penutupan, atau tanggal tutup seed). Null bila tidak diketahui. */
 export const closedAtOf = (i: Incident): string | null => i.handling?.closure?.closedAt ?? CLOSED_AT[i.no] ?? null;
 /** Batas buka kembali: 30 hari sejak ditutup. */
-export const reopenLimit = (closedAt: string) => addDaysIso(closedAt, REOPEN_DAYS);
+export const reopenLimit = (closedAt: string) => addDaysIso(closedAt, reopenDays());
 export const canReopen = (i: Incident, now: string = demoNow()): boolean => {
   const c = closedAtOf(i);
   return !c || MS(now) <= MS(reopenLimit(c));
@@ -85,7 +88,7 @@ export function closeIncident(s: Slice, no: string, by: string, o: CloseInput): 
   const next: Incident = {
     ...i,
     status: 'ditutup',
-    skkNotified: i.skkNotified || isHighOrCritical(i.severity),
+    skkNotified: i.skkNotified || notifiesSkkKeadaan(i.keadaan),
     handling: {
       ...h,
       followUps: choice === 'batal' ? (h.followUps ?? []).map((f) => (open.some((x) => x.id === f.id) ? { ...f, status: 'dibatalkan' as const } : f)) : h.followUps,
@@ -98,7 +101,7 @@ export function closeIncident(s: Slice, no: string, by: string, o: CloseInput): 
   };
   const state = put(s, next);
   return {
-    ok: true, skkNotified: isHighOrCritical(i.severity),
+    ok: true, skkNotified: notifiesSkkKeadaan(i.keadaan),
     state: choice === 'batal' && s.followUps ? { ...state, followUps: cancelOpenFollowUps(fus, i.no, `Insiden ditutup. ${o.cancelReason!.trim()}`, by, at) } : state,
   };
 }

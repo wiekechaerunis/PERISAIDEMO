@@ -1,6 +1,6 @@
 // Bagian kecil layar Review (board V12): ikon bebas, kolom pilih (combobox), kartu isi, lampiran, toast.
 import { lossText } from '../detail/detailLogic';
-import { LATE_TAG, reportedLate } from '../../logic/late';
+import { lateTag, reportedLate } from '../../logic/late';
 import { ReporterSeverityNote } from '../detail/IncidentSummaryCard';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/ui/Icon';
@@ -138,7 +138,7 @@ export function IncidentContentCard({ incident: i }: { incident: Incident }) {
               Keparahan awal: {SEV_LABEL[sev]}
             </span>
           )}
-          {reportedLate(i) && <span className="p-tag t-caution" title="Waktu registrasi lebih dari 24 jam setelah waktu kejadian">{LATE_TAG}</span>}
+          {reportedLate(i) && <span className="p-tag t-caution" title="Waktu registrasi melewati batas lapor setelah waktu kejadian">{lateTag(i)}</span>}
         </div>
         {i.detail?.lateReason && <span className="p-cap">Alasan terlambat lapor: {i.detail.lateReason}</span>}
       </header>

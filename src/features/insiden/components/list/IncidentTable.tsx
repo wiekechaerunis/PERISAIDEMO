@@ -1,5 +1,5 @@
 // Tabel daftar insiden per susunan kolom: Main (pelapor), V11 (pemeriksaan), P21/P11 (tenggat), I31 (SKK).
-import { LATE_TAG, reportedLate } from '../../logic/late';
+import { lateTag, reportedLate } from '../../logic/late';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/ui/Icon';
 import { formatDateShort, formatDate, formatWib } from '@/lib/format';
@@ -67,7 +67,7 @@ function Title({ r, role }: { r: Incident; role: Role }) {
         {r.title}
       </Link>
       <span className="id">{r.no}</span>
-      {reportedLate(r) && <span className="p-tag t-caution" style={{ height: 20, fontSize: 11, marginTop: 4 }} title="Waktu registrasi lebih dari 24 jam setelah waktu kejadian">{LATE_TAG}</span>}
+      {reportedLate(r) && <span className="p-tag t-caution" style={{ height: 20, fontSize: 11, marginTop: 4 }} title="Waktu registrasi melewati batas lapor setelah waktu kejadian">{lateTag(r)}</span>}
     </td>
   );
 }

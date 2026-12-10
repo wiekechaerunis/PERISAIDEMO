@@ -1,4 +1,5 @@
 // Dialog layar Pejabat insiden berjalan: P23 Tutup, P25 Kembalikan ke PIC, P26 Ganti PIC, P27/PS10 Ubah tenggat, P28 Buka kembali, PS7.
+import { reopenDays, msgReopenLate } from '@/services/mock/workflow.closure';
 import { DateField } from '@/components/ui/DateField';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -91,7 +92,7 @@ export function CloseDialog({ incident: i, now, contracts, note, error, onClose,
         </div>
       )}
       {error && <span className="p-help err" role="alert"><Icon name="warn" size={14} />{error}</span>}
-      <span className="p-cap">{high ? `Pelapor, PIC, dan SKK Migas (keadaan ${KEADAAN_LABEL[i.keadaan!]}) diberi tahu.` : 'Pelapor dan PIC diberi tahu.'} Bisa dibuka kembali dalam 30 hari.</span>
+      <span className="p-cap">{high ? `Pelapor, PIC, dan SKK Migas (keadaan ${KEADAAN_LABEL[i.keadaan!]}) diberi tahu.` : 'Pelapor dan PIC diberi tahu.'} Bisa dibuka kembali dalam {reopenDays()} hari.</span>
     </Modal>
   );
 }
@@ -194,7 +195,7 @@ export function NoReopenDialog({ incident: i, closedAt, onClose }: { incident: I
     <Modal title="Tidak bisa dibuka kembali" width={480} onClose={onClose} footer={<><Btn onClick={onClose}>Tutup</Btn><Link to="/insiden/baru/jenis" className="p-btn p-btn-primary"><Ic d="M12 5v14M5 12h14" size={16} />Buat laporan baru</Link></>}>
       <div className="in-bn err" style={{ padding: '10px 12px', fontSize: 12, lineHeight: '17px' }}>
         <Ic d={WARN} size={16} />
-        <div className="body">Insiden ini ditutup lebih dari 30 hari lalu. Laporkan sebagai insiden baru dan tautkan ke {i.no}.</div>
+        <div className="body">{msgReopenLate(i.no)}</div>
       </div>
       <span className="p-cap">Ditutup {formatDate(closedAt)} · batas buka kembali {lim}.</span>
     </Modal>

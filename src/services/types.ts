@@ -326,6 +326,10 @@ export interface Incident {
   updateBerikutnya?: string;
   /** SKK diberi tahu keadaan Darurat/Krisis (setelah disetujui atau naik saat penanganan) */
   skkKeadaanNotifiedAt?: string;
+  /** batas lapor (jam) yang berlaku saat diajukan: 6 bila ada keadaan, 24 bila tidak (FR-INS-210, FR-KIN-31) */
+  batasLaporJam?: number;
+  /** versi matriks keparahan saat diajukan (FR-KIN-29) */
+  matriksVersi?: number;
   /** kurs Rp per USD yang dipakai saat diajukan (produksi: JISDOR tanggal kejadian) */
   kursUsd?: number;
   hiddenFor?: import('@/lib/rbac').Role[];
@@ -387,7 +391,7 @@ export interface KerawananProgress {
 
 /** Entri riwayat perubahan Konfigurasi Modul (Tenggat penanganan, Matriks keparahan). */
 export interface ConfigChange {
-  key: 'tenggat' | 'matriks';
+  key: 'tenggat' | 'matriks' | 'laporan' | 'penanganan' | 'kategori' | 'penyebab';
   /** ISO tanpa zona, dianggap WIB */
   at: string;
   by: string;
@@ -411,6 +415,9 @@ export interface ModuleConfig {
   aspek?: import('@/lib/severity').AspekMap;
   pemicu?: import('@/lib/severity').PemicuMap;
   waktuKeadaan?: import('@/lib/severity').KeadaanWaktu;
+  /** KIN-02 Pemeriksaan laporan masuk dan sisa nilai Waktu penanganan */
+  laporan?: import('@/features/konfigurasi/logic/values').LaporanCfg;
+  penanganan?: import('@/features/konfigurasi/logic/values').PenangananCfg;
   /** riwayat perubahan, terbaru di depan; opsional agar state lama tetap valid */
   history?: ConfigChange[];
 }

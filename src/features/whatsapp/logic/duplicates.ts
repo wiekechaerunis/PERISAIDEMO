@@ -1,4 +1,5 @@
 // Kemungkinan laporan ganda untuk draf WhatsApp (board I22, M5): insiden berkategori dan WK sama dalam ±6 jam dan ≤1 km (usulan AB-24).
+import { activeConfig } from '@/services/mock/configRef';
 import type { Incident, IncidentStatus, ModuleConfig } from '@/services/types';
 import type { ReportDraft } from '@/features/insiden/logic/draft';
 import { buildIncident } from '@/features/insiden/logic/submit';
@@ -27,10 +28,10 @@ export function waDuplicates(form: ReportDraft, incidents: Incident[], config: M
     .filter((c) => {
       const o = incidents.find((x) => x.no === c.no);
       if (!o) return false;
-      if (Math.abs(new Date(o.occurredAt + 'Z').getTime() - t0) > DUP_WINDOW_HOURS * 3_600_000) return false;
+      if (Math.abs(new Date(o.occurredAt + 'Z').getTime() - t0) > (activeConfig()?.laporan?.gandaJam ?? DUP_WINDOW_HOURS) * 3_600_000) return false;
       const d = o.detail;
       if (form.lat != null && form.lng != null && d?.lat != null && d.lng != null) {
-        return meters(form.lat, form.lng, d.lat, d.lng) <= DUP_RADIUS_M;
+        return meters(form.lat, form.lng, d.lat, d.lng) <= (activeConfig()?.laporan?.gandaRadiusM ?? DUP_RADIUS_M);
       }
       return true;
     })

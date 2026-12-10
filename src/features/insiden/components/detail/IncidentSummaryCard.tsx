@@ -6,7 +6,7 @@ import { DATA_BOCOR_LABEL, EVAKUASI_LABEL, KEADAAN_LABEL, SEV_LABEL, SISTEM_LABE
 import { useDemoStore } from '@/services/mock/store';
 import { dataBocorOfIsian, isianOfIncident, keadaanAktif, saranKeadaanOf } from '../../logic/keadaan';
 import { STATUS_AWAL_LABEL, sourceText } from '../../logic/draft';
-import { durText, hoursBetween, reportedLate, submittedAt } from '../../logic/late';
+import { durText, hoursBetween, lateTag, reportedLate, submittedAt } from '../../logic/late';
 import { formatWibFull } from '@/lib/format';
 import { Ic } from './Ic';
 import { areaLine, casualtyText, detailOf, handledText, lossText, opsText, registeredAt, submittedEntry } from './detailLogic';
@@ -130,11 +130,11 @@ export function IncidentSummaryCard({ incident: i, withLocation = false, onUpdat
         <div style={{ padding: '0 24px 16px 24px' }}>
           <div className="in-bn caution" role="note" style={{ display: 'flex' }}>
             <div className="body">
-              <b>Dilaporkan &gt; 24 jam</b>
+              <b>{lateTag(i)}</b>
               <span style={{ display: 'block' }}>Selisih: {durText(hoursBetween(i.occurredAt, submittedAt(i)!))} <span className="p-cap">(waktu registrasi dikurangi waktu kejadian)</span></span>
               {d.lateReason && <span style={{ display: 'block' }}>Alasan: {d.lateReason}</span>}
               {d.statusAwal && <span style={{ display: 'block' }}>Saat melapor: {STATUS_AWAL_LABEL[d.statusAwal]}</span>}
-              <span className="p-cap" style={{ display: 'block' }}>Tanda ini tidak menghalangi pemeriksaan. Tercatat untuk analitik kepatuhan lapor 1×24 jam.</span>
+              <span className="p-cap" style={{ display: 'block' }}>Tanda ini tidak menghalangi pemeriksaan. Tercatat untuk analitik kepatuhan batas lapor.</span>
             </div>
           </div>
         </div>

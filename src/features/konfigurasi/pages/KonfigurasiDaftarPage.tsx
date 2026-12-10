@@ -9,7 +9,8 @@ import { formatDate } from '@/lib/format';
 import { matrixVersion } from '@/services/mock/workflow.config';
 import { AdminGate } from '../components/ConfigShell';
 import { RAW_INPUT } from '../components/Field';
-import { matrixVersions, tenggatHistory } from '../logic/levels';
+import { laporanOf } from '../logic/values';
+import { useCfgAccess } from '../components/ConfigPage';
 
 interface Row { t: string; d: string; v: string; href: string; at: string; by: string; tag?: string; ex?: boolean }
 interface Group { k: string; t: string; rows: Row[] }
@@ -17,6 +18,9 @@ interface Group { k: string; t: string; rows: Row[] }
 const R = (t: string, d: string, v: string, href: string, at: string, by: string, tag = '', ex = false): Row => ({ t, d, v, href, at, by, tag, ex });
 
 export function KonfigurasiDaftarPage() {
+  // KIN-02 FR-KIN-24: Admin KKKS melihat daftar dan semua halaman Insiden hanya baca
+  const access = useCfgAccess();
+  if (access === 'read') return <DaftarBody />;
   return (
     <AdminGate>
       <DaftarBody />
@@ -32,16 +36,20 @@ function DaftarBody() {
   const [open, setOpen] = useState<Record<string, boolean> | null>(null);
   const [q, setQ] = useState('');
 
-  const mx = matrixVersions(config)[0];
-  const tg = tenggatHistory(config)[0];
+  const last = (k: string) => (config.history ?? []).find((h) => h.key === k || (k === 'penanganan' && h.key === 'tenggat'));
+  const mx = last('matriks');
+  const lp = last('laporan');
+  const pn = last('penanganan');
   const days = SEVERITIES.map((s) => config.deadlines[s]);
+  const lap = laporanOf(config);
   const G: Group[] = [
     { k: 'ins', t: 'Insiden', rows: [
-      R('Matriks keparahan', 'Ambang dampak per level untuk saran keparahan.', `5 level · versi ${matrixVersion(config)}`, '/konfigurasi/matriks-keparahan', mx ? formatDate(mx.at) : '—', mx?.by ?? 'Sistem', '', true),
-      R('Tenggat penanganan', 'Batas waktu menyelesaikan insiden per keparahan, sejak registrasi.', `${Math.min(...days)}–${Math.max(...days)} hari`, '/konfigurasi/tenggat', tg ? formatDate(tg.at) : '—', tg?.by ?? 'Sistem', '', true),
-      // ADJ-16: KIN-01 pemilik daftar kategori, jenis, dan penyebab (FR-KIN-19, FR-KIN-25)
-      R('Kategori & jenis insiden', 'Daftar kategori dan jenis untuk form lapor, pemeriksaan, filter, dan Analitik.', '19 kategori', '/konfigurasi/kategori-insiden', '18 Nov 2026', 'Sistem', 'Baru', true),
-      R('Penyebab & faktor pendukung', 'Daftar Penyebab utama dan Faktor pendukung di Data penutupan.', '12 nilai', '/konfigurasi/penyebab-insiden', '18 Nov 2026', 'Sistem', 'Baru', true),
+      // KIN-02 FR-KIN-20: 5 halaman menurut tahap alur, satu nilai pendek per baris
+      R('Matriks keparahan', 'Ambang 5 aspek dampak, pemicu keadaan, dan konversi kurs.', `Versi ${matrixVersion(config)}`, '/konfigurasi/matriks-keparahan', mx ? formatDate(mx.at) : '—', mx?.by ?? 'Sistem'),
+      R('Pemeriksaan laporan masuk', 'Batas lapor, pengingat, deteksi ganda, cek waktu dan lokasi foto.', `Batas lapor ${lap.batasKeadaan}/${lap.batasTanpa} jam`, '/konfigurasi/pemeriksaan-laporan', lp ? formatDate(lp.at) : '—', lp?.by ?? 'Sistem'),
+      R('Waktu penanganan', 'Tenggat, update keadaan, pengingat PIC, buka kembali, Arahan SKK, status Waspada.', `Tenggat ${Math.min(...days)}–${Math.max(...days)} hari kerja`, '/konfigurasi/waktu-penanganan', pn ? formatDate(pn.at) : '—', pn?.by ?? 'Sistem'),
+      R('Kategori & jenis insiden', 'Daftar kategori dan jenis untuk form lapor, pemeriksaan, filter, dan Analitik.', '10 kategori + Lainnya', '/konfigurasi/kategori-insiden', '2 Des 2026', 'Sistem'),
+      R('Penyebab & faktor pendukung', 'Daftar penyebab utama dan faktor pendukung di Data penutupan.', '12 nilai', '/konfigurasi/penyebab-insiden', '18 Nov 2026', 'Sistem'),
     ] },
     { k: 'wpb', t: 'Anggaran WP&B', rows: [
       R('Kategori anggaran', 'Kategori pengamanan untuk Pre-WP&B, Pleno, dan Revisi WP&B, beserta kode CSV (KAT-01 FR-KAT-01–07).', '11 aktif', '#', '20 Okt 2026', 'Sistem'),

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { setActiveConfig } from './configRef';
 import { demoMode, setDemoMode, type DemoMode } from './demoMode';
 import { resetDemoClock, tickAction } from './clock';
 import { persist } from 'zustand/middleware';
@@ -110,3 +111,7 @@ export const useDemoStore = create<DemoStore>()(
     },
   ),
 );
+
+// KIN-02: logika murni (tanda lapor terlambat, deteksi ganda, buka kembali) membaca konfigurasi aktif
+setActiveConfig(useDemoStore.getState().config);
+useDemoStore.subscribe((s, p) => { if (s.config !== p.config) setActiveConfig(s.config); });

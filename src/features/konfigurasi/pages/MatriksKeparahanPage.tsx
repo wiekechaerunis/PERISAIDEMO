@@ -1,234 +1,206 @@
-// Board: CFG-MatriksKeparahan (lihat / ubah). `?state=ubah` membuka mode "Buat versi baru".
+// Konfigurasi › Insiden › Matriks keparahan (KIN-02 4.1, board CFG-MatriksKeparahan): tabel level × aspek PTK (batas bawah
+// Kerugian aset USD level 2–5 bisa diubah; pemetaan jawaban form Keselamatan & kesehatan, Reputasi, Lingkungan bisa diubah
+// inline per level), pemicu keadaan per jawaban (dropdown inline + ringkasan per keadaan), teks kurs. Simpan = versi baru,
+// berlaku saat disimpan; insiden yang sudah diajukan tetap memakai versinya, draf terbuka dihitung ulang.
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { useDemoStore } from '@/services/mock/store';
 import { DEMO_USERS } from '@/lib/rbac';
-import { SEV_LABEL, SEV_TAG_CLS, lossSeverity, suggestSeverity } from '@/lib/severity';
-import { formatDate, formatNumber, formatWibFull } from '@/lib/format';
+import { demoNow } from '@/services/mock/clock';
+import { formatWibFull } from '@/lib/format';
 import {
-  CFG_NOW, LOSS_LEVELS, matrixVersion, parseWhole, updateLossThresholds,
-} from '@/services/mock/workflow.config';
-import { AdminGate, CfgToast, ChildShell, useCfgToast } from '../components/ConfigShell';
-import { Ic, P_CHECK, P_CLOCK } from '../components/Ic';
-import { DateField } from '@/components/ui/DateField';
-import { FieldErr, NumField, RAW_INPUT } from '../components/Field';
-import { dayBefore, levelRows, matrixVersions, type Bounds } from '../logic/levels';
+  ASPEK_PTK, KEADAAN, KEADAAN_LABEL, PEMICU_INFO, PEMICU_KEYS, PEMICU_PTK, SEVERITIES, SEV_LABEL, SEV_TAG_CLS,
+  type AspekMap, type Keadaan, type LossThresholds, type PemicuKey, type PemicuMap, type Severity,
+} from '@/lib/severity';
+import { matrixVersion, saveSection } from '@/services/mock/workflow.config';
+import { isianOfIncident, saranKeparahanOf } from '@/features/insiden/logic/keadaan';
+import type { Incident, ModuleConfig } from '@/services/types';
+import { ConfigPage } from '../components/ConfigPage';
+import { fmtRibuan, parseRibuan } from '../logic/values';
 
-type LossKey = (typeof LOSS_LEVELS)[number];
-type Draft = { rendah: string; sedang: string; tinggi: string; kritis: string; effectiveFrom: string; basis: string };
+const LOSS_KEYS = ['rendah', 'sedang', 'tinggi', 'kritis'] as const;
+type LossKey = (typeof LOSS_KEYS)[number];
+
+/** Jawaban form per aspek yang bisa dipindah level (FR-KIN-25) */
+const ANSWERS: { aspek: 'korban' | 'media' | 'tumpahan'; key: string; label: string }[] = [
+  { aspek: 'korban', key: 'p3k', label: 'Luka ringan atau gejala ringan (P3K)' },
+  { aspek: 'korban', key: 'klinik', label: 'Dibawa ke klinik atau RS' },
+  { aspek: 'korban', key: 'berat', label: 'Luka berat atau cacat tetap' },
+  { aspek: 'korban', key: 'meninggal1', label: '1 meninggal' },
+  { aspek: 'korban', key: 'meninggalBanyak', label: 'Lebih dari 1 meninggal' },
+  { aspek: 'media', key: 'berpotensi', label: 'Tidak ada atau berpotensi diliput' },
+  { aspek: 'media', key: 'setempat', label: 'Sedikit diliput media setempat' },
+  { aspek: 'media', key: 'setempat-luas', label: 'Sorotan luas media setempat' },
+  { aspek: 'media', key: 'nasional', label: 'Media nasional' },
+  { aspek: 'media', key: 'internasional', label: 'Media internasional' },
+  { aspek: 'tumpahan', key: 'tier1', label: 'Tumpahan Tier 1 · tim darurat setempat' },
+  { aspek: 'tumpahan', key: 'tier2', label: 'Tumpahan Tier 2 · butuh tim KKKS dan SKK Migas' },
+  { aspek: 'tumpahan', key: 'tier3', label: 'Tumpahan Tier 3 · butuh bantuan nasional/internasional' },
+];
+const COLS: { aspek: 'korban' | 'media' | 'tumpahan'; title: string }[] = [
+  { aspek: 'korban', title: 'Keselamatan & kesehatan' },
+  { aspek: 'media', title: 'Reputasi' },
+  { aspek: 'tumpahan', title: 'Lingkungan' },
+];
+const getA = (m: AspekMap, a: { aspek: string; key: string }) => (m as unknown as Record<string, Record<string, Severity>>)[a.aspek][a.key];
 
 export function MatriksKeparahanPage() {
-  const [params] = useSearchParams();
-  return (
-    <AdminGate>
-      <MatriksBody initialEdit={params.get('state') === 'ubah'} />
-    </AdminGate>
-  );
-}
-
-function MatriksBody({ initialEdit }: { initialEdit: boolean }) {
   const config = useDemoStore((s) => s.config);
   const role = useDemoStore((s) => s.role);
-  const applyConfig = useDemoStore((s) => s.applyConfig);
-  const me = DEMO_USERS[role];
-  const t = config.lossThresholdsUsd;
-  const kurs = config.kursIdrPerUsd;
-  const versions = matrixVersions(config);
-  const cur = versions[0];
-  const version = matrixVersion(config);
-
-  const fresh = (): Draft => ({
-    rendah: String(t.rendah), sedang: String(t.sedang), tinggi: String(t.tinggi), kritis: String(t.kritis),
-    // Board menampilkan contoh "1 Jan 2028" pada draf.
-    effectiveFrom: '2028-01-01', basis: '',
+  const incidents = useDemoStore((s) => s.incidents);
+  const curAspek = config.aspek ?? ASPEK_PTK;
+  const curPemicu = config.pemicu ?? PEMICU_PTK;
+  const init = () => ({
+    loss: Object.fromEntries(LOSS_KEYS.map((k) => [k, fmtRibuan(String(config.lossThresholdsUsd[k]))])) as Record<LossKey, string>,
+    aspek: JSON.parse(JSON.stringify(curAspek)) as AspekMap,
+    pemicu: { ...curPemicu } as PemicuMap,
+    basis: '',
   });
-  const [edit, setEdit] = useState(initialEdit);
-  const [draft, setDraft] = useState<Draft>(fresh);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [toast, setToast] = useCfgToast();
+  const [f, setF] = useState(init);
+  const lv = Object.fromEntries(LOSS_KEYS.map((k) => [k, parseRibuan(f.loss[k])])) as Record<LossKey, number | null>;
+  const lErr: Partial<Record<LossKey, string>> = {};
+  LOSS_KEYS.forEach((k, i) => {
+    const v = lv[k];
+    if (!v || v <= 0) { lErr[k] = 'Isi angka lebih dari 0.'; return; }
+    const prev = LOSS_KEYS[i - 1];
+    if (prev && lv[prev] && v <= lv[prev]!) lErr[k] = `Harus lebih besar dari batas level ${i + 1} (US$ ${lv[prev]!.toLocaleString('id-ID')}).`;
+  });
+  const errorCount = Object.keys(lErr).length;
 
-  const toEdit = () => { setDraft(fresh()); setErrors({}); setEdit(true); setToast(null); };
-  const save = () => {
-    const r = applyConfig((c) => updateLossThresholds(c, draft, { name: me.name, role, roleLabel: me.roleLabel }, CFG_NOW));
-    if (!r.ok) { setErrors(r.errors); return; }
-    setErrors({});
-    setEdit(false);
-    setToast(`Versi ${r.version} disimpan. Berlaku mulai ${formatDate(draft.effectiveFrom)}.`);
+  const changes: string[] = [];
+  LOSS_KEYS.forEach((k, i) => { if (lv[k] && lv[k] !== config.lossThresholdsUsd[k]) changes.push(`Kerugian aset level ${i + 2}: US$ ${config.lossThresholdsUsd[k].toLocaleString('id-ID')} → US$ ${lv[k]!.toLocaleString('id-ID')}`); });
+  ANSWERS.forEach((a) => { const o = getA(curAspek, a), n = getA(f.aspek, a); if (o !== n) changes.push(`${a.label}: ${SEV_LABEL[o]} → ${SEV_LABEL[n]}`); });
+  PEMICU_KEYS.forEach((k) => { const o = curPemicu[k], n = f.pemicu[k]; if (o !== n) changes.push(`Pemicu "${PEMICU_INFO[k].jawaban}" (${PEMICU_INFO[k].isian}): ${o ? KEADAAN_LABEL[o] : 'tidak memicu'} → ${n ? KEADAAN_LABEL[n] : 'tidak memicu'}`); });
+
+  const drafts = incidents.filter((i) => i.status === 'draf');
+  const version = matrixVersion(config);
+  const last = (config.history ?? []).find((h) => h.key === 'matriks');
+  const basisErr = f.basis.trim().length < 10 ? 'Tulis dasar perubahan (min. 10 karakter).' : null;
+
+  const onSave = () => {
+    if (basisErr) return basisErr;
+    const u = DEMO_USERS[role];
+    const next: ModuleConfig = { ...config, lossThresholdsUsd: lv as LossThresholds, aspek: f.aspek, pemicu: f.pemicu };
+    const r = saveSection(config, 'matriks', { next, changes, basis: f.basis }, { name: u.name, role, roleLabel: u.roleLabel }, demoNow());
+    if (!r.ok) return r.reason;
+    // FR-KIN-29: draf terbuka dihitung ulang dengan versi baru; insiden yang sudah diajukan tetap
+    const recalc = (i: Incident): Incident => {
+      if (i.status !== 'draf') return i;
+      const isian = isianOfIncident(i);
+      const lvl = isian ? saranKeparahanOf(isian, r.config).level : i.severity;
+      return { ...i, severity: lvl ?? i.severity, matriksVersi: r.version };
+    };
+    useDemoStore.setState((s) => ({ config: r.config, incidents: s.incidents.map(recalc) }));
+    setF((p) => ({ ...p, basis: '' }));
+    return null;
   };
-  const set = (k: keyof Draft, v: string) => { setDraft({ ...draft, [k]: v }); setErrors({}); };
 
-  const bounds: Bounds = edit
-    ? {
-        rendah: parseWhole(draft.rendah, true), sedang: parseWhole(draft.sedang, true),
-        tinggi: parseWhole(draft.tinggi, true), kritis: parseWhole(draft.kritis, true),
-      }
-    : { ...t };
-  const rows = levelRows(bounds, kurs);
-
-  // Contoh di kartu Konversi kurs: dihitung dari ambang dan kurs yang berlaku.
-  const exLoss = 18_500_000;
-  const exSev = lossSeverity(exLoss, kurs, t);
-  const exSuggest = suggestSeverity({ ops: 'berhenti', lossIdr: exLoss, kursIdrPerUsd: kurs }, t);
+  const ringkas = KEADAAN.slice().reverse().map((k) => `${KEADAAN_LABEL[k]}: ${PEMICU_KEYS.filter((x) => f.pemicu[x] === k).length} jawaban`).join(' · ');
+  const groups = [...new Set(PEMICU_KEYS.map((k) => PEMICU_INFO[k].isian))];
 
   return (
-    <ChildShell
-      title="Matriks keparahan"
-      actions={!edit ? (
-        <button type="button" className="p-btn p-btn-primary" onClick={toEdit}>
-          <Ic d="M12 5v14M5 12h14" />Buat versi baru
-        </button>
-      ) : null}
-      outside={<CfgToast msg={toast} bottom={24} />}
+    <ConfigPage
+      title="Matriks keparahan" historyKeys={['matriks']} changes={changes} errorCount={errorCount}
+      rule={`Versi ${version + 1} berlaku saat disimpan; insiden yang sudah diajukan tetap memakai versinya`}
+      dialogExtra={<span className="p-cap" style={{ color: 'var(--ink)' }}>{drafts.length} draf terbuka akan dihitung ulang.</span>}
+      dialogBody={(
+        <div className="p-field">
+          <span className="p-lbl" style={{ color: 'var(--ink)' }}>Dasar perubahan<span className="p-req">*</span></span>
+          <textarea className={'p-input p-area' + (basisErr && f.basis ? ' err' : '')} aria-label="Dasar perubahan" maxLength={300} style={{ minHeight: 64 }}
+            placeholder="mis. Revisi PTK 005 Rev 03" value={f.basis} onChange={(e) => setF((p) => ({ ...p, basis: e.target.value }))} />
+          <span className="p-help">Min. 10 karakter, mis. nomor revisi aturan. Tampil di Riwayat.</span>
+        </div>
+      )}
+      onSave={onSave} onReset={() => setF(init())}
     >
-      <div className="lk-grid">
-        <div className="c8 lk-stack">
-          <section className="p-card" style={{ padding: 0, overflow: 'hidden' }}>
-            <div className="lk-card-head" style={{ padding: '16px 20px', margin: 0 }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <h2 className="p-h2">{edit ? `Versi ${version + 1} · draf` : `Versi ${version} · berlaku sejak ${formatDate(cur?.effectiveFrom ?? CFG_NOW)}`}</h2>
-                <span className="p-cap">{edit ? 'Isi batas bawah tiap level. Batas atas mengikuti level berikutnya.' : `Dibuat ${cur?.by ?? 'Sistem'}, ${formatDate(cur?.at ?? CFG_NOW)}`}</span>
-              </div>
-              <span className={edit ? 'p-tag t-draft' : 'p-tag t-ok'}>{edit ? 'Draf' : 'Berlaku'}</span>
+      {(ro) => (
+        <>
+          <section className="p-card in-sec">
+            <div className="lk-card-head" style={{ marginBottom: 0 }}>
+              <h2 className="in-h" style={{ margin: 0 }}>Ambang aspek</h2>
+              <span className="p-cap">Versi {version}{last ? ` · disimpan ${formatWibFull(last.at)} · ${last.basis ?? ''}` : ''}</span>
             </div>
+            <span className="p-cap">Saran keparahan = level tertinggi dari semua aspek yang terisi. Kondisi operasi tidak menaikkan keparahan.</span>
             <div style={{ overflowX: 'auto' }}>
-              <table className="p-table lk-tbl" style={{ width: '100%' }}>
+              <table className="p-table lk-tbl" style={{ minWidth: 820 }}>
                 <thead>
-                  <tr>
-                    <th style={{ paddingLeft: 20 }}>Level</th>
-                    <th>Kerugian (USD)</th>
-                    <th>Pratinjau Rp<span className="p-cap" style={{ display: 'block', fontWeight: 500 }}>kurs contoh {formatNumber(kurs)}</span></th>
-                    <th>Operasi berhenti</th>
-                    <th style={{ paddingRight: 20 }}>Korban terberat</th>
-                  </tr>
+                  <tr><th style={{ paddingLeft: 16 }}>Level</th><th>Kerugian aset (USD)</th>{COLS.map((c) => <th key={c.aspek}>{c.title}</th>)}</tr>
                 </thead>
                 <tbody>
-                  {rows.map((r) => {
-                    const key = r.sev;
-                    const editable = edit && key !== 'sangat-rendah';
-                    return (
-                      <tr key={r.sev}>
-                        <td style={{ paddingLeft: 20 }}>
-                          <span className={r.tag}><span className="dot"></span>{r.n} · {r.l}</span>
-                          <span className="p-cap" style={{ display: 'block', marginTop: 4 }}>Setara {r.alt}</span>
+                  {SEVERITIES.map((s, i) => (
+                    <tr key={s}>
+                      <td style={{ paddingLeft: 16, whiteSpace: 'nowrap' }}><span className={'p-tag ' + SEV_TAG_CLS[s]}><span className="dot"></span>{SEV_LABEL[s]}</span></td>
+                      <td>
+                        {i === 0 ? (
+                          <span className="p-cap">Di bawah batas level 2</span>
+                        ) : (
+                          <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                              <span className="p-cap">{i === 4 ? '>' : '≥'}</span>
+                              <span className={'p-input' + (lErr[LOSS_KEYS[i - 1]] ? ' err' : '')} style={{ height: 32, width: 150 }}>
+                                <span className="affix">US$</span>
+                                <input className="num" inputMode="numeric" aria-label={`Batas bawah kerugian level ${i + 1}`} disabled={ro} value={f.loss[LOSS_KEYS[i - 1]]}
+                                  onChange={(e) => { const v = fmtRibuan(e.target.value); setF((p) => ({ ...p, loss: { ...p.loss, [LOSS_KEYS[i - 1]]: v } })); }}
+                                  style={{ border: 0, outline: 0, background: 'none', font: 'inherit', color: 'inherit', minWidth: 0, width: '100%', textAlign: 'right' }} />
+                              </span>
+                            </span>
+                            {lErr[LOSS_KEYS[i - 1]] && <span className="p-help err" role="alert">{lErr[LOSS_KEYS[i - 1]]}</span>}
+                          </span>
+                        )}
+                      </td>
+                      {COLS.map((c) => (
+                        <td key={c.aspek}>
+                          <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                            {ANSWERS.filter((a) => a.aspek === c.aspek && getA(f.aspek, a) === s).map((a) => (
+                              <label key={a.key} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
+                                <span style={{ flex: 1 }}>{a.label}</span>
+                                {!ro && (
+                                  <select className="p-select-sm" aria-label={`Level ${a.label}`} value={s}
+                                    onChange={(e) => { const v = e.target.value as Severity; setF((p) => { const m = JSON.parse(JSON.stringify(p.aspek)); m[a.aspek][a.key] = v; return { ...p, aspek: m }; }); }}>
+                                    {SEVERITIES.map((x) => <option key={x} value={x}>{SEV_LABEL[x]}</option>)}
+                                  </select>
+                                )}
+                              </label>
+                            ))}
+                            {c.aspek === 'tumpahan' && (s === 'rendah' || s === 'tinggi') && !ANSWERS.some((a) => a.aspek === 'tumpahan' && getA(f.aspek, a) === s) && (
+                              <span className="p-cap">Tanpa jawaban form; Pejabat menaikkan bila area sensitif atau kerusakan cukup luas.</span>
+                            )}
+                          </span>
                         </td>
-                        <td>
-                          {!edit && <span className="p-mono" style={{ fontSize: 13 }}>{r.usd}</span>}
-                          {edit && key === 'sangat-rendah' && (
-                            <span className="p-input ro" style={{ height: 32, width: 150 }}><span className="affix">USD</span><span className="num" style={{ flex: 1 }}>0</span></span>
-                          )}
-                          {editable && (
-                            <NumField label={`Batas bawah ${r.l} (USD)`} value={draft[key as LossKey]} width={150} lead="USD" err={errors[key]} onChange={(v) => set(key as LossKey, v)} />
-                          )}
-                        </td>
-                        <td><span className="p-cap">{r.rp}</span></td>
-                        <td>
-                          {!edit ? r.op : (
-                            <span className="p-input ro" style={{ height: 32, width: 120 }}><span className="num" style={{ flex: 1 }}>{r.opn}</span><span className="affix">jam</span></span>
-                          )}
-                        </td>
-                        <td style={{ paddingRight: 20 }}>{r.kb}</td>
-                      </tr>
-                    );
-                  })}
+                      ))}
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
-            <div style={{ padding: '12px 20px', borderTop: '1px solid var(--border-subtle)' }}>
-              <span className="p-cap">Batas bawah termasuk, batas atas tidak. Sumbu korban dan sebaran dampak adalah definisi tetap dan tidak bisa diubah di sini.</span>
-            </div>
           </section>
-          {edit && (
-            <section className="p-card">
-              <h2 className="p-h2" style={{ marginBottom: 12 }}>Berlaku untuk</h2>
-              <div className="lk-f2">
-                <div className="p-field">
-                  <label className="p-lbl" htmlFor="cfg-mulai" style={{ color: 'var(--ink)' }}>Tanggal mulai berlaku<span className="p-req">*</span></label>
-                  <DateField id="cfg-mulai" label="Tanggal mulai berlaku" value={draft.effectiveFrom} onChange={(v) => set('effectiveFrom', v)} invalid={!!errors.effectiveFrom} />
-                  {errors.effectiveFrom
-                    ? <FieldErr text={errors.effectiveFrom} />
-                    : <span className="p-help">Minimal besok. Insiden dengan waktu kejadian sebelum tanggal ini tetap memakai versi lama.</span>}
-                </div>
-                <div className="p-field">
-                  <label className="p-lbl" htmlFor="cfg-dasar" style={{ color: 'var(--ink)' }}>Dasar perubahan<span className="p-req">*</span></label>
-                  <span className={'p-input' + (errors.basis ? ' err' : '')}>
-                    <input
-                      id="cfg-dasar" placeholder="mis. Keputusan rapat SKK no. ..." value={draft.basis} aria-invalid={errors.basis ? true : undefined}
-                      onChange={(e) => set('basis', e.target.value)} style={{ ...RAW_INPUT, flex: 1 }}
-                    />
-                  </span>
-                  {errors.basis
-                    ? <FieldErr text={errors.basis} />
-                    : <span className="p-help">Tercatat di jejak audit bersama nilai lama dan baru.</span>}
-                </div>
-              </div>
-            </section>
-          )}
-          <section className="p-card">
-            <h2 className="p-h2" style={{ marginBottom: 12 }}>Riwayat perubahan</h2>
-            <ol className="p-tl in-kr" aria-label="Riwayat versi matriks">
-              {versions.map((h, i) => {
-                const newer = versions[i - 1];
-                const from = h.effectiveFrom ?? h.at.slice(0, 10);
-                return (
-                  <li key={h.version ?? i}>
-                    <span className="nd" aria-hidden="true"><Ic d={i === 0 ? P_CHECK : P_CLOCK} size={11} /></span>
-                    <div>
-                      <div className="hd"><b>{i === 0 ? `Versi ${h.version} · berlaku` : `Versi ${h.version}`}</b> · {h.by}</div>
-                      <div className="tm">
-                        {i === 0
-                          ? `Berlaku sejak ${formatDate(from)} · disimpan ${formatWibFull(h.at)}`
-                          : `${formatDate(from)} – ${formatDate(dayBefore(newer.effectiveFrom ?? newer.at.slice(0, 10)))}`}
-                      </div>
-                      <div className="body">{h.basis ? `${h.text}\nDasar: ${h.basis}` : h.text}</div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+          <section className="p-card in-sec">
+            <h2 className="in-h">Pemicu keadaan</h2>
+            <span className="p-cap">{ringkas}. Satu pemicu cukup; bila beberapa cocok dipakai keadaan paling tinggi. Jawaban yang tidak memicu (Tidak ada, Tidak terganggu, Belum diketahui) tidak dicantumkan.</span>
+            <table className="p-table lk-tbl">
+              <thead><tr><th style={{ paddingLeft: 16 }}>Isian di form</th><th>Jawaban</th><th style={{ paddingRight: 16 }}>Keadaan</th></tr></thead>
+              <tbody>
+                {groups.flatMap((g) => PEMICU_KEYS.filter((k) => PEMICU_INFO[k].isian === g).map((k, n) => (
+                  <tr key={k}>
+                    <td style={{ paddingLeft: 16 }}>{n === 0 ? <b>{g}</b> : ''}</td>
+                    <td>{PEMICU_INFO[k].jawaban}</td>
+                    <td style={{ paddingRight: 16 }}>
+                      <select className="p-select-sm" aria-label={`Keadaan untuk ${PEMICU_INFO[k].jawaban}`} disabled={ro} value={f.pemicu[k] ?? ''}
+                        onChange={(e) => { const v = (e.target.value || null) as Keadaan | null; setF((p) => ({ ...p, pemicu: { ...p.pemicu, [k as PemicuKey]: v } })); }}>
+                        <option value="">Tidak memicu</option>
+                        {KEADAAN.map((x) => <option key={x} value={x}>{KEADAAN_LABEL[x]}</option>)}
+                      </select>
+                    </td>
+                  </tr>
+                )))}
+              </tbody>
+            </table>
           </section>
-        </div>
-        <aside className="c4 lk-stack">
-          <section className="p-card">
-            <h2 className="p-h2" style={{ marginBottom: 12 }}>Konversi kurs</h2>
-            <dl className="lk-kv1">
-              <dt>Input di form</dt><dd>Rupiah</dd>
-              <dt>Ambang disimpan</dt><dd>USD</dd>
-              <dt>Sumber kurs</dt><dd>JISDOR Bank Indonesia<span className="p-tag t-caution" style={{ height: 18, fontSize: 10, marginLeft: 6 }}>usulan</span></dd>
-              <dt>Kurs dipakai</dt><dd>Tanggal kejadian, disimpan bersama insiden</dd>
-            </dl>
-            <div className="lk-divider" style={{ margin: '14px 0' }}></div>
-            <span className="p-lbl">Contoh</span>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8, fontSize: 13, lineHeight: '19px' }}>
-              <span>Kerugian <b>Rp18.500.000</b> pada 28 Okt 2026</span>
-              <span className="p-cap">≈ USD {formatNumber(Math.round(exLoss / kurs))} (kurs {formatNumber(kurs)}) → <b style={{ color: 'var(--ink)' }}>{exSev ? SEV_LABEL[exSev] : '—'}</b></span>
-              <span className="p-cap">Operasi berhenti 6 jam → <b style={{ color: 'var(--ink)' }}>Tinggi</b></span>
-              <span>
-                Saran keparahan:{' '}
-                {exSuggest && <span className={`p-tag ${SEV_TAG_CLS[exSuggest]}`}><span className="dot"></span>{SEV_LABEL[exSuggest]}</span>}
-                <span className="p-cap" style={{ display: 'block' }}>dampak tertinggi dari semua sumbu</span>
-              </span>
-            </div>
+          <section className="p-card in-sec">
+            <h2 className="in-h">Konversi kurs</h2>
+            <span>Kerugian dalam Rupiah dikonversi ke USD dengan kurs JISDOR Bank Indonesia tanggal kejadian; kurs disimpan bersama insiden.</span>
           </section>
-          <section className="p-card">
-            <h2 className="p-h2" style={{ marginBottom: 10 }}>Aturan</h2>
-            <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, lineHeight: '19px' }}>
-              <li>Hanya Admin SKK yang bisa membuat versi baru. KKKS melihat matriks ini tapi tidak bisa mengubahnya.</li>
-              <li>Versi baru berlaku ke depan. Level insiden yang sudah tercatat tidak berubah.</li>
-              <li>Kalau kurs berubah, level insiden lama tidak bergeser karena kursnya ikut tersimpan.</li>
-              <li>Detail dan dashboard menampilkan Rp dan USD.</li>
-            </ul>
-          </section>
-        </aside>
-      </div>
-      {edit && (
-        <div className="lk-ffoot" role="region" aria-label="Aksi formulir" style={{ margin: '16px -24px 0' }}>
-          <span className="p-cap">Versi {version + 1} · draf, belum disimpan</span>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <button type="button" className="p-btn p-btn-secondary" onClick={() => { setEdit(false); setErrors({}); }}>Batal</button>
-            <button type="button" className="p-btn p-btn-primary" onClick={save}>Simpan versi {version + 1}</button>
-          </div>
-        </div>
+        </>
       )}
-    </ChildShell>
+    </ConfigPage>
   );
 }

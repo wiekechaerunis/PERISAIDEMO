@@ -35,7 +35,8 @@ import { LcStoryPage } from '@/features/insiden/lapor-cepat/pages/LcStoryPage';
 import { JejakAuditPage } from '@/features/insiden/pages/JejakAuditPage';
 import { KonfigurasiDaftarPage } from '@/features/konfigurasi/pages/KonfigurasiDaftarPage';
 import { MatriksKeparahanPage } from '@/features/konfigurasi/pages/MatriksKeparahanPage';
-import { TenggatPage } from '@/features/konfigurasi/pages/TenggatPage';
+import { WaktuPenangananPage } from '@/features/konfigurasi/pages/WaktuPenangananPage';
+import { PemeriksaanLaporanPage } from '@/features/konfigurasi/pages/PemeriksaanLaporanPage';
 import { DaftarInsidenPage } from '@/features/konfigurasi/pages/DaftarInsidenPage';
 import { WaSimPanel } from '@/features/whatsapp/sim/WaSimPanel';
 import { WaInboxPage } from '@/features/whatsapp/pages/WaInboxPage';
@@ -119,7 +120,9 @@ const router = createBrowserRouter([
   { path: '/tindak-lanjut/:no', element: <TindakLanjutDetailPage /> },
   { path: '/konfigurasi', element: <KonfigurasiDaftarPage /> },
   { path: '/konfigurasi/matriks-keparahan', element: <MatriksKeparahanPage /> },
-  { path: '/konfigurasi/tenggat', element: <TenggatPage /> },
+  { path: '/konfigurasi/pemeriksaan-laporan', element: <PemeriksaanLaporanPage /> },
+  { path: '/konfigurasi/waktu-penanganan', element: <WaktuPenangananPage /> },
+  { path: '/konfigurasi/tenggat', element: <Navigate to="/konfigurasi/waktu-penanganan" replace /> },
   { path: '/konfigurasi/kategori-insiden', element: <DaftarInsidenPage kind="kategori" /> },
   { path: '/konfigurasi/penyebab-insiden', element: <DaftarInsidenPage kind="penyebab" /> },
   { path: '/dev/boards', element: <BoardIndex /> },

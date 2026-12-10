@@ -1,6 +1,7 @@
 // Layar Periksa penutupan (Pejabat Berwenang, Menunggu penutupan) 1:1 board P22-ReviewTutup, P22r-RingkasanDibuka, P22c-ReviewTutupCocok.
 // Isi dari data mock insiden; teks contoh board hanya acuan bentuk. ADJ-13: ringkasan dibuka atas permintaan, tanpa panel AI lain;
 // "Perlu dicek" kosong menulis "Tidak ada yang perlu dicek"; temuan AI menempel di Ringkasan penanganan ("AI · Belum cocok").
+import { reopenDays } from '@/services/mock/workflow.closure';
 import { EVAKUASI_LABEL, KEADAAN_LABEL, TUMPAHAN_LABEL } from '@/lib/severity';
 import { ClosureExtraRows } from './ClosureExtraRows';
 import { lossLine, opsLine } from '@/services/mock/workflow.impact';
@@ -542,7 +543,7 @@ export function ClosedCard({ i, closedAt, reopenUntil }: { i: Incident; closedAt
           <span className="s">Dinilai saat diajukan{asked ? ` ${timeShort(asked)}` : ''}{due ? ` · tenggat ${timeShort(due)}` : ''}</span>
         </dd>
         <dt>Eskalasi</dt><dd>{i.escalated ? 'Dieskalasi' : 'Tidak dieskalasi'}</dd>
-        {reopenUntil && (<><dt>Buka kembali</dt><dd>Sampai {reopenUntil}<span className="s">30 hari sejak ditutup</span></dd></>)}
+        {reopenUntil && (<><dt>Buka kembali</dt><dd>Sampai {reopenUntil}<span className="s">{reopenDays()} hari sejak ditutup</span></dd></>)}
       </dl>
     </section>
   );
