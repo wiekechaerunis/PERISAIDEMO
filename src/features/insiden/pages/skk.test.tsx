@@ -43,7 +43,8 @@ describe('Detail SKK insiden disetujui', () => {
     fireEvent.click(within(dlg).getByRole('button', { name: 'Kirim arahan' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     const i = useDemoStore.getState().incidents.find((x) => x.no === 'INS-SEN-2026-0005')!;
-    expect(i.handling?.directives).toHaveLength(1);
+    // demo 11 Des: INS-SEN-2026-0005 sudah punya arahan contoh (sumber TL-SEN-2026-0030)
+    expect(i.handling?.directives).toHaveLength(2);
     expect(i.status).toBe('dalam-penanganan');
     expect(screen.getByRole('status')).toHaveTextContent('Arahan terkirim');
     // B-18: Riwayat di tab tersendiri
@@ -59,7 +60,7 @@ describe('Detail SKK insiden disetujui', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Kirim arahan' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Tulis arahan untuk PIC.');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(useDemoStore.getState().incidents.find((x) => x.no === 'INS-SEN-2026-0005')!.handling?.directives ?? []).toHaveLength(0);
+    expect(useDemoStore.getState().incidents.find((x) => x.no === 'INS-SEN-2026-0005')!.handling?.directives ?? []).toHaveLength(1); // hanya arahan contoh (TL-0030)
   });
 
   it('P35: insiden ditutup hanya baca, tanpa tombol Beri arahan', () => {

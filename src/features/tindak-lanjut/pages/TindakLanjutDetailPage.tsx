@@ -35,6 +35,7 @@ import {
 } from '../logic/followups';
 import { useFollowUps } from '../logic/useFollowUps';
 import { useTlMobile } from '../logic/useTlMobile';
+import { useEnsureIncident } from '@/features/dashboard/useEnsureIncident';
 import { riwayatOf } from '../logic/riwayat';
 import { activeCount, picOptions, userTitle } from '../logic/users';
 
@@ -110,6 +111,8 @@ export function TindakLanjutDetailPage() {
   const decide = useDemoStore((s) => s.decide);
   const all = useFollowUps();
   const f = all.find((x) => x.no === no);
+  // demo 11 Des: sumber TL KKKS lain bisa insiden Dashboard yang belum ada di store; dibuat sekali agar kartu Sumber lengkap
+  useEnsureIncident(f?.incidentNo);
   const mobile = useTlMobile();
   const [toast, setToast] = useState<ToastMsg | null>(null);
   const [dlg, setDlg] = useState<Dlg>(null);
@@ -385,7 +388,7 @@ export function TindakLanjutDetailPage() {
       ) : skk ? (
         <>
           {f.status === 'menunggu-pemeriksaan' && f.submittedAt
-            ? <span className="tl-meta">Diajukan selesai {formatDate(f.submittedAt)} · menunggu pemeriksaan {inc?.pic === giver ? 'PIC insiden' : giver}</span>
+            ? <span className="tl-meta">Diajukan selesai {formatDate(f.submittedAt)} · menunggu pemeriksaan {giver}</span>
             : metaLine(false)}
           {chips(false)}
         </>
@@ -440,7 +443,8 @@ export function TindakLanjutDetailPage() {
           <span className="p-cap">Klik nama file atau ikon mata untuk pratinjau di panel samping.</span>
         </>
       ) : (
-        <span className="p-cap">Belum ada bukti yang diajukan.</span>
+        // demo 11 Des ASSUMPTIONS A303: teks usulan, menunggu konfirmasi PM
+        <span className="p-cap">Bukti tampil di sini setelah {f.pic} mengajukan selesai.</span>
       )}
       <p className="p-cap" style={{ margin: 0 }}>Catatan progres dan draf bukti tidak ditampilkan untuk SKK.</p>
     </section>
@@ -450,6 +454,7 @@ export function TindakLanjutDetailPage() {
     <section className="p-card in-sec tl-verif" aria-label="Hasil">
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><h2 className="in-h" style={{ flex: 1 }}>Hasil</h2><span className="p-tag t-ok">Selesai</span></div>
       <span className="p-cap">{self ? 'Dikerjakan dan diperiksa sendiri oleh' : 'Diperiksa oleh'} {f.verifiedBy} · {f.verifiedAt ? formatWibFull(f.verifiedAt) : ''}</span>
+      {f.verifyNote && <div className="tl-kvcol"><span className="p-cap">Catatan pemeriksa</span><span>{f.verifyNote}</span></div>}
       {f.expectedEvidence && <div className="tl-kvcol"><span className="p-cap">Bukti yang diminta</span><span>{f.expectedEvidence}</span></div>}
       {f.completionNote && <div className="tl-kvcol"><span className="p-lbl">Catatan penyelesaian</span><p style={{ margin: 0 }}>{f.completionNote}</p></div>}
       <Evidence f={f} tag={{ text: 'Resmi', cls: 't-neutral' }} />

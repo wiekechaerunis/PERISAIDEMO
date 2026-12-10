@@ -16,7 +16,7 @@ const PATCH: Record<string, Patch> = {
     detail: { reporterSeverity: SR, suggestedSeverity: SR, evakuasi: 'tidak' },
   },
   'INS-SEN-2026-0005': {
-    severity: 'rendah', keadaan: 'mendesak', keadaanSaran: 'mendesak', keadaanMulai: '2026-10-25T07:40:00', kursUsd: 16_000,
+    severity: 'rendah', keadaan: 'mendesak', keadaanSaran: 'mendesak', keadaanMulai: '2026-10-09T07:40:00', kursUsd: 16_000,
     keadaanUpdateTerakhir: '2026-10-28T08:00:00', updateBerikutnya: '2026-10-28T20:00:00',
     detail: {
       lossIdr: 820_000_000, reporterSeverity: 'rendah', suggestedSeverity: SR, evakuasi: 'tidak',
@@ -25,7 +25,7 @@ const PATCH: Record<string, Patch> = {
   },
   'INS-SEN-2026-0006': { severity: SR, detail: { reporterSeverity: SR, suggestedSeverity: SR, evakuasi: 'tidak' } },
   'INS-SEN-2026-0003': { severity: SR, detail: { reporterSeverity: SR, suggestedSeverity: SR, evakuasi: 'tidak' } },
-  'INS-SEN-2026-0010': { severity: SR, detail: { reporterSeverity: SR, suggestedSeverity: SR, evakuasi: 'tidak' } },
+  'INS-SEN-2026-0010': { severity: SR, detail: { reporterSeverity: SR, suggestedSeverity: SR, evakuasi: 'tidak', jenis: 'Onshore' } },
   'INS-SEN-2026-0004': { severity: SR, detail: { reporterSeverity: SR, suggestedSeverity: SR, evakuasi: 'tidak', tumpahan: 'tidak' } },
   'INS-SEN-2026-0012': { severity: SR, detail: { reporterSeverity: SR, suggestedSeverity: SR, evakuasi: 'tidak' } },
   // ASSUMPTION (ASSUMPTIONS A180): tidak ada di tabel P0-11; dihitung ulang dengan PTK (tanpa aspek terisi = Sangat rendah)

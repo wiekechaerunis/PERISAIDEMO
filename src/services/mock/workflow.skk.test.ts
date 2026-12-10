@@ -14,8 +14,9 @@ describe('workflow SKK', () => {
     const s = seedState();
     const before = s.incidents.find((i) => i.no === NO)!;
     const i = ok(giveDirective(s, NO, 'Hendra Wijaya', '  Koordinasikan dengan Polres.  ')).incidents.find((x) => x.no === NO)!;
-    expect(i.handling?.directives).toHaveLength(1);
-    expect(i.handling?.directives[0]).toMatchObject({ by: 'Hendra Wijaya', text: 'Koordinasikan dengan Polres.' });
+    // demo 11 Des: insiden contoh bisa sudah punya arahan (mis. INS-SEN-2026-0010 · TL-0028); arahan baru ditambahkan di akhir
+    expect(i.handling?.directives).toHaveLength((before.handling?.directives.length ?? 0) + 1);
+    expect(i.handling?.directives.at(-1)).toMatchObject({ by: 'Hendra Wijaya', text: 'Koordinasikan dengan Polres.' });
     expect(i.timeline?.at(-1)?.text).toBe('Arahan SKK: Koordinasikan dengan Polres.');
     expect([i.status, i.pic, i.handleDueAt]).toEqual([before.status, before.pic, before.handleDueAt]);
   });

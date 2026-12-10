@@ -113,7 +113,8 @@ export function seedContoh(): DemoState {
       {
         no: 'INS-SEN-2026-0005', title: 'Penghadangan truk logistik oleh warga', category: 'Blokade',
         location: 'Jalan akses SP Batu Ampar', area: 'Banyuasin · WK Batu Ampar', wk: 'WK Batu Ampar', org: ORG,
-        severity: 'kritis', occurredAt: '2026-10-25T07:40:00', status: 'dalam-penanganan', pic: 'Andi Pratama',
+        severity: 'kritis', occurredAt: '2026-10-09T07:40:00', status: 'dalam-penanganan', pic: 'Andi Pratama',
+        // tambahan demo 11 Des (TL dilihat SKK): dimundurkan dari 25 Okt agar TL-0024 (dibuat 16 Okt) dan TL-0030 (arahan 12 Okt) masuk akal
         reporter: 'Andi Pratama', late: true, escalated: true, handleDueAt: '2026-10-26T07:40:00',
       },
       {
@@ -145,15 +146,16 @@ export function seedContoh(): DemoState {
         reporter: 'Rina Lestari',
       },
       {
-        no: 'INS-SEN-2026-0010', title: 'Drone tidak dikenal di atas sumur ADR-07', category: 'Lainnya',
+        no: 'INS-SEN-2026-0010', title: 'Drone tidak dikenal di atas sumur ADR-07', category: 'Trespassing',
         location: 'Sumur ADR-07', area: 'Musi Banyuasin · WK Andalas Darat', wk: WK, org: ORG,
-        severity: 'sedang', occurredAt: '2026-10-27T05:30:00', status: 'dalam-penanganan', pic: 'Andi Pratama',
+        // tambahan demo 11 Des: dimundurkan dari 27 Okt ke Jum 16 Okt agar arahan SKK TL-0028 (19 Okt) jatuh sesudah insiden disetujui
+        severity: 'sedang', occurredAt: '2026-10-16T05:30:00', status: 'dalam-penanganan', pic: 'Andi Pratama',
         reporter: 'Rina Lestari', fromKrw: 'KRW-SEN-2026-0045', hiddenFor: ['pelapor'],
-        handleDueAt: '2026-11-05T07:00:00', handleDays: 7,
+        handleDueAt: '2026-11-05T07:00:00', handleDays: 14,
         timeline: [
-          { at: '2026-10-27T06:41:00', by: 'Rina Lestari', text: 'Draf dibuat' },
-          { at: '2026-10-27T07:00:00', by: 'Rina Lestari', text: 'Mengajukan laporan.' },
-          { at: '2026-10-27T09:10:00', by: 'Sari Wulandari', text: 'Menyetujui insiden. PIC penanganan: Andi Pratama.' },
+          { at: '2026-10-16T06:41:00', by: 'Rina Lestari', text: 'Draf dibuat' },
+          { at: '2026-10-16T07:00:00', by: 'Rina Lestari', text: 'Mengajukan laporan.' },
+          { at: '2026-10-16T09:10:00', by: 'Sari Wulandari', text: 'Menyetujui insiden. PIC penanganan: Andi Pratama.' },
         ],
       },
     ] as Incident[]).map(enrich).map((i) => withClosedStory(withDemoDetail(withHandlingSeed([i])[0]))).concat(keadaanSeedIncidents()),
@@ -169,7 +171,7 @@ export function seedContoh(): DemoState {
     ].map(([n, title, category, location], i) => ({
       no: `KRW-SEN-2026-${n}`, title, category, location, wk: WK, org: ORG,
       // ASSUMPTION: judul/lokasi KRW-0040..0046 dikarang untuk demo; disesuaikan dengan board Kerawanan di fase 5.
-      reporter: i % 2 ? 'Rina Lestari' : 'Budi Santoso', observedAt: `2026-10-${20 + (i % 8)}T09:00:00`,
+      reporter: i % 2 ? 'Rina Lestari' : 'Budi Santoso', observedAt: n === '0045' ? '2026-10-15T21:30:00' : `2026-10-${20 + (i % 8)}T09:00:00`,
       raisedTo: n === '0045' ? 'INS-SEN-2026-0010' : undefined,
     })),
     followUps: seedFollowUps(),

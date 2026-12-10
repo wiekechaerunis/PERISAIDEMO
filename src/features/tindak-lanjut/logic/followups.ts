@@ -3,6 +3,7 @@ import type { FollowUp, FollowUpStatus, FollowUpTujuan, Incident, Kerawanan } fr
 import { FOLLOWUP_LABEL, TUJUAN_LABEL } from '@/services/types';
 import { DEMO_USERS, isSkk, type Role } from '@/lib/rbac';
 import { ORG } from '@/services/mock/seed';
+import { dashOrgOf, dashWkOf } from '@/features/dashboard/openIncident';
 import { formatDate, formatDateShort } from '@/lib/format';
 import { isOnTime, lateAtFinish, originalDue, tlNow, verifierOf, workingDaysBetween } from '@/services/mock/workflow.followup';
 
@@ -88,11 +89,12 @@ export const isReturned = (f: FollowUp) => f.status === 'dikembalikan';
 
 /** Wilayah kerja tindak lanjut: dari insiden atau kerawanan sumber. */
 export function wkOf(f: FollowUp, incidents: Incident[], kerawanan: Kerawanan[] = []): string {
-  if (f.incidentNo) return incidents.find((i) => i.no === f.incidentNo)?.wk ?? '';
+  if (f.incidentNo) return incidents.find((i) => i.no === f.incidentNo)?.wk ?? dashWkOf(f.incidentNo) ?? '';
   if (f.krwNo) return kerawanan.find((k) => k.no === f.krwNo)?.wk ?? '';
   return '';
 }
-export const orgOf = (f: FollowUp, incidents: Incident[]) => incidents.find((i) => i.no === f.incidentNo)?.org ?? ORG;
+// demo 11 Des: sumber TL KKKS lain bisa insiden Dashboard yang belum dibuat di store; KKKS-nya dibaca dari baris Dashboard
+export const orgOf = (f: FollowUp, incidents: Incident[]) => incidents.find((i) => i.no === f.incidentNo)?.org ?? dashOrgOf(f.incidentNo) ?? ORG;
 
 /**
  * TL yang boleh dilihat peran ini (FR-TL-16, K1): KKKS = organisasinya; SKK = TL bersumber Insiden semua status (insiden sudah

@@ -272,10 +272,11 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
     expect(screen.queryByRole('button', { name: /Setujui selesai|Kembalikan|Ajukan selesai|Mulai kerjakan|Ubah tenggat/ })).toBeNull();
   });
   it('SKK: draf bukti dan catatan progres tidak tampil', () => {
-    renderDetail('TL-SEN-2026-0030', 'pengawas');
-    expect(screen.getByText('Belum ada bukti yang diajukan.')).toBeInTheDocument();
-    expect(screen.queryByText('jadwal-patroli-baru.pdf')).toBeNull();
-    expect(screen.queryByText(/Pelatihan sesi pertama/)).toBeNull();
+    // demo 11 Des: TL-0040 Dikerjakan dengan catatan progres; teks usulan kapan bukti tampil (ASSUMPTIONS)
+    renderDetail('TL-SEN-2026-0040', 'pengawas');
+    expect(screen.getByText('Bukti tampil di sini setelah Dedi Kurniawan mengajukan selesai.')).toBeInTheDocument();
+    expect(screen.getByText('Catatan progres dan draf bukti tidak ditampilkan untuk SKK.')).toBeInTheDocument();
+    expect(screen.queryByText(/Kamera pengganti dipesan/)).toBeNull();
   });
   it('SKK: TL non-insiden yang belum final → "Tindak lanjut ini belum tersedia"', () => {
     renderDetail('TL-SEN-2026-0032', 'pengawas');
@@ -388,7 +389,7 @@ describe('Modul Tindak lanjut · Tugas saya dan pembuatan', () => {
     render(<MemoryRouter><TasksPage /></MemoryRouter>);
     expect(screen.getAllByRole('link', { name: 'Periksa' }).some((a) => a.getAttribute('href') === '/tindak-lanjut/TL-SEN-2026-0039')).toBe(true);
     expect(screen.getAllByText('Periksa tindak lanjut').length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('link', { name: 'Putuskan' }).some((a) => a.getAttribute('href') === '/tindak-lanjut/TL-SEN-2026-0028')).toBe(true);
+    expect(screen.getAllByRole('link', { name: 'Putuskan' }).some((a) => a.getAttribute('href') === '/tindak-lanjut/TL-SEN-2026-0040')).toBe(true);
     expect(screen.getByText('Perpanjangan tenggat')).toBeInTheDocument();
   });
 

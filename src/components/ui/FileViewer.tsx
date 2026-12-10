@@ -20,6 +20,10 @@ export interface ViewFile {
 const ext = (n: string) => (n.split('.').pop() ?? '').toLowerCase();
 export const isImage = (n: string) => ['jpg', 'jpeg', 'png', 'heic', 'webp', 'gif'].includes(ext(n));
 const isPdf = (n: string) => ext(n) === 'pdf';
+const isVideo = (n: string) => ['mp4', 'mov', 'webm'].includes(ext(n));
+/** Tambahan demo 11 Des: berkas contoh sungguhan (PDF, video) untuk bukti TL contoh di public/contoh/tl, supaya bisa dipratinjau. */
+const SAMPLE_DOCS = new Set(['jadwal-patroli-drone-adr07.pdf', 'log-patroli-drone-20-22okt.pdf', 'rekaman-drone-21okt.mp4', 'absensi-pelatihan.pdf']);
+const sampleDoc = (n: string): string | undefined => (SAMPLE_DOCS.has(n) ? `/contoh/tl/${n}` : undefined);
 const ZOOMS = [100, 150, 200, 300, 400];
 
 /**
@@ -68,7 +72,7 @@ export function FileViewer({ files, start, onClose }: { files: ViewFile[]; start
     return () => document.removeEventListener('keydown', key);
   }, [files.length, onClose]);
   if (!f) return null;
-  const url = fileUrl(f);
+  const url = fileUrl(f) ?? sampleDoc(f.name);
   const lost = !url && wasUploaded(f);
   const src = url ?? (isImage(f.name) && !lost ? sampleImage(f.name) : null);
   const step = (d: number) => setZoom((z) => ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(z) + d))]);
@@ -97,6 +101,8 @@ export function FileViewer({ files, start, onClose }: { files: ViewFile[]; start
           <div className="fv-scroll"><img src={src} alt={f.caption || f.name} style={{ width: `${zoom}%`, maxWidth: zoom === 100 ? '100%' : 'none' }} /></div>
         ) : isPdf(f.name) && url ? (
           <iframe title={f.name} src={url} className="fv-pdf" />
+        ) : isVideo(f.name) && url ? (
+          <video src={url} className="fv-pdf" controls aria-label={f.name} style={{ background: '#000' }} />
         ) : (
           <p className="fv-msg">Tidak ada pratinjau untuk berkas {ext(f.name).toUpperCase() || 'ini'}.{url ? ' Unduh untuk membukanya.' : ' Berkas contoh demo tidak punya isi.'}</p>
         )}

@@ -76,6 +76,13 @@ const KAT_KALIMAT: Record<string, string> = {
 };
 
 /** Insiden aplikasi untuk ID dashboard: yang sudah ada dipakai apa adanya, selain itu dibuat dari data dashboard. */
+/** PIC insiden KKKS lain (tambahan demo 11 Des: pemberi tugas TL contoh PT Deli Raya Hulu dan PT Bara Jambi Energi). */
+const PIC_KKKS: Record<string, string> = { 'PT Deli Raya Hulu': 'Fajar Nugroho', 'PT Bara Jambi Energi': 'Lestari Handayani' };
+export const picOf = (kk?: string) => (kk && PIC_KKKS[kk]) || 'Petugas keamanan KKKS';
+/** KKKS insiden Dashboard yang belum ada di store (filter KKKS daftar Tindak lanjut SKK). */
+export const dashOrgOf = (no: string): string | undefined => (no ? dashInfoOf(no)?.kk : undefined);
+export const dashWkOf = (no: string): string | undefined => (no ? dashInfoOf(no)?.wk : undefined);
+
 export function incidentFromDashboard(info: IncInfo & { id: string }, all: Incident[]): Incident | null {
   const status = statusOf(info.st);
   const tpl = all.find((i) => i.status === status && i.detail) ?? all.find((i) => i.status === 'dalam-penanganan' && i.detail);
@@ -86,7 +93,7 @@ export function incidentFromDashboard(info: IncInfo & { id: string }, all: Incid
   const place = info.site ?? info.area ?? tpl.location;
   // jalur demo 11 Des D0-1/D0-3: isi dibuat dari baris dashboard sendiri (bukan meminjam cerita, PIC, mitra, dan bukti insiden lain)
   const own = (info.kk ?? tpl.org) === ORG;
-  const pic = own ? 'Andi Pratama' : 'Petugas keamanan KKKS';
+  const pic = own ? 'Andi Pratama' : picOf(info.kk);
   const reporter = own ? 'Budi Santoso' : 'Petugas KKKS';
   const story = `${info.t} di ${place}. ${KAT_KALIMAT[info.cat ?? ''] ?? 'Kejadian dicatat petugas keamanan dan diteruskan ke PIC.'}`;
   const s = slugOf(info.t);

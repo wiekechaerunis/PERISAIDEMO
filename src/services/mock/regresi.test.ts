@@ -93,13 +93,14 @@ describe('Kartu Pengerjaan · aturan status', () => {
   it('tarik pengajuan: kembali Dikerjakan dan bukti bisa diubah lagi', async () => {
     const { submitDone, withdrawSubmission, removeEvidence } = await import('./workflow.followup');
     let s = seedState();
-    const f = s.followUps!.find((x) => x.status === 'berjalan' && x.pic === 'Rudi Hartono' && x.evidence.length > 0)!;
-    s = { ...s, ...st(submitDone(s, f.no, 'Rudi Hartono', 'Selesai.')) };
+    const f = s.followUps!.find((x) => x.status === 'berjalan' && x.evidence.length > 0)!;
+    const by = f.pic;
+    s = { ...s, ...st(submitDone(s, f.no, by, 'Selesai.')) };
     expect(s.followUps!.find((x) => x.no === f.no)!.status).toBe('menunggu-pemeriksaan');
-    expect(removeEvidence(s, f.no, 'Rudi Hartono', f.evidence[0].name).ok).toBe(false);
-    s = { ...s, ...st(withdrawSubmission(s, f.no, 'Rudi Hartono')) };
+    expect(removeEvidence(s, f.no, by, f.evidence[0].name).ok).toBe(false);
+    s = { ...s, ...st(withdrawSubmission(s, f.no, by)) };
     expect(s.followUps!.find((x) => x.no === f.no)!.status).toBe('berjalan');
-    expect(removeEvidence(s, f.no, 'Rudi Hartono', f.evidence[0].name).ok).toBe(true);
+    expect(removeEvidence(s, f.no, by, f.evidence[0].name).ok).toBe(true);
   });
 });
 

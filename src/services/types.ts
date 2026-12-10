@@ -534,6 +534,8 @@ export interface FollowUp {
   returnedBy?: string;
   verifiedAt?: string;
   verifiedBy?: string;
+  /** catatan pemeriksa saat menyetujui selesai (kartu Hasil, board TLS1; demo 11 Des) */
+  verifyNote?: string;
   /** jenis sumber (bawaan insiden); kerawanan memakai krwNo, arahan memakai arahan */
   sourceKind?: 'insiden' | 'kerawanan' | 'arahan' | 'mitigasi';
   krwNo?: string;
