@@ -1,12 +1,24 @@
-// Board: V10 (Pejabat), P10 (PIC), P20 (Pejabat, penutupan), T4/T4b (tindak lanjut) — Tugas saya
+// Board: V10 (Pejabat), P10 (PIC), P20 (Pejabat, penutupan), T4/T4b (tindak lanjut), K11/K12 + TLK5 (kolom Menunggu) — Tugas saya
+// Paritas E: subjudul per peran, kolom Menunggu (hari kerja), tabel tidak melebar di 1366 px (kolom Tugas membungkus).
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { Icon } from '@/components/ui/Icon';
 import { useDemoStore } from '@/services/mock/store';
 import { formatWib } from '@/lib/format';
+import { demoNow } from '@/services/mock/clock';
+import { workingDaysBetween } from '@/lib/workdays';
 import { tasksFor } from '../logic/list';
 import { useFollowUps } from '@/features/tindak-lanjut/logic/useFollowUps';
+
+/** Lama menunggu dalam hari kerja sejak tugas masuk (TLK5). */
+export const menungguText = (at: string, now: string = demoNow()) => {
+  const n = Math.max(0, workingDaysBetween(at, now));
+  return n === 0 ? 'Hari ini' : `${n} hari kerja`;
+};
+
+const SUB_PEJABAT = 'Pengajuan dan tugas dari semua modul yang menunggu Anda.';
+const SUB_LAIN = 'Pengajuan dari semua modul yang menunggu keputusan, pemeriksaan, atau tinjauan Anda.';
 
 /** Halaman Tugas saya (rute /tugas). Daftar dihitung dari store, termasuk tugas tindak lanjut (TL-*, board T4/T4b). */
 export function TasksPage() {
@@ -22,7 +34,7 @@ export function TasksPage() {
     <AppShell
       nav="tugas"
       title="Tugas saya"
-      subtitle="Pengajuan dari semua modul yang menunggu keputusan, pemeriksaan, atau tinjauan Anda."
+      subtitle={role === 'pejabat' ? SUB_PEJABAT : SUB_LAIN}
     >
       <section className="p-card" style={{ padding: 0 }}>
         <div className="p-toolbar" style={{ padding: '16px 20px 12px' }}>
@@ -57,7 +69,8 @@ export function TasksPage() {
                   <th>Modul</th>
                   <th>KKKS · wilayah kerja</th>
                   <th>Masuk</th>
-                  <th style={{ paddingRight: 20, width: 110 }}>
+                  <th>Menunggu</th>
+                  <th style={{ paddingRight: 20, width: 96 }}>
                     <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>Aksi</span>
                   </th>
                 </tr>
@@ -65,8 +78,8 @@ export function TasksPage() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.no}>
-                    <td style={{ paddingLeft: 20 }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <td style={{ paddingLeft: 20, whiteSpace: 'normal' }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <Link to={r.href} className="tg-n">
                           {r.title}
                         </Link>
@@ -93,6 +106,9 @@ export function TasksPage() {
                         <span>{formatWib(r.at)}</span>
                       )}
                       <span className="sub">{r.from}</span>
+                    </td>
+                    <td>
+                      <span style={r.old ? { color: 'var(--caution-ink)', fontWeight: 600 } : undefined}>{menungguText(r.at)}</span>
                     </td>
                     <td style={{ paddingRight: 20, textAlign: 'right' }}>
                       <Link to={r.href} className="p-btn p-btn-secondary p-btn-sm">
