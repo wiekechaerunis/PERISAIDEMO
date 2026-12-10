@@ -6,6 +6,7 @@ import { SEN, LV, W, A0, DTT, CAT, MO, INC } from '@/data/dashboard';
 import { EXTRA_SITES, DTT_MONTH } from '@/data/dashboardExtra';
 import { DASH_LIVE, durDays } from '@/data/dashboardLive';
 import { aggInc } from '@/analytics/incAgg';
+import { ins10Vals } from '@/features/analitik/logic/ins10View';
 
 export class DashboardLogic extends DCLogic {
   constructor(p) {
@@ -61,7 +62,7 @@ export class DashboardLogic extends DCLogic {
       if (skk) WO.forEach((w) => { const bl = A0.filter((a) => a[1] === w); const al = alloc(c[1][w] || 0, bl.map((a) => sum(a[5]))); bl.forEach((a, i) => { catN[a[0]] = al[i]; }); });
       else A0.forEach((a) => { catN[a[0]] = c[2][a[0]] || 0; });
     }
-    const A = A0.filter((a) => (skk || a[7] === SEN) && (!s.kk || a[7] === s.kk)).map((a) => {
+    const A = A0.filter((a) => (skk || a[7] === SEN) && (!s.kk || a[7] === s.kk) && (!s.stF || (((this.props.x10 && this.props.x10.st) || {})[a[0]] || { k: 'a' }).k === s.stF)).map((a) => {
       let lv = aggInc(INCP.filter((r) => r[1] === a[0] && (catIdx < 0 || catIdx >= CAT.length || r[2] === catIdx)), undefined, CAT.length).byLv;
       if (catIdx === CAT.length) lv = [0, 0, 0, 0, 0];
       if (dttOn && DTT[a[0]] && (catIdx < 0 || catIdx === CAT.length)) lv[0] += Math.round(DTT[a[0]] * dttF);
@@ -222,13 +223,13 @@ export class DashboardLogic extends DCLogic {
     const kpis = [
       { label: 'Insiden terverifikasi', val: String(ALL.n), unit: 'insiden', tr: up(ALL.n, prevN), trCls: ALL.n > prevN ? 'tr-bad' : 'tr-good', cmp: PCMP + ' (' + prevN + ')', link: 'Lihat daftar', href: listHref },
       { label: 'Kerugian', val: rp(ALL.r), unit: '', tr: up(ALL.r, prevR), trCls: ALL.r > prevR ? 'tr-bad' : 'tr-good', cmp: PCMP + ' (' + rp(prevR) + ')', link: 'Rincian per wilayah', href: '#' },
-      { label: 'Tinggi & Kritis', val: String(tk), unit: 'insiden', tr: incS.filter((r) => r[3] >= 3 && r[4] < 2).length + ' masih terbuka', trCls: 'tr-bad', cmp: 'sisanya sudah ditutup', link: 'Lihat yang terbuka', href: listHref },
+      { label: 'Darurat & Krisis', val: String(incS.filter((r) => r[4] < 2 && (r[13] === 'darurat' || r[13] === 'krisis')).length), unit: 'insiden', tr: 'keadaan masih aktif', trCls: 'tr-bad', cmp: 'Darurat atau Krisis yang belum berakhir', link: 'Lihat yang terbuka', href: listHref },
       skk ? { label: 'KKKS melapor (Nov 2026)', val: String(lvl === 'nat' ? 14 : W[z].rep), unit: 'dari ' + (lvl === 'nat' ? 131 : W[z].kk) + ' KKKS', tr: '7–14 per bulan', trCls: 'tr-flat', cmp: 'mengirim laporan insiden atau kerawanan', link: 'Lihat per KKKS', href: '#' }
           : { label: 'Median lama penanganan', val: DASH_LIVE.empty ? (closed.length ? durDays(med) : '—') : String(med).replace('.', ','), unit: DASH_LIVE.empty ? '' : 'hari', tr: '▼ 1 hari', trCls: 'tr-good', cmp: PCMP + ' (' + String(med + 1).replace('.', ',') + ' hari)', link: 'Lihat yang lewat tenggat', href: listHref }
     ];
 
     if (DASH_LIVE.empty) [0, 1, 3].forEach((i) => { kpis[i].tr = ''; kpis[i].trCls = 'tr-flat'; kpis[i].cmp = 'Belum ada pembanding'; });
-    { const wq = skk && lvl !== 'nat' ? '&wilayah=' + z : ''; const TO = ['/insiden?status=terverifikasi' + wq, '/insiden?urut=kerugian' + wq, '/insiden?level=tinggi,kritis&status=terbuka' + wq, skk ? '/insiden?kkks=belum-melapor' + wq : '/insiden?status=lewat-tenggat']; kpis.forEach((kp, i) => { kp.to = TO[i]; }); }
+    { const wq = skk && lvl !== 'nat' ? '&wilayah=' + z : ''; const TO = ['/insiden?status=terverifikasi' + wq, '/insiden?urut=kerugian' + wq, '/insiden?keadaan=darurat,krisis&status=dalam-penanganan,minta-ditutup', skk ? '/insiden?kkks=belum-melapor' + wq : '/insiden?status=lewat-tenggat']; kpis.forEach((kp, i) => { kp.to = TO[i]; }); }
     // ===== AI ringkasan =====
     const chgTo = (a, b) => a === b ? 'sama dengan' : (a > b ? 'naik ' : 'turun ') + Math.abs(Math.round((a - b) / Math.max(1, b) * 100)) + '% dari';
     const seg = (t, g) => ({ t, plain: !g, act: !!g, go: g || (() => {}) });
@@ -373,7 +374,7 @@ export class DashboardLogic extends DCLogic {
     ].filter(Boolean);
     const aiCap = PL + ' · ' + (loc ? loc.name : (skk ? (lvl === 'nat' ? 'seluruh wilayah' : W[z].n) : 'wilayah kerja Anda')) + ' · data per 3 Des 2026';
     // ===== Tabel insiden (TabelDrill): insiden dalam cakupan filter halaman, untuk src/analytics/tabelDrill.ts =====
-    const tdInc = incS.map((r) => { const a = AREA[r[1]]; return { id: r[0], t: r[7], katI: r[2], kat: CAT[r[2]][0], jenis: r[10] || null, baru: !!r[11], wilKey: a[1], wil: W[a[1]].n, kk: a[7], wk: a[8], areaId: a[0], area: a[2], lv: r[3], st: r[4], tgl: r[6], m: r[9], rp: tdRp.get(r) || 0 }; });
+    const tdInc = incS.map((r) => { const a = AREA[r[1]]; return { id: r[0], t: r[7], katI: r[2], kat: CAT[r[2]][0], jenis: r[10] || null, baru: !!r[11], wilKey: a[1], wil: W[a[1]].n, kk: a[7], wk: a[8], areaId: a[0], area: a[2], lv: r[3], st: r[4], tgl: r[6], m: r[9], rp: tdRp.get(r) || 0, kd: r[13] || null }; });
 
     // ===== prestasi pengamanan (usulan 3 Des): [upaya digagalkan, pelaku tertangkap, masuk proses hukum] =====
     // Angka board = data dasar; ditambah selisih store demo terhadap seed (kerawanan Upaya digagalkan, Hasil pengamanan dan
@@ -408,7 +409,7 @@ export class DashboardLogic extends DCLogic {
     const PRL = [...(DASH_LIVE.presItems || []), ...PRL0];
     const prIn = (r) => !skk ? r.kk === SEN : (lvl === 'nat' ? true : r.w === z);
     const prOk = [(r) => r.h === 'Aksi digagalkan' || r.h === 'Keduanya', (r) => r.h === 'Pelaku tertangkap' || r.h === 'Keduanya', (r) => !!r.hk];
-    const prSel = prOpen == null ? [] : PRL.filter((r) => prIn(r) && prOk[prOpen](r)).map((r) => ({ no: r.no, t: r.t, d: r.d, jenis: r.jenis === 'K' ? 'Kerawanan' : 'Insiden', tc: r.jenis === 'K' ? 'k' : 'i', st: prOpen === 2 ? r.hk + ' · ' + r.lp : (r.h === 'Keduanya' ? 'Digagalkan · pelaku tertangkap' : r.h), href: r.jenis === 'K' ? '/kerawanan/' + r.no : '/insiden/' + r.no, raw: r }));
+    const prSel = prOpen == null ? [] : PRL.filter((r) => prIn(r) && (prOk[prOpen] || (() => false))(r)).map((r) => ({ no: r.no, t: r.t, d: r.d, jenis: r.jenis === 'K' ? 'Kerawanan' : 'Insiden', tc: r.jenis === 'K' ? 'k' : 'i', st: prOpen === 2 ? r.hk + ' · ' + r.lp : (r.h === 'Keduanya' ? 'Digagalkan · pelaku tertangkap' : r.h), href: r.jenis === 'K' ? '/kerawanan/' + r.no : '/insiden/' + r.no, raw: r }));
     const PRK = {
       prOpenAny: prOpen != null,
       prClose: () => this.setState({ prOpen: null }),
@@ -445,7 +446,7 @@ export class DashboardLogic extends DCLogic {
       ] : [
         { l: 'Insiden', v: kpis[0].val, tr: kpis[0].tr, tc: kpis[0].trCls, s: kpis[0].cmp, sc: '' },
         { l: 'Kerawanan', v: s.jenis === 'insiden' ? '–' : String(krT), tr: '', tc: '', s: s.jenis === 'insiden' ? 'disembunyikan oleh filter' : 'indikator awal, tanpa kerugian', sc: '' },
-        { l: 'Tinggi & Kritis', v: kpis[2].val, tr: '', tc: '', s: kpis[2].tr, sc: 'bad' },
+        { l: 'Darurat & Krisis', v: kpis[2].val, tr: '', tc: '', s: kpis[2].tr, sc: 'bad' },
         { l: 'Kerugian', v: kpis[1].val, tr: kpis[1].tr, tc: kpis[1].trCls, s: 'perkiraan + final', sc: '' },
         { l: 'Upaya digagalkan', v: String(prT[0]), tr: '', tc: '', s: 'kerawanan + insiden', sc: '' }
       ]
@@ -458,11 +459,13 @@ export class DashboardLogic extends DCLogic {
     if (s.kk) af.push({ l: 'KKKS: ' + s.kk, clear: () => this.setState({ kk: null }) });
     if (skk && lvl !== 'nat') af.push({ l: 'Wilayah: ' + W[z].n + (loc ? ' · ' + loc.name : ''), clear: () => this.setState({ z: 'nat', loc: null }) });
 
+    const X10 = ins10Vals({ skk, s, set: (p) => this.setState(p), props: this.props, lvl, z, loc, A, SC, incS, INC, AREA, W, WO, WKX, CAT, LV, prT, PRW, krT, upN, kpis, ALL, NAT, prevN, prevR, PL, rp, go, catIdx, st, stA, lateList, af, pills, heat, wkm, wRows, subRows, PRK, vN, KR, moCov, MO, DASH_LIVE,
+      stMed: DASH_LIVE.empty ? (closed.length ? durDays(med) : '—') : String(med).replace('.', ',') + ' hari' });
     return {
       ...DES3, ...PRK, isSkk: skk, isKkks: !skk,
       user: skk ? 'Hendra Wijaya' : 'Sari Wulandari', role: skk ? 'Pengawas SKK' : 'Pejabat Berwenang KKKS', tasks: skk ? '2' : '4',
       subtitle: PL + ' · data per 3 Des 2026, 08.00 WIB · hanya insiden terverifikasi',
-      filters: skk ? [{ k: 'Wilayah', v: lvl === 'nat' ? 'Semua' : W[z].n }, { k: 'KKKS', v: s.kk ? s.kk.replace('PT ', '') : 'Semua' }, { k: 'Kategori', v: s.kat == null ? 'Semua' : (s.kat === CAT.length ? 'DTT' : CAT[s.kat][0]) }] : [{ k: 'Wilayah kerja', v: loc ? loc.wk : 'Semua' }, { k: 'Kategori', v: s.kat == null ? 'Semua' : CAT[s.kat][0] }],
+      filters: X10.withF(skk ? [{ k: 'Wilayah', v: lvl === 'nat' ? 'Semua' : W[z].n }, { k: 'KKKS', v: s.kk ? s.kk.replace('PT ', '') : 'Semua' }, { k: 'Kategori', v: s.kat == null ? 'Semua' : (s.kat === CAT.length ? 'DTT' : CAT[s.kat][0]) }] : [{ k: 'Wilayah kerja', v: loc ? loc.wk : 'Semua' }, { k: 'Kategori', v: s.kat == null ? 'Semua' : CAT[s.kat][0] }]),
       lvOpen: s.lvOpen, lvOpenStr: s.lvOpen ? 'true' : 'false', toggleLv: () => this.setState({ lvOpen: !s.lvOpen }), lvAll: () => this.setState({ lv: [1, 1, 1, 1, 1] }),
       lvSum: s.lv.every(Boolean) ? 'Semua' : (s.lv.filter(Boolean).length + ' dari 5'), lvDots: LV.filter((l, i) => s.lv[i]).map((l) => ({ c: l[1] })),
       clearAll: () => this.setState({ kk: null, kat: null, lv: [1, 1, 1, 1, 1], z: skk ? 'nat' : 'own', loc: null }),
@@ -479,7 +482,7 @@ export class DashboardLogic extends DCLogic {
       ansFoot: ak === 'kkks' ? (aRows.length ? 'Dibuat AI dari data pada filter ini · klik baris untuk lihat di peta' : 'Tidak ada kerugian tercatat pada filter ini.') : ak === 'banding' ? 'Dibuat AI dari data insiden terverifikasi · per tanggal kejadian' : (lSrc.length ? 'Dibuat AI dari data pada filter ini · klik baris untuk buka insiden' : 'Tidak ada insiden yang cocok.'),
       actOn: ak === 'kritis' || ak === 'telat' || ak === 'banding', actL: ak === 'kritis' ? 'Terapkan sebagai filter' : ak === 'telat' ? 'Lihat di Status penanganan' : 'Lihat tren', actGo: ak === 'kritis' ? () => this.setState({ ask: null, z: skk ? 'sbs' : z, loc: null, lv: [0, 0, 0, 0, 1] }) : ak === 'telat' ? () => this.setState({ ask: null, stOpen: 3 }) : () => this.setState({ ask: null, kat: CAT.findIndex((c) => c[0] === 'Pencurian'), m: 'n' }), askPh: skk ? 'Tanya data, mis. "insiden Kritis di Sumbagsel bulan Juni"' : 'Tanya data, mis. "insiden yang lewat tenggat di WK Andalas Darat"',
       kpis,
-      crumb, mapT, sites, lvl, locId: loc ? loc.id : null, zKey: lvl + '|' + z + '|' + (loc ? loc.id : ''), goTo: (zz, ll) => this.setState({ z: zz, loc: ll || null }), goUp: zoomOut, askCtx: { skk, z: s.z, loc: s.loc, kat: s.kat, lv: s.lv, kk: s.kk || null, catN: CAT.length, per: pFull ? null : { from: PD.from, to: PD.to, label: PD.label } }, askApply: (patch) => this.setState(patch), areaN: Object.fromEntries(A.map((a) => [a.id, a.n])), fOpts: (() => {
+      crumb, mapT, sites, lvl, locId: loc ? loc.id : null, zKey: lvl + '|' + z + '|' + (loc ? loc.id : ''), goTo: (zz, ll) => this.setState({ z: zz, loc: ll || null }), goUp: zoomOut, askCtx: { skk, z: s.z, loc: s.loc, kat: s.kat, lv: s.lv, kk: s.kk || null, catN: CAT.length, per: pFull ? null : { from: PD.from, to: PD.to, label: PD.label } }, askApply: (patch) => this.setState(patch), areaN: Object.fromEntries(A.map((a) => [a.id, a.n])), fOpts: X10.withSt((() => {
       const allA = A0.filter((a) => skk || a[7] === SEN);
       const cnt = (f) => sum(A.filter(f).map((a) => a.n));
       const katO = [{ n: 'Semua kategori', on: s.kat == null, go: () => this.setState({ kat: null }) }, ...CAT.map((c, i) => ({ n: c[0], on: s.kat === i, go: () => this.setState({ kat: i }) }))];
@@ -491,7 +494,7 @@ export class DashboardLogic extends DCLogic {
       }
       const wkO = [{ n: 'Semua wilayah kerja', on: !loc, go: () => this.setState({ z: 'own', loc: null }) }, ...A.map((a) => ({ n: a.wk, sub: a.name + ' · ' + a.n + ' insiden', on: !!loc && loc.id === a.id, go: () => this.setState({ z: 'own', loc: a.id }) }))];
       return [wkO, katO];
-    })(), fk: [s.z, s.loc, s.kat, s.lv.join(''), s.dtt, s.m, pFull ? '' : PD.from + PD.to].join('|'), mapK: k, mapFa: fa, mapMw: mw, regs, wkm, showRegLines: lvl === 'nat', admOp: s.lay.adm ? '1' : '0', showWkLine: !!loc && s.lay.wk, wkLineSrc: loc ? '/peta/wkl-' + loc.id + '.svg' : '', showAreas: !!loc && s.lay.fas, areasSrc: loc ? '/peta/wka-' + loc.id + '.svg' : '',
+    })()), fk: [s.z, s.loc, s.kat, s.lv.join(''), s.dtt, s.m, pFull ? '' : PD.from + PD.to].join('|'), mapK: k, mapFa: fa, mapMw: mw, regs, wkm, showRegLines: lvl === 'nat', admOp: s.lay.adm ? '1' : '0', showWkLine: !!loc && s.lay.wk, wkLineSrc: loc ? '/peta/wkl-' + loc.id + '.svg' : '', showAreas: !!loc && s.lay.fas, areasSrc: loc ? '/peta/wka-' + loc.id + '.svg' : '',
       layOpen: s.layOpen, layOpenStr: s.layOpen ? 'true' : 'false', toggleLay: () => this.setState({ layOpen: !s.layOpen }),
       layers: [['wk', 'Wilayah kerja', 'Cakupan WK dari modul Wilayah kerja'], ['fas', 'Fasilitas & jalur pipa', 'Area buatan sendiri di dalam WK'], ['adm', 'Batas administrasi', 'Kabupaten/kota dan kecamatan']].map(([kk, n, d]) => ({ n, d, on: s.lay[kk] ? 'true' : 'false', pick: () => this.setState({ lay: { ...s.lay, [kk]: !s.lay[kk] } }) })), baseOp: (lvl === 'nat' || !detSrc) ? '1' : '0', hasDet: !!detSrc, detSrc, det, heat, wks, lbls, pts, pills, zoomOut, outDis, zoomHome: go('nat'),
       showHint: true, hint,
@@ -511,7 +514,7 @@ export class DashboardLogic extends DCLogic {
 
       trend, trAria: 'Tren per bulan: ' + trend.map((b) => b.m + ' ' + b.lbl).join(', '),
       tdInc, tdSkk: skk, tdApply: (patch) => this.setState(patch),
-      foot: 'Hanya insiden terverifikasi · ' + (skk ? 'DTT dicatat sebagai kategori Trespassing · jenis Offshore (DTT) (ADJ2-01) · Arsir = belum ada laporan · ' : '') + (pFull ? '' : 'Angka selain jumlah insiden = perkiraan · ') + 'Data demo · Batas wilayah Kemendagri 2025'
+      foot: 'Hanya insiden terverifikasi · ' + (skk ? 'DTT dicatat sebagai kategori Trespassing · jenis Offshore (DTT) (ADJ2-01) · Arsir = belum ada laporan · ' : '') + (pFull ? '' : 'Angka selain jumlah insiden = perkiraan · ') + 'Data demo · Batas wilayah Kemendagri 2025', ...X10.vals
     };
   }
 }

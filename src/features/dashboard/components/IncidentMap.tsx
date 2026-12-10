@@ -26,7 +26,13 @@ export function IncidentMap({ v }: { v: any }) {
           </nav>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span className="p-cap" style={{ textAlign: 'right', maxWidth: 340 }}>{v.mapCap}</span>
+          {/* INS-10 FR-ANI-25: jumlah WK per status untuk cakupan yang dilihat (informasi saja; memfilter lewat filter Status WK) */}
+          <div className="db-sthd" aria-label={v.stCntT ?? 'Jumlah WK per status'} data-testid="status-wk">
+            <span className="hd">Status WK</span>
+            {(v.stSum ?? []).map((g: any) => (
+              <span key={g.k} className="it" data-k={g.k}><i style={{ background: g.c }} /><b>{g.v}</b> {g.n}</span>
+            ))}
+          </div>
           <div className="db-vsw" role="radiogroup" aria-label="Tampilan">
             <button type="button" role="radio" aria-checked={v.isPetaStr} onClick={v.toPeta}>Peta</button>
             <button type="button" role="radio" aria-checked={v.isGrafikStr} onClick={v.toGrafik}>Grafik</button>

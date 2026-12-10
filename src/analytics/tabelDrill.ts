@@ -32,7 +32,12 @@ export interface DashIncRaw {
   m: number;
   /** kerugian (juta), bagian kerugian area setelah filter (sama dengan KPI Kerugian) */
   rp: number;
+  /** keadaan yang masih aktif (INS-09): mendesak/darurat/krisis; null = tanpa keadaan */
+  kd?: string | null;
 }
+
+/** K7 (prompt 10 Des): ukuran Darurat & Krisis = insiden berkeadaan Darurat/Krisis yang masih aktif (bukan level Tinggi/Kritis). */
+const isDk = (i: { kd?: string | null; st: number }) => i.st !== 2 && (i.kd === 'darurat' || i.kd === 'krisis');
 
 export interface DrillInc extends DashIncRaw {
   md: number;
@@ -78,7 +83,7 @@ export const LV: [string, string, string, string][] = [
 const BL = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const TW = ['TW I', 'TW II', 'TW III', 'TW IV'];
 const STO = ['Dalam penanganan', 'Menunggu penutupan', 'Ditutup'];
-const WIL_ORD = ['Pusat', 'Sumbagut', 'Sumbagsel', 'Kalsul', 'Jabanusa', 'Pamalu'];
+const WIL_ORD = ['Kantor Pusat', 'Sumbagut', 'Sumbagsel', 'Kalsul', 'Jabanusa', 'Pamalu'];
 export const MAXR = 3;
 export const MAXC = 2;
 
@@ -97,17 +102,17 @@ export const DIM: Record<Dim, { l: string; f: (i: DrillInc) => string; ord?: str
 export const dimsFor = (kk: boolean): Dim[] => (kk ? ['kat', 'wk', 'lv', 'tw', 'bln', 'st'] : ['kat', 'wil', 'kkks', 'wk', 'lv', 'tw', 'bln', 'st']);
 /** Dimensi yang boleh jadi Kolom (paling banyak 12 nilai). */
 export const colDimsFor = (kk: boolean): Dim[] => (kk ? [] : (['wil'] as Dim[])).concat(['kat', 'lv', 'tw', 'bln', 'st']);
-export const MS: Record<Measure, string> = { n: 'Insiden (jumlah)', rp: 'Kerugian', tk: 'Tinggi & Kritis', md: 'Meninggal', lk: 'Luka', op: 'Masih terbuka' };
+export const MS: Record<Measure, string> = { n: 'Insiden (jumlah)', rp: 'Kerugian', tk: 'Darurat & Krisis', md: 'Meninggal', lk: 'Luka', op: 'Masih terbuka' };
 
 export const COLS: { k: Col; l: string }[] = [
-  { k: 'n', l: 'Insiden (jumlah)' }, { k: 'pct', l: 'Insiden (%)' }, { k: 'rp', l: 'Kerugian' }, { k: 'tk', l: 'Tinggi & Kritis' },
+  { k: 'n', l: 'Insiden (jumlah)' }, { k: 'pct', l: 'Insiden (%)' }, { k: 'rp', l: 'Kerugian' }, { k: 'tk', l: 'Darurat & Krisis' },
   { k: 'md', l: 'Meninggal' }, { k: 'lk', l: 'Luka' }, { k: 'op', l: 'Masih terbuka' },
 ];
 /** Kolom menentukan syarat "Lihat insiden". */
 export const COND: Record<Col, ((i: DrillInc) => boolean) | null> = {
-  n: null, pct: null, rp: null, tk: (i) => i.lv >= 3, md: (i) => i.md > 0, lk: (i) => i.lk > 0, op: (i) => i.st !== 2,
+  n: null, pct: null, rp: null, tk: isDk, md: (i) => i.md > 0, lk: (i) => i.lk > 0, op: (i) => i.st !== 2,
 };
-export const CONDL: Partial<Record<Col, string>> = { tk: 'Tinggi & Kritis', md: 'ada korban meninggal', lk: 'ada korban luka', op: 'masih terbuka' };
+export const CONDL: Partial<Record<Col, string>> = { tk: 'Darurat & Krisis', md: 'ada korban meninggal', lk: 'ada korban luka', op: 'masih terbuka' };
 
 export const toDrillInc = (r: DashIncRaw): DrillInc => {
   const c = casualtiesOfDashboard(r.id, r.st);
@@ -228,7 +233,7 @@ export function drillToParams(cur: URLSearchParams, s: UrlPart, kk: boolean): UR
 
 interface Agg { n: number; rp: number; tk: number; md: number; lk: number; op: number }
 export const agg = (xs: DrillInc[]): Agg => ({
-  n: xs.length, rp: Math.round(xs.reduce((a, i) => a + i.rp, 0) * 1e6) / 1e6, tk: xs.filter((i) => i.lv >= 3).length,
+  n: xs.length, rp: Math.round(xs.reduce((a, i) => a + i.rp, 0) * 1e6) / 1e6, tk: xs.filter(isDk).length,
   md: xs.reduce((a, i) => a + i.md, 0), lk: xs.reduce((a, i) => a + i.lk, 0), op: xs.filter((i) => i.st !== 2).length,
 });
 
@@ -483,15 +488,28 @@ export function drillCsv(view: DrillView, kk: boolean): string {
   return '﻿' + lines.map((l) => l.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
-/** "Buka di daftar insiden": /insiden dengan filter yang sama (jejak + syarat kolom). */
-export function listHref(path: Step[], c: Col | null): string {
-  const KEY: Record<Dim, string> = { kat: 'kategori', wil: 'wilayah', kkks: 'kkks', wk: 'wk', lv: 'level', tw: 'triwulan', bln: 'bulan', st: 'status' };
-  const q = new URLSearchParams();
-  path.forEach((p) => q.set(KEY[p.d], p.d === 'bln' ? String(BL.indexOf(p.v.split(' ')[0]) + 1) : p.d === 'tw' ? String(TW.indexOf(p.v.replace(' 2026', '')) + 1) : p.v));
-  if (c === 'tk') q.set('level', 'Tinggi,Kritis');
-  if (c === 'md') q.set('korban', 'meninggal');
-  if (c === 'lk') q.set('korban', 'luka');
-  if (c === 'op') q.set('status', 'terbuka');
+/**
+ * "Buka di daftar insiden": /insiden dengan filter yang sama (jejak + syarat kolom), memakai parameter Daftar insiden
+ * (kategori, wk, keparahan, status, keadaan, dari/sampai; FR-ANI-99). `base` = filter halaman dashboard (periode, zoom, level).
+ */
+export function listHref(path: Step[], c: Col | null, base = '', wkOfWil: (w: string) => string[] = () => []): string {
+  const q = new URLSearchParams(base.replace(/^.*?/, ''));
+  const LVID = ['sangat-rendah', 'rendah', 'sedang', 'tinggi', 'kritis'];
+  const STID = ['dalam-penanganan', 'minta-ditutup', 'ditutup'];
+  path.forEach((p) => {
+    if (p.d === 'kat') q.set('kategori', p.v);
+    else if (p.d === 'wk') q.set('wk', p.v);
+    else if (p.d === 'wil') { const w = wkOfWil(p.v); if (w.length) q.set('wk', w.join(',')); }
+    else if (p.d === 'kkks') q.set('q', p.v);
+    else if (p.d === 'lv') { const i = LV.findIndex((l) => l[0] === p.v); if (i >= 0) q.set('keparahan', LVID[i]); }
+    else if (p.d === 'st') { const i = STO.indexOf(p.v); if (i >= 0) q.set('status', STID[i]); }
+    else {
+      const r = p.d === 'bln' ? monthRange(p.v) : quarterRange(p.v);
+      if (r) { q.delete('periode'); q.set('dari', r.from); q.set('sampai', r.to); }
+    }
+  });
+  if (c === 'tk') { q.set('keadaan', 'darurat,krisis'); q.set('status', 'dalam-penanganan,minta-ditutup'); }
+  if (c === 'op' && !q.get('status')) q.set('status', 'dalam-penanganan,minta-ditutup');
   const s = q.toString();
   return '/insiden' + (s ? '?' + s : '');
 }
@@ -507,6 +525,8 @@ export function monthRange(v: string): { from: string; to: string } | null {
 
 /** Triwulan "TW I 2026" → rentang tanggal untuk filter Periode halaman. */
 export function quarterRange(v: string): { from: string; to: string } | null {
+  if (v.startsWith('TW IV')) return { from: '2026-10-01', to: '2026-12-31' };
+  if (v.startsWith('TW III')) return { from: '2026-07-01', to: '2026-09-30' };
   if (v.startsWith('TW II')) return { from: '2026-04-01', to: '2026-06-30' };
   if (v.startsWith('TW I')) return { from: '2026-01-01', to: '2026-03-31' };
   return null;

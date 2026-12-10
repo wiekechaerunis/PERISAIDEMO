@@ -70,8 +70,23 @@ export function rowOfIncident(i: Incident, baru: boolean): Row | null {
     ? (isEmptyMode() && closedAt && appr ? Math.max(0, (new Date(closedAt + 'Z').getTime() - new Date(appr + 'Z').getTime()) / 86_400_000) : closedAt ? daysBetween(i.occurredAt, closedAt) : 5)
     : 0;
   const loss = i.detail?.lossIdr ? i.detail.lossIdr / 1_000_000 : null;
-  return [i.no, area[0], cat < 0 ? CAT.length - 1 : cat, LV_ROW[i.severity ?? 'sedang'] ?? 2, st, i.late ? 1 : 0, `${d} ${MON[m]}`, i.title, days, m, i.detail?.jenis ?? null, baru ? 1 : 0, loss];
+  // INS-10 (P2): kolom tambahan untuk warna status WK, Perlu perhatian, Upaya & mitigasi (lihat ROW_X di bawah)
+  const kd = i.keadaan && !i.keadaanBerakhir ? i.keadaan : null;
+  const lastUpd = i.keadaanUpdateTerakhir ?? i.timeline?.[i.timeline.length - 1]?.at ?? i.occurredAt;
+  return [i.no, area[0], cat < 0 ? CAT.length - 1 : cat, LV_ROW[i.severity ?? 'sedang'] ?? 2, st, i.late ? 1 : 0, `${d} ${MON[m]}`, i.title, days, m, i.detail?.jenis ?? null, baru ? 1 : 0, loss,
+    kd, i.occurredAt.slice(0, 10), kd ? (i.keadaanMulai ?? i.occurredAt) : null, lastUpd, i.detail?.lat ?? null, i.detail?.lng ?? null, i.detail?.handledBy ?? [], i.handleDueAt ?? null, 1];
 }
+
+/**
+ * Indeks kolom tambahan baris INC (INS-10, P2). Baris data dasar hanya punya ISO (tanggal kejadian) dari tanggal + bulan.
+ * kd = keadaan yang masih aktif; store = 1 bila baris berasal dari insiden store (punya data keadaan dan update).
+ */
+export const ROW_X = { kd: 13, iso: 14, kdFrom: 15, upd: 16, lat: 17, lng: 18, by: 19, due: 20, store: 21 } as const;
+const isoOfBase = (r: Row) => {
+  if (typeof r[14] === 'string') return r[14];
+  const d = Number(String(r[6]).trim().split(' ')[0]);
+  return `2026-${String((r[9] as number) + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+};
 
 let lastKey = '';
 
@@ -95,7 +110,7 @@ let prevSet = false;
  * daftar insiden atau tanda "Baru" berubah.
  */
 export function syncDashboard(incidents: Incident[], baru: string[] = []) {
-  const key = demoMode() + '@' + incidents.map((i) => `${i.no}:${i.status}:${i.severity}:${i.category}:${i.late ? 1 : 0}:${i.detail?.lossIdr ?? ''}:${i.timeline?.length ?? 0}`).join('|') + '#' + baru.join(',');
+  const key = demoMode() + '@' + incidents.map((i) => `${i.no}:${i.status}:${i.severity}:${i.category}:${i.late ? 1 : 0}:${i.detail?.lossIdr ?? ''}:${i.timeline?.length ?? 0}:${i.keadaan ?? ''}:${i.keadaanBerakhir ?? ''}:${i.keadaanUpdateTerakhir ?? ''}`).join('|') + '#' + baru.join(',');
   if (key === lastKey) return DASH_LIVE.version;
   lastKey = key;
   const baruSet = new Set(baru);
@@ -104,7 +119,13 @@ export function syncDashboard(incidents: Incident[], baru: string[] = []) {
   const store = incidents.filter((i) => !(i.fromDash && !baruSet.has(i.no)));
   const storeNos = new Set(store.map((i) => i.no));
   DASH_LIVE.empty = isEmptyMode();
-  const rows: Row[] = baseRows().filter((r) => !storeNos.has(String(r[0]))).map((r) => [...r]);
+  const rows: Row[] = baseRows().filter((r) => !storeNos.has(String(r[0]))).map((r) => {
+    const c = [...r];
+    while (c.length < 14) c.push(null);
+    c[13] = null;
+    c[14] = isoOfBase(r);
+    return c;
+  });
   store.forEach((i) => {
     const r = rowOfIncident(i, baruSet.has(i.no));
     if (r) rows.push(r);

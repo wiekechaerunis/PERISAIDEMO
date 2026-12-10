@@ -55,7 +55,8 @@ describe('logika dashboard per periode', () => {
       const info = dashPeriodInfo(P(k));
       const v = view(info);
       expect(kpi(v, 0)).toBe(String(countIn(info.from, info.to)));
-      expect(v.subtitle.startsWith(info.text)).toBe(true);
+      // INS-10 FR-ANI-13: subjudul diawali "Data per … WIB", lalu periode
+      expect(v.subtitle).toContain(info.text);
     }
     const n = [view(dashPeriodInfo(P('30h'))), view(dashPeriodInfo(P('3b'))), view()].map((v) => Number(kpi(v, 0)));
     expect(n[0]).toBeLessThan(n[1]);
@@ -83,13 +84,14 @@ describe('logika dashboard per periode', () => {
     expect(JSON.stringify(view(dashPeriodInfo(P('all'))))).not.toMatch(/Sem\. I 2025|Semester I 2025|Jan–Jun|30 Jun 2026/);
     expect(view(dashPeriodInfo(P('bulan'))).kpis[1].cmp).toMatch(/^vs Des 2025 \(/);
     expect(JSON.stringify(view(dashPeriodInfo(P('3b'))))).not.toMatch(/Sem\. II|Semester II/);
-    expect(v.foot).toMatch(/Angka selain jumlah insiden = perkiraan/);
+    // INS-10: catatan kaki satu kalimat sumber data (perkiraan dicatat di kartu)
+    expect(v.foot).toMatch(/^Hanya insiden yang sudah disetujui/);
     expect(v.askCtx.per).toEqual({ from: '2026-05-01', to: '2026-05-15', label: '1–15 Mei 2026' });
     const k = view(dashPeriodInfo(P('3b')), 'kkks');
     const own = ROWS.filter((r) => ['mub', 'bny'].includes(r[1]) && dateOf(r[6]) >= '2026-09-03').length;
     expect(kpi(k, 0)).toBe(String(own));
     expect(view(undefined).foot).not.toMatch(/perkiraan/);
-    expect(view().subtitle).toMatch(/data per 3 Des 2026/);
+    expect(view().subtitle).toMatch(/Data per 3 Des 2026/);
   });
 
   it('Tanya data memakai periode yang sama', () => {

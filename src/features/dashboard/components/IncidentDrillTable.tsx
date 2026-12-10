@@ -98,7 +98,7 @@ export function IncidentDrillTable({ v }: { v: any }) {
 
   const openDetail = (i: DrillInc) =>
     v.ui?.openInc?.({ id: i.id, t: i.t, lv: LV[i.lv][0], st: STO[i.st], cat: i.kat, tgl: i.tgl, area: i.area, wk: i.wk, kk: i.kk });
-  const hrefList = listHref(s.path, s.list?.c ?? null);
+  const hrefList = listHref(s.path, s.list?.c ?? null, v.listBaseQs ?? '', (w) => (v.wkOfWil?.(w) ?? []));
   const pop = view.pop;
 
   /** Popover aksi: Lihat n insiden · Rincikan menurut › · Saring halaman ke "nilai". */

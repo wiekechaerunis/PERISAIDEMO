@@ -13,40 +13,45 @@ describe('Dashboard board 3 Des', () => {
 
   it('KPI ringkas 5 angka dan isi filter Kerawanan / Insiden', () => {
     const d = logic();
-    expect(d.renderVals().kpi5.map((k: { l: string }) => k.l)).toEqual(['Insiden', 'Kerawanan', 'Tinggi & Kritis', 'Kerugian', 'Upaya digagalkan']);
+    expect(d.renderVals().kpi5.map((k: { l: string }) => k.l)).toEqual(['Insiden', 'Kerawanan', 'Kerugian (USD)', 'Upaya digagalkan', 'KKKS mengirim laporan']);
     d.setState({ jenis: 'kerawanan' });
-    expect(d.renderVals().kpi5.map((k: { l: string }) => k.l)).toEqual(['Kerawanan', 'Upaya digagalkan', 'Naik jadi insiden', 'Pelaku tertangkap', 'KKKS melapor (Nov 2026)']);
+    expect(d.renderVals().kpi5.map((k: { l: string }) => k.l)).toEqual(['Kerawanan', 'Upaya digagalkan', 'Naik jadi insiden', 'Pelaku tertangkap', 'KKKS mengirim laporan']);
     d.setState({ jenis: 'insiden' });
     expect(d.renderVals().kpi5[1]).toMatchObject({ v: '–', s: 'disembunyikan oleh filter' });
-    expect(logic('kkks').renderVals().kpi5.length).toBe(5);
+    // INS-10 FR-ANI-50: KKKS 4 angka (tanpa KKKS mengirim laporan)
+    expect(logic('kkks').renderVals().kpi5.length).toBe(4);
   });
 
-  it('tanpa DTT: sakelar tidak berpengaruh, filter berurutan Wilayah, KKKS, Kategori', () => {
+  it('tanpa DTT: sakelar tidak berpengaruh, filter berurutan Wilayah, KKKS, Kategori, Status WK', () => {
     const v = logic('skk', { dtt: true }).renderVals();
     expect(v.dtt).toBe(false);
-    expect(v.filters.map((f: { k: string }) => f.k)).toEqual(['Wilayah', 'KKKS', 'Kategori']);
-    expect(v.foot).toMatch(/DTT dicatat sebagai kategori Trespassing · jenis Offshore \(DTT\) \(ADJ2-01\)/);
+    expect(v.filters.map((f: { k: string }) => f.k)).toEqual(['Wilayah', 'KKKS', 'Kategori', 'Status WK']);
+    expect(v.foot).toMatch(/^Hanya insiden yang sudah disetujui\./);
+    expect(v.foot).not.toMatch(/demo/i);
   });
 
-  it('kartu wilayah nasional: 6 kartu, Pamalu belum ada laporan, badge Kritis', () => {
+  it('kartu wilayah nasional: 6 kartu, Pamalu Belum ada data, status WK berlabel', () => {
     const v = logic().renderVals();
     expect(v.pills).toHaveLength(6);
     const pml = v.pills.find((p: { hid: string }) => p.hid === 'pml');
-    expect(pml).toMatchObject({ num: '–', wm: 'belum ada laporan', kb: false });
+    expect(pml).toMatchObject({ num: '–', wm: 'belum ada laporan', kb: false, stL: 'Belum ada data' });
+    expect(v.pills.map((p: { n: string }) => p.n)).toContain('Kantor Pusat');
     const sbs = v.pills.find((p: { hid: string }) => p.hid === 'sbs');
     expect(sbs.wm).toMatch(/^insiden · Rp/);
     expect(sbs.stk).toHaveLength(5);
     expect(v.hint).toBe('Klik wilayah untuk melihat area insiden di dalamnya');
   });
 
-  it('Prestasi pengamanan: nasional, zoom wilayah, KKKS (angka board)', () => {
+  it('Upaya & mitigasi: tiga kartu (TL pencegahan, Personel TNI/Polri, Upaya digagalkan), per wilayah, KKKS', () => {
     const d = logic();
-    expect(d.renderVals().prK.map((k: { v: string }) => k.v)).toEqual(['78', '29', '69']);
-    expect(d.renderVals().prRows.map((r: { n: string }) => r.n)).toEqual(['Sumbagut', 'Sumbagsel', 'Jabanusa', 'Kalsul', 'Pusat']);
+    const ks = d.renderVals().prK;
+    expect(ks.map((k: { l: string }) => k.l)).toEqual(['Tindak lanjut pencegahan', 'Personel TNI/Polri', 'Upaya digagalkan']);
+    expect(ks[2]).toMatchObject({ v: '78', s: '29 pelaku tertangkap · 69 proses hukum' });
+    expect(d.renderVals().prRows.map((r: { n: string }) => r.n)).toContain('Kantor Pusat');
     d.setState({ z: 'sbs' });
-    expect(d.renderVals().prK.map((k: { v: string }) => k.v)).toEqual(['27', '9', '24']);
+    expect(d.renderVals().prK[2].v).toBe('27');
     expect(d.renderVals().prHasRows).toBe(false);
-    expect(logic('kkks').renderVals().prK.map((k: { v: string }) => k.v)).toEqual(['15', '6', '18']);
+    expect(logic('kkks').renderVals().prK[2].v).toBe('15');
   });
 
   it('Grafik: baris terbanyak di atas, tanpa baris 0, klik kembali ke Peta dan zoom', () => {
@@ -71,7 +76,7 @@ describe('Dashboard board 3 Des', () => {
     expect(countPrestasi(incidents, kerawanan).own.map((v, i) => v - countPrestasi(sd.incidents, sd.kerawanan).own[i])).toEqual([2, 1, 1]);
     syncPrestasi(incidents, kerawanan, () => ({ incidents: sd.incidents, kerawanan: sd.kerawanan }));
     expect(DASH_LIVE.pres.own).toEqual([2, 1, 1]);
-    expect(logic('kkks').renderVals().prK.map((k: { v: string }) => k.v)).toEqual(['17', '7', '19']);
+    expect(logic('kkks').renderVals().prK[2]).toMatchObject({ v: '17', s: '7 pelaku tertangkap · 19 proses hukum' });
     syncPrestasi(sd.incidents, sd.kerawanan, () => sd);
     expect(DASH_LIVE.pres.own).toEqual([0, 0, 0]);
   });

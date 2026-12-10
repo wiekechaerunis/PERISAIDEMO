@@ -1,6 +1,6 @@
 // Analitik = Dashboard insiden (desain design/dashboard/Dashboard.dc.html, PRD docs/dashboard/PRD-Prototype-Dashboard-Insiden.md).
 // Menggantikan halaman Analitik lama. Peran SKK/KKKS mengikuti peran demo aplikasi (RoleSwitcher).
-// Query opsional: zoom=nat|sbs|sbu|pst|jbn|loc, dtt=1, unduh=1, status=0..3.
+// Query opsional: zoom=nat|sbs|sbu|pst|jbn|kls|pml|loc, dtt=1, unduh=1, status=0..3.
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { RoleSwitcher } from '@/components/layout/RoleSwitcher';
@@ -9,7 +9,8 @@ import { isSkk } from '@/lib/rbac';
 import { useDemoStore } from '@/services/mock/store';
 import { A0 } from '@/data/dashboard';
 
-const ZOOMS = ['nat', 'sbs', 'sbu', 'pst', 'jbn', 'loc'] as const;
+// INS-10 Tabel P-1: 6 wilayah (Sumbagut, Sumbagsel, Jabanusa, Kalsul, Pamalu, Kantor Pusat)
+const ZOOMS = ['nat', 'sbs', 'sbu', 'pst', 'jbn', 'kls', 'pml', 'loc'] as const;
 
 export function AnalitikPage() {
   const role = useDemoStore((s) => s.role);

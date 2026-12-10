@@ -128,7 +128,7 @@ export function analitik({ skk, period: P, measure, sort, dir, customLabel }: An
   const kpis: Kpi[] = [
     { label: 'Insiden', val: String(totN), unit: 'insiden', tr: up(totN, D.prevN), trCls: totN > D.prevN ? 'tr-bad' : 'tr-good', cmp: `vs ${prevLabel} (${D.prevN})`, link: listLink },
     { label: 'Kerugian', val: rpJt(totR), unit: '', tr: up(totR, D.prevR), trCls: totR > D.prevR ? 'tr-bad' : 'tr-good', cmp: `vs ${prevLabel} (${rpJt(D.prevR)})`, link: 'Rincian per kategori' },
-    { label: 'Tinggi & Kritis', val: String(tk), unit: 'insiden', tr: up(tk, D.prevTK), trCls: tk > D.prevTK ? 'tr-bad' : 'tr-good', cmp: `vs ${prevLabel} (${D.prevTK})`, link: listLink },
+    { label: 'Darurat & Krisis', val: String(tk), unit: 'insiden', tr: up(tk, D.prevTK), trCls: tk > D.prevTK ? 'tr-bad' : 'tr-good', cmp: `vs ${prevLabel} (${D.prevTK})`, link: listLink },
     skk
       ? { label: 'KKKS mengirim laporan', val: '13', unit: 'dari 131 KKKS', tr: 'Okt 2026', trCls: 'tr-flat', cmp: 'insiden atau kerawanan · 9–13 per bulan sejak Jan', link: 'Lihat daftar KKKS' }
       : { label: 'Rata-rata lama penanganan', val: '6,2', unit: 'hari', tr: '▼ 0,8 hari', trCls: 'tr-good', cmp: `vs ${prevLabel} (7,0 hari)`, link: 'Lihat yang lewat tenggat' },

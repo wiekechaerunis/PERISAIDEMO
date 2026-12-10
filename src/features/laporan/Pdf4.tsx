@@ -19,7 +19,7 @@ export function Pdf4() {
 <th className="r">Insiden</th>
 <th className="r">Kerugian</th>
 <th>Level tertinggi</th>
-<th className="r">{"Tinggi & Kritis"}</th>
+<th className="r">{"Darurat & Krisis"}</th>
 <th className="r">Masih terbuka</th>
 <th className="r">Lewat tenggat</th>
 <th className="r">Median penanganan</th>

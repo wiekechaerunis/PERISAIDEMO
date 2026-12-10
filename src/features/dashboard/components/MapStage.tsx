@@ -297,7 +297,8 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
                   style={{ left: h.x, top: h.y, width: h.s, animationDelay: `${i * 20}ms` }}
                 >
                   <i style={{ background: h.bg }} />
-                  <em style={{ background: h.c }} />
+                  {/* INS-10 FR-ANI-90: lingkaran angka = jumlah insiden; warna dan cahaya = status WK */}
+                  {h.stK ? <em className="db-cntc" data-st={h.stK} style={{ background: h.c, width: 28 / (v.mapK || 1), height: 28 / (v.mapK || 1), fontSize: 12 / (v.mapK || 1) }}>{h.area.n}</em> : <em style={{ background: h.c }} />}
                 </button>
               ))}
               {(v.lbls ?? []).map((l: any, i: number) => (
@@ -342,10 +343,18 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
               aria-label={p.aria}
             >
               <span className="wt"><span className="wn">{p.n}</span><b>{p.num}</b></span>
-              <span className="wb" aria-hidden="true">
-                {(p.stk ?? []).map((st: any, j: number) => <i key={j} style={{ width: st.w, background: st.c }} />)}
-              </span>
+              {/* INS-10 FR-ANI-21, 22, 26: warna status wilayah (terburuk dari WK di dalamnya) selalu dengan label, ▲▼ 30 hari */}
+              {p.stL ? (
+                <span className="wst" style={{ background: p.stBg, color: p.stInk }} data-st={p.stK}>
+                  <i style={{ background: p.stDot }} />{p.stL}{p.stTr && <em>{p.stTr}</em>}
+                </span>
+              ) : (
+                <span className="wb" aria-hidden="true">
+                  {(p.stk ?? []).map((st: any, j: number) => <i key={j} style={{ width: st.w, background: st.c }} />)}
+                </span>
+              )}
               <span className="ws">{p.wm ?? p.m}</span>
+              {p.stN && <span className="wsn">{p.stN}</span>}
               {p.kb && <span className="wk"><i />{p.kbT}</span>}
             </button>
           ))}
@@ -394,23 +403,20 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
       </button>
       {legOpen && (
         <div className="db-leg" aria-label="Legenda peta">
+          {/* INS-10 FR-ANI-93: warna status WK (Tabel W-1), lingkaran jumlah insiden, arti ▲▼ */}
           <div className="row">
-            <span className="p-cap" style={{ fontWeight: 700, color: 'var(--ink)' }}>Warna = level tertinggi</span>
-            {(v.lvChips ?? []).map((g: any, i: number) => (
-              <button key={i} type="button" className="sw" aria-pressed={g.on} onClick={g.pick}>
+            <span className="p-cap" style={{ fontWeight: 700, color: 'var(--ink)' }}>Status WK</span>
+            {(v.stLeg ?? []).map((g: any, i: number) => (
+              <span key={i} className="sw" title={g.d}>
                 <i style={{ background: g.c }} />
                 {g.n}
-              </button>
+              </span>
             ))}
           </div>
           <div className="row">
-            <span className="ramp"><span />Makin pekat = makin banyak insiden</span>
-            {v.isSkk && (
-              <>
-                <span className="sw"><i style={{ background: 'var(--surface-subtle)', boxShadow: 'inset 0 0 0 1px var(--border-control)' }} />Tidak ada insiden tercatat</span>
-                <span className="sw"><i style={{ background: 'repeating-linear-gradient(135deg, var(--surface) 0 2px, var(--border-control) 2px 3px)' }} />Belum ada laporan</span>
-              </>
-            )}
+            <span className="ramp"><span />Jumlah insiden: makin lebar cahaya makin banyak</span>
+            <span className="sw">▲▼ vs 30 hari sebelumnya</span>
+            {v.zLoc && <span className="sw">Titik insiden: warna = level</span>}
           </div>
         </div>
       )}
@@ -440,7 +446,8 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
               <b>{(v.isSkk ? `${card.d.area.name} · ` : '') + card.d.area.wk}</b>
               {v.isSkk && <span className="s">{card.d.area.kk}</span>}
               <span className="r"><b>{card.d.area.n}</b> insiden · kerugian {card.d.rpS}</span>
-              <span className="r">Level tertinggi {sev(card.d.c, card.d.mxL)}</span>
+              <span className="r">Status WK {sev(card.d.c, card.d.stL ?? card.d.mxL)}{card.d.stTr ? ` ${card.d.stTr}` : ''}</span>
+              {card.d.stSej && <span className="s">{card.d.stSej}</span>}
               <span className="s">Klik untuk zoom</span>
             </>
           )}

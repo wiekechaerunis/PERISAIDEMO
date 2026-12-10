@@ -22,7 +22,7 @@ describe('parseQuery', () => {
     expect(parseQuery('insiden di sumatera bagian utara', 'skk').filters.w).toBe('sbu');
   });
   it('sinonim kategori: pencurian → Pencurian', () => {
-    const p = parseQuery('pencurian di Pusat', 'skk');
+    const p = parseQuery('pencurian di Kantor Pusat', 'skk');
     expect(p.filters).toMatchObject({ cat: 2, w: 'pst' });
   });
   it('"Sangat rendah" tidak terbaca sebagai "Rendah"', () => {

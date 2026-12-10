@@ -12,7 +12,7 @@ export const LV = [
     ];
 
 export const W = {
-      pst: { n: 'Pusat', bb: [245, 250, 320, 295], pill: [265, 330], kk: 18, rep: 3 },
+      pst: { n: 'Kantor Pusat', bb: [245, 250, 320, 295], pill: [265, 330], kk: 18, rep: 3 },
       sbu: { n: 'Sumbagut', bb: [30, 15, 185, 140], pill: [30, 95], kk: 24, rep: 4 },
       sbs: { n: 'Sumbagsel', bb: [160, 145, 250, 235], pill: [115, 245], kk: 31, rep: 4 },
       kls: { n: 'Kalsul', bb: [300, 40, 720, 290], pill: [470, 165], kk: 26, rep: 1, none: true },

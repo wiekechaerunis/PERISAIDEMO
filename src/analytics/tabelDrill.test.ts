@@ -62,7 +62,7 @@ describe('Tabel insiden: baris Total = kartu angka (satu sumber)', () => {
     const view = drillView(inc, INIT, peran === 'kkks');
     expect(view.foot[0]).toBe(v.kpis[0].val); // Insiden terverifikasi
     expect(view.foot[2]).toBe(v.kpis[1].val); // Kerugian
-    expect(view.foot[3]).toBe(v.kpis[2].val); // Tinggi & Kritis (juga dengan filter Kategori)
+    expect(view.foot[3]).toBe(v.kpis[2].val); // Darurat & Krisis (K7, juga dengan filter Kategori)
   });
 });
 
@@ -98,7 +98,7 @@ describe('Tabel insiden: drill', () => {
   it('ringkasan (TD1): Baris [Kategori] [+ Tambah] · Kolom [+ Tambah], 7 kolom ukuran, 0 = "–"', () => {
     const v = go(INIT);
     expect(v.hDim.l).toBe('Kategori');
-    expect(v.heads.map((h) => h.l)).toEqual(['Insiden (jumlah)', 'Insiden (%)', 'Kerugian', 'Tinggi & Kritis', 'Meninggal', 'Luka', 'Masih terbuka']);
+    expect(v.heads.map((h) => h.l)).toEqual(['Insiden (jumlah)', 'Insiden (%)', 'Kerugian', 'Darurat & Krisis', 'Meninggal', 'Luka', 'Masih terbuka']);
     expect(v.rows[0].rv).toEqual(['Pencurian']);
     expect(v.rows.every((r) => r.cells.every((c) => !c.z || c.v === '0' || c.v === 'Rp0' || c.v === '0%'))).toBe(true);
     expect(v.cap).toBe(`${v.tot.n} insiden terverifikasi · seluruh KKKS · Kategori · klik angka untuk merinci`);
@@ -122,7 +122,7 @@ describe('Tabel insiden: drill', () => {
     expect(v4.crumb.map((c) => c.t)).toEqual(['Semua insiden', 'Kategori: Pencurian']);
     expect(v4.hDim.l).toBe('Wilayah SKK');
     expect(v4.ctl[0].chips[0].opts.map((o) => o.l)).not.toContain('Kategori');
-    expect(v4.rows.map((r) => r.rv[0])).toEqual(['Pusat', 'Sumbagut', 'Sumbagsel', 'Kalsul', 'Jabanusa'].filter((w) => v4.rows.some((r) => r.rv[0] === w)));
+    expect(v4.rows.map((r) => r.rv[0])).toEqual(['Kantor Pusat', 'Sumbagut', 'Sumbagsel', 'Kalsul', 'Jabanusa'].filter((w) => v4.rows.some((r) => r.rv[0] === w)));
   });
 
   it('tingkat insiden (TD5): 10 per halaman, urut level tertinggi lalu terbaru', () => {
@@ -183,10 +183,11 @@ describe('Tabel insiden: drill', () => {
 
   it('CSV dan tautan daftar insiden', () => {
     const csv = drillCsv(go(INIT), false);
-    expect(csv.split('\r\n')[0]).toBe('﻿Kategori,Insiden (jumlah),Insiden (%),Kerugian,Tinggi & Kritis,Meninggal,Luka,Masih terbuka');
+    expect(csv.split('\r\n')[0]).toBe('﻿Kategori,Insiden (jumlah),Insiden (%),Kerugian,Darurat & Krisis,Meninggal,Luka,Masih terbuka');
     expect(csv).toContain('\r\nTotal,');
-    expect(listHref([{ d: 'kat', v: 'Pencurian' }, { d: 'wil', v: 'Sumbagsel' }], 'md')).toBe('/insiden?kategori=Pencurian&wilayah=Sumbagsel&korban=meninggal');
-    expect(listHref([{ d: 'tw', v: 'TW II 2026' }], null)).toBe('/insiden?triwulan=2');
+    expect(listHref([{ d: 'kat', v: 'Pencurian' }, { d: 'wil', v: 'Sumbagsel' }], 'md')).toBe('/insiden?kategori=Pencurian');
+    expect(listHref([{ d: 'kat', v: 'Pencurian' }, { d: 'wil', v: 'Sumbagsel' }], 'tk', 'periode=tahun', () => ['WK Batu Ampar'])).toBe('/insiden?periode=tahun&kategori=Pencurian&wk=WK+Batu+Ampar&keadaan=darurat%2Ckrisis&status=dalam-penanganan%2Cminta-ditutup');
+    expect(listHref([{ d: 'tw', v: 'TW II 2026' }], null)).toBe('/insiden?dari=2026-04-01&sampai=2026-06-30');
   });
 });
 

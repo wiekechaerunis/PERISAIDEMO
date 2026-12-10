@@ -13,6 +13,7 @@ import { ADJ2_PATCHES } from './dashboard-adj2.mjs';
 import { DES3_SOURCE_PATCHES, DES3_LOGIC_PATCHES, DES3_COMPONENT_PATCHES } from './dashboard-des3.mjs';
 import { PK_LOGIC_PATCHES, PK_COMPONENT_PATCHES } from './dashboard-prestasi-kosong.mjs';
 import { GL_LOGIC_PATCHES } from './dashboard-gladi.mjs';
+import { INS10_IMPORT, INS10_HAND, INS10_LOGIC_PATCHES, INS10_COMPONENT_PATCHES, ins10Pdf } from './dashboard-ins10.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DESIGN = path.join(ROOT, 'design/dashboard');
@@ -225,7 +226,7 @@ function portLogic(cls, name, outFile, dataNames = [], logicPatches = []) {
   if (moved.length) {
     // Sebaran insiden tambahan (src/data/dashboardExtra.ts) dipasang setelah data desain
     write(path.join(ROOT, 'src/data/dashboard.ts'), `// @ts-nocheck\n// Data demo Dashboard insiden, dipindah apa adanya dari design/Dashboard.dc.html (renderVals).\nimport { extendDashboard } from './dashboardExtra';\n${moved.join('\n\n')}\n\nextendDashboard({ A0, INC, CAT, W, MO, DTT });\n`);
-    imp = `import { ${dataNames.join(', ')} } from '@/data/dashboard';\nimport { EXTRA_SITES, DTT_MONTH } from '@/data/dashboardExtra';\nimport { DASH_LIVE, durDays } from '@/data/dashboardLive';\nimport { aggInc } from '@/analytics/incAgg';\n`;
+    imp = `import { ${dataNames.join(', ')} } from '@/data/dashboard';\nimport { EXTRA_SITES, DTT_MONTH } from '@/data/dashboardExtra';\nimport { DASH_LIVE, durDays } from '@/data/dashboardLive';\nimport { aggInc } from '@/analytics/incAgg';\n` + INS10_IMPORT;
   }
   write(outFile, `// @ts-nocheck\n${HEADER}import { DCLogic } from '@/dc/runtime';\n${imp}\n${code}\n`);
 }
@@ -369,10 +370,12 @@ const LOGIC_PATCHES = [
   ...PK_LOGIC_PATCHES,
   // Gladi weekly 3 Des (H): scripts/dashboard-gladi.mjs
   ...GL_LOGIC_PATCHES,
+  // Dashboard insiden INS-10 (P2, 10 Des): scripts/dashboard-ins10.mjs
+  ...INS10_LOGIC_PATCHES,
 ];
 
 // Peta komponen ke ID bagian PRD §6a (S1..S19)
-const HAND = new Set(['IncidentMap', 'MapStage', 'MapStrip', 'IncidentDrillTable']); // + MapPanel, FilterSelect (bukan hasil split)
+const HAND = new Set(['IncidentMap', 'MapStage', 'MapStrip', 'IncidentDrillTable', ...INS10_HAND]); // + MapPanel, FilterSelect (bukan hasil split)
 const S_TAG = {
   AppBar: 'S1', KkksBanner: 'S2', FilterBar: 'S3', ActiveFilters: 'S4', KpiRow: 'S5', AiFindings: 'S6', ActionList: 'S7',
   IncidentMap: 'S8', MapStage: 'S8 (peta, zoom, lapisan)', MapStrip: 'S9-S11 (legenda, tabel wilayah)', TopCategories: 'S12',
@@ -432,7 +435,7 @@ const patches = {
 
 function applyPatches(name, code) {
   let out = code;
-  for (const [re, rep] of [...(patches[name] ?? []), ...(DES3_COMPONENT_PATCHES[name] ?? []), ...(PK_COMPONENT_PATCHES[name] ?? [])]) {
+  for (const [re, rep] of [...(patches[name] ?? []), ...(DES3_COMPONENT_PATCHES[name] ?? []), ...(PK_COMPONENT_PATCHES[name] ?? []), ...(INS10_COMPONENT_PATCHES[name] ?? [])]) {
     if (!re.test(out)) console.warn(`PATCH tidak cocok: ${name} ${re}`);
     out = out.replace(re, rep);
   }
@@ -504,7 +507,8 @@ function main() {
         m[1].split('\n').map((l) => l.trim()).filter((l) => l.includes('{') && !styleLines.includes(l)).forEach((l) => styleLines.push(l));
       }
       // Masukan PM 26 Nov: pembanding = periode yang sama tahun lalu (laporan berisi Semester I 2026 → Semester I 2025)
-      const jsx = convertTemplate(tpl).split('Sem. II 2025').join('Sem. I 2025').split('Semester II 2025').join('Semester I 2025');
+      let jsx = convertTemplate(tpl).split('Sem. II 2025').join('Sem. I 2025').split('Semester II 2025').join('Semester I 2025');
+      jsx = ins10Pdf(jsx);
       write(
         path.join(ROOT, `src/features/laporan/Pdf${n}.tsx`),
         `${HEADER}export function Pdf${n}() {\n  return (\n    <>${pretty(jsx)}</>\n  );\n}\n`,

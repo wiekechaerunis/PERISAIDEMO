@@ -32,18 +32,18 @@ export function AppBar({ v }: { v: any }) {
 </button>{(v.dlOpen) && (<>
 <div className="p-pop db-dl" role="menu" aria-label="Unduh">
 <p className="hd">Mengikuti filter aktif: {v.dlScope}</p>
-<button type="button" role="menuitem" className="it" onClick={() => { v.toggleDl(); window.open("/laporan", "_blank"); }}>
+<button type="button" role="menuitem" className="it" onClick={() => { v.toggleDl(); v.dlPdfGo ? v.dlPdfGo() : window.open("/laporan", "_blank"); }}>
 <span className="fi pdf" aria-hidden="true">PDF</span>
 <span>
 <b>Laporan PDF</b>
-<span>5 halaman A4: ringkasan, peta, tren, jenis, wilayah, per KKKS, insiden Tinggi/Kritis</span>
+<span>{v.dlPdf}</span>
 </span>
 </button>
-<button type="button" role="menuitem" className="it" onClick={() => { v.toggleDl(); downloadExcel(); }}>
+<button type="button" role="menuitem" className="it" onClick={() => { v.toggleDl(); v.dlXlsGo ? v.dlXlsGo() : downloadExcel(); }}>
 <span className="fi xls" aria-hidden="true">XLS</span>
 <span>
 <b>Data Excel</b>
-<span>6 sheet: ringkasan, per wilayah, kategori × wilayah, rekap bulanan format SKK, daftar insiden</span>
+<span>{v.dlXls}</span>
 </span>
 </button>
 </div>
