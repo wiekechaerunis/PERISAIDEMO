@@ -226,7 +226,7 @@ export function CancelDialog({ incident: i, onClose, onConfirm }: { incident: In
 }
 
 /** V22b: Batalkan laporan ganda dari banner kemungkinan ganda (ADJ2-09). */
-export function CancelDupDialog({ incident: i, onClose, onConfirm }: { incident: Incident; onClose: () => void; onConfirm: (reason: string) => void }) {
+export function CancelDupDialog({ onClose, onConfirm }: { incident: Incident; onClose: () => void; onConfirm: (reason: string) => void }) {
   const [reason, setReason] = useState('');
   const [tried, setTried] = useState(false);
   const submit = () => (reason.trim() ? onConfirm(reason.trim()) : setTried(true));

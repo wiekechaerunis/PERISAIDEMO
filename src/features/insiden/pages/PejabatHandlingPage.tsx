@@ -1,6 +1,7 @@
 // Board: P22 (+P22c, P22g, P22k), P23, P24, P25, P26, P27, P28, P29, P33, P34, PS1 (sisi Pejabat), PS5, PS7, PS8, PS10.
 // Layar Pejabat Berwenang untuk insiden berjalan: Dalam penanganan, Minta ditutup, Ditutup. Rute: /insiden/:no (peran pejabat).
 // Query demo: ?state=aksi|riwayat|riwayat-kosong|tenggat-error|buka-lewat30|tanpa-pic|arahan|lewat-tenggat|ditutup, ?variant=cocok|grup|data-minim, ?dialog=tutup|kembalikan|ganti-pic|tenggat|buka.
+import { KeadaanPicCard } from '../components/handling/KeadaanPicCard';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { isEmptyMode } from '@/services/mock/demoMode';
 import { demoNow } from '@/services/mock/clock';
@@ -281,6 +282,7 @@ function Body({ stored }: { stored: Incident }) {
         <aside className="c4 lk-stack">
           {i.levelChange && <LevelChangeCard incident={i} onResolve={doLevel} />}
           <DueCard i={i} now={demoNow()} withEsc={!i.escalated} />
+          {i.keadaan && <KeadaanPicCard i={i} me={by} canEdit={false} />}
           <LocationCard incident={i} />
           <FollowUpsCard i={i} />
           <SummaryCard i={i} title="Ringkasan" picExtra={i.pic ? <> <button type="button" className="lk-alink" style={{ fontSize: 12, background: 'none', border: 0, padding: 0, cursor: 'pointer' }} onClick={() => setDialog('ganti-pic')}>Ganti PIC</button></> : undefined} />

@@ -142,6 +142,9 @@ export interface Closure {
   reviewers?: string[] | null;
   /** alasan bila Pejabat mengembalikan ke PIC */
   returnReason?: string;
+  /** INS-09 FR-INS-250: keadaan masih aktif saat menyiapkan penutupan → waktu berakhir + keterangan (berlaku saat diajukan) */
+  keadaanBerakhirAt?: string;
+  keadaanKeterangan?: string;
   closedAt?: string;
   closedBy?: string;
   /** kontrak mitra yang dikonfirmasi Pejabat saat tinjau penutupan */

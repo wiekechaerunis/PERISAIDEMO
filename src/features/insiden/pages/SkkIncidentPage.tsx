@@ -1,6 +1,7 @@
 // Detail insiden disetujui untuk SKK (Pengawas/Pimpinan). Board: P31 (dieskalasi, Beri arahan), P32 (dialog), P35 (ditutup, hanya baca),
 // P36 (persetujuan penutupan SKK bila dikonfigurasi; `?persetujuan=skk`, DL-74), PS1 (bagian SKK: eskalasi otomatis lewat tenggat).
 // SKK hanya membaca selain arahan dan persetujuan penutupan; tanpa tombol Setujui/Tutup bawaan Pejabat.
+import { KeadaanPicCard } from '../components/handling/KeadaanPicCard';
 import { useState } from 'react';
 import { useFollowUps } from '@/features/tindak-lanjut/logic/useFollowUps';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -154,6 +155,7 @@ export function SkkIncidentPage() {
           <SkkFollowUpsCard i={i} />
         </div>
         <aside className="c4 lk-stack">
+          {i.keadaan && <KeadaanPicCard i={i} me="" canEdit={false} />}
           <ClosedCard i={i} closedAt={closedAt} />
           <ReportInfoCard i={i} skk />
           <LocationCard incident={i} />
@@ -173,6 +175,7 @@ export function SkkIncidentPage() {
           <FollowUpsCard incident={i} />
         </div>
         <aside className="c4 lk-stack">
+          {i.keadaan && <KeadaanPicCard i={i} me="" canEdit={false} />}
           <RequestCard
             tone="caution" title="Diminta arahan dari Anda" quote={esc.reason || 'Tanpa keterangan.'} cite={`${esc.by} (PIC) · ${formatWib(esc.at)} WIB`}
             rows={[dueRow(i.handleDueAt, demoNow()), { k: 'Penanganan', v: 'Tetap di KKKS' }]}
@@ -197,6 +200,7 @@ export function SkkIncidentPage() {
           <NextStep meta={nextStepMeta(esc)} onGive={() => setDialog('arahan')} />
         </div>
         <aside className="c4 lk-stack">
+          {i.keadaan && <KeadaanPicCard i={i} me="" canEdit={false} />}
           <DueCard incident={i} />
           <LocationCard incident={i} />
           <SkkSummaryCard incident={i} kerawanan={kerawanan} />

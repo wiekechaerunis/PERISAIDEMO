@@ -8,7 +8,8 @@ import { PIC_GROUPS, PIC_PEOPLE } from '@/services/mock/workflow';
 import { dueErrors } from '@/services/mock/workflow.closure';
 import { formatDate, formatRupiah, formatWibFull } from '@/lib/format';
 import { initials } from '@/lib/rbac';
-import { SEV_LABEL, isHighOrCritical } from '@/lib/severity';
+import { KEADAAN_LABEL, SEV_LABEL, notifiesSkkKeadaan } from '@/lib/severity';
+import { formatDateShort } from '@/lib/format';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '../review/ReviewDialogs';
 import { Ic, SelectField } from '../review/parts';
@@ -50,7 +51,7 @@ export function CloseDialog({ incident: i, now, contracts, note, error, onClose,
   const [tried, setTried] = useState(false);
   const due = i.handleDueAt;
   const inTime = !due || now <= due;
-  const high = isHighOrCritical(i.severity);
+  const high = notifiesSkkKeadaan(i.keadaan);
   const submit = () => {
     if (choice === 'batal' && !reason.trim()) return setTried(true);
     onConfirm({ contracts, note, followUp: open.length ? choice : 'lanjut', cancelReason: reason });
@@ -64,6 +65,8 @@ export function CloseDialog({ incident: i, now, contracts, note, error, onClose,
         {contracts.length > 0 && (<><dt>Kontrak mitra</dt><dd>{contracts.map((k) => k.ref).join(', ')}</dd></>)}
         <dt>Bukti</dt><dd>{c?.evidence?.length ?? 0} file</dd>
         <dt>Kerugian akhir</dt><dd>{c?.lossFinalIdr != null ? formatRupiah(c.lossFinalIdr) : '—'}</dd>
+        {/* INS-09 FR-INS-257: baris Keadaan, mis. "Mendesak · berakhir 29 Okt, 16:10" */}
+        <dt>Keadaan</dt><dd>{i.keadaan ? `${KEADAAN_LABEL[i.keadaan]}${i.keadaanBerakhir ? ` · berakhir ${formatDateShort(i.keadaanBerakhir)}, ${i.keadaanBerakhir.slice(11, 16)}` : ' · masih aktif'}` : 'Tanpa keadaan'}</dd>
       </dl>
       {open.length > 0 && (
         <div className="p-field">
@@ -88,7 +91,7 @@ export function CloseDialog({ incident: i, now, contracts, note, error, onClose,
         </div>
       )}
       {error && <span className="p-help err" role="alert"><Icon name="warn" size={14} />{error}</span>}
-      <span className="p-cap">{high ? `Pelapor, PIC, dan SKK Migas (keparahan ${SEV_LABEL[i.severity!]}) diberi tahu.` : 'Pelapor dan PIC diberi tahu.'} Bisa dibuka kembali dalam 30 hari.</span>
+      <span className="p-cap">{high ? `Pelapor, PIC, dan SKK Migas (keadaan ${KEADAAN_LABEL[i.keadaan!]}) diberi tahu.` : 'Pelapor dan PIC diberi tahu.'} Bisa dibuka kembali dalam 30 hari.</span>
     </Modal>
   );
 }

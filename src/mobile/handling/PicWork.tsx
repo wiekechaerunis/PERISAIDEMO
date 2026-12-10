@@ -3,6 +3,7 @@
 import { ReviewerSelect } from '@/components/ui/ReviewerSelect';
 import { TidyBar } from '@/features/insiden/components/handling/TidyBar';
 import { ClosureExtraFields } from '@/features/insiden/components/handling/ClosureExtraFields';
+import { KeadaanClosureField } from '@/features/insiden/components/handling/KeadaanClosureField';
 import { reviewerOptions, reviewerTarget } from '@/lib/rbac';
 import { useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
@@ -262,6 +263,7 @@ export function PicWork({ i }: { i: Incident }) {
         </div>
 
         <ClosureExtraFields form={form} onChange={update} opsReported={!!d.ops && d.ops !== 'tidak'} occurredAt={i.occurredAt} showErrors={showErrors} stack />
+        <KeadaanClosureField incident={i} form={form} onChange={update} showErrors={showErrors} stack />
       </div>
       <div className="sec"><ReviewerSelect options={reviewerOptions(me)} value={rev} onChange={setRev} /></div>
     </MobileShell>

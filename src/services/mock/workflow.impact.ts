@@ -1,5 +1,7 @@
 // Perbarui dampak selama penanganan dan Koreksi data setelah ditutup (ADJ-07; board PD1, PD1m, PD2, PD3). Fungsi murni.
-// - Naik: level baru langsung berlaku; SKK diberi tahu bila Tinggi/Kritis; tenggat = min(tenggat lama, waktu kenaikan + tenggat level baru);
+// - Naik: level baru langsung berlaku (PTK, INS-09 FR-INS-248); tenggat = min(tenggat lama, waktu kenaikan + tenggat level baru);
+// - Keadaan (FR-INS-246/247): saran naik hanya saran; PIC memilih Pakai (SKK diberi tahu bila D/K) atau Tetap (alasan wajib).
+//   Pemicu hilang: keadaan tetap sampai diakhiri.
 //   Pejabat Berwenang bisa "Kembalikan ke level sebelumnya" dengan alasan.
 // - Turun: level lama tetap sampai Pejabat Berwenang mengonfirmasi; tenggat tidak diperpanjang.
 // - Diperbarui Pejabat Berwenang: level berubah langsung tanpa konfirmasi.
@@ -7,7 +9,11 @@
 import { demoNow } from '@/services/mock/clock';
 import { addWorkingDays } from '@/lib/workdays';
 import { formatRupiah } from '@/lib/format';
-import { SEV_LABEL, isHighOrCritical, sevRank, suggestSeverity, type CasualtyKind, type OpsImpact, type Severity } from '@/lib/severity';
+import {
+  EVAKUASI_LABEL, KEADAAN_LABEL, SEV_LABEL, SISTEM_LABEL, TUMPAHAN_LABEL, keadaanRank, notifiesSkkKeadaan, sevRank, updateJam,
+  type CasualtyKind, type Evakuasi, type Keadaan, type OpsImpact, type SaranKeadaan, type Severity, type Sistem, type Tumpahan,
+} from '@/lib/severity';
+import { addHours, isianOfIncident, keadaanAktif, saranKeadaanOf, saranKeparahanOf, waktuOf, type IsianDampak } from '@/features/insiden/logic/keadaan';
 import type { Incident, IncidentDetail } from '../types';
 import type { DecisionResult, Slice } from './workflow';
 
@@ -21,6 +27,16 @@ export interface ImpactPatch {
   casualties: Partial<Record<CasualtyKind, number>>;
   lossIdr: number | null;
   lossUnknown?: boolean;
+  /** INS-09: isian baru (undefined = tidak diubah) */
+  evakuasi?: Evakuasi | null;
+  tumpahan?: Tumpahan | null;
+  /** Perhatian media (label, seperti envNote); '' = tidak ada */
+  media?: string;
+  sistem?: Sistem | null;
+  korbanLuar?: boolean;
+  /** saran keadaan naik: pakai saran atau tetap (alasan wajib) */
+  keadaanPilih?: 'pakai' | 'tetap';
+  keadaanAlasan?: string;
   reason: string;
 }
 
@@ -48,20 +64,40 @@ const casLine = (c: Partial<Record<CasualtyKind, number>>) => {
   return e.map(([k, n]) => (k === 'belum' ? 'Belum diketahui' : `${n} ${k === 'p3k' ? 'luka ringan' : k === 'klinik' ? 'dirawat' : k === 'berat' ? 'luka berat' : 'meninggal'}`)).join(', ');
 };
 
-/** Saran level dari dampak baru (matriks tersimpan di konfigurasi; kurs tunggal demo). */
-export function suggestFrom(p: ImpactPatch, s: Slice, axes: IncidentDetail['axes'] = []): Severity | null {
-  return suggestSeverity(
-    {
-      ops: p.opsUnknown ? null : p.ops, casualties: p.casualties, lossIdr: p.lossUnknown ? 0 : (p.lossIdr ?? 0),
-      environment: axes.includes('ling'), data: axes.includes('data'), kursIdrPerUsd: s.config.kursIdrPerUsd,
-    },
-    s.config.lossThresholdsUsd,
-  );
+/** Isian dampak insiden setelah patch diterapkan. */
+export function mergedIsian(i: Incident, p: ImpactPatch): IsianDampak {
+  const base = isianOfIncident(i) ?? { axes: [], ops: null, lossIdr: null, casualties: {} };
+  const media = p.media === undefined ? base.envNote : p.media;
+  const axes = [...base.axes];
+  if (Object.keys(p.casualties).length && !axes.includes('man')) axes.push('man');
+  if (media && !axes.includes('ling')) axes.push('ling');
+  if (p.ops && !axes.includes('prop')) axes.push('prop');
+  return {
+    ...base, axes, ops: p.opsUnknown ? null : p.ops, opsUnknown: !!p.opsUnknown, casualties: p.casualties,
+    lossIdr: p.lossUnknown ? null : p.lossIdr, lossUnknown: !!p.lossUnknown, envNote: media ?? '',
+    evakuasi: p.evakuasi === undefined ? base.evakuasi : p.evakuasi,
+    tumpahan: p.tumpahan === undefined ? base.tumpahan : p.tumpahan,
+    sistem: p.sistem === undefined ? base.sistem : p.sistem,
+    korbanLuar: p.korbanLuar === undefined ? base.korbanLuar : p.korbanLuar,
+  };
+}
+
+/** Saran level dari dampak baru (Tabel F-1 PTK; kurs disimpan di insiden). */
+export function suggestFrom(p: ImpactPatch, s: Slice, _axes: IncidentDetail['axes'] = [], i?: Incident): Severity | null {
+  const isian = i ? mergedIsian(i, p) : { axes: _axes, ops: p.ops, opsUnknown: p.opsUnknown, casualties: p.casualties, lossIdr: p.lossIdr, lossUnknown: p.lossUnknown };
+  return saranKeparahanOf(isian, s.config, i?.kursUsd).level;
+}
+
+/** Saran keadaan dari dampak baru dan arahnya terhadap keadaan aktif (FR-INS-246/247). */
+export function keadaanPreview(i: Incident, p: ImpactPatch, s: Slice): { saran: SaranKeadaan; aktif: Keadaan | null; naik: boolean; hilang: boolean } {
+  const saran = saranKeadaanOf(mergedIsian(i, p), s.config);
+  const aktif = keadaanAktif(i);
+  return { saran, aktif, naik: keadaanRank(saran.keadaan) > keadaanRank(aktif), hilang: !!aktif && saran.status !== 'ada' };
 }
 
 /** Pratinjau akibat pembaruan (dipakai dialog PD1 sebelum disimpan). */
 export function previewImpact(i: Incident, p: ImpactPatch, s: Slice, byPejabat: boolean): { to: Severity | null; dir: 'up' | 'down' | 'same'; applies: boolean } {
-  const to = suggestFrom(p, s, i.detail?.axes);
+  const to = suggestFrom(p, s, i.detail?.axes, i);
   const from = i.severity;
   if (!to || !from || to === from) return { to, dir: 'same', applies: false };
   const dir = sevRank(to) > sevRank(from) ? 'up' : 'down';
@@ -82,16 +118,38 @@ export function updateImpact(s: Slice, no: string, by: string, p: ImpactPatch, b
   if (before.ops !== after.ops) changes.push(`Kondisi operasi: ${before.ops} → ${after.ops}`);
   if (before.cas !== after.cas) changes.push(`Korban: ${before.cas} → ${after.cas}`);
   if (before.loss !== after.loss) changes.push(`Perkiraan kerugian: ${before.loss} → ${after.loss}`);
+  const lbl = <T extends string>(m: Record<T, string>, v: T | null | undefined) => (v ? m[v] : 'Tidak ada');
+  if (p.evakuasi !== undefined && (p.evakuasi ?? null) !== (d.evakuasi ?? null)) changes.push(`Evakuasi personel: ${lbl(EVAKUASI_LABEL, d.evakuasi)} → ${lbl(EVAKUASI_LABEL, p.evakuasi)}`);
+  if (p.tumpahan !== undefined && (p.tumpahan ?? null) !== (d.tumpahan ?? null)) changes.push(`Tumpahan: ${lbl(TUMPAHAN_LABEL, d.tumpahan)} → ${lbl(TUMPAHAN_LABEL, p.tumpahan)}`);
+  if (p.media !== undefined && p.media !== (d.envNote ?? '')) changes.push(`Perhatian media: ${d.envNote || 'Tidak ada'} → ${p.media || 'Tidak ada'}`);
+  if (p.sistem !== undefined && (p.sistem ?? null) !== (d.sistem ?? null)) changes.push(`Jaringan atau sistem terganggu: ${lbl(SISTEM_LABEL, d.sistem)} → ${lbl(SISTEM_LABEL, p.sistem)}`);
+  if (p.korbanLuar !== undefined && !!p.korbanLuar !== !!d.korbanLuar) changes.push(`Korban di luar kemampuan KKKS: ${d.korbanLuar ? 'Ya' : 'Tidak'} → ${p.korbanLuar ? 'Ya' : 'Tidak'}`);
   if (!changes.length) return { ok: false, reason: 'Belum ada dampak yang berubah.' };
   const now = demoNow();
   const pv = previewImpact(i, p, s, byPejabat);
+  const kp = keadaanPreview(i, p, s);
+  if (kp.naik && !p.keadaanPilih) return { ok: false, reason: `Pilih: pakai ${KEADAAN_LABEL[kp.saran.keadaan!]} atau tetap ${kp.aktif ? KEADAAN_LABEL[kp.aktif] : 'tanpa keadaan'}.` };
+  if (kp.naik && p.keadaanPilih === 'tetap' && (p.keadaanAlasan ?? '').trim().length < MIN_IMPACT_REASON) return { ok: false, reason: 'Tulis alasan memilih keadaan ini (min. 10 karakter).' };
+  const m = mergedIsian(i, p);
   const detail: IncidentDetail = {
     ...d, ops: p.opsUnknown ? null : p.ops, opsHours: p.opsHours, ongoing: p.ongoing, opsUnknown: !!p.opsUnknown,
     casualties: p.casualties, lossIdr: p.lossUnknown ? null : p.lossIdr, lossUnknown: !!p.lossUnknown, suggestedSeverity: pv.to,
-    axes: Object.keys(p.casualties).length && !d.axes.includes('man') ? [...d.axes, 'man'] : d.axes,
+    axes: m.axes, envNote: m.envNote, evakuasi: m.evakuasi, tumpahan: m.tumpahan, sistem: m.sistem, korbanLuar: m.korbanLuar,
   };
   const text = [`Memperbarui dampak. ${changes.join('; ')}. Alasan: ${p.reason.trim()}`];
-  let next: Incident = { ...i, detail, impactProvisional: true };
+  let next: Incident = { ...i, detail, impactProvisional: true, keadaanSaran: kp.saran.keadaan };
+  if (kp.naik && p.keadaanPilih === 'pakai' && kp.saran.keadaan) {
+    const to = kp.saran.keadaan;
+    const notify = notifiesSkkKeadaan(to) && !notifiesSkkKeadaan(kp.aktif);
+    next = {
+      ...next, keadaan: to, keadaanMulai: kp.aktif ? i.keadaanMulai : now, keadaanBerakhir: undefined, keadaanUpdateTerakhir: now,
+      updateBerikutnya: addHours(now, updateJam(to, waktuOf(s.config))), skkKeadaanNotifiedAt: notify ? now : i.skkKeadaanNotifiedAt,
+    };
+    text.push(`Keadaan: ${kp.aktif ? KEADAAN_LABEL[kp.aktif] : 'Tanpa keadaan'} → ${KEADAAN_LABEL[to]} (saran dari dampak baru).`);
+    if (notify) text.push(`SKK Migas diberi tahu: keadaan naik ke ${KEADAAN_LABEL[to]}.`);
+  } else if (kp.naik && p.keadaanPilih === 'tetap') {
+    text.push(`Keadaan tetap ${kp.aktif ? KEADAAN_LABEL[kp.aktif] : 'tanpa keadaan'} (saran ${KEADAAN_LABEL[kp.saran.keadaan!]}). Alasan: ${p.keadaanAlasan!.trim()}`);
+  }
   if (pv.to && i.severity && pv.dir !== 'same') {
     if (pv.applies) {
       const days = s.config.deadlines[pv.to];
@@ -99,10 +157,10 @@ export function updateImpact(s: Slice, no: string, by: string, p: ImpactPatch, b
       // ADJ-07 butir 4: tenggat tidak boleh lebih lama dari tenggat sebelumnya
       const due = pv.dir === 'up' && i.handleDueAt && i.handleDueAt < fromRise ? i.handleDueAt : pv.dir === 'up' ? fromRise : i.handleDueAt;
       next = {
-        ...next, severity: pv.to, handleDueAt: due, skkNotified: i.skkNotified || isHighOrCritical(pv.to),
+        ...next, severity: pv.to, handleDueAt: due,
         levelChange: !byPejabat ? { dir: 'up', from: i.severity, to: pv.to, at: now, by, dueBefore: i.handleDueAt } : undefined,
       };
-      text.push(`Keparahan: ${SEV_LABEL[i.severity]} → ${SEV_LABEL[pv.to]}${byPejabat ? ' (diperbarui Pejabat Berwenang, tanpa konfirmasi)' : ''}.${isHighOrCritical(pv.to) && !isHighOrCritical(i.severity) ? ' SKK Migas diberi tahu.' : ''}`);
+      text.push(`Keparahan: ${SEV_LABEL[i.severity]} → ${SEV_LABEL[pv.to]}${byPejabat ? ' (diperbarui Pejabat Berwenang, tanpa konfirmasi)' : ''}.`);
     } else {
       next = { ...next, levelChange: { dir: 'down', from: i.severity, to: pv.to, at: now, by } };
       text.push(`Saran keparahan turun ke ${SEV_LABEL[pv.to]}; ${SEV_LABEL[i.severity]} tetap berlaku sampai Pejabat Berwenang mengonfirmasi.`);
@@ -110,9 +168,10 @@ export function updateImpact(s: Slice, no: string, by: string, p: ImpactPatch, b
   }
   if (source === 'dampak-akhir') {
     const lv = next.severity !== i.severity && i.severity && next.severity
-      ? ` · keparahan ${SEV_LABEL[i.severity]} → ${SEV_LABEL[next.severity]}${isHighOrCritical(next.severity) && !isHighOrCritical(i.severity) ? '. SKK Migas diberi tahu' : ''}`
+      ? ` · keparahan ${SEV_LABEL[i.severity]} → ${SEV_LABEL[next.severity]}`
       : next.levelChange?.dir === 'down' ? ` · saran keparahan turun ke ${SEV_LABEL[next.levelChange.to]}, menunggu konfirmasi Pejabat Berwenang` : '';
-    text.splice(0, text.length, `Dampak diperbarui: ${changes.join('; ')}${lv}. Alasan: ${p.reason.trim()}`);
+    text.splice(0, 1, `Dampak diperbarui: ${changes.join('; ')}${lv}. Alasan: ${p.reason.trim()}`);
+    text.splice(1, text.length, ...text.slice(1).filter((t) => t.startsWith('Keadaan') || t.startsWith('SKK')));
   }
   next = { ...next, timeline: [...(i.timeline ?? []), ...text.map((t) => ({ at: now, by, text: t }))] };
   return { ok: true, state: put(s, next), level: pv.dir };
@@ -135,7 +194,7 @@ export function resolveLevelChange(s: Slice, no: string, by: string, accept: boo
     text = accept ? `Mengonfirmasi penurunan level: ${SEV_LABEL[lc.from]} → ${SEV_LABEL[lc.to]}.` : `Level tetap ${SEV_LABEL[lc.from]} (penurunan tidak dikonfirmasi).`;
   } else {
     next = accept ? next : { ...next, severity: lc.from, handleDueAt: lc.dueBefore ?? i.handleDueAt };
-    text = accept ? `Membiarkan kenaikan level ke ${SEV_LABEL[lc.to]}.` : `Mengembalikan level ke ${SEV_LABEL[lc.from]}. Alasan: ${reason.trim()}. SKK Migas diberi tahu koreksinya.`;
+    text = accept ? `Membiarkan kenaikan level ke ${SEV_LABEL[lc.to]}.` : `Mengembalikan level ke ${SEV_LABEL[lc.from]}. Alasan: ${reason.trim()}.`;
   }
   return { ok: true, state: put(s, { ...next, timeline: [...(i.timeline ?? []), { at: now, by, text }] }) };
 }
@@ -150,6 +209,6 @@ export function correctClosedData(s: Slice, no: string, by: string, lossFinalIdr
   const prev = c?.lossFinalIdr ?? null;
   if (prev === lossFinalIdr) return { ok: false, reason: 'Nilai baru sama dengan nilai sebelumnya.' };
   const handling = { ...i.handling!, closure: { ...c!, lossFinalIdr } };
-  const text = `Koreksi data: Kerugian final ${prev != null ? formatRupiah(prev) : '—'} → ${formatRupiah(lossFinalIdr)}. Alasan: ${reason.trim()}${isHighOrCritical(i.severity) ? ' SKK Migas diberi tahu.' : ''}`;
+  const text = `Koreksi data: Kerugian final ${prev != null ? formatRupiah(prev) : '—'} → ${formatRupiah(lossFinalIdr)}. Alasan: ${reason.trim()}`;
   return { ok: true, state: put(s, { ...i, handling, timeline: [...(i.timeline ?? []), { at: demoNow(), by, text }] }) };
 }

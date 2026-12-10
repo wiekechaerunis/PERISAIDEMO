@@ -1,4 +1,5 @@
 // Board MP2-Penanganan (detail Penanganan PIC; menu ⋯ → MP4 Eskalasi / MP3 Isi data penutupan). Logika = PicHandlingPage desktop (DetailView).
+import { KeadaanPicCard } from '@/features/insiden/components/handling/KeadaanPicCard';
 import { demoNow } from '@/services/mock/clock';
 import { reviewerBy } from '@/lib/rbac';
 import { TlCard } from '@/features/tindak-lanjut/components/TlCard';
@@ -190,11 +191,12 @@ export function PicDetail({ i }: { i: Incident }) {
       )}
 
       {(waiting || mode === 'grup-lain' || !working) && <PtStrip i={i} dueCls={badge?.cls} dueText={badge?.text} />}
-      {mode !== 'grup-lain' && mode !== 'grup-belum' && <TlCard i={i} canAdd={working || waiting} />}
-
-      <TimesSec i={i} />
+      {/* INS-09 FR-INS-272 (MP2): Butuh penanganan → Kejadian → Dampak → Keadaan → TL → Lampiran → Info */}
       <KejadianSec i={i} />
+      {(i.keadaan || working) && <KeadaanPicCard i={i} me={DEMO_USERS[role].name} canEdit={working && mode !== 'grup-lain' && mode !== 'grup-belum'} />}
+      {mode !== 'grup-lain' && mode !== 'grup-belum' && <TlCard i={i} canAdd={working || waiting} />}
       <LampiranSec i={i} />
+      <TimesSec i={i} />
       <RiwayatSec i={i} due={due} />
     </MobileShell>
   );

@@ -2,13 +2,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { formatRupiah, formatWibFull } from '@/lib/format';
-import { SEV_LABEL, SEV_TAG_CLS, isHighOrCritical, type CasualtyKind, type OpsImpact } from '@/lib/severity';
+import {
+  EVAKUASI_OPTS, KEADAAN_LABEL, MEDIA_OPTS, SEV_LABEL, SEV_TAG_CLS, SISTEM_OPTS, TUMPAHAN_OPTS, askTumpahan, korbanLuarBerlaku, notifiesSkkKeadaan,
+  type CasualtyKind, type OpsImpact,
+} from '@/lib/severity';
 import { useDemoStore } from '@/services/mock/store';
 import type { Incident } from '@/services/types';
-import { MIN_IMPACT_REASON, lossLine, opsLine, previewImpact, type ImpactPatch } from '@/services/mock/workflow.impact';
+import { MIN_IMPACT_REASON, keadaanPreview, lossLine, opsLine, previewImpact, type ImpactPatch } from '@/services/mock/workflow.impact';
 
 const OPS: [OpsImpact, string][] = [['tidak', 'Tidak terganggu'], ['sebagian', 'Terganggu sebagian'], ['berhenti', 'Berhenti']];
-const KB: [CasualtyKind, string][] = [['p3k', 'Luka ringan (P3K)'], ['klinik', 'Dibawa ke klinik/RS'], ['berat', 'Luka berat atau cacat'], ['meninggal', 'Meninggal']];
+const KB: [CasualtyKind, string][] = [['p3k', 'Luka ringan (P3K)'], ['klinik', 'Dibawa ke klinik/RS'], ['berat', 'Luka berat atau cacat tetap'], ['meninggal', 'Meninggal']];
 const bare = { flex: 1, border: 0, outline: 0, background: 'none', font: 'inherit', color: 'inherit', minWidth: 0 } as const;
 const num = (v: string) => (v.replace(/\D/g, '') ? Number(v.replace(/\D/g, '')) : null);
 
@@ -62,12 +65,27 @@ export function ImpactFields({ incident: i, value: p, onChange: set, byPejabat, 
     set({ casualties: next });
   };
   const changed = (a: string, b: string) => (a !== b ? <span className="p-tag t-caution" style={{ height: 18, fontSize: 11, marginLeft: 6 }}>Berubah</span> : null);
+  /** "Sebelumnya: …" hanya pada isian yang berubah (FR-INS-245) */
+  const before = (a: string, b: string) => (a !== b ? <span className="p-cap">Sebelumnya: {a}</span> : null);
+  const kp = keadaanPreview(i, p, slice);
+  const lbl = (opts: [string, string][], v: string | null | undefined, none = 'Tidak ada') => opts.find((o) => o[0] === v)?.[1] ?? none;
+  const sel = (label: string, opts: [string, string][], cur: string | null | undefined, prev: string | null | undefined, onPick: (v: string) => void, none = 'Tidak ada') => (
+    <label className="p-field" style={{ gap: 4 }}>
+      <span className="p-lbl" style={{ color: 'var(--ink)' }}>{label}{changed(lbl(opts, prev, none), lbl(opts, cur, none))}</span>
+      <select className="p-input" aria-label={label} value={cur ?? ''} onChange={(e) => onPick(e.target.value)}>
+        <option value="">{none}</option>
+        {opts.filter((o) => o[0] !== 'tidak').map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+      </select>
+      {before(lbl(opts, prev, none), lbl(opts, cur, none))}
+    </label>
+  );
+  const mediaKey = MEDIA_OPTS.find((o) => o[1] === (p.media ?? d.envNote))?.[0] ?? '';
+  const mediaPrev = MEDIA_OPTS.find((o) => o[1] === d.envNote)?.[0] ?? '';
   const lvl = pv.to ?? i.severity;
   const lines: string[] =
     pv.dir === 'up' && !byPejabat
       ? [
           'Level baru langsung berlaku begitu Anda menekan Simpan pembaruan.',
-          ...(isHighOrCritical(pv.to) ? [`SKK Migas langsung diberi tahu karena level menjadi ${SEV_LABEL[pv.to!]}.`] : []),
           'Tenggat dihitung dari waktu kenaikan, tidak lebih lama dari tenggat sebelumnya.',
           `Pejabat Berwenang diberi tahu dan bisa mengembalikan ke ${i.severity ? SEV_LABEL[i.severity] : 'level sebelumnya'} dengan alasan.`,
         ]
@@ -86,7 +104,7 @@ export function ImpactFields({ incident: i, value: p, onChange: set, byPejabat, 
             ))}
             <button type="button" role="radio" className="p-chip" aria-checked={!!p.opsUnknown} aria-pressed={!!p.opsUnknown} onClick={() => set({ opsUnknown: true, ops: null, opsHours: null })}>Belum diketahui</button>
           </div>
-          <span className="p-cap">Sebelumnya {opsLine(d)}</span>
+          {before(opsLine(d), opsLine(p))}
           {!p.opsUnknown && p.ops && p.ops !== 'tidak' && (
             <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
               <span className="p-input" style={{ width: 140 }}>
@@ -102,6 +120,7 @@ export function ImpactFields({ incident: i, value: p, onChange: set, byPejabat, 
         {extraOps}
       <div className="p-field">
           <span className="p-lbl" style={{ color: 'var(--ink)' }}>Kondisi korban</span>
+          <span className="p-help">Termasuk sakit atau keracunan akibat kejadian.</span>
           <div className="in-chips" role="group" aria-label="Kondisi korban" style={{ flexWrap: 'wrap' }}>
             <button type="button" className="p-chip" aria-pressed={Object.keys(cas).length === 0} onClick={() => set({ casualties: {} })}>Tidak ada</button>
             {KB.map(([k, l]) => <button key={k} type="button" className="p-chip" aria-pressed={k in cas} onClick={() => toggleKb(k)}>{l}</button>)}
@@ -116,6 +135,17 @@ export function ImpactFields({ incident: i, value: p, onChange: set, byPejabat, 
               </span>
             </div>
           ))}
+          {korbanLuarBerlaku(cas) && (
+            <button type="button" className="in-checked" role="checkbox" aria-checked={!!(p.korbanLuar ?? d.korbanLuar)} style={{ fontSize: 13, alignSelf: 'flex-start' }} onClick={() => set({ korbanLuar: !(p.korbanLuar ?? d.korbanLuar) })}>
+              <span className={(p.korbanLuar ?? d.korbanLuar) ? 'p-check on' : 'p-check'}><Icon name="check" size={11} /></span>Di luar kemampuan KKKS menanggulangi
+            </button>
+          )}
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+          {sel('Evakuasi personel', EVAKUASI_OPTS, p.evakuasi === undefined ? d.evakuasi : p.evakuasi, d.evakuasi, (v) => set({ evakuasi: (v || 'tidak') as never }))}
+          {askTumpahan(i.category) && sel('Tumpahan', TUMPAHAN_OPTS, p.tumpahan === undefined ? d.tumpahan : p.tumpahan, d.tumpahan, (v) => set({ tumpahan: (v || 'tidak') as never }))}
+          {sel('Perhatian media', MEDIA_OPTS, mediaKey, mediaPrev, (v) => set({ media: MEDIA_OPTS.find((o) => o[0] === v)?.[1] ?? '' }))}
+          {d.axes.includes('data') && sel('Jaringan atau sistem terganggu', SISTEM_OPTS, p.sistem === undefined ? d.sistem : p.sistem, d.sistem, (v) => set({ sistem: (v || 'tidak') as never }), 'Tidak')}
         </div>
         <div className="p-field">
           <span className="p-lbl" style={{ color: 'var(--ink)' }}>Perkiraan kerugian{changed(lossLine(d), lossLine(p))}</span>
@@ -127,7 +157,7 @@ export function ImpactFields({ incident: i, value: p, onChange: set, byPejabat, 
           <button type="button" className="in-checked" role="checkbox" aria-checked={!!p.lossUnknown} style={{ fontSize: 13, alignSelf: 'flex-start' }} onClick={() => set({ lossUnknown: !p.lossUnknown, lossIdr: null })}>
             <span className={p.lossUnknown ? 'p-check on' : 'p-check'}><Icon name="check" size={11} /></span>Belum diketahui
           </button>
-          <span className="p-cap">Sebelumnya {lossLine(d)}</span>
+          {before(lossLine(d), lossLine(p))}
         </div>
         <div className="p-field">
           <span className="p-lbl" style={{ color: 'var(--ink)' }}>Alasan atau sumber info<span className="p-req">*</span></span>
@@ -142,8 +172,31 @@ export function ImpactFields({ incident: i, value: p, onChange: set, byPejabat, 
             <b>{pv.dir === 'up' ? 'Level naik' : pv.dir === 'down' ? (byPejabat ? 'Level turun' : 'Saran turun, menunggu Pejabat') : 'Level tetap'}</b>
           </span>
           <ul style={{ margin: 0, paddingLeft: 18 }}>{lines.map((l) => <li key={l}>{l}</li>)}</ul>
-          <span className="p-cap">Saran dari matriks keparahan yang tersimpan di insiden ini. Angka contoh (K-2).</span>
+          <span className="p-cap">Saran mengikuti matriks keparahan yang berlaku. Lama operasi berhenti tidak mengubah level.</span>
         </section>
+        {kp.naik && kp.saran.keadaan ? (
+          <section className="am-note fast" aria-label="Saran keadaan" style={{ flexDirection: 'column', gap: 8 }}>
+            <b>Dampak baru memicu keadaan {KEADAAN_LABEL[kp.saran.keadaan]}</b>
+            <div role="radiogroup" aria-label="Pilihan keadaan" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <button type="button" role="radio" aria-checked={p.keadaanPilih === 'pakai'} className="in-checked" style={{ fontSize: 13, alignSelf: 'flex-start' }} onClick={() => set({ keadaanPilih: 'pakai' })}>
+                <span className={p.keadaanPilih === 'pakai' ? 'p-check on' : 'p-check'} style={{ borderRadius: '50%' }}></span>
+                Pakai {KEADAAN_LABEL[kp.saran.keadaan]}{notifiesSkkKeadaan(kp.saran.keadaan) ? ' · SKK langsung diberi tahu' : ''}
+              </button>
+              <button type="button" role="radio" aria-checked={p.keadaanPilih === 'tetap'} className="in-checked" style={{ fontSize: 13, alignSelf: 'flex-start' }} onClick={() => set({ keadaanPilih: 'tetap' })}>
+                <span className={p.keadaanPilih === 'tetap' ? 'p-check on' : 'p-check'} style={{ borderRadius: '50%' }}></span>
+                Tetap {kp.aktif ? KEADAAN_LABEL[kp.aktif] : 'tanpa keadaan'} · alasan wajib
+              </button>
+            </div>
+            {p.keadaanPilih === 'tetap' && (
+              <textarea className="p-input p-area" aria-label="Alasan tetap" maxLength={300} style={{ minHeight: 56, border: 0, font: 'inherit', width: '100%', boxSizing: 'border-box' }}
+                placeholder="mis. Korban sudah pulang dari RS hari yang sama." value={p.keadaanAlasan ?? ''} onChange={(e) => set({ keadaanAlasan: e.target.value })} />
+            )}
+          </section>
+        ) : kp.hilang ? (
+          <div className="in-bn info sm"><Icon name="info" size={16} /><div className="body">Pemicu keadaan sudah tidak ada. Keadaan {KEADAAN_LABEL[kp.aktif!]} tetap sampai Anda mengakhirinya.</div></div>
+        ) : (
+          <span className="p-cap">Keadaan tidak ikut berubah.</span>
+        )}
       </>
   );
 }
@@ -188,13 +241,13 @@ export function LevelChangeCard({ incident: i, onResolve }: { incident: Incident
         <span className={'p-tag ' + SEV_TAG_CLS[lc.to]}><span className="dot"></span>{SEV_LABEL[lc.to]}</span>
       </span>
       <span className="p-cap">
-        {up ? 'SKK Migas sudah diberi tahu bila level Tinggi/Kritis. Kembalikan hanya bila kenaikan ini tidak tepat.' : `${SEV_LABEL[lc.to]} baru berlaku setelah Anda mengonfirmasi. Tenggat tetap; ubah lewat Ubah tenggat bila perlu.`}
+        {up ? 'Kembalikan hanya bila kenaikan ini tidak tepat.' : `${SEV_LABEL[lc.to]} baru berlaku setelah Anda mengonfirmasi. Tenggat tetap; ubah lewat Ubah tenggat bila perlu.`}
       </span>
       {up && (
         <label className="p-field">
           <span className="p-lbl" style={{ color: 'var(--ink)' }}>Alasan bila dikembalikan ke {SEV_LABEL[lc.from]}<span className="p-req">*</span></span>
           <textarea className="p-input p-area" aria-label="Alasan mengembalikan level" style={{ minHeight: 56, border: 0, font: 'inherit', width: '100%', boxSizing: 'border-box' }} value={reason} onChange={(e) => setReason(e.target.value)} />
-          <span className="p-help">Wajib bila Anda menekan Kembalikan ke {SEV_LABEL[lc.from]} · SKK Migas diberi tahu koreksinya</span>
+          <span className="p-help">Wajib bila Anda menekan Kembalikan ke {SEV_LABEL[lc.from]} · tercatat di Riwayat</span>
         </label>
       )}
       <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>

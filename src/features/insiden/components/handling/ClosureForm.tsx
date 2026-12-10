@@ -16,6 +16,7 @@ import { D } from './parts';
 import { TidyBar } from './TidyBar';
 import { ClosureExtraFields } from './ClosureExtraFields';
 import { DampakAkhir } from './DampakAkhir';
+import { KeadaanClosureField } from './KeadaanClosureField';
 import type { ImpactPatch } from '@/services/mock/workflow.impact';
 import type { Incident } from '@/services/types';
 
@@ -196,10 +197,13 @@ export function ClosureForm({ form, onChange, showErrors, hasMan, reportedLoss, 
       </Req>
 
       {impact ? (
+        <>
         <DampakAkhir
           incident={impact.incident} value={impact.value} onChange={impact.onChange} restoredAt={form.restoredAt} onRestored={(v) => onChange({ restoredAt: v })}
           changed={impact.changed} reasonError={impact.reasonError} showErrors={showErrors}
         />
+        <KeadaanClosureField incident={impact.incident} form={form} onChange={onChange} showErrors={showErrors} />
+        </>
       ) : (
         <>
         <div className="p-field">

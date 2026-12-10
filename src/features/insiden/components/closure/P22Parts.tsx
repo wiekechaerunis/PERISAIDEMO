@@ -1,6 +1,7 @@
 // Layar Periksa penutupan (Pejabat Berwenang, Menunggu penutupan) 1:1 board P22-ReviewTutup, P22r-RingkasanDibuka, P22c-ReviewTutupCocok.
 // Isi dari data mock insiden; teks contoh board hanya acuan bentuk. ADJ-13: ringkasan dibuka atas permintaan, tanpa panel AI lain;
 // "Perlu dicek" kosong menulis "Tidak ada yang perlu dicek"; temuan AI menempel di Ringkasan penanganan ("AI · Belum cocok").
+import { EVAKUASI_LABEL, KEADAAN_LABEL, TUMPAHAN_LABEL } from '@/lib/severity';
 import { ClosureExtraRows } from './ClosureExtraRows';
 import { lossLine, opsLine } from '@/services/mock/workflow.impact';
 import { FileRows } from '@/components/ui/FileViewer';
@@ -363,7 +364,11 @@ export function HandlingResultCard({ i, hl, setHl, grupFrom, onCorrect, closed =
           {/* gladi 3 Des F2: Menunggu penutupan dan Ditutup sama: Hasil pengamanan, Proses hukum + LP, Dampak akhir */}
           <ClosureExtraRows c={{ ...c, restoredAt: undefined }} action={closed ? legalAction : undefined} />
           <dt>Dampak akhir</dt>
-          <dd>Operasi {opsLine(d).toLowerCase()} · Kerugian {lossLine(d)}{Object.keys(d.casualties).length ? ` · Korban ${Object.values(d.casualties).reduce((x, y) => x + (y ?? 0), 0)} orang` : ''}</dd>
+          <dd>Operasi {opsLine(d).toLowerCase()} · Kerugian {lossLine(d)}{Object.keys(d.casualties).length ? ` · Korban ${Object.values(d.casualties).reduce((x, y) => x + (y ?? 0), 0)} orang` : ''}
+            <span className="s">Evakuasi {d.evakuasi ? EVAKUASI_LABEL[d.evakuasi].toLowerCase() : 'tidak ada'}{d.tumpahan ? ` · tumpahan ${TUMPAHAN_LABEL[d.tumpahan].toLowerCase()}` : ''} · media {d.axes.includes('ling') && d.envNote ? d.envNote.toLowerCase() : 'tidak ada'}</span>
+          </dd>
+          {/* INS-09 FR-INS-254: baris Keadaan ({level} → Berakhir {waktu} + keterangan) */}
+          {i.keadaan && (<><dt>Keadaan</dt><dd>{KEADAAN_LABEL[i.keadaan]} → {i.keadaanBerakhir ? `Berakhir ${formatWib(i.keadaanBerakhir)} WIB` : 'masih aktif'}{i.keadaanKeteranganAkhir && <span className="s">{i.keadaanKeteranganAkhir}</span>}</dd></>)}
         </dl>
       </div>
       <div className={'s2-grp' + (hl === 'bk' ? ' in-hl' : '')}>

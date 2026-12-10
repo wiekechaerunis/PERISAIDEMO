@@ -1,4 +1,6 @@
 // Transisi penanganan oleh PIC (board P12, P14, P15, P16, P17, PS6). Fungsi murni gaya workflow.ts.
+import { akhiriKeadaan, touchKeadaanUpdate } from './workflow.keadaan';
+import { keadaanAktif } from '@/features/insiden/logic/keadaan';
 import { demoNow } from '@/services/mock/clock';
 import { LEGAL_STATUS_LABEL, type LegalProcess, type LegalStatus } from '../types';
 import type { Closure, DemoState, HandlingData, Incident } from '../types';
@@ -75,6 +77,8 @@ export function saveNote(s: Slice, no: string, by: string, text: string): Decisi
     state: put(s, {
       ...i,
       handling: withHandling(i, { notes: [...h.notes, stamp(by, t)] }),
+      // INS-09: catatan saat keadaan aktif = update keadaan (ASSUMPTIONS)
+      ...touchKeadaanUpdate(i, s.config),
       timeline: [...(i.timeline ?? []), stamp(by, 'Menambah catatan penanganan.')],
     }),
   };
@@ -147,14 +151,22 @@ export function requestClosure(s: Slice, no: string, by: string, reviewers?: str
   // ADJ-12: Produksi hilang "Ada" wajib sumber angka dan minimal 1 dokumen
   const lpo = closure?.lpo;
   if (lpo?.choice === 'ada' && (!lpo.source?.trim() || !lpo.files?.length)) return { ok: false, reason: 'Lengkapi Sumber angka dan Dokumen pendukung Produksi hilang sebelum menutup insiden.' };
+  // INS-09 FR-INS-250: keadaan aktif diakhiri pada waktu yang diisi saat penutupan diajukan
+  let base = i;
+  if (keadaanAktif(i)) {
+    if (!closure?.keadaanBerakhirAt || !closure.keadaanKeterangan?.trim()) return { ok: false, reason: 'Isi Keadaan berakhir pada dan Keterangan sebelum mengajukan penutupan.' };
+    const r = akhiriKeadaan(s, no, by, closure.keadaanBerakhirAt.slice(0, 16), closure.keadaanKeterangan);
+    if (!r.ok) return r;
+    base = r.state.incidents.find((x) => x.no === no)!;
+  }
   const next: Closure = { ...(closure as Closure), requestedAt: demoNow(), returnReason: undefined, reviewers: reviewers ?? null };
   return {
     ok: true,
     state: put(s, {
-      ...i,
+      ...base,
       status: 'minta-ditutup',
       handling: withHandling(i, { closure: next }),
-      timeline: [...(i.timeline ?? []), stamp(by, 'Mengajukan penutupan.')],
+      timeline: [...(base.timeline ?? []), stamp(by, 'Mengajukan penutupan.')],
     }),
   };
 }

@@ -2,6 +2,7 @@
 // P17 (Menunggu penutupan), PS1 (Lewat tenggat), PS2/PS3 (Kronologi kosong/gagal), PS4 (Catatan gagal), PS6 (Data belum lengkap),
 // PS9 (Memuat), PS11 (Dikembalikan). `?state=lewat-tenggat|kronologi-kosong|kronologi-gagal|catatan-gagal|belum-lengkap|memuat|dikembalikan`.
 // Rute: /insiden/:no (detail) dan /insiden/:no/tangani (halaman kerja); mode dibaca dari path.
+import { KeadaanPicCard } from '../components/handling/KeadaanPicCard';
 import { demoNow } from '@/services/mock/clock';
 import { HandlingResultCard } from '../components/closure/P22Parts';
 import { TidyBar } from '../components/handling/TidyBar';
@@ -213,6 +214,7 @@ function DetailView({ i, st, clearState }: { i: Incident; st: HandlingState | nu
               <span className="p-cap">Batas tinjau 2 hari kerja sejak diajukan {formatDateShort(req)}, {req.slice(11, 16)}. Tenggat dinilai saat Anda mengajukan penutupan.</span>
             </ClosureStatusCard>
             <DueCard i={i} due={due} />
+            {i.keadaan && <KeadaanPicCard i={i} me={me} canEdit={false} />}
             <TlCard i={i} canAdd={(i.status as string) === 'dalam-penanganan' || (i.status as string) === 'minta-ditutup'} />
             <PicSummaryCard i={i} mode={mode} closureNames={stored.partnerNames} />
             <LocationCard incident={i} />
@@ -251,6 +253,7 @@ function DetailView({ i, st, clearState }: { i: Incident; st: HandlingState | nu
           ) : (
             <DueCard i={i} due={due} />
           )}
+          {(i.keadaan || working) && <KeadaanPicCard i={i} me={me} canEdit={working && (mode === 'solo' || mode === 'grup-saya')} onToast={(text, err) => setToast(err ? { text, tone: 'err' } : { text })} />}
           {mode !== 'grup-lain' && mode !== 'grup-belum' && <TlCard i={i} canAdd={(i.status as string) === 'dalam-penanganan' || (i.status as string) === 'minta-ditutup'} />}
           <PicSummaryCard i={i} mode={mode} closureNames={returnedReason ? (closure ?? stored)?.partnerNames : undefined} />
           {escalated && mode !== 'grup-lain' && <EscalationCard i={i} due={due} auto={!manual} />}
