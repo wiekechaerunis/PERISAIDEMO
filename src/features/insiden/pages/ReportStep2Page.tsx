@@ -2,6 +2,7 @@
 // Paritas D-2: Evakuasi di kartu Penanganan, "Penanganan awal *" wajib, kartu "Keadaan saat ini" setelah Penanganan.
 // B-6: tanpa kartu catatan keparahan. B-4: tanpa kartu Pengajuan. B-11: Belum diketahui. B-12: Lainnya + Tindakan awal.
 import { useEffect, useRef, useState } from 'react';
+import { SKIP_WAJIB } from '@/lib/demoFlags';
 import { useNavigate } from 'react-router-dom';
 import { ReportFormShell } from '../components/ReportFormShell';
 import { CopilotPanel } from '../copilot/CopilotPanel';
@@ -42,7 +43,7 @@ export function ReportStep2Page() {
 
   const next = () => {
     setTried(true);
-    if (nErr > 0) return;
+    if (nErr > 0 && !SKIP_WAJIB) return;
     if (level) patch({ severity: level });
     navigate(STEP_ROUTES.lampiran);
   };

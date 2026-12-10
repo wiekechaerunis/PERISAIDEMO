@@ -1,6 +1,7 @@
 // Board: I12 / I12s (langkah 1 Waktu & lokasi; I12s = draf tersimpan) + S16 (jenis Kerawanan) + S03 (ganti jenis), S13 (lokasi di luar WK).
 // B-3: section Jenis laporan · Kejadian (Judul → Waktu → Apa yang terjadi? → Sumber informasi) · Lokasi (peta + Patokan manual). B-4: tanpa kartu Pengajuan.
 import { LocationPicker } from '../components/LocationPicker';
+import { SKIP_WAJIB } from '@/lib/demoFlags';
 import { locate } from '../logic/geo';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -77,7 +78,7 @@ export function ReportStep1Page() {
   };
   const next = () => {
     setTried(true);
-    if (invalid) return;
+    if (invalid && !SKIP_WAJIB) return;
     patch({ kind });
     navigate(isIns ? STEP_ROUTES.kejadian : STEP_ROUTES.detailKerawanan);
   };

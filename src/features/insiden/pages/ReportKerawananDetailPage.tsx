@@ -1,5 +1,6 @@
 // Board: S16b (Detail kerawanan, langkah 2 "Detail & lampiran"). Kerawanan langsung tercatat tanpa pemeriksaan.
 import { useRef, useState } from 'react';
+import { SKIP_WAJIB } from '@/lib/demoFlags';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '@/components/ui/Icon';
 import { DEMO_USERS } from '@/lib/rbac';
@@ -47,7 +48,7 @@ export function ReportKerawananDetailPage() {
   const invalid = !penjelasan.trim() || achNone || !draft.title.trim();
 
   const submit = () => {
-    if (invalid) {
+    if (invalid && !SKIP_WAJIB) {
       setTried(true);
       return;
     }

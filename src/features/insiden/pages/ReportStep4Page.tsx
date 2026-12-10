@@ -3,6 +3,7 @@
 // B-4: kartu Pengajuan hanya di sini (Nomor, Status, Terakhir disimpan). B-11: dampak belum diketahui ditulis "Belum diketahui".
 // Simulasi state lewat query: ?state=gagal-kirim | ?state=bentrok.
 import { demoNow } from '@/services/mock/clock';
+import { SKIP_WAJIB } from '@/lib/demoFlags';
 import { MiniMap } from '../components/detail/LocationCard';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -148,7 +149,7 @@ export function ReportStep4Page() {
   const [twinOk, setTwinOk] = useState(false);
   const submit = () => {
     if (conflict) return;
-    if (missing.length > 0) {
+    if (missing.length > 0 && !SKIP_WAJIB) {
       setTried(true);
       return;
     }
