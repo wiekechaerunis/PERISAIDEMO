@@ -43,17 +43,16 @@ describe('daftar insiden dan Tugas saya per peran', () => {
     );
   });
 
-  it('SKK: pintasan Tinggi & Kritis menyaring benar (keparahan PTK; tanpa insiden Menunggu pemeriksaan)', () => {
+  it('SKK: pintasan Darurat & Krisis menyaring keadaan aktif (tanpa insiden Menunggu pemeriksaan)', () => {
     asRole('pengawas');
     renderList();
     expect(screen.getByRole('link', { name: 'Penembakan pos jaga oleh OTK' })).toBeInTheDocument();
     // INS-09 FR-INS-213: SKK tidak melihat insiden Menunggu pemeriksaan (jalur cepat dihapus)
     expect(within(screen.getAllByRole('table')[0]).queryByText('Belum diperiksa')).toBeNull();
     expect(screen.queryByRole('link', { name: 'Pencurian kabel listrik sumur ADR-07' })).toBeNull();
-    fireEvent.click(quick(/Tinggi & Kritis/));
+    fireEvent.click(quick(/Darurat & Krisis/));
     const titles = bodyRows().map((r) => within(r).getAllByRole('link')[0].textContent);
-    // seed KKKS ini kini Sangat rendah/Rendah (PTK); tersisa insiden KKKS lain
-    expect(titles).toEqual(['Penembakan pos jaga oleh OTK']);
+    expect(titles).toEqual(['Blokade akses SP-3 oleh massa']);
     expect(screen.queryByText('Pencurian solar di tangki T-02')).not.toBeInTheDocument();
   });
 

@@ -2,7 +2,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { Incident } from '@/services/types';
 import { PIC_GROUPS } from '@/services/mock/workflow';
-import { SEV_LABEL, SEV_TAG_CLS, isHighOrCritical, type Severity } from '@/lib/severity';
+import { SEV_LABEL, SEV_TAG_CLS, type Severity } from '@/lib/severity';
 import { formatDate } from '@/lib/format';
 import { addWorkingDays } from '@/lib/workdays';
 import { Icon } from '@/components/ui/Icon';
@@ -205,7 +205,7 @@ export function RevisionDialog({ incident: i, onClose, onConfirm }: { incident: 
   );
 }
 
-export function CancelDialog({ incident: i, onClose, onConfirm }: { incident: Incident; onClose: () => void; onConfirm: (reason: string) => void }) {
+export function CancelDialog({ onClose, onConfirm }: { incident: Incident; onClose: () => void; onConfirm: (reason: string) => void }) {
   const [reason, setReason] = useState('');
   const [tried, setTried] = useState(false);
   const submit = () => (reason.trim() ? onConfirm(reason.trim()) : setTried(true));
@@ -213,14 +213,6 @@ export function CancelDialog({ incident: i, onClose, onConfirm }: { incident: In
     <Modal title="Batalkan insiden?" width={480} onClose={onClose} footer={<><Btn onClick={onClose}>Kembali</Btn><Btn kind="destructive" onClick={submit}>Batalkan insiden</Btn></>}>
       <span>Insiden keluar dari statistik. Laporan tidak dihapus.</span>
       <Reason label="Alasan pembatalan" value={reason} onChange={setReason} error={tried && !reason.trim() ? 'Tulis alasan pembatalan.' : undefined} placeholder="mis. Kabel dipindah kontraktor untuk perbaikan panel, bukan dicuri." />
-      {(isHighOrCritical(i.severity) || i.skkNotified) && (
-        <div className="p-banner" role="status" style={{ alignItems: 'flex-start' }}>
-          <Ic d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" size={16} />
-          <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <b>SKK Migas sudah menerima kabar insiden ini.</b><span>Mereka dan pelapor diberi tahu bahwa insiden dibatalkan.</span>
-          </span>
-        </div>
-      )}
     </Modal>
   );
 }

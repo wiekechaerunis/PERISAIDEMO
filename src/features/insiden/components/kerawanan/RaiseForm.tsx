@@ -5,7 +5,7 @@ import { reviewerOptions } from '@/lib/rbac';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { formatNumber, formatWib } from '@/lib/format';
-import { SEVERITIES, SEV_DOT, SEV_LABEL, SEV_TAG_CLS, isHighOrCritical, type Severity } from '@/lib/severity';
+import { SEVERITIES, SEV_DOT, SEV_LABEL, SEV_TAG_CLS, type Severity } from '@/lib/severity';
 import { initials } from '@/lib/rbac';
 import { PIC_GROUPS, PIC_PEOPLE } from '@/services/mock/workflow';
 import { MAX_RAISE_REASON, raiseErrors } from '@/services/mock/workflow.kerawanan';
@@ -332,14 +332,8 @@ export function RaiseFormView({ k, mode, cfg, initial, nextNo, onCancel, onSubmi
                 <FieldError text={show('severityReason')} />
               </div>
             )}
-            {isHighOrCritical(level) ? (
-              <div className="in-bn caution" style={{ marginTop: 12 }}>
-                <Icon name="bell" size={18} />
-                <div className="body"><b>SKK Migas langsung diberi tahu</b> {c.skk}</div>
-              </div>
-            ) : (
-              <span className="p-cap">SKK Migas diberi tahu bila keadaan insiden Darurat atau Krisis.</span>
-            )}
+            {/* INS-09: SKK diberi tahu menurut keadaan (Darurat/Krisis), bukan keparahan */}
+            <span className="p-cap">SKK Migas diberi tahu bila keadaan insiden Darurat atau Krisis.</span>
           </section>
 
           {mode === 'raise' && (

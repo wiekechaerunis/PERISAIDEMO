@@ -114,11 +114,8 @@ describe('daftar insiden mobile per peran', () => {
     asRole('pengawas');
     renderList();
     expect(screen.queryByRole('link', { name: 'Buat laporan' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Filter · 1' })).toBeInTheDocument();
-    // INS-09 FR-INS-213: SKK tidak melihat insiden Menunggu pemeriksaan (jalur cepat dihapus)
-    expect(screen.queryAllByText('Belum diperiksa')).toHaveLength(0);
-    // filter bawaan "belum diperiksa" kini selalu kosong untuk SKK (lihat laporan bug SkkList); lepas filter untuk melihat kartu
-    fireEvent.click(screen.getByRole('button', { name: 'Filter · 1' }));
+    // INS-09 FR-INS-213/270: tanpa filter bawaan; filter = Darurat & Krisis aktif
+    expect(screen.getByRole('button', { name: 'Filter' })).toBeInTheDocument();
     expect(screen.queryAllByText('Belum diperiksa')).toHaveLength(0);
     expect(screen.queryByText('Pencurian kabel listrik sumur ADR-07')).toBeNull();
     expect(screen.getAllByText('PT Samudra Energi Nusantara').length).toBeGreaterThan(0);

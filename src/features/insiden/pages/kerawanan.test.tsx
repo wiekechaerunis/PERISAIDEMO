@@ -74,7 +74,7 @@ describe('Kerawanan · detail dan Naikkan jadi insiden (Pejabat)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ubah' }));
     fireEvent.click(screen.getByRole('radio', { name: /Tinggi/ }));
     expect(screen.getByText('Diubah Anda')).toBeInTheDocument();
-    expect(screen.getByText('SKK Migas langsung diberi tahu')).toBeInTheDocument();
+    expect(screen.queryByText('SKK Migas langsung diberi tahu')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Naikkan dan tetapkan PIC' }));
     expect(screen.getByText('Jelaskan kenapa berbeda dari saran.')).toBeInTheDocument();
     expect(inc('INS-SEN-2026-0042')).toBeUndefined();
@@ -86,7 +86,7 @@ describe('Kerawanan · detail dan Naikkan jadi insiden (Pejabat)', () => {
     fireEvent.change(screen.getByLabelText('Kenapa kerawanan ini dinaikkan jadi insiden?'), { target: { value: 'Pagar dijebol dan kabel hilang.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Naikkan dan tetapkan PIC' }));
     expect(inc('INS-SEN-2026-0042')?.severity).toBe('tinggi');
-    expect(inc('INS-SEN-2026-0042')?.skkNotified).toBe(true);
+    expect(inc('INS-SEN-2026-0042')?.skkNotified).toBeFalsy();
   });
 
   it('KD2 opsi b: kejadian baru membuka Laporan baru dengan lokasi terisi; kerawanan tetap Tercatat', () => {

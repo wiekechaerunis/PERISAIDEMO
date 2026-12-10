@@ -47,10 +47,10 @@ describe('workflow kerawanan · setelah tercatat', () => {
     expect(r.state.kerawanan).toHaveLength(seedState().kerawanan.length); // tidak diduplikasi
   });
 
-  it('Naikkan Tinggi memberi tahu SKK dan memakai tenggat Tinggi', () => {
+  it('Naikkan Tinggi memakai tenggat Tinggi; SKK tidak diberi tahu karena keparahan (INS-09)', () => {
     const r = raiseToIncident(seedState(), NO, { ...raise, severity: 'tinggi', severityReason: 'Kabel jalur utama pompa.' });
     if (!r.ok) throw new Error(r.reason);
-    expect(r.skkNotified).toBe(true);
+    expect(r.skkNotified).toBe(false);
     expect(r.state.incidents[0].handleDueAt).toBe('2026-11-23T10:42:00');
     expect(r.state.incidents[0].officialSeverityReason).toBe('Kabel jalur utama pompa.');
   });
