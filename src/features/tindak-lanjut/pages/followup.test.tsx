@@ -44,7 +44,17 @@ const renderList = (role: Role, entry = '/tindak-lanjut') => {
   return render(<MemoryRouter initialEntries={[entry]}><TindakLanjutListPage /></MemoryRouter>);
 };
 const tableRows = () => within(screen.getByRole('table', { name: 'Tabel tindak lanjut' })).getAllByRole('row').slice(1);
-const stripValue = (key: string) => document.querySelector(`[data-strip="${key}"] .v`)!.textContent;
+const stripValue = (key: string) => document.querySelector(`[data-strip="${key}"] .v`)!.firstChild!.textContent;
+/** Bukti lewat input file (C-7): foto, video, PDF, DOCX, XLSX. */
+const upload = (root: HTMLElement, name = 'bukti.jpg', type = 'image/jpeg', size = 2048) => {
+  const file = new File([new Uint8Array(size)], name, { type });
+  fireEvent.change(within(root).getByLabelText('Pilih file bukti'), { target: { files: [file] } });
+};
+/** Komponen tanggal DS (bukan input tanggal bawaan): buka kalender lalu pilih sel "11 Nov 2026". */
+const pickDate = (root: HTMLElement, label: string, day: string) => {
+  fireEvent.click(within(root).getByRole('button', { name: new RegExp(`^${label}:`) }));
+  fireEvent.click(within(root).getByRole('gridcell', { name: day }));
+};
 
 beforeEach(() => {
   localStorage.clear();
@@ -61,7 +71,7 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
     expect(within(card).getByText('2 · Selesaikan')).toBeInTheDocument();
     expect(within(card).getByRole('button', { name: 'Ajukan selesai' })).toHaveAttribute('aria-disabled', 'true');
     expect(within(card).getByText('Lampirkan minimal satu bukti untuk mengajukan selesai.')).toBeInTheDocument();
-    fireEvent.click(within(card).getByRole('button', { name: 'Pilih file' }));
+    upload(card);
     expect(fu(TL)).toMatchObject({ status: 'belum-dimulai' });
     expect(fu(TL).evidence).toHaveLength(1);
     expect(within(card).getByText('Andi Pratama memeriksa. Bukti terkunci setelah diajukan.')).toBeInTheDocument();
@@ -73,12 +83,13 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
     expect(within(screen.getByRole('region', { name: 'Pengerjaan' })).getByText(/1 foto progres/)).toBeInTheDocument();
   });
 
-  it('(a) PIC memulai tanpa toast, melampirkan bukti, mengajukan selesai, lalu menarik pengajuan dari header', () => {
+  it('(a) PIC memulai tanpa toast, melampirkan video sebagai bukti, mengajukan selesai, lalu menarik pengajuan (dengan konfirmasi)', () => {
     renderDetail(TL, 'pic-tl');
     fireEvent.click(screen.getByRole('button', { name: 'Mulai kerjakan' }));
     expect(fu(TL).status).toBe('berjalan');
     expect(screen.queryByRole('status')).toBeNull(); // U-1 #6
-    fireEvent.click(screen.getByRole('button', { name: 'Pilih file' }));
+    upload(document.body, 'rekaman-lampu.mp4', 'video/mp4', 4096);
+    expect(fu(TL).evidence.at(-1)).toMatchObject({ name: 'rekaman-lampu.mp4', sizeKb: 4 });
     fireEvent.change(screen.getByLabelText('Catatan penyelesaian'), { target: { value: 'Lampu terpasang dan menyala.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan selesai' }));
     const dlg = screen.getByRole('dialog', { name: 'Ajukan selesai?' });
@@ -88,8 +99,11 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
     expect(fu(TL).status).toBe('menunggu-verifikasi');
     expect(screen.getByText('Tindak lanjut diajukan untuk diperiksa.')).toBeInTheDocument();
     expect(screen.getByText('2 · Pengajuan selesai')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Tarik pengajuan' }).length).toBe(2); // header + kaki kartu (D-09)
-    fireEvent.click(screen.getAllByRole('button', { name: 'Tarik pengajuan' })[0]);
+    expect(screen.getAllByRole('button', { name: 'Tarik pengajuan' }).length).toBe(1); // kaki kartu (T14N)
+    fireEvent.click(screen.getByRole('button', { name: 'Tarik pengajuan' }));
+    const tarik = screen.getByRole('dialog', { name: 'Tarik pengajuan?' });
+    expect(within(tarik).getByText('Status kembali Dikerjakan dan bukti bisa diubah lagi.')).toBeInTheDocument();
+    fireEvent.click(within(tarik).getByRole('button', { name: 'Tarik pengajuan' }));
     expect(fu(TL).status).toBe('berjalan');
     expect(fu(TL).history.at(-1)?.text).toBe('Menarik pengajuan.');
   });
@@ -97,8 +111,14 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
   it('(b) pemberi tugas memeriksa di satu halaman lalu menyetujui', () => {
     submitted('TL-SEN-2026-0039');
     renderDetail('TL-SEN-2026-0039', 'pic');
-    expect(screen.getByRole('heading', { name: 'Periksa hasil tindak lanjut' })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Keputusan pemeriksaan' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Hasil yang diajukan' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^Catatan progres · \d+$/ })).toBeInTheDocument();
+    const bar = screen.getByRole('region', { name: 'Keputusan pemeriksaan' });
+    expect(bar).toHaveTextContent('Periksa hasil ini');
+    expect(bar).toHaveTextContent('Anda pemberi tugas · keputusan dicatat di jejak audit');
+    expect(screen.getByText(/^Diajukan oleh Dedi Kurniawan · 5 Nov 2026, 09:12 WIB · /)).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Sumber' })).getByText('Kategori')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Rincian' })).getByText('Sama dengan tenggat')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Rincian' })).getByText('Pencegahan')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Setujui selesai/ }));
     const dlg = screen.getByRole('dialog', { name: 'Setujui penyelesaian?' });
@@ -126,7 +146,7 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
 
     const r2 = renderDetail(TL, 'pic-tl');
     expect(screen.getByText(/Dikembalikan oleh Andi Pratama/)).toBeInTheDocument();
-    expect(screen.getByText('Keterlambatan dihitung lagi sejak dikembalikan.')).toBeInTheDocument();
+    expect(screen.getByText('Hitungan terlambat berjalan lagi sejak dikembalikan.')).toBeInTheDocument();
     expect(screen.getAllByText('Dikembalikan', { selector: '.p-tag' }).length).toBeGreaterThan(0);
     patchFu(TL, { evidence: [...fu(TL).evidence, { name: 'baru.jpg', sizeKb: 5, at: '2026-11-20T09:00:00' }] });
     submitted(TL);
@@ -166,8 +186,9 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
     renderDetail(TL, 'pic');
     fireEvent.click(screen.getByRole('button', { name: 'Ubah tenggat' }));
     let dlg = screen.getByRole('dialog', { name: 'Ubah tenggat' });
-    expect(within(dlg).getByText(/Tenggat awal 6 Nov 2026 tetap tercatat/)).toBeInTheDocument();
-    fireEvent.change(within(dlg).getByLabelText('Tenggat baru'), { target: { value: '2026-11-11' } });
+    expect(within(dlg).getByText('Tenggat awal 6 Nov 2026 tetap tercatat.')).toBeInTheDocument();
+    expect(dlg.querySelector('input[type="date"]')).toBeNull();
+    pickDate(dlg, 'Tenggat baru', '11 Nov 2026');
     fireEvent.click(within(dlg).getByRole('button', { name: 'Ubah tenggat' }));
     expect(fu(TL).dueAt).toBe('2026-11-06T17:00:00');
     expect(within(dlg).getByText('Tulis alasan minimal 10 karakter.')).toBeInTheDocument();
@@ -186,7 +207,8 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Batalkan' }));
     dlg = screen.getByRole('dialog', { name: 'Batalkan tindak lanjut?' });
-    expect(within(dlg).getByText(/Data tidak dihapus/)).toBeInTheDocument();
+    expect(dlg).toHaveTextContent('Tindak lanjut TL-SEN-2026-0035 tidak berlaku lagi dan PIC diberi tahu. Data tidak dihapus.');
+    expect(within(dlg).getByText('Wajib, minimal 10 karakter')).toBeInTheDocument();
     fireEvent.change(within(dlg).getByLabelText('Alasan'), { target: { value: 'Pekerjaan sudah dikerjakan pihak lain.' } });
     fireEvent.click(within(dlg).getByRole('button', { name: 'Batalkan tindak lanjut' }));
     expect(fu(TL).status).toBe('dibatalkan');
@@ -195,8 +217,14 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
   it('(f) perpanjangan: PIC meminta, pemberi tugas melihat banner lalu menyetujui; tenggat awal tetap tampil', () => {
     const { unmount } = renderDetail(TL, 'pic-tl');
     fireEvent.click(screen.getByRole('button', { name: 'Minta perpanjangan' }));
-    const dlg = screen.getByRole('dialog', { name: 'Minta perpanjangan' });
-    fireEvent.change(within(dlg).getByLabelText('Tenggat baru'), { target: { value: '2026-11-13' } });
+    const dlg = screen.getByRole('dialog', { name: 'Minta perpanjangan tenggat' });
+    expect(dlg.querySelector('input[type="date"]')).toBeNull();
+    expect(dlg).toHaveTextContent('Tenggat berlakuJumat, 6 Nov 2026');
+    expect(dlg).toHaveTextContent('Diputus olehAndi Pratama (pemberi tugas)');
+    expect(within(dlg).getByText('Setelah tenggat berlaku, maks. 180 hari kerja')).toBeInTheDocument();
+    expect(within(dlg).getByText('Ketepatan waktu tetap dihitung dari tenggat awal.')).toBeInTheDocument();
+    pickDate(dlg, 'Tenggat baru', '13 Nov 2026');
+    expect(within(dlg).getByRole('button', { name: 'Tenggat baru: Jumat, 13 Nov 2026' })).toBeInTheDocument();
     fireEvent.change(within(dlg).getByLabelText('Alasan'), { target: { value: 'Material dari vendor terlambat' } });
     fireEvent.click(within(dlg).getByRole('button', { name: 'Kirim permintaan' }));
     expect(fu(TL).ext).toMatchObject({ status: 'menunggu', date: '2026-11-13' });
@@ -255,7 +283,11 @@ describe('Modul Tindak lanjut · daftar (TL-D1..D5)', () => {
   it('pintasan Ditugaskan ke saya (bawaan), Saya tugaskan, Semua; diingat; kolom FR-TL-14; tanpa Papan', () => {
     const { unmount } = renderList('pic-tl');
     expect(screen.getByRole('radio', { name: 'Ditugaskan ke saya' })).toHaveAttribute('aria-checked', 'true');
-    ['Nomor', 'Tindakan', 'Sumber', 'PIC', 'Pemberi tugas', 'Tenggat', 'Status'].forEach((h) => expect(screen.getByRole('columnheader', { name: new RegExp(h) })).toBeInTheDocument());
+    ['Tindak lanjut', 'Sumber', 'PIC', 'Pemberi tugas', 'Tenggat', 'Status'].forEach((h) => expect(screen.getByRole('columnheader', { name: new RegExp(`^${h}`) })).toBeInTheDocument());
+    expect(screen.queryByRole('columnheader', { name: /Nomor/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Unduh' })).toBeNull(); // TLD1: tanpa Unduh
+    expect(screen.queryByRole('button', { name: 'Tanya AI' })).toBeNull();
+    expect(screen.getByText('Tugas lanjutan dengan PIC, tenggat, dan bukti.')).toBeInTheDocument();
     expect(tableRows().every((r) => r.textContent!.includes('Rudi Hartono'))).toBe(true);
     expect(screen.queryByRole('button', { name: 'Papan' })).toBeNull();
     expect(screen.getAllByText('Perlu Anda kerjakan').length).toBeGreaterThan(0);
@@ -263,6 +295,8 @@ describe('Modul Tindak lanjut · daftar (TL-D1..D5)', () => {
     unmount();
     renderList('pic-tl');
     expect(screen.getByRole('radio', { name: 'Semua' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('button', { name: 'Unduh' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Halaman tabel' })).toHaveTextContent(/Tampilkan.*per halaman · 1–\d+ dari \d+/);
   });
 
   it('strip ringkasan sama dengan baris tabel dan klik angka menerapkan filter', () => {
@@ -289,7 +323,10 @@ describe('Modul Tindak lanjut · daftar (TL-D1..D5)', () => {
 
   it('tampilan SKK: tanpa pintasan, kolom KKKS, TL insiden berjalan tampil, non-insiden belum final tidak; strip hanya final', () => {
     renderList('pengawas');
-    expect(screen.getByRole('columnheader', { name: 'KKKS' })).toBeInTheDocument();
+    ['KKKS', 'Tindak lanjut', 'Sumber', 'Tenggat', 'Status', 'Ketepatan'].forEach((h) => expect(screen.getByRole('columnheader', { name: new RegExp(`^${h}`) })).toBeInTheDocument());
+    expect(screen.queryByRole('columnheader', { name: 'Tanggal selesai' })).toBeNull();
+    expect(screen.getAllByText('Belum final').length).toBeGreaterThan(0);
+    expect(screen.getByText(/^Ringkasan hanya menghitung yang sudah final\./)).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: 'Ditugaskan ke saya' })).toBeNull();
     expect(screen.getByText('Perbaiki pagar sisi panel ADR-07 dengan panel beton')).toBeInTheDocument();
     expect(screen.queryByText('Pasang sensor getar pada kotak panel cluster ADR')).toBeNull();
@@ -310,20 +347,24 @@ describe('Modul Tindak lanjut · daftar (TL-D1..D5)', () => {
     expect(screen.getByText('Tindak lanjut dibuat dari halaman insiden, kerawanan, atau observasi.')).toBeInTheDocument();
   });
 
-  it('Tambah tindak lanjut Arahan SKK lewat dialog yang sama (F-2)', () => {
+  it('Tambah dari arahan SKK lewat dialog yang sama (F-2)', () => {
+    const { unmount } = renderList('pejabat', '/tindak-lanjut?cakupan=all');
+    expect(screen.getByRole('button', { name: 'Tambah dari arahan SKK' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Tambah tindak lanjut' })).toBeNull();
+    unmount();
     renderList('pejabat', '/tindak-lanjut?tambah=arahan');
-    const dlg = screen.getByRole('dialog', { name: 'Buat tindak lanjut' });
+    const dlg = screen.getByRole('dialog', { name: 'Tambah tindak lanjut · Arahan SKK' });
     expect(within(dlg).queryByRole('radiogroup', { name: 'Tujuan' })).toBeNull();
-    fireEvent.click(within(dlg).getByRole('button', { name: 'Tugaskan' }));
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Simpan tindak lanjut' }));
     expect(within(dlg).getByText('Pilih tanggal arahan.')).toBeInTheDocument();
-    fireEvent.change(within(dlg).getByLabelText('Tanggal arahan'), { target: { value: '2026-10-27' } });
+    pickDate(dlg, 'Tanggal arahan', '27 Okt 2026');
     fireEvent.change(within(dlg).getByLabelText('Cara penyampaian'), { target: { value: 'Rapat' } });
     fireEvent.change(within(dlg).getByLabelText('Pemberi arahan'), { target: { value: 'Bambang Sutrisno, SKK Migas' } });
     fireEvent.change(within(dlg).getByLabelText('Tindakan'), { target: { value: 'Perketat patroli malam di KM 20' } });
     fireEvent.change(within(dlg).getByLabelText('Jenis tindakan'), { target: { value: 'Patroli' } });
     fireEvent.focus(within(dlg).getByRole('combobox', { name: 'PIC' }));
     fireEvent.click(within(dlg).getByRole('option', { name: /Joko Susilo/ }));
-    fireEvent.click(within(dlg).getByRole('button', { name: 'Tugaskan' }));
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Simpan tindak lanjut' }));
     expect(store().followUps[0]).toMatchObject({ no: 'TL-SEN-2026-0046', sourceKind: 'arahan', pic: 'Joko Susilo', jenis: 'Patroli', createdBy: 'Sari Wulandari' });
   });
 });
@@ -358,9 +399,12 @@ describe('Modul Tindak lanjut · Tugas saya dan pembuatan', () => {
         </Routes>
       </MemoryRouter>,
     );
-    const dlg = screen.getByRole('dialog', { name: 'Buat tindak lanjut' });
-    expect(within(dlg).getByText('Perkiraan 6 Nov 2026.')).toBeInTheDocument();
-    fireEvent.click(within(dlg).getByRole('button', { name: 'Tugaskan' }));
+    const dlg = screen.getByRole('dialog', { name: 'Tambah tindak lanjut' });
+    expect(within(dlg).getByText('Jumat, 6 Nov 2026')).toBeInTheDocument();
+    expect(within(dlg).getByText('10–300 karakter')).toBeInTheDocument();
+    expect(within(dlg).getByText(/^Hanya pengguna KKKS aktif yang cakupannya meliputi WK insiden\./)).toBeInTheDocument();
+    expect(within(dlg).getByLabelText('Satuan durasi')).toHaveTextContent(/Hari kerja.*Minggu.*Bulan/);
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Simpan tindak lanjut' }));
     expect(within(dlg).getByText('Pilih tujuan tindak lanjut.')).toBeInTheDocument();
     expect(within(dlg).getByText('Pilih siapa yang mengerjakan.')).toBeInTheDocument();
     fireEvent.change(within(dlg).getByLabelText('Tindakan'), { target: { value: 'Tambah CCTV di sisi panel' } });
@@ -369,7 +413,7 @@ describe('Modul Tindak lanjut · Tugas saya dan pembuatan', () => {
     fireEvent.focus(within(dlg).getByRole('combobox', { name: 'PIC' }));
     expect(within(dlg).getByRole('option', { name: /Rudi Hartono.*tindak lanjut aktif/ })).toBeInTheDocument();
     fireEvent.click(within(dlg).getByRole('option', { name: /Rudi Hartono/ }));
-    fireEvent.click(within(dlg).getByRole('button', { name: 'Tugaskan' }));
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Simpan tindak lanjut' }));
     expect(store().followUps[0]).toMatchObject({ no: 'TL-SEN-2026-0046', pic: 'Rudi Hartono', dueAt: '2026-11-06T17:00:00', status: 'belum-dimulai', tujuan: 'pencegahan', jenis: 'Teknologi/CCTV' });
     expect(screen.getByText('Tindak lanjut TL-SEN-2026-0046 ditugaskan ke Rudi Hartono.')).toBeInTheDocument();
   });
@@ -381,7 +425,7 @@ describe('Modul Tindak lanjut · Tugas saya dan pembuatan', () => {
         <Routes><Route path="/tindak-lanjut/baru" element={<TindakLanjutBaruPage />} /></Routes>
       </MemoryRouter>,
     );
-    const dlg = screen.getByRole('dialog', { name: 'Buat tindak lanjut' });
+    const dlg = screen.getByRole('dialog', { name: 'Tambah tindak lanjut' });
     expect(within(dlg).getByRole('radio', { name: 'Pencegahan' })).toHaveAttribute('aria-checked', 'true');
     fireEvent.focus(within(dlg).getByRole('combobox', { name: 'PIC' }));
     fireEvent.click(within(dlg).getByRole('option', { name: /Andi Pratama/ }));
@@ -399,14 +443,14 @@ describe('Modul Tindak lanjut · Tugas saya dan pembuatan', () => {
       </MemoryRouter>,
     );
     fireEvent.click(screen.getByRole('button', { name: /Jadikan tindak lanjut/ }));
-    const dlg = screen.getByRole('dialog', { name: 'Jadikan tindak lanjut' });
+    const dlg = screen.getByRole('dialog', { name: 'Tambah tindak lanjut' });
     expect(within(dlg).getByText(/Dari saran pemeriksa · Sari Wulandari/)).toBeInTheDocument();
     expect(within(dlg).getByLabelText('Tindakan')).toHaveValue('Ganti kabel dan pastikan pengamanan panel.');
     fireEvent.change(within(dlg).getByLabelText('Jenis tindakan'), { target: { value: 'Perbaikan aset' } });
     fireEvent.click(within(dlg).getByRole('radio', { name: 'Pemulihan' }));
     fireEvent.focus(within(dlg).getByRole('combobox', { name: 'PIC' }));
     fireEvent.click(within(dlg).getByRole('option', { name: /Dedi Kurniawan/ }));
-    fireEvent.click(within(dlg).getByRole('button', { name: 'Tugaskan' }));
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Simpan tindak lanjut' }));
     expect(store().followUps[0]).toMatchObject({ source: 'saran-verifikator', sourceLabel: 'Sari Wulandari', pic: 'Dedi Kurniawan', tujuan: 'pemulihan' });
     expect(store().incidents.find((i) => i.no === INS)?.handling?.stepsDone).toContain('Ganti kabel dan pastikan pengamanan panel.');
   });

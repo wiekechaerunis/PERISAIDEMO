@@ -1,7 +1,7 @@
 // Kartu "Pengerjaan" satu kartu (artifact TLJ-01: PgKartu, T14N; dipakai T13, T13M, T13R, T13A, T14, T16, T23).
 // Urutan: stepper status → Sudah mulai? (Belum dimulai) → 1 · Catatan progres → 2 · Selesaikan (atau 2 · Pengajuan selesai saat Menunggu pemeriksaan).
 // Komponen tidak mengubah data sendiri: semua aksi lewat callback dari halaman Detail.
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import type { FollowUp } from '@/services/types';
 import { formatWibFull } from '@/lib/format';
 import { MAX_NOTE_TL } from '@/services/mock/workflow.followup';
@@ -41,14 +41,20 @@ export interface WorkCardProps {
   onDoneNote: (v: string) => void;
   onStart: () => void;
   onAddNote: () => void;
-  onPickFile: () => void;
+  /** file yang dipilih atau ditarik ke area unggah; validasi format dan ukuran di halaman */
+  onPickFile: (file: File) => void;
   onRemoveFile: (name: string) => void;
   onSubmit: () => void;
   onWithdraw: () => void;
 }
 
+/** Format bukti (board T14N/PgKartu): foto, video (MP4, MOV, WEBM), PDF, DOCX, XLSX. */
+export const EVIDENCE_ACCEPT = 'image/*,video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.pdf,.docx,.xlsx';
+
 export function FollowUpWorkCard(p: WorkCardProps): ReactNode {
   const { f, giver, work } = p;
+  const input = useRef<HTMLInputElement>(null);
+  const pick = (files: FileList | null) => { if (files?.[0]) p.onPickFile(files[0]); if (input.current) input.current.value = ''; };
   const waiting = f.status === 'menunggu-verifikasi';
   const stepNo = f.status === 'belum-dimulai' ? 0 : waiting ? 2 : 1;
   const req = f.expectedEvidence ?? '';
@@ -70,14 +76,14 @@ export function FollowUpWorkCard(p: WorkCardProps): ReactNode {
 
       {f.status === 'belum-dimulai' && work && (
         <div className="pg-start">
-          <span><b>Sudah mulai?</b> <span className="p-cap">Status menjadi Dikerjakan. Catatan progres pertama juga memulai pekerjaan.</span></span>
+          <span><b>Sudah mulai?</b> <span className="p-cap">{giver} diberi tahu bahwa pekerjaan berjalan.</span></span>
           <button type="button" className="p-btn p-btn-secondary p-btn-sm" onClick={p.onStart}>Mulai kerjakan</button>
         </div>
       )}
       {f.status === 'belum-dimulai' && !work && <span className="p-cap">PIC belum mulai. Bukti dan catatan dari PIC tampil di sini.</span>}
 
       <div className="pg-sec">
-        <div className="pg-h">1 · Catatan progres <span className="s">{waiting ? 'boleh ditambah selama diperiksa' : 'boleh berkali-kali, boleh dengan foto · catatan pertama mengubah status jadi Dikerjakan'}</span></div>
+        <div className="pg-h">1 · Catatan progres <span className="s">{waiting ? 'boleh ditambah selama diperiksa' : 'boleh berkali-kali, boleh dengan foto'}</span></div>
         {(work || p.pull) && (
           <>
             <textarea className="p-input p-area tl-field tl-area" aria-label="Catatan progres" placeholder="Mis. Sudah dikerjakan sebagian, menunggu material" maxLength={MAX_NOTE_TL} value={p.note} onChange={(e) => p.onNote(e.target.value)} style={{ minHeight: 64 }} />
@@ -113,10 +119,11 @@ export function FollowUpWorkCard(p: WorkCardProps): ReactNode {
             </div>
           )}
           {returned && <span className="p-cap">Bukti yang dikembalikan bisa dihapus atau diganti.</span>}
-          <div className="pg-drop">
+          <div className="pg-drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files); }}>
             <Ic d={P.up} size={18} />
-            <span style={{ flex: 1 }}><b style={{ fontSize: 13 }}>Tambah bukti</b> <span className="p-cap">· tarik file atau pilih · PDF, JPG, PNG, HEIC, DOCX, XLSX · maks. 10 MB per file</span></span>
-            <button type="button" className="p-btn p-btn-secondary p-btn-sm" onClick={p.onPickFile}>Pilih file</button>
+            <span style={{ flex: 1 }}><b style={{ fontSize: 13 }}>Tambah bukti</b> <span className="p-cap">· tarik file atau pilih · foto, video (MP4, MOV, WEBM), PDF, DOCX, XLSX · maks. 10 MB per file</span></span>
+            <input ref={input} type="file" accept={EVIDENCE_ACCEPT} aria-label="Pilih file bukti" hidden onChange={(e) => pick(e.target.files)} />
+            <button type="button" className="p-btn p-btn-secondary p-btn-sm" onClick={() => input.current?.click()}>Pilih file</button>
           </div>
           <div className="p-field">
             <span className="p-lbl" style={{ color: 'var(--ink)' }}>Catatan penyelesaian <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>· opsional</span></span>
