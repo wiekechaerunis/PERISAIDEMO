@@ -15,6 +15,7 @@ import { tlNow } from '@/services/mock/workflow.followup';
 import { useFollowUps } from '../logic/useFollowUps';
 import { useDemoStore } from '@/services/mock/store';
 import { DEMO_USERS } from '@/lib/rbac';
+import { isTlBaru } from '../logic/tlBaru';
 
 const PLUS = 'M12 5v14M5 12h14';
 const CLOCK = 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2';
@@ -60,7 +61,7 @@ export function TlCard({ i, hl, note, empty, hideWhenEmpty, canAdd, id }: Props)
       <div className="lk-card-head" style={{ marginBottom: 0 }}>
         <h2 className="in-h">Tindak lanjut{items.length ? ` · ${items.length}` : ''}</h2>
         {canAdd && (
-          <Link to={{ search: '?tl=baru' }} className="in-tl-add"><P d={PLUS} size={13} />Buat tindak lanjut</Link>
+          <Link to={{ search: '?tl=baru' }} className="in-tl-add"><P d={PLUS} size={13} />Tambah tindak lanjut</Link>
         )}
       </div>
       {note && items.length > 0 && <span className="p-cap">{note}</span>}
@@ -70,7 +71,7 @@ export function TlCard({ i, hl, note, empty, hideWhenEmpty, canAdd, id }: Props)
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {rows.map((r) => (
             <Link key={r.id} to={r.tl ? `/tindak-lanjut/${r.tl}` : '#'} className="in-tlr rail">
-              <span className="p-mono" style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{r.tl ?? r.id}</span>
+              <span className="p-mono" style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{r.tl ?? r.id}{isTlBaru(r.tl) && <span className="p-tag t-info" style={{ height: 18, fontSize: 11, marginLeft: 6, fontFamily: 'inherit' }}>baru</span>}</span>
               <b style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{r.title}</b>
               <span className="m">
                 {(() => { const x = fus.find((y) => y.no === r.tl); return x && !isFinal(r) ? <DeadlineMarker f={x} /> : <span className="in-due ok"><P d={CLOCK} size={13} />{formatDate(r.dueAt)}</span>; })()}

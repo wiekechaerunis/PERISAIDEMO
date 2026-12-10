@@ -48,3 +48,41 @@
 
 .s2-tl{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:13px;line-height:19px}
 .s2-tl+.s2-tl{border-top:1px solid var(--border-subtle)}
+/* Kartu Hasil penanganan Ditutup 3 lapis: gaya .hr-* dari board P24-Ditutup apa adanya (jalur demo 11 Des D2) */
+.hr-chip{display:inline-flex;align-items:center;height:18px;padding:0 6px;margin-left:4px;border-radius:9px;font-size:11px;font-weight:700;vertical-align:2px;background:color-mix(in srgb,var(--caution-bg) 80%,var(--surface));color:var(--caution-ink)}
+.hr-lv2{display:flex;flex-direction:column;gap:16px}
+.hr-rp{display:flex;flex-direction:column;gap:8px}
+.hr-klaim{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;line-height:19px;color:var(--ink-muted)}
+.hr-klaim .go{flex:none;border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer}
+.hr-fl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-radius:var(--radius-lg);box-shadow:inset 0 0 0 1px var(--border-subtle)}
+.hr-fl li{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px 4px 10px;font-size:13px;line-height:18px;min-width:0}
+.hr-fl li+li{border-top:1px solid var(--border-subtle)}
+.hr-fl .fi{flex:none;width:34px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:var(--surface-subtle);color:var(--ink-muted)}
+.hr-fl .nm{flex:0 1 auto;max-width:45%;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr-fl .ds{flex:1 1 0;min-width:0;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr-list{display:flex;flex-direction:column;border-top:1px solid var(--border-subtle);padding-top:10px}
+.hr-acc+.hr-acc{border-top:1px solid var(--border-subtle)}
+.hr-acc>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 4px;cursor:pointer;border-radius:var(--radius-md)}
+.hr-acc>summary::-webkit-details-marker{display:none}
+.hr-acc>summary:hover{background:var(--surface-subtle)}
+.hr-tx{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:14px;line-height:20px}
+.hr-tx b{font-weight:600;flex:none}
+.hr-sum{font-size:13px;color:var(--ink-muted);min-width:0}
+.hr-acc[open] .hr-sum{display:none}
+.hr-acc[open] .hr-chev{transform:rotate(180deg)}
+.hr-chev{color:var(--ink-muted)}
+.hr-flag{flex:none;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--caution-bg) 70%,var(--surface));color:var(--caution-ink)}
+.hr-acc.flag{background:color-mix(in srgb,var(--caution-bg) 22%,var(--surface));border-radius:var(--radius-lg);padding:0 8px;margin:0 -8px}
+.hr-body{padding:4px 4px 16px}
+.hr-kv2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin:0;font-size:13px;line-height:19px}
+.hr-kv1{display:grid;grid-template-columns:1fr;gap:12px;margin:0;font-size:13px;line-height:19px}
+.hr-kv2>div,.hr-kv1>div{display:flex;flex-direction:column;gap:2px}
+.hr-kv2 dt,.hr-kv1 dt{font-size:12px;font-weight:600;color:var(--ink-muted)}
+.hr-kv2 dd,.hr-kv1 dd{margin:0}
+.hr-kv2 .s,.hr-kv1 .s{display:block;font-size:12px;color:var(--ink-muted)}
+.hr-tb{width:100%;border-collapse:collapse;font-size:13px;line-height:19px}
+.hr-tb th,.hr-tb td{text-align:left;vertical-align:top;padding:8px 10px;border-top:1px solid var(--border-subtle)}
+.hr-tb thead th{border-top:0;padding-top:0;font-size:12px;font-weight:600;color:var(--ink-muted)}
+.hr-tb tbody th{width:150px;font-weight:600;color:var(--ink-muted)}
+.hr-tb .s{display:block;font-size:12px;color:var(--ink-muted)}
+.hr-tb .mu{color:var(--ink-muted)}

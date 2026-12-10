@@ -17,6 +17,11 @@ import type { UpayaCtx, X10Ctx } from '@/features/analitik/logic/ins10View';
 import { aparatOf, personelAparat, suratStatus } from '@/features/insiden/logic/tim';
 import { LEGAL_STATUS_LABEL, SECURITY_OUTCOME_LABEL, type Incident, type Kerawanan } from '@/services/types';
 import '@/styles/dashboard-ins10.css';
+import { Icon } from '@/components/ui/Icon';
+import { DEMO_USERS } from '@/lib/rbac';
+import { addFollowUp } from '@/services/mock/workflow.followup';
+import { AddFollowUpDialog, type AddValues } from '@/features/tindak-lanjut/components/AddFollowUpDialog';
+import { markTlBaru } from '@/features/tindak-lanjut/logic/tlBaru';
 
 /** "Hari ini" dashboard = jam demo bersama DEMO_NOW (jalur demo 11 Des; sebelumnya minimal 3 Des 2026 08.00). */
 export const dashRef = () => demoNow();
@@ -62,6 +67,8 @@ export function Dashboard(props: DashboardProps) {
   // dari "Lihat di dashboard" (Detail insiden, ?sorot=) panel langsung terbuka supaya insiden yang disorot terlihat
   const [panelOpen, setPanelOpen] = useState(!!props.sorot);
   const [mapW, setMapW] = useState(1078);
+  const [tlFor, setTlFor] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   // Periode dari tombol Periode (URL); rentang penuh Jan–Jun 2026 = angka semester apa adanya
   const { info: periode } = useDashPeriod();
   // P0-1: satu sumber data. Insiden store (seed Daftar + perubahan saat demo) digabung ke data dashboard setiap render.
@@ -99,7 +106,8 @@ export function Dashboard(props: DashboardProps) {
     upaya: upayaOf(incidents, kerawanan),
     range: { from: periode.from, to: periode.to },
     openInc: (info: IncInfo) => openInc(info),
-    newTl: (info: IncInfo) => { ensureInc(info); navigate(`/tindak-lanjut/baru?insiden=${info.id}&tujuan=pencegahan`); },
+    // D4 (board TLF1, P13): dialog Tambah tindak lanjut dibuka di atas Dashboard, Tujuan Pencegahan terisi; tidak pindah halaman
+    newTl: (info: IncInfo) => { ensureInc(info); if (info.id) setTlFor(info.id); },
   };
   const v = useDashboard({ ...props, panelOpen: panelCovers, mapW, periode, dataV, x10, nav: (to: string) => navigate(to) });
   // Iterasi 3 membuka panel otomatis saat zoom; sejak board 3 Des panel hanya dibuka pengguna (tidak ikut berubah saat zoom).
@@ -148,10 +156,40 @@ export function Dashboard(props: DashboardProps) {
     go: (to: string) => navigate(to),
     openInc,
   };
+  const role = useDemoStore((s) => s.role);
+  const decide = useDemoStore((s) => s.decide);
+  const tlInc = tlFor ? incidents.find((i) => i.no === tlFor) : undefined;
+  const saveTl = (val: AddValues): string | null => {
+    if (!tlInc) return 'Insiden tidak ditemukan.';
+    const r = decide((s) => addFollowUp(s, {
+      incidentNo: tlInc.no, action: val.action, pic: val.pic, dueDate: val.dueDate, expectedEvidence: val.expectedEvidence, source: val.source, sourceLabel: val.sourceLabel,
+      tujuan: val.tujuan, jenis: val.jenis, by: DEMO_USERS[role].name,
+    }));
+    if (!r.ok) return r.reason;
+    const no = useDemoStore.getState().followUps[0]?.no ?? '';
+    markTlBaru(no);
+    setTlFor(null);
+    setToast(`Tindak lanjut ${no} ditugaskan ke ${val.pic}.`);
+    return null;
+  };
   return (
     <>
       <DashboardView v={{ ...v, ui }} />
       <TipLayer />
+      {tlInc && (
+        <AddFollowUpDialog source={{ kind: 'insiden', incident: tlInc }} me={DEMO_USERS[role].name} initialTujuan="pencegahan" onClose={() => setTlFor(null)} onSave={saveTl} />
+      )}
+      {toast && (
+        <div style={{ position: 'fixed', right: 24, bottom: 24, zIndex: 120 }}>
+          <div className="p-toast" role="status">
+            <span className="ti"><Icon name="check" size={14} /></span>
+            {toast}
+            <button type="button" className="p-ibtn ghost" style={{ width: 28, height: 28 }} aria-label="Tutup notifikasi" onClick={() => setToast(null)}>
+              <Icon name="close" size={15} />
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }

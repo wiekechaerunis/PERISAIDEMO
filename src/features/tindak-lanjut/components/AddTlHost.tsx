@@ -9,6 +9,7 @@ import { addFollowUp } from '@/services/mock/workflow.followup';
 import { respondStep } from '@/services/mock/workflow.handling';
 import { PEJABAT_NAME } from '@/features/insiden/logic/handling';
 import { AddFollowUpDialog, type AddValues } from './AddFollowUpDialog';
+import { markTlBaru } from '../logic/tlBaru';
 
 interface Props {
   incident: Incident;
@@ -45,6 +46,7 @@ export function AddTlHost({ incident: i, dari, langkah, fromRoute }: Props) {
     }));
     if (!r.ok) return r.reason;
     const no = useDemoStore.getState().followUps[0]?.no ?? '';
+    markTlBaru(no);
     if (saran && langkah) decide((s) => respondStep(s, i.no, langkah, 'done', no));
     navigate(`/insiden/${i.no}`, { replace: true, state: { toast: `Tindak lanjut ${no} ditugaskan ke ${v.pic}.` } });
     return null;
