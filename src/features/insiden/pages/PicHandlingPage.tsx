@@ -245,6 +245,8 @@ function DetailView({ i, st, clearState }: { i: Incident; st: HandlingState | nu
           <IncidentSummaryCard incident={i} onUpdateImpact={working && (mode === 'solo' || mode === 'grup-saya') ? () => setImpact(true) : undefined} />
           {files.length > 0 && <AttachmentsCard files={files} />}
           {closure && returnedReason && <ClosureReadonly c={closure} reported={d.lossIdr} />}
+          {/* Paritas D-7 (board P12): Riwayat sebaris di tab Detail (filter Semua · Catatan · Perubahan + Jejak audit lengkap) */}
+          {history}
         </div>
         <aside className="c4 lk-stack">
           {mode === 'grup-lain' ? (
@@ -260,7 +262,8 @@ function DetailView({ i, st, clearState }: { i: Incident; st: HandlingState | nu
           )}
           {(i.keadaan || working) && <KeadaanPicCard i={i} me={me} canEdit={working && (mode === 'solo' || mode === 'grup-saya')} onToast={(text, err) => setToast(err ? { text, tone: 'err' } : { text })} />}
           {mode !== 'grup-lain' && mode !== 'grup-belum' && <TlCard i={i} canAdd={(i.status as string) === 'dalam-penanganan' || (i.status as string) === 'minta-ditutup'} />}
-          <PicSummaryCard i={i} mode={mode} closureNames={returnedReason ? (closure ?? stored)?.partnerNames : undefined} />
+          {/* Paritas D-7: Ringkasan menampilkan Tim terlibat (dari bagian 2 Tangani insiden) */}
+          <PicSummaryCard i={i} mode={mode} closureNames={(returnedReason ? (closure ?? stored) : stored)?.partnerNames} />
           {escalated && mode !== 'grup-lain' && <EscalationCard i={i} due={due} auto={!manual} />}
           {krw && (
             <section className="p-card in-sec">
