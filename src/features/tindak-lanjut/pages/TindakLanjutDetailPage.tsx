@@ -1,25 +1,27 @@
-// Detail Tindak lanjut (TLJ-01 v1.5 §4.4–4.7; board T13..T18, T23, T24, T25, T30, T31, T17/T17U/T17K, TL-K1, TL-P1/P2, TL-S1, T27*,
+// Detail Tindak lanjut (TLJ-01 v1.5 §4.4–4.7; board T14N/PgKartu PIC, T17 pemeriksaan, TLS1 SKK, TLP1 perpanjangan, T25/T17K dialog,
 // mobile TL-M1..M3, TLM5..TLM11). Rute /tindak-lanjut/:no, `?tab=riwayat` membuka tab Riwayat (D-02).
-// Desktop: kolom utama 8/12 (kartu judul, kartu kerja/pemeriksaan/hasil, catatan progres) + kanan 4/12 (Sumber, Arahan SKK, Rincian).
+// Desktop: kolom utama 8/12 (kartu judul + baris meta, kartu Pengerjaan / Hasil yang diajukan / Hasil, catatan progres) + kanan 4/12
+// (Sumber, Arahan SKK, Rincian; D-01).
 // Mobile (< 768 px): kepala dengan tahap + tiga fakta berikon, satu tombol utama di kaki, aksi jarang di menu ⋯ (D-11).
 // `?aksi=setujui|kembalikan|ajukan` membuka dialog (tautan dari Tugas saya).
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { FileRows } from '@/components/ui/FileViewer';
+import { DateField } from '@/components/ui/DateField';
 import { tickWorkDay } from '@/services/mock/clock';
+import { rememberFile } from '@/services/mock/fileUrls';
 import { useDemoStore } from '@/services/mock/store';
 import { DEMO_USERS, isSkk } from '@/lib/rbac';
 import { formatDate, formatWibFull } from '@/lib/format';
-import { STATUS_LABEL, STATUS_TAG, type FollowUp, type Incident } from '@/services/types';
+import { STATUS_LABEL, type FollowUp, type Incident } from '@/services/types';
 import {
   addEvidence, addFollowUpNote, approveDone, cancelFollowUp, changeFollowUpDue, decideExtension, extDateErr, isOnTime, isWorkday, lateAtFinish, lateDaysAt,
   originalDue, reasonErr as reasonErrOf, reassignFollowUp, removeEvidence, requestExtension, returnFollowUp, startFollowUp, submitDone, tlNow, verifierOf,
-  withdrawExtension, withdrawSubmission,
+  withdrawExtension, withdrawSubmission, MAX_REASON,
 } from '@/services/mock/workflow.followup';
 import { closedAtOf } from '@/services/mock/workflow.closure';
 import { Ic } from '@/features/insiden/components/review/parts';
 import type { ToastMsg } from '@/features/insiden/components/detail/DetailShell';
-import { initialsOf } from '@/features/insiden/logic/handling';
 import { TlShell } from '../components/TlShell';
 import { FollowUpWorkCard } from '../components/FollowUpWorkCard';
 import { ProgressNotes } from '../components/ProgressNotes';
@@ -28,7 +30,8 @@ import { TlDialog, TlSheet } from '../components/TlDialog';
 import { SrcIc } from '../components/SrcIc';
 import { SourceCell } from './TindakLanjutListPage';
 import {
-  ASAL_LABEL, MOD_LABEL, MOD_TAG, SOURCE_LABEL, asalOf, canTarik, canWork, isFinal, isReturned, isSelfCheck, isWorkable, sourceId, sourceKindOf, tujuanText,
+  ASAL_LABEL, MOD_LABEL, MOD_TAG, SOURCE_LABEL, asalNote, asalOf, canTarik, canWork, deadlineOf, deadlineShort, formatDay, isFinal, isReturned, isSelfCheck,
+  isWorkable, orgOf, sourceId, sourceKindOf, tujuanText,
 } from '../logic/followups';
 import { useFollowUps } from '../logic/useFollowUps';
 import { useTlMobile } from '../logic/useTlMobile';
@@ -42,17 +45,22 @@ const D = {
   close: 'M18 6 6 18M6 6l12 12',
   cal: 'M3 5h18v16H3zM16 3v4M8 3v4M3 10h18',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  org: 'M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1',
   more: 'M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',
   chev: 'm9 18 6-6-6-6',
-  dl: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
+  alert: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
 };
 const STEPS = ['Belum dimulai', 'Dikerjakan', 'Menunggu pemeriksaan', 'Selesai'];
 const stepOf = (f: FollowUp) => (f.status === 'belum-dimulai' ? 1 : f.status === 'menunggu-verifikasi' ? 3 : f.status === 'selesai' ? 4 : 2);
+/** Format bukti yang diterima (C-7): foto, video MP4/MOV/WEBM, PDF, DOCX, XLSX; maks. 10 MB per file. */
+const EVIDENCE_EXT = /\.(jpe?g|png|heic|heif|gif|webp|mp4|mov|webm|pdf|docx|xlsx)$/i;
+const MAX_FILE = 10 * 1024 * 1024;
 
-const srcTag = (i: Incident) => (i.status === 'ditutup' || i.status === 'digabung' || i.status === 'dibatalkan' ? 't-muted' : STATUS_TAG[i.status]);
-const Av = ({ name }: { name: string }) => <span className="in-av" style={{ width: 20, height: 20, fontSize: 9 }}>{initialsOf(name)}</span>;
 const Btn = ({ children, onClick, kind = 'secondary', disabled, sm }: { children: ReactNode; onClick: () => void; kind?: 'primary' | 'secondary' | 'destructive'; disabled?: boolean; sm?: boolean }) => (
   <button type="button" className={`p-btn p-btn-${kind}${sm ? ' p-btn-sm' : ''}`} onClick={onClick} disabled={disabled} aria-disabled={disabled || undefined}>{children}</button>
+);
+const Chip = ({ d, children }: { d?: string; children: ReactNode }) => (
+  <span className="lk-meta">{d && <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>}{children}</span>
 );
 
 function StatusPage({ title, text }: { title: string; text: string }) {
@@ -63,29 +71,36 @@ function StatusPage({ title, text }: { title: string; text: string }) {
   );
 }
 
-/** Daftar bukti (D-06): jenis, nama, ukuran, pengunggah, waktu, Pratinjau; tag per file (Baru, Belum diperiksa, Resmi). */
-function Evidence({ f, tag, newSince, label = 'Bukti' }: { f: FollowUp; tag?: string; newSince?: string; label?: string }) {
+/** Daftar bukti (D-06, board T17/TLS1): "Bukti · {n}" + Unduh semua, nama, ukuran, pengunggah, waktu, Pratinjau; tag per file. */
+function Evidence({ f, tag, newSince, label = 'Bukti' }: { f: FollowUp; tag?: { text: string; cls: string }; newSince?: string; label?: string }) {
   if (f.evidence.length === 0) return <span className="p-cap">Belum ada bukti.</span>;
   return (
-    <>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       <div className="p-row" style={{ justifyContent: 'space-between' }}>
-        <span className="p-lbl">{label} · {f.evidence.length} file</span>
-        <button type="button" className="p-btn p-btn-ghost p-btn-sm"><Ic d={D.dl} size={14} />Unduh semua</button>
+        <span className="p-lbl">{label} · {f.evidence.length}</span>
+        <button type="button" className="lk-alink tl-btnlink">Unduh semua</button>
       </div>
       <FileRows
         files={f.evidence.map((e) => ({ ...e, at: e.at ?? f.submittedAt ?? f.createdAt, by: f.pic }))} label={label}
         extra={(e) => (
           <span style={{ display: 'inline-flex', gap: 4 }}>
             {newSince && e.at && e.at > newSince && <span className="p-tag t-info">Baru</span>}
-            {tag && <span className="p-tag t-neutral">{tag}</span>}
+            {tag && <span className={`p-tag ${tag.cls}`}>{tag.text}</span>}
           </span>
         )}
       />
-    </>
+    </div>
   );
 }
 
-type Dlg = 'ajukan' | 'setujui' | 'kembalikan' | 'tenggat' | 'pic' | 'batal' | 'ext' | 'ext-ok' | 'ext-no' | 'menu' | null;
+type Dlg = 'ajukan' | 'setujui' | 'kembalikan' | 'tenggat' | 'pic' | 'batal' | 'ext' | 'ext-ok' | 'ext-no' | 'tarik' | 'menu' | null;
+
+/** Peran pemberi tugas di sumbernya (Rincian, board T14N/T17): PIC insiden, Pejabat Berwenang, atau jabatan. */
+function giverRole(giver: string, inc?: Incident): string {
+  if (inc?.pic && inc.pic === giver) return 'PIC insiden';
+  if (giver === DEMO_USERS.pejabat.name) return 'Pejabat Berwenang';
+  return userTitle(giver);
+}
 
 export function TindakLanjutDetailPage() {
   const { no = '' } = useParams();
@@ -98,6 +113,7 @@ export function TindakLanjutDetailPage() {
   const mobile = useTlMobile();
   const [toast, setToast] = useState<ToastMsg | null>(null);
   const [dlg, setDlg] = useState<Dlg>(null);
+  const [dlgErr, setDlgErr] = useState<string | null>(null);
   const [hide, setHide] = useState<string[]>([]);
   const [note, setNote] = useState('');
   const [doneNote, setDoneNote] = useState('');
@@ -143,15 +159,22 @@ export function TindakLanjutDetailPage() {
   const reasonErr = reasonErrOf(reason) ?? '';
   const asal = asalOf(f);
   const directive = asal === 'arahan' && kind === 'insiden' ? inc?.handling?.directives?.find((d) => d.by === f.sourceLabel) : undefined;
+  const dl = deadlineOf(f);
+  const dlShort = deadlineShort(dl);
+  const dlTone = dl?.late ? 'late' : dl?.soon ? 'soon' : '';
+  const srcText = kind === 'arahan' ? 'Arahan SKK' : `${SOURCE_LABEL[kind]} ${sourceId(f)}`;
 
   const run = (r: { ok: true } | { ok: false; reason: string }, text: string | null) => {
     if (r.ok) {
       setToast(text ? { text } : null);
       setDlg(null);
+      setDlgErr(null);
       setTried(false);
       return true;
     }
-    setToast({ text: r.reason, tone: 'err' });
+    // U-1 #20: gagal saat dialog terbuka tampil sebagai banner di atas isi dialog; isian tidak hilang
+    if (dlg && dlg !== 'menu') setDlgErr(r.reason);
+    else setToast({ text: r.reason, tone: 'err' });
     return false;
   };
   // gladi 3 Des H7: Mulai kerjakan dan Ajukan selesai memajukan jam demo 1 hari kerja. U-1 #6: Mulai kerjakan tanpa toast.
@@ -170,13 +193,17 @@ export function TindakLanjutDetailPage() {
   };
   const doNote = () => { if (run(decide((s) => addFollowUpNote(s, f.no, me, note, tlNow(), notePhotos)), 'Catatan ditambahkan.')) { setNote(''); setNotePhotos(0); } };
   const doRemove = (name: string) => { run(decide((s) => removeEvidence(s, f.no, me, name)), 'Bukti dihapus.'); };
-  const doFile = () => {
-    const n = f.evidence.length + 1;
-    run(decide((s) => addEvidence(s, f.no, me, { name: `bukti-${f.no.slice(-4)}-${n}.jpg`, sizeKb: 2048 })), 'Bukti ditambahkan.');
+  /** Unggah bukti (C-7): foto, video MP4/MOV/WEBM, PDF, DOCX, XLSX, maks. 10 MB; file disimpan sebagai object URL untuk pratinjau. */
+  const doFile = (file: File) => {
+    if (!EVIDENCE_EXT.test(file.name)) { setToast({ text: 'Format file tidak didukung. Pakai foto, video (MP4, MOV, WEBM), PDF, DOCX, atau XLSX.', tone: 'err' }); return; }
+    if (file.size > MAX_FILE) { setToast({ text: `${file.name} lebih dari 10 MB. Pilih file yang lebih kecil.`, tone: 'err' }); return; }
+    const meta = { name: file.name, sizeKb: Math.max(1, Math.round(file.size / 1024)) };
+    if (f.evidence.some((e) => e.name === meta.name)) { setToast({ text: `${file.name} sudah ada di daftar bukti.`, tone: 'err' }); return; }
+    if (run(decide((s) => addEvidence(s, f.no, me, meta)), 'Bukti ditambahkan.')) rememberFile(meta, file);
   };
   const doTenggat = () => {
     setTried(true);
-    if (!newDue || reasonErr) return;
+    if (!newDue || reasonErr || (newDue && !isWorkday(newDue))) return;
     if (run(decide((s) => changeFollowUpDue(s, f.no, me, newDue, reason, tlNow())), `Tenggat diubah menjadi ${formatDate(newDue)}.`)) { setReason(''); setNewDue(''); }
   };
   const doPic = () => {
@@ -207,20 +234,31 @@ export function TindakLanjutDetailPage() {
     if (run(decide((s) => decideExtension(s, f.no, me, { approve: false, reason }, tlNow())), 'Perpanjangan ditolak.')) setReason('');
   };
 
-  const open = (d: Dlg) => { setTried(false); setReason(''); setNewDue(''); setNewPic(''); setDlg(d); };
-  const closeDlg = () => { setDlg(null); setTried(false); setReason(''); };
+  const open = (d: Dlg) => { setTried(false); setDlgErr(null); setReason(''); setNewDue(''); setNewPic(''); setDlg(d); };
+  const closeDlg = () => { setDlg(null); setTried(false); setDlgErr(null); setReason(''); };
+  /** Isian alasan semua dialog (T25, T17K, TLP1): bantuan "Wajib, minimal 10 karakter" + penghitung; galat di atasnya. */
   const reasonField = (label = 'Alasan') => (
     <div className="p-field">
       <span className="p-lbl" style={{ color: 'var(--ink)' }}>{label}<span className="p-req">*</span></span>
-      <textarea className={'p-input p-area tl-field tl-area' + (tried && reasonErr ? ' err' : '')} aria-label={label} aria-invalid={tried && !!reasonErr} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} style={{ minHeight: 88 }} />
-      <span className="p-help row"><span>{tried && reasonErr ? reasonErr : '10–500 karakter.'}</span><span>{reason.length}/500</span></span>
+      <textarea className={'p-input p-area tl-field tl-area' + (tried && reasonErr ? ' err' : '')} aria-label={label} aria-invalid={tried && !!reasonErr} maxLength={MAX_REASON} value={reason} onChange={(e) => setReason(e.target.value)} style={{ minHeight: 72 }} />
+      {tried && reasonErr && <span className="p-help err" role="alert">{reasonErr}</span>}
+      <span className="p-help row"><span>Wajib, minimal 10 karakter</span><span>{reason.length}/{MAX_REASON}</span></span>
     </div>
   );
-  const dateField = (label: string, err: string | null, min: string) => (
-    <div className="p-field">
+  /** Tanggal pakai komponen DS (bukan input tanggal bawaan browser), teks "Jumat, 13 Nov 2026". */
+  const dateField = (label: string, err: string | null, min: string, help?: string, value = newDue) => (
+    <div className="p-field tl-datef">
       <span className="p-lbl" style={{ color: 'var(--ink)' }}>{label}<span className="p-req">*</span></span>
-      <input type="date" className="p-input" aria-label={label} value={newDue} onChange={(e) => setNewDue(e.target.value)} min={min} />
-      {newDue && !isWorkday(newDue) ? <span className="p-help err" role="alert">Bukan hari kerja.</span> : tried && err && <span className="p-help err" role="alert">{err}</span>}
+      <DateField label={label} value={value} onChange={setNewDue} min={min} today={tlNow().slice(0, 10)} invalid={!!(tried && err)} format={formatDay} />
+      {tried && err ? <span className="p-help err" role="alert">{err}</span> : help && <span className="p-help row"><span>{help}</span></span>}
+    </div>
+  );
+  const errBanner = dlgErr && (
+    <div className="in-bn err" role="alert">
+      <Ic d={D.alert} size={18} />
+      <div className="body">
+        {dlg === 'ext' ? 'Permintaan belum terkirim. Coba lagi beberapa saat lagi.' : <><b>Keputusan gagal disimpan.</b> {dlgErr}</>}
+      </div>
     </div>
   );
   const footer = (label: string, onOk: () => void, kind: 'primary' | 'destructive' = 'primary') => (
@@ -232,21 +270,22 @@ export function TindakLanjutDetailPage() {
       <span className={`p-tag ${MOD_TAG[f.status]}`}>{MOD_LABEL[f.status]}</span>
       {isReturned(f) && <span className="p-tag t-caution">Dikembalikan</span>}
       {self && <span className="p-tag t-neutral">Diperiksa sendiri</span>}
+      {skk && <span className="p-tag t-neutral">Hanya baca</span>}
     </>
   );
   const acts = mobile || skk ? (
     !skk && (canAskExt || manage) ? <button type="button" className="p-ibtn" aria-label="Aksi lain" onClick={() => open('menu')}><Ic d={D.more} size={18} /></button> : null
   ) : (
     <>
-      {pull && <Btn sm onClick={doTarik}>Tarik pengajuan</Btn>}
-      {canAskExt && (extPending ? <Btn sm onClick={doExtCancel}>Batalkan permintaan</Btn> : <Btn sm onClick={() => open('ext')}>Minta perpanjangan</Btn>)}
+      {pull && <Btn sm onClick={() => open('tarik')}>Tarik pengajuan</Btn>}
+      {canAskExt && (extPending ? <Btn sm onClick={doExtCancel}>Batalkan permintaan</Btn> : <Btn sm onClick={() => open('ext')}><Ic d={D.cal} size={15} />Minta perpanjangan</Btn>)}
       {manage && <Btn sm onClick={() => open('tenggat')}>Ubah tenggat</Btn>}
       {manage && isWorkable(f) && <Btn sm onClick={() => open('pic')}>Ganti PIC</Btn>}
       {canCancel && <Btn sm onClick={() => open('batal')}>Batalkan</Btn>}
     </>
   );
   const tabs = mobile ? null : (
-    <nav className="p-tabs" role="tablist" aria-label="Detail dan riwayat tindak lanjut">
+    <nav className="p-tabs" role="tablist" aria-label="Detail dan riwayat">
       <Link to="?" role="tab" aria-selected={tab === 'detail'} replace>Detail</Link>
       <Link to="?tab=riwayat" role="tab" aria-selected={tab === 'riwayat'} replace>
         Riwayat <span className="p-count" style={tab === 'riwayat' ? { background: 'var(--action)', color: 'var(--on-action)' } : { background: 'var(--surface-sunken)', color: 'var(--ink-muted)' }}>{f.history.length}</span>
@@ -266,7 +305,7 @@ export function TindakLanjutDetailPage() {
       {isReturned(f) && isPic && f.returnReason && !hide.includes('ret') && (
         <div className="in-bn caution" role="status">
           <Ic d={D.undo} size={18} />
-          <div className="body"><b>Dikembalikan oleh {f.returnedBy} · {f.returnedAt ? formatWibFull(f.returnedAt) : ''}</b><br />{f.returnReason}<br /><span className="p-cap">Keterlambatan dihitung lagi sejak dikembalikan.</span></div>
+          <div className="body"><b>Dikembalikan oleh {f.returnedBy} · {f.returnedAt ? formatWibFull(f.returnedAt) : ''}</b><br />{f.returnReason}<br /><span className="p-cap">Hitungan terlambat berjalan lagi sejak dikembalikan.</span></div>
           <button type="button" className="p-ibtn ghost" style={{ width: 24, height: 24 }} aria-label="Tutup pesan" onClick={() => setHide([...hide, 'ret'])}><Ic d={D.close} size={14} /></button>
         </div>
       )}
@@ -300,7 +339,27 @@ export function TindakLanjutDetailPage() {
     </>
   );
 
-  const srcLink = kind === 'insiden' && !skk ? `/insiden/${f.incidentNo}` : kind === 'kerawanan' && !skk ? `/kerawanan/${f.krwNo}` : null;
+  const srcLink = kind === 'insiden' ? `/insiden/${f.incidentNo}` : kind === 'kerawanan' && !skk ? `/kerawanan/${f.krwNo}` : null;
+  const submitWhen = f.submittedAt
+    ? (isOnTime({ ...f, dueAtOriginal: undefined }) ? 'sebelum tenggat' : `terlambat ${lateDaysAt(f.dueAt, f.submittedAt)} hari kerja`)
+    : '';
+  /** Baris meta di bawah judul (C-7, T14N): "Tenggat {tanggal} · {n} hari lagi · dari {Sumber} {nomor}". */
+  const metaLine = (withSrc: boolean) => (
+    <span className="tl-meta">
+      {f.status === 'selesai' ? <>Selesai {finalDate ? formatDate(finalDate) : ''}</>
+        : f.status === 'dibatalkan' ? <>Dibatalkan {f.cancelledAt ? formatDate(f.cancelledAt) : ''}</>
+        : <>Tenggat {formatDate(f.dueAt)}{dlShort && <> · <span className={dlTone ? `tl-tone ${dlTone}` : undefined}>{dlShort}</span></>}</>}
+      {withSrc && <> · dari {srcText}</>}
+    </span>
+  );
+  const chips = (withPic: boolean) => (
+    <div className="tl-chips">
+      {skk && inc && <Chip d={D.org}>{orgOf(f, incidents)}</Chip>}
+      <span className="lk-meta"><SrcIc k={kind} size={14} />{srcText}</span>
+      {withPic && <Chip d={D.user}>PIC: {f.pic}</Chip>}
+      <Chip d={D.cal}>Tenggat {formatDate(f.dueAt)}</Chip>
+    </div>
+  );
   const titleCard = mobile ? (
     <section className="p-card in-sec tl-mhead" aria-label="Ringkasan tindak lanjut">
       <span className="p-row" style={{ justifyContent: 'space-between' }}><span className="p-mono" style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{f.no}</span>{tags}</span>
@@ -314,58 +373,76 @@ export function TindakLanjutDetailPage() {
       <ul className="tl-facts">
         <li><svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true"><path d={D.cal} /></svg><span>Tenggat <DeadlineMarker f={f} /></span></li>
         <li><svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true"><path d={D.user} /></svg><span>PIC {f.pic}</span></li>
-        <li><SrcIc k={kind} size={16} />{srcLink ? <Link to={srcLink} className="tl-link">{SOURCE_LABEL[kind]} {sourceId(f)}</Link> : <span>{SOURCE_LABEL[kind]}{kind !== 'arahan' ? ` ${sourceId(f)}` : ''}</span>}</li>
+        <li><SrcIc k={kind} size={16} />{srcLink && !skk ? <Link to={srcLink} className="tl-link">{srcText}</Link> : <span>{srcText}</span>}</li>
       </ul>
     </section>
   ) : (
-    <section className="p-card in-sec" aria-label="Ringkasan tindak lanjut">
+    <section className="p-card in-sec tl-head" aria-label="Ringkasan tindak lanjut">
       <span className="p-mono" style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{f.no}</span>
       <h2 className="in-h" style={{ fontSize: 22, lineHeight: '30px' }}>{f.action}</h2>
-      <div className="lk-meta" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-        <SourceCell f={f} link={!skk} />
-        <span className="p-row" style={{ gap: 6 }}><Av name={f.pic} />{f.pic}</span>
-        {f.status === 'selesai' ? <span>Selesai {finalDate ? formatDate(finalDate) : ''}</span> : f.status === 'dibatalkan' ? <span>Dibatalkan {f.cancelledAt ? formatDate(f.cancelledAt) : ''}</span> : <span>Tenggat <DeadlineMarker f={f} /></span>}
-      </div>
-    </section>
-  );
-
-  const pemeriksaan = verify && (
-    <section className="p-card in-sec" aria-label="Pemeriksaan">
-      <h2 className="in-h">Periksa hasil tindak lanjut</h2>
-      <span className="p-cap">Diajukan {f.pic} · {f.submittedAt ? formatWibFull(f.submittedAt) : ''} · {isOnTime({ ...f, dueAtOriginal: undefined }) ? 'diajukan tepat waktu' : `diajukan terlambat ${lateDaysAt(f.dueAt, f.submittedAt ?? tlNow())} hari kerja`}</span>
-      {f.returnedAt && (
-        <div className="tl-callout" role="note" aria-label="Dikembalikan sebelumnya">
-          <b>Dikembalikan sebelumnya</b>
-          <span>{f.returnReason}</span>
-          <span className="p-cap">{f.returnedBy} · {formatWibFull(f.returnedAt)}</span>
-        </div>
-      )}
-      {f.expectedEvidence && <div className="tl-req"><span className="p-lbl">Bukti yang diminta</span><div>{f.expectedEvidence}</div></div>}
-      {f.completionNote && <div><span className="p-lbl">Catatan penyelesaian</span><p style={{ margin: '4px 0 0' }}>{f.completionNote}</p></div>}
-      <Evidence f={f} newSince={f.returnedAt} tag="Terkunci" />
-      <span className="p-lbl">Catatan progres</span>
-      <ProgressNotes notes={f.notes} />
-      <div className="tl-decide" role="group" aria-label="Keputusan pemeriksaan">
-        {!mobile && <span className="p-cap" style={{ flex: 1 }}>Keputusan dicatat atas nama Anda.</span>}
-        <Btn onClick={() => open('kembalikan')}><Ic d={D.undo} size={16} />Kembalikan</Btn>
-        <Btn kind="primary" onClick={() => open('setujui')}><Ic d={D.check} size={16} />Setujui selesai</Btn>
-      </div>
-    </section>
-  );
-
-  const skkBukti = skk && !isFinal(f) && (
-    <section className="p-card in-sec" aria-label="Bukti tindak lanjut">
-      <h2 className="in-h">Bukti</h2>
-      {f.submittedAt && f.status === 'menunggu-verifikasi' ? (
+      {verify ? (
+        <><span className="tl-meta">Diajukan oleh {f.pic} · {f.submittedAt ? formatWibFull(f.submittedAt) : ''} · {submitWhen}</span>{chips(true)}</>
+      ) : skk ? (
         <>
-          <span className="p-cap">Diajukan {f.pic} · {formatWibFull(f.submittedAt)}</span>
-          <Evidence f={f} tag="Belum diperiksa" />
-          {f.completionNote && (<><span className="p-lbl">Catatan penyelesaian</span><div className="tl-quote">{f.completionNote}</div></>)}
+          {f.status === 'menunggu-verifikasi' && f.submittedAt
+            ? <span className="tl-meta">Diajukan selesai {formatDate(f.submittedAt)} · menunggu pemeriksaan {inc?.pic === giver ? 'PIC insiden' : giver}</span>
+            : metaLine(false)}
+          {chips(false)}
+        </>
+      ) : metaLine(true)}
+    </section>
+  );
+
+  /** Pemeriksaan (T17): kartu "Hasil yang diajukan" + "Catatan progres · {n}" + bar keputusan di kaki. */
+  const pemeriksaan = verify && (
+    <>
+      <section className="p-card in-sec" aria-label="Hasil yang diajukan">
+        <h2 className="in-h">Hasil yang diajukan</h2>
+        {f.returnedAt && (
+          <div className="tl-callout" role="note" aria-label="Dikembalikan sebelumnya">
+            <b>Dikembalikan sebelumnya</b>
+            <span>{f.returnReason}</span>
+            <span className="p-cap">{f.returnedBy} · {formatWibFull(f.returnedAt)}</span>
+          </div>
+        )}
+        {f.expectedEvidence && <div className="tl-kvcol"><span className="p-cap">Bukti yang diminta</span><span>{f.expectedEvidence}</span></div>}
+        {f.completionNote && <div className="tl-kvcol"><span className="p-lbl">Catatan penyelesaian</span><p style={{ margin: 0 }}>{f.completionNote}</p></div>}
+        <Evidence f={f} newSince={f.returnedAt} />
+      </section>
+      <section className="p-card in-sec" aria-label="Catatan progres">
+        <h2 className="in-h">Catatan progres · {f.notes.length}</h2>
+        <ProgressNotes notes={f.notes} />
+      </section>
+      <div className="tl-decide" role="region" aria-label="Keputusan pemeriksaan">
+        {!mobile && <div className="tl-decide-t"><b>Periksa hasil ini</b><span className="p-cap">Anda pemberi tugas · keputusan dicatat di jejak audit</span></div>}
+        <Btn onClick={() => open('kembalikan')}>Kembalikan</Btn>
+        <Btn kind="primary" onClick={() => open('setujui')}>Setujui selesai</Btn>
+      </div>
+    </>
+  );
+
+  /** SKK (TLS1): kartu "Pengerjaan" hanya baca: bukti yang diminta, catatan penyelesaian, diajukan, bukti + status per file. */
+  const skkKerja = skk && !isFinal(f) && (
+    <section className="p-card in-sec" aria-label="Pengerjaan">
+      <h2 className="in-h">Pengerjaan</h2>
+      <dl className="lk-kv1">
+        <dt>Bukti yang diminta</dt><dd>{f.expectedEvidence || '—'}</dd>
+        {f.status === 'menunggu-verifikasi' && (
+          <>
+            <dt>Catatan penyelesaian</dt><dd>{f.completionNote || '—'}</dd>
+            <dt>Diajukan</dt><dd>{f.pic}{f.submittedAt ? ` · ${formatWibFull(f.submittedAt)}` : ''}</dd>
+          </>
+        )}
+      </dl>
+      {f.status === 'menunggu-verifikasi' && f.evidence.length > 0 ? (
+        <>
+          <Evidence f={f} tag={{ text: 'Belum diperiksa', cls: 't-caution' }} />
+          <span className="p-cap">Klik nama file atau ikon mata untuk pratinjau di panel samping.</span>
         </>
       ) : (
         <span className="p-cap">Belum ada bukti yang diajukan.</span>
       )}
-      <span className="p-cap">Hanya baca.</span>
+      <p className="p-cap" style={{ margin: 0 }}>Catatan progres dan draf bukti tidak ditampilkan untuk SKK.</p>
     </section>
   );
 
@@ -373,20 +450,20 @@ export function TindakLanjutDetailPage() {
     <section className="p-card in-sec tl-verif" aria-label="Hasil">
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><h2 className="in-h" style={{ flex: 1 }}>Hasil</h2><span className="p-tag t-ok">Selesai</span></div>
       <span className="p-cap">{self ? 'Dikerjakan dan diperiksa sendiri oleh' : 'Diperiksa oleh'} {f.verifiedBy} · {f.verifiedAt ? formatWibFull(f.verifiedAt) : ''}</span>
-      {f.expectedEvidence && <div className="tl-req"><span className="p-lbl">Bukti yang diminta</span><div>{f.expectedEvidence}</div></div>}
-      {f.completionNote && <div><span className="p-lbl">Catatan penyelesaian</span><p style={{ margin: '4px 0 0' }}>{f.completionNote}</p></div>}
-      <Evidence f={f} tag="Resmi" />
+      {f.expectedEvidence && <div className="tl-kvcol"><span className="p-cap">Bukti yang diminta</span><span>{f.expectedEvidence}</span></div>}
+      {f.completionNote && <div className="tl-kvcol"><span className="p-lbl">Catatan penyelesaian</span><p style={{ margin: 0 }}>{f.completionNote}</p></div>}
+      <Evidence f={f} tag={{ text: 'Resmi', cls: 't-neutral' }} />
     </section>
   );
   const batal = f.status === 'dibatalkan' && (
     <section className="p-card in-sec" aria-label="Pembatalan">
       <div className="in-bn err" role="note"><Ic d={D.close} size={18} /><div className="body"><b>Dibatalkan oleh {f.cancelledBy === 'Sistem' ? 'sistem' : f.cancelledBy} · {f.cancelledAt ? formatWibFull(f.cancelledAt) : ''}</b><br />{f.cancelReason}<br /><span className="p-cap">Tidak dihitung terlambat.</span></div></div>
-      {f.evidence.length > 0 && <Evidence f={f} tag="Tidak diajukan" />}
+      {f.evidence.length > 0 && <Evidence f={f} tag={{ text: 'Tidak diajukan', cls: 't-neutral' }} />}
     </section>
   );
   const notesCard = !skk && isFinal(f) && (
     <section className="p-card in-sec" aria-label="Catatan progres">
-      <h2 className="in-h">Catatan progres</h2>
+      <h2 className="in-h">Catatan progres · {f.notes.length}</h2>
       <ProgressNotes notes={f.notes} />
     </section>
   );
@@ -417,22 +494,33 @@ export function TindakLanjutDetailPage() {
     </section>
   );
 
+  // Kartu Sumber tampil untuk semua peran (PRD TLJ-01 D-01 menang atas board T14N yang memindahkan sumber ke Rincian).
+  const role2 = giverRole(giver, inc);
   const rincian = (
     <section className="p-card in-sec" aria-label="Rincian">
       <h2 className="in-h">Rincian</h2>
-      <dl className="tl-kv">
+      <dl className="lk-kv1 tl-rincian">
+        {skk && <><dt>KKKS</dt><dd>{orgOf(f, incidents)}</dd></>}
         <dt>Jenis tindakan</dt><dd>{f.jenis ?? 'Lainnya'}</dd>
         {kind === 'insiden' && <><dt>Tujuan</dt><dd>{tujuanText(f.tujuan)}</dd></>}
         <dt>Asal</dt><dd>{ASAL_LABEL[asal]}</dd>
-        <dt>PIC</dt><dd style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Av name={f.pic} />{f.pic}</dd>
-        <dt>Pemberi tugas</dt><dd>{giver}{userTitle(giver) ? ` · ${userTitle(giver)}` : ''}{self && <div><span className="p-tag t-neutral">Diperiksa sendiri</span></div>}</dd>
-        <dt>Tenggat</dt><dd>{isFinal(f) ? formatDate(f.dueAt) : <DeadlineMarker f={f} />}{f.status === 'dibatalkan' && <div className="p-cap">Tidak dihitung terlambat</div>}</dd>
-        {origDiff && <><dt>Tenggat awal</dt><dd>{formatDate(originalDue(f))}<div className="p-cap">Dipakai untuk ketepatan</div></dd></>}
-        {f.status === 'selesai' && <><dt>Tanggal selesai</dt><dd>{finalDate ? formatDate(finalDate) : '-'} · {isOnTime(f) ? 'Tepat waktu' : `Terlambat ${lateAtFinish(f)} hari kerja`}<div className="p-cap">Tanggal selesai = tanggal pengajuan.</div></dd></>}
-        {f.status === 'menunggu-verifikasi' && <><dt>Diajukan</dt><dd>{f.submittedAt ? formatWibFull(f.submittedAt) : ''}</dd></>}
+        <dt>PIC</dt><dd>{f.pic}</dd>
+        <dt>Pemberi tugas</dt>
+        <dd>
+          {skk ? giver : `${giver}${role2 ? ` (${role2})` : ''}${!isGiver ? ' · juga pemeriksa' : ''}`}
+          {self && <div><span className="p-tag t-neutral">Diperiksa sendiri</span></div>}
+        </dd>
+        <dt>Tenggat</dt>
+        <dd>
+          {formatDate(f.dueAt)}
+          {f.status === 'dibatalkan' ? <div className="sub">Tidak dihitung terlambat</div> : dlShort && <div className={'sub' + (dlTone ? ` tl-tone ${dlTone}` : '')}>{dlShort}</div>}
+        </dd>
+        <dt>Tenggat awal</dt><dd>{origDiff ? <>{formatDate(originalDue(f))}<div className="sub">Dipakai untuk ketepatan</div></> : 'Sama dengan tenggat'}</dd>
+        {f.status === 'selesai' && <><dt>Tanggal selesai</dt><dd>{finalDate ? formatDate(finalDate) : '-'} · {isOnTime(f) ? 'Tepat waktu' : `Terlambat ${lateAtFinish(f)} hari kerja`}<div className="sub">Tanggal selesai = tanggal pengajuan.</div></dd></>}
       </dl>
     </section>
   );
+  const incStatus = inc && (inc.status === 'ditutup' && closedAtOf(inc) ? `Ditutup ${formatDate(closedAtOf(inc)!)}` : STATUS_LABEL[inc.status]);
   const sumber = (
     <section className="p-card in-sec tl-src-card" aria-label="Sumber">
       <div className="lk-card-head" style={{ marginBottom: 0 }}>
@@ -443,7 +531,7 @@ export function TindakLanjutDetailPage() {
         <>
           <span className="p-cap">Arahan SKK · di luar PERISAI</span>
           <b>{f.arahan.title}</b>
-          <dl className="tl-kv">
+          <dl className="lk-kv1">
             <dt>Tanggal arahan</dt><dd>{formatDate(f.arahan.date)}</dd>
             <dt>Cara penyampaian</dt><dd>{f.arahan.channel}</dd>
             <dt>Pemberi arahan</dt><dd>{f.arahan.giver}</dd>
@@ -462,30 +550,32 @@ export function TindakLanjutDetailPage() {
         </>
       ) : (
         <>
-          <div className="r">
-            <span className="p-mono" style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{f.incidentNo}</span>
-            {inc && <span className={`p-tag ${srcTag(inc)}`} style={{ height: 20, fontSize: 11 }}>{STATUS_LABEL[inc.status]}</span>}
+          <div className="tl-srchd">
+            <SrcIc k={kind} size={20} />
+            <div>
+              <span className="p-cap">Insiden · <span className="p-mono">{f.incidentNo}</span></span>
+              {inc && <b>{inc.title}</b>}
+              {asalNote(f) && <span className="p-cap">{asalNote(f)}</span>}
+            </div>
           </div>
-          {inc && (skk ? <b>{inc.title}</b> : <Link to={`/insiden/${inc.no}`} className="tl-link">{inc.title}</Link>)}
           {inc && (
-            <dl className="tl-kv">
-              {skk && <><dt>KKKS</dt><dd>{inc.org}</dd></>}
+            <dl className="lk-kv1">
+              <dt>Kategori</dt><dd>{inc.category}</dd>
+              {skk && <><dt>Status insiden</dt><dd>{incStatus}</dd></>}
               <dt>PIC insiden</dt><dd>{inc.pic ?? '—'}</dd>
-              <dt>Lokasi</dt><dd>{inc.location.split(' · ')[0]} · {inc.wk}</dd>
             </dl>
           )}
         </>
       )}
-      {asal !== 'langsung' && kind !== 'arahan' && <span className="tl-asal">{asal === 'saran' ? 'Dari saran pemeriksa' : 'Dari arahan SKK'}</span>}
     </section>
   );
   const arahanCard = asal === 'arahan' && kind === 'insiden' && (
     <section className="p-card in-sec" aria-label="Arahan SKK">
       <h2 className="in-h">Arahan SKK</h2>
-      <p style={{ margin: 0 }}>{directive?.text ?? f.action}</p>
-      <dl className="tl-kv">
-        <dt>Pemberi arahan</dt><dd>{f.sourceLabel ?? '—'}{userTitle(f.sourceLabel ?? '') ? '' : ' · SKK Migas'}</dd>
-        <dt>Disampaikan</dt><dd>{directive ? formatWibFull(directive.at) : formatWibFull(f.createdAt)}</dd>
+      <dl className="lk-kv1">
+        <dt>Isi arahan</dt><dd>“{(directive?.text ?? f.action).replace(/[“”]/g, '')}”</dd>
+        <dt>Pemberi arahan</dt><dd>{f.sourceLabel ?? '—'}{f.sourceLabel === DEMO_USERS.pengawas.name ? ` · ${DEMO_USERS.pengawas.roleLabel}` : userTitle(f.sourceLabel ?? '') ? '' : ' · SKK Migas'}</dd>
+        <dt>Disampaikan</dt><dd>{directive ? formatWibFull(directive.at) : formatWibFull(f.createdAt)} · di Detail insiden</dd>
       </dl>
     </section>
   );
@@ -495,13 +585,13 @@ export function TindakLanjutDetailPage() {
       {banners}
       {titleCard}
       {pemeriksaan}
-      {skkBukti}
+      {skkKerja}
       {!verify && !isFinal(f) && !skk && (
         <FollowUpWorkCard
           f={f} giver={giver} work={work} pull={pull}
           note={note} onNote={setNote} notePhotos={notePhotos} onAttachPhoto={() => setNotePhotos(notePhotos + 1)}
           doneNote={doneNote} onDoneNote={setDoneNote}
-          onStart={doStart} onAddNote={doNote} onPickFile={doFile} onRemoveFile={doRemove} onSubmit={() => setDlg('ajukan')} onWithdraw={doTarik}
+          onStart={doStart} onAddNote={doNote} onPickFile={doFile} onRemoveFile={doRemove} onSubmit={() => setDlg('ajukan')} onWithdraw={() => open('tarik')}
         />
       )}
       {hasil}
@@ -517,7 +607,7 @@ export function TindakLanjutDetailPage() {
   const footPrimary = mobile && !skk && tab === 'detail' && (
     work && f.status === 'belum-dimulai' ? <Btn kind="primary" onClick={doStart}>Mulai kerjakan</Btn>
       : work ? <Btn kind="primary" disabled={f.evidence.length === 0} onClick={() => setDlg('ajukan')}>Ajukan selesai</Btn>
-      : pull ? <Btn onClick={doTarik}>Tarik pengajuan</Btn>
+      : pull ? <Btn onClick={() => open('tarik')}>Tarik pengajuan</Btn>
       : null
   );
 
@@ -543,6 +633,7 @@ export function TindakLanjutDetailPage() {
           )}
           {dlg === 'ajukan' && (
             <TlDialog title="Ajukan selesai?" width={520} full={mobile} onClose={closeDlg} footer={footer('Ajukan selesai', doAjukan)}>
+              {errBanner}
               <span>Bukti dikunci dan {self ? 'Anda' : giver} akan memeriksa.</span>
               {mobile && (
                 <div className="p-field">
@@ -559,32 +650,42 @@ export function TindakLanjutDetailPage() {
               {extPending && <span className="p-cap">Permintaan perpanjangan yang menunggu akan gugur.</span>}
             </TlDialog>
           )}
+          {dlg === 'tarik' && (
+            <TlDialog title="Tarik pengajuan?" width={480} full={mobile} onClose={closeDlg} footer={footer('Tarik pengajuan', doTarik)}>
+              {errBanner}
+              <span>Status kembali Dikerjakan dan bukti bisa diubah lagi.</span>
+            </TlDialog>
+          )}
           {dlg === 'setujui' && (
             <TlDialog title={self ? 'Periksa pekerjaan Anda sendiri?' : 'Setujui penyelesaian?'} width={480} full={mobile} onClose={closeDlg} footer={footer('Setujui', doSetujui)}>
+              {errBanner}
               <span>Tindak lanjut menjadi Selesai dan bukti menjadi resmi. Status ini tidak bisa dibuka kembali.</span>
               {self && <span className="p-cap">Anda juga PIC. Riwayat mencatat "Dikerjakan dan diperiksa sendiri".</span>}
             </TlDialog>
           )}
           {dlg === 'kembalikan' && (
             <TlDialog title="Kembalikan ke PIC" width={480} full={mobile} onClose={closeDlg} footer={footer('Kembalikan', doKembalikan)}>
-              <span>{f.pic} menerima alasan Anda, lalu bisa mengganti bukti dan mengajukan selesai lagi. Keterlambatan dihitung lagi sejak dikembalikan.</span>
+              {errBanner}
+              <span>{f.pic} menerima alasan Anda, lalu bisa mengganti bukti dan mengajukan selesai lagi. Hitungan terlambat berjalan lagi sejak dikembalikan.</span>
               {reasonField()}
             </TlDialog>
           )}
           {dlg === 'tenggat' && (
             <TlDialog title="Ubah tenggat" width={480} full={mobile} onClose={closeDlg} footer={footer('Ubah tenggat', doTenggat)}>
-              <span>Tenggat awal {formatDate(originalDue(f))} tetap tercatat dan dipakai untuk ketepatan. PIC diberi tahu.</span>
-              {dateField('Tenggat baru', !newDue ? 'Pilih tanggal tenggat baru.' : newDue < tlNow().slice(0, 10) ? 'Tenggat baru tidak boleh sebelum hari ini.' : null, tlNow().slice(0, 10))}
+              {errBanner}
+              <span>Tenggat awal {formatDate(originalDue(f))} tetap tercatat.</span>
+              {dateField('Tenggat baru', !newDue ? 'Pilih tanggal tenggat baru.' : !isWorkday(newDue) ? 'Bukan hari kerja.' : null, tlNow().slice(0, 10))}
               {extPending && <span className="p-cap">Permintaan perpanjangan dari {f.pic} akan gugur.</span>}
               {reasonField()}
             </TlDialog>
           )}
           {dlg === 'pic' && (
             <TlDialog title="Ganti PIC" width={480} full={mobile} onClose={closeDlg} footer={footer('Ganti PIC', doPic)}>
-              <span>PIC lama dan PIC baru diberi tahu. Bukti yang belum diajukan tetap tersimpan.</span>
+              {errBanner}
+              <span>PIC lama dan PIC baru diberi tahu.</span>
               <div className="p-field">
                 <span className="p-lbl" style={{ color: 'var(--ink)' }}>PIC baru<span className="p-req">*</span></span>
-                <select className="p-input" aria-label="PIC baru" value={newPic} onChange={(e) => setNewPic(e.target.value)}>
+                <select className={'p-input' + (tried && !newPic ? ' err' : '')} aria-label="PIC baru" value={newPic} onChange={(e) => setNewPic(e.target.value)}>
                   <option value="">Pilih PIC</option>
                   {picOptions(inc?.wk).filter((u) => u.name !== f.pic).map((u) => <option key={u.name} value={u.name}>{u.name} · {u.title} · {activeCount(all, u.name)} aktif</option>)}
                 </select>
@@ -596,30 +697,35 @@ export function TindakLanjutDetailPage() {
           )}
           {dlg === 'batal' && (
             <TlDialog title="Batalkan tindak lanjut?" width={480} full={mobile} onClose={closeDlg} footer={footer('Batalkan tindak lanjut', doBatal, 'destructive')}>
-              <span>Tindak lanjut {f.no} tidak berlaku lagi dan PIC diberi tahu. Data tidak dihapus dan tidak dihitung terlambat.</span>
+              {errBanner}
+              <span>Tindak lanjut <span className="p-mono">{f.no}</span> tidak berlaku lagi dan PIC diberi tahu. Data tidak dihapus.</span>
               {reasonField()}
             </TlDialog>
           )}
           {dlg === 'ext' && (
-            <TlDialog title="Minta perpanjangan" width={480} full={mobile} onClose={closeDlg} footer={footer('Kirim permintaan', doExt)}>
-              <span>{giver} memutuskan permintaan ini. Tenggat awal {formatDate(originalDue(f))} tetap dipakai untuk ketepatan.</span>
-              {dateField('Tenggat baru', extErr, f.dueAt.slice(0, 10))}
+            <TlDialog title="Minta perpanjangan tenggat" width={480} full={mobile} onClose={closeDlg} footer={footer('Kirim permintaan', doExt)}>
+              <dl className="tl-extinfo">
+                <dt>Tenggat berlaku</dt><dd><b>{formatDay(f.dueAt)}</b></dd>
+                <dt>Tenggat awal</dt><dd>{formatDay(originalDue(f))}</dd>
+                <dt>Diputus oleh</dt><dd>{giver} (pemberi tugas)</dd>
+              </dl>
+              {dateField('Tenggat baru', extErr, f.dueAt.slice(0, 10), 'Setelah tenggat berlaku, maks. 180 hari kerja')}
+              {errBanner}
               {reasonField()}
+              <span className="p-cap">Ketepatan waktu tetap dihitung dari tenggat awal.</span>
             </TlDialog>
           )}
           {dlg === 'ext-ok' && f.ext && (
             <TlDialog title="Setujui perpanjangan?" width={480} full={mobile} onClose={closeDlg} footer={footer('Setujui', doExtOk)}>
+              {errBanner}
               <span>{f.ext.by} meminta tenggat diundur ke {formatDate(f.ext.date)}: {f.ext.reason}</span>
               <span className="p-cap">Anda boleh mengubah tanggal sebelum menyetujui. Tenggat awal {formatDate(originalDue(f))} tetap dipakai untuk ketepatan.</span>
-              <div className="p-field">
-                <span className="p-lbl" style={{ color: 'var(--ink)' }}>Tenggat yang disetujui<span className="p-req">*</span></span>
-                <input type="date" className="p-input" aria-label="Tenggat yang disetujui" value={newDue || f.ext.date} min={f.dueAt.slice(0, 10)} onChange={(e) => setNewDue(e.target.value)} />
-                {(() => { const e = extDateErr(f, newDue || f.ext.date); return (tried || newDue) && e ? <span className="p-help err" role="alert">{e}</span> : null; })()}
-              </div>
+              {dateField('Tenggat yang disetujui', extDateErr(f, newDue || f.ext.date), f.dueAt.slice(0, 10), undefined, newDue || f.ext.date)}
             </TlDialog>
           )}
           {dlg === 'ext-no' && f.ext && (
             <TlDialog title="Tolak perpanjangan?" width={480} full={mobile} onClose={closeDlg} footer={footer('Tolak', doExtNo)}>
+              {errBanner}
               <span>Tenggat tetap {formatDate(f.dueAt)}. {f.ext.by} diberi tahu beserta alasan Anda.</span>
               {reasonField()}
             </TlDialog>

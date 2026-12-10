@@ -52,8 +52,8 @@ describe('Filter, URL, strip', () => {
   });
   it('strip KKKS dan SKK; SKK hanya menghitung final', () => {
     const rows = [fu({ dueAt: '2027-01-29T17:00:00' }), fu({ status: 'berjalan', dueAt: '2027-01-29T17:00:00' }), fu({ status: 'selesai', submittedAt: '2026-11-01T09:00:00' })];
-    expect(stripKkks(rows).map((s) => s.value)).toEqual(['1', '1', '0', '0', '1', '100%']);
-    expect(stripSkk(rows).map((s) => s.value)).toEqual(['1', '0', '100%', '0']);
+    expect(stripKkks(rows).map((s) => s.value)).toEqual(['1', '1', '0', '1', '0', '100%']);
+    expect(stripSkk(rows).map((s) => s.value)).toEqual(['1', '0', '0', '100%']);
   });
   it('SKK: TL insiden semua status; sumber lain hanya final (K1)', () => {
     const list = [fu({ no: 'a', status: 'berjalan' }), fu({ no: 'b', sourceKind: 'kerawanan', incidentNo: '', status: 'berjalan' }), fu({ no: 'c', sourceKind: 'kerawanan', incidentNo: '', status: 'selesai' })];
@@ -62,6 +62,6 @@ describe('Filter, URL, strip', () => {
   it('label Perlu Anda kerjakan / periksa', () => {
     expect(perluAnda(fu({}), 'Rudi Hartono')).toBe('Perlu Anda kerjakan');
     expect(perluAnda(fu({ status: 'menunggu-verifikasi' }), 'Andi Pratama')).toBe('Perlu Anda periksa');
-    expect(perluAnda(fu({ status: 'berjalan', ext: { at: '', by: 'Rudi Hartono', date: '2026-11-13', reason: 'x', status: 'menunggu' } }), 'Andi Pratama')).toBe('Perlu Anda periksa');
+    expect(perluAnda(fu({ status: 'berjalan', ext: { at: '', by: 'Rudi Hartono', date: '2026-11-13', reason: 'x', status: 'menunggu' } }), 'Andi Pratama')).toBe('Perpanjangan diminta');
   });
 });

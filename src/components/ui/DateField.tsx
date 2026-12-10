@@ -32,9 +32,11 @@ interface Props {
   /** hari ini untuk sorotan dan tombol "Hari ini" (bawaan: tanggal demo) */
   today?: string;
   style?: CSSProperties;
+  /** format teks tanggal terpilih (bawaan "28 Okt 2026"), mis. dengan nama hari */
+  format?: (iso: string) => string;
 }
 
-export function DateField({ value, onChange, label, min, max, invalid, disabled, placeholder = 'Pilih tanggal', id, today = demoNow().slice(0, 10), style }: Props) {
+export function DateField({ value, onChange, label, min, max, invalid, disabled, placeholder = 'Pilih tanggal', id, today = demoNow().slice(0, 10), style, format = formatDate }: Props) {
   const uid = useId();
   const [open, setOpen] = useState(false);
   const base = parse(value) ?? parse(today)!;
@@ -99,13 +101,13 @@ export function DateField({ value, onChange, label, min, max, invalid, disabled,
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? uid : undefined}
-        aria-label={`${label}: ${value ? formatDate(value) : 'belum dipilih'}`}
+        aria-label={`${label}: ${value ? format(value) : 'belum dipilih'}`}
         aria-invalid={invalid || undefined}
         disabled={disabled}
         onClick={toggle}
         style={{ width: '100%', textAlign: 'left', cursor: disabled ? 'not-allowed' : 'pointer', font: 'inherit', color: 'inherit', border: 0 }}
       >
-        <span style={{ flex: 1, color: value ? undefined : 'var(--ink-muted)' }}>{value ? formatDate(value) : placeholder}</span>
+        <span style={{ flex: 1, color: value ? undefined : 'var(--ink-muted)' }}>{value ? format(value) : placeholder}</span>
         <Icon name="calendar" size={16} />
       </button>
       {open && (

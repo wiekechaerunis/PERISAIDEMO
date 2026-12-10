@@ -25,6 +25,12 @@ export const canCreateArahan = (role: Role) => role === 'pejabat' || role === 'p
 export const lowerFirst = (t: string) => t.replace(/\.$/, '').replace(/^(.)/, (c) => c.toLowerCase());
 export const dueShort = (f: FollowUp) => formatDateShort(f.dueAt);
 export const dueFull = (f: FollowUp) => formatDate(f.dueAt);
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+/** "Jumat, 6 Nov 2026" (dialog tenggat, board TLP1/TLF1). */
+export const formatDay = (iso: string) => {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return `${HARI[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${formatDate(iso)}`;
+};
 
 /** Label dan warna tag status di modul: "Dikembalikan" bukan status, tampil Dikerjakan (Tabel S-1). */
 export const MOD_LABEL: Record<FollowUpStatus, string> = {
@@ -112,9 +118,11 @@ export function saveScope(me: string, s: Scope) {
   try { localStorage.setItem(scopeKey(me), s); } catch { /* tanpa penyimpanan */ }
 }
 
-/** Label baris yang menunggu tindakan pengguna (FR-TL-14). */
-export function perluAnda(f: FollowUp, me: string): 'Perlu Anda kerjakan' | 'Perlu Anda periksa' | null {
-  if (f.createdBy === me && (f.status === 'menunggu-verifikasi' || f.ext?.status === 'menunggu')) return 'Perlu Anda periksa';
+export type PerluLabel = 'Perlu Anda kerjakan' | 'Perlu Anda periksa' | 'Perpanjangan diminta';
+/** Label baris yang menunggu tindakan pengguna (FR-TL-14; board TLD1/TLD2). Perpanjangan yang menunggu keputusan Anda: "Perpanjangan diminta". */
+export function perluAnda(f: FollowUp, me: string): PerluLabel | null {
+  if (f.createdBy === me && f.status === 'menunggu-verifikasi') return 'Perlu Anda periksa';
+  if (f.createdBy === me && f.pic !== me && f.ext?.status === 'menunggu' && isWorkable(f)) return 'Perpanjangan diminta';
   if (f.pic === me && isWorkable(f)) return 'Perlu Anda kerjakan';
   return null;
 }
@@ -221,30 +229,40 @@ export function sortBy(key: SortKey | null, dir: 'asc' | 'desc') {
 }
 
 // ---- Strip ringkasan (FR-TL-13): satu himpunan dengan tabel ----
-export interface StripItem { key: string; label: string; value: string; apply?: Partial<TlFilter>; tone?: 'late' }
-const pct = (rows: FollowUp[]) => {
+export interface StripItem {
+  key: string; label: string; value: string; apply?: Partial<TlFilter>; tone?: 'late';
+  /** teks kecil di sebelah angka ("7 dari 9", "perlu Anda periksa") */
+  sub?: string;
+}
+const pct = (rows: FollowUp[]): Pick<StripItem, 'value' | 'sub'> => {
   const done = rows.filter((f) => f.status === 'selesai');
-  return done.length ? `${Math.round((done.filter(isOnTime).length / done.length) * 100)}%` : '—';
+  if (!done.length) return { value: '—' };
+  const ok = done.filter(isOnTime).length;
+  return { value: `${Math.round((ok / done.length) * 100)}%`, sub: `${ok} dari ${done.length}` };
 };
-export function stripKkks(rows: FollowUp[]): StripItem[] {
+/** KKKS (board TLD1–TLD3): Belum dimulai · Dikerjakan · Menunggu pemeriksaan · Selesai · Terlambat · % tepat waktu. */
+export function stripKkks(rows: FollowUp[], scope?: Scope): StripItem[] {
   const n = (p: (f: FollowUp) => boolean) => String(rows.filter(p).length);
   return [
     { key: 'belum', label: 'Belum dimulai', value: n((f) => f.status === 'belum-dimulai'), apply: { status: ['belum-dimulai'] } },
     { key: 'kerja', label: 'Dikerjakan', value: n((f) => f.status === 'berjalan' || f.status === 'dikembalikan'), apply: { status: ['berjalan'] } },
-    { key: 'periksa', label: 'Menunggu pemeriksaan', value: n((f) => f.status === 'menunggu-verifikasi'), apply: { status: ['menunggu-verifikasi'] } },
-    { key: 'late', label: 'Terlambat', value: n(isLate), apply: { due: 'late' }, tone: 'late' },
+    {
+      key: 'periksa', label: 'Menunggu pemeriksaan', value: n((f) => f.status === 'menunggu-verifikasi'), apply: { status: ['menunggu-verifikasi'] },
+      sub: scope === 'given' ? 'perlu Anda periksa' : undefined,
+    },
     { key: 'selesai', label: 'Selesai', value: n((f) => f.status === 'selesai'), apply: { status: ['selesai'] } },
-    { key: 'pct', label: '% tepat waktu', value: pct(rows) },
+    { key: 'late', label: 'Terlambat', value: n(isLate), apply: { due: 'late' }, tone: 'late' },
+    { key: 'pct', label: '% tepat waktu', ...pct(rows) },
   ];
 }
-/** SKK: hanya menghitung yang final (A-6). */
+/** SKK: hanya menghitung yang final (A-6; board TLD4): Selesai · Dibatalkan · Terlambat saat selesai · % tepat waktu. */
 export function stripSkk(rows: FollowUp[]): StripItem[] {
   const fin = rows.filter(isFinal);
   return [
     { key: 'selesai', label: 'Selesai', value: String(fin.filter((f) => f.status === 'selesai').length), apply: { status: ['selesai'] } },
     { key: 'batal', label: 'Dibatalkan', value: String(fin.filter((f) => f.status === 'dibatalkan').length), apply: { status: ['dibatalkan'] } },
-    { key: 'pct', label: '% tepat waktu', value: pct(fin) },
     { key: 'late', label: 'Terlambat saat selesai', value: String(fin.filter((f) => f.status === 'selesai' && !isOnTime(f)).length), apply: { tepat: 'late' }, tone: 'late' },
+    { key: 'pct', label: '% tepat waktu', ...pct(fin) },
   ];
 }
 
