@@ -20,9 +20,11 @@ export interface Extraction {
   patokan: Found<string> | null;
   category: Found<string> | null;
   securityImpact: Found<string> | null;
-  ops: Found<{ state: OpsImpact; hours: number | null }> | null;
+  ops: Found<{ state: OpsImpact; hours: number | null; ongoing?: boolean }> | null;
   casualty: Found<{ kind: CasualtyKind | 'none'; count: number }> | null;
   lossIdr: Found<number> | null;
+  /** "belum tahu"/"masih dihitung" → centang Belum diketahui (prompt 3 Des Lapor cepat R5) */
+  lossUnknown?: Found<boolean> | null;
   handledBy: Found<HandledBy> | null;
   /** sumbu yang terdampak (Properti/operasi, Manusia, Lingkungan pengamanan, Data dan informasi) */
   axes: Found<ImpactAxisKey[]> | null;

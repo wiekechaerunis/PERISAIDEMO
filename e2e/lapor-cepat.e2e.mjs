@@ -97,13 +97,13 @@ await page.getByRole('button', { name: 'Tetap di sini' }).click();
 await page.getByRole('link', { name: 'Ceritakan kejadian' }).click(); await wait(300);
 await sendStory(STORY);
 r.summary = (await page.locator('.cp-th .cp-b').nth(2).innerText()).replace(/\s+/g, ' ');
-assert.match(r.summary, /Ini insiden: Pencurian kabel listrik pompa sumur ADR-07/);
-assert.match(r.summary, /WAKTU KEJADIAN.*dari foto/);
+// 3 Des (pengurai bersama): waktu dari cerita, lokasi dari foto; isian yang sudah terjawab tidak ditanyakan
+assert.match(r.summary, /Ini insiden · Pencurian kabel listrik sumur ADR-07/);
+assert.match(r.summary, /Waktu: .* dari cerita, perlu dicek/);
 assert.match(r.summary, /LOKASI.*dari foto: koordinat 2 foto/);
-assert.equal(await lastAi(), 'Apa saja yang terdampak?');
-await shot('LC2-Cerita');
-await page.locator('.cp-th').getByRole('button', { name: 'Lanjut' }).click(); await wait(1200);
+// cerita hanya menyebut "pompa mati" tanpa durasi → durasi ditanyakan
 assert.equal(await lastAi(), 'Pompa berhenti berapa lama, atau masih mati sekarang?');
+await shot('LC2-Cerita');
 await chip('1–6 jam');
 assert.match(await lastAi(), /Satu lagi, boleh dilewati: foto dan video ini tentang apa\?/);
 await shot('LC2c-KeteranganMedia');
@@ -150,9 +150,9 @@ await wait(2500);
 await page.getByRole('link', { name: 'Ceritakan kejadian' }).click(); await wait(300);
 await sendStory(STORY);
 // titik 8,4 km membuat lokasi tidak disarankan dari foto → Asisten bertanya
-assert.equal(await lastAi(), 'Di mana tepatnya?');
+// 3 Des R4: patokan dari cerita, titik tetap ditanyakan; yang terdampak sudah terbaca dari cerita
+assert.equal(await lastAi(), 'Cerita menyebut Sumur ADR-07. Pilih titiknya di peta supaya wilayah kerjanya tepat.');
 await chip('Lokasi saya sekarang');
-await page.locator('.cp-th').getByRole('button', { name: 'Lanjut' }).click(); await wait(1200);
 await chip('Masih mati');
 await page.locator('.cp-th').getByRole('button', { name: 'Lewati' }).click(); await wait(1200);
 await page.getByRole('link', { name: 'Ke ringkasan' }).click(); await wait(500);
@@ -162,7 +162,8 @@ r.sk151 = {
   sum: await page.getByText(/foto akan ditandai untuk pemeriksa/).innerText(),
 };
 assert.ok(r.sk151.tags.includes('Waktu foto tidak sesuai') && r.sk151.tags.includes('Lokasi foto jauh'));
-assert.ok(r.sk151.msg.some((m) => m === 'Diambil 5 hari sebelum waktu kejadian.'));
+// 3 Des: waktu kejadian dari cerita ("jam 1 malam tadi", 01:00), bukan jam foto → selisih foto lama 4 hari
+assert.ok(r.sk151.msg.some((m) => m === 'Diambil 4 hari sebelum waktu kejadian.'));
 assert.equal(r.sk151.sum, '2 foto akan ditandai untuk pemeriksa');
 // SK-153: screenshot tanpa metadata tanpa tanda
 const shotRow = page.locator('.p-file', { hasText: 'Screenshot_0412.png' });
@@ -186,7 +187,7 @@ r.sk152 = {
   cmp: await page.locator('.p-files .p-cap').allInnerTexts(),
 };
 assert.match(r.sk152.head, /^2 lampiran perlu dicek\./);
-assert.ok(r.sk152.cmp.some((c) => /^Diambil .* · 5 hari sebelum waktu kejadian$/.test(c)));
+assert.ok(r.sk152.cmp.some((c) => /^Diambil .* · 4 hari sebelum waktu kejadian$/.test(c)));
 assert.ok(r.sk152.cmp.some((c) => /^± 8,\d km dari titik kejadian$/.test(c)));
 await page.getByText(/lampiran perlu dicek\./).scrollIntoViewIfNeeded();
 await shot('LC6-PeriksaLampiran');
@@ -222,7 +223,8 @@ assert.ok(await page.getByText('Sinyal hilang. Unggahan lanjut otomatis.').isVis
 await shot('LC1w-MenungguSinyal');
 await page.getByRole('link', { name: 'Lapor tanpa foto' }).click(); await wait(300);
 await sendStory(STORY);
-await page.locator('.cp-th').getByRole('button', { name: 'Lanjut' }).click(); await wait(1200);
+// 3 Des R4: yang terdampak sudah terbaca dari cerita, lokasi sudah ada → langsung durasi operasi
+assert.equal(await lastAi(), 'Pompa berhenti berapa lama, atau masih mati sekarang?');
 await chip('1–6 jam');
 await page.getByRole('link', { name: 'Ke ringkasan' }).click(); await wait(400);
 assert.ok(await page.locator('.foot').getByRole('button', { name: 'Ajukan' }).isDisabled(), 'SK-158: Ajukan nonaktif');

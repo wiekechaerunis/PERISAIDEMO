@@ -102,6 +102,10 @@ export interface ReportDraft {
   origin?: 'lapor-cepat';
   /** INS-08 FR-INS-186: isian yang disarankan dari metadata foto (tag "Dari foto") */
   fromPhoto?: ('time' | 'loc')[];
+  /** isian yang diambil dari cerita oleh Asisten Lapor cepat ("Dari cerita · Perlu dicek") */
+  fromStory?: 'time'[];
+  /** waktu foto bila berbeda > 2 jam dari waktu di cerita (ditampilkan berdampingan di Ringkasan) */
+  photoTakenAt?: string;
 }
 
 export const emptyDraft = (): ReportDraft => ({

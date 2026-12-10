@@ -51,7 +51,7 @@ export function LcStoryPage() {
   const stripLbl = uploading ? (videosUp === uploading ? `${uploading} video masih diunggah` : `${uploading} foto/video masih diunggah`) : `${media.length} foto/video terunggah`;
   const done = chat.started && !chat.pending && !typing;
   const toSummary = draft.kind === 'kerawanan' ? STEP_ROUTES.detailKerawanan : STEP_ROUTES.ringkasan;
-  const ctx = () => ({ now: demoNow(), photoTime: saranDariFoto(useLcStore.getState().media, LC_CONFIG, demoNow()).takenAt });
+  const ctx = () => ({ now: demoNow(), photoTime: saranDariFoto(useLcStore.getState().media, LC_CONFIG, demoNow()).takenAt, patokan: useDraftStore.getState().draft.patokan || undefined });
 
   /** Isian berikutnya (Tabel Q-1); bila habis, satu pesan keterangan untuk media tanpa keterangan (FR-INS-195). */
   const advance = () => {
@@ -59,7 +59,7 @@ export function LcStoryPage() {
     const d = useDraftStore.getState().draft;
     const q = nextQuestion(d, st.asked);
     if (q) {
-      const qq = questionOf(q, { photoTime: ctx().photoTime, axes: d.axes, objek: objekOperasi(d.story) });
+      const qq = questionOf(q, { photoTime: ctx().photoTime, axes: d.axes, objek: objekOperasi(d.story), patokan: d.patokan || undefined });
       setMulti(qq.suggested ?? []);
       st.set({ pending: qq, asked: [...st.asked, q] });
       st.push({ from: 'ai', kind: 'q', q: qq });
@@ -93,10 +93,11 @@ export function LcStoryPage() {
     }
     chat.set({ started: true });
     reply(() => {
-      const p = parseStory(story);
+      // pengurai bersama form web (prompt 3 Des R1); waktu dari cerita bertanda "Dari cerita · Perlu dicek"
+      const p = parseStory(story, demoNow());
       const photo = saranDariFoto(useLcStore.getState().media, LC_CONFIG, demoNow());
-      const f = fillFromStory(story, p, photo);
-      patch({ ...f.patch, fromPhoto: f.fromPhoto, axes: p.kind === 'insiden' ? p.axes : [] });
+      const f = fillFromStory(story, p, photo, demoNow());
+      patch({ ...f.patch, fromPhoto: f.fromPhoto, fromStory: f.fromStory, axes: p.kind === 'insiden' ? (f.patch.axes ?? p.axes) : [] });
       f.ai.forEach((k) => markAi(k, true));
       const d = useDraftStore.getState().draft;
       const items = f.fromPhoto.map((k) =>
@@ -104,7 +105,7 @@ export function LcStoryPage() {
           ? { k: 'WAKTU KEJADIAN', field: k, v: formatWibFull(`${d.date}T${d.time}:00`), src: `dari foto: diambil ${formatWibFull(photo.takenAt!)}` }
           : { k: 'LOKASI', field: k, v: [d.locationName, d.wk].filter(Boolean).join(' · '), src: `dari foto: koordinat ${photo.nTitik} foto` },
       );
-      useChat.getState().push({ from: 'ai', kind: 'summary', title: p.title, jenis: p.kind, photo: items });
+      useChat.getState().push({ from: 'ai', kind: 'summary', title: p.title, jenis: p.kind, kat: p.category, lines: f.lines, photo: items });
       advance();
     });
   };
@@ -114,6 +115,12 @@ export function LcStoryPage() {
     chat.push({ from: 'me', text: Array.isArray(a) ? a.join(', ') || 'Tidak ada' : a });
     reply(() => {
       const r = applyAnswer(q.key, a, ctx());
+      if (r.ask) {
+        // "Pilih tanggal & jam" atau jawaban yang belum terbaca: tanya ulang, jawaban diketik
+        useChat.getState().push({ from: 'ai', kind: 'text', text: r.ask });
+        useChat.getState().set({ pending: { ...q, chips: [] } });
+        return;
+      }
       patch(r.patch);
       r.ai.forEach((k) => markAi(k, true));
       advance();
@@ -184,7 +191,19 @@ export function LcStoryPage() {
                 if (m.kind === 'summary') {
                   return (
                     <AiMsg key={i}>
-                      Ini <b>{m.jenis}</b>: <i>{m.title}</i>. Sudah saya isi ke form{m.photo.length ? `, ${m.photo.length === 1 ? 'isian ini' : 'dua isian ini'} perlu Anda periksa:` : '. Isian dampak tetap perlu Anda periksa di ringkasan.'}
+                      {m.jenis ? <>Ini <b>{m.jenis}</b></> : <>Saya baca cerita Anda</>}
+                      {m.kat && m.title.startsWith(m.kat.split(' ')[0]) ? <> · <b>{m.title.split(' ')[0]}</b>{m.title.slice(m.title.split(' ')[0].length)}</> : <>: <i>{m.title}</i></>}.
+                      {m.lines && m.lines.length > 0 ? (
+                        <>
+                          {' '}Saya isi:
+                          <ul className="lc-fill" aria-label="Isian dari cerita">
+                            {m.lines.map((l) => <li key={l}>{l}</li>)}
+                          </ul>
+                          {m.photo.length ? `${m.photo.length === 1 ? 'Isian ini' : 'Dua isian ini'} dari foto, perlu Anda periksa:` : 'Semua bisa diubah di Ringkasan.'}
+                        </>
+                      ) : (
+                        <>{m.photo.length ? ` Sudah saya isi ke form, ${m.photo.length === 1 ? 'isian ini' : 'dua isian ini'} perlu Anda periksa:` : ' Semua bisa diubah di Ringkasan.'}</>
+                      )}
                       {m.photo.length > 0 && (
                         <div className="cp-sum">
                           <div className="h"><span>{filled} dari 5 isian sudah terisi</span><span>{filled * 20}%</span></div>

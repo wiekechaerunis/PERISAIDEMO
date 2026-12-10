@@ -1,94 +1,116 @@
 // Asisten PERISAI di Lapor cepat (FR-INS-184..186, 195): mock deterministik tanpa API. Membaca teks saja; tidak membaca isi
-// gambar. Cerita pertama diurai dengan kata kunci, lalu isian Tabel Q-1 yang belum terisi ditanyakan satu per giliran.
+// gambar. Cerita pertama diurai dengan pengurai bersama form web (services/mock/ceritaParser), lalu isian Tabel Q-1 yang masih kosong
+// ditanyakan satu per giliran (prompt 3 Des Lapor cepat R1–R5).
 import type { Axis, ReportDraft } from '@/features/insiden/logic/draft';
+import type { Extraction } from '@/services/ai/types';
+import { demoNow } from '@/services/mock/clock';
+import { extractStory, handledLine, parseStoryTime } from '@/services/mock/ceritaParser';
 import { KNOWN_SITES, locate } from '@/features/insiden/logic/geo';
 import type { CasualtyKind } from '@/lib/severity';
 import { LC_CONFIG, type LcConfig } from './config';
 import type { LatLng } from './cekFoto';
 
-export type QKey = 'kind' | 'time' | 'loc' | 'axes' | 'ops' | 'casualty';
+export type QKey = 'kind' | 'time' | 'loc' | 'category' | 'axes' | 'ops' | 'casualty';
 
 export interface ParsedStory {
-  category: string;
-  kind: 'insiden' | 'kerawanan';
+  /** null = tidak ada kata kategori yang cocok (ditanyakan, R2) */
+  category: string | null;
+  kind: 'insiden' | 'kerawanan' | null;
   title: string;
   securityImpact: string;
   axes: Axis[];
   /** "jam 1 malam" → "01:00" */
   timeHint: string | null;
+  /** hasil pengurai bersama (sama dengan form web) */
+  ex: Extraction;
 }
-
-const KW: [RegExp, string, string][] = [
-  // ADJ2-01: sasaran orang → Perampokan; aset hilang → Pencurian; rusak tanpa yang hilang → Perusakan Material
-  [/\b(rampok|dirampok|ditodong|menodong|dirampas)/i, 'Perampokan', 'Perampokan'],
-  [/\b(solar|minyak|bbm|kondensat)\b/i, 'Pencurian Minyak', 'Pencurian'],
-  [/\b(curi|dicuri|mencuri|pencurian|hilang|maling|dibawa kabur)/i, 'Pencurian', 'Pencurian'],
-  [/\b(rusak|dirusak|merusak|perusakan|pagar|bakar|dibakar|terbakar)/i, 'Perusakan Material', 'Perusakan'],
-  [/\b(hadang|dihadang|blokade|menutup akses|portal)/i, 'Blokade', 'Penghadangan di'],
-  [/\b(demo|unjuk rasa|massa|warga berkumpul)/i, 'Unjuk Rasa', 'Unjuk rasa di'],
-  [/\b(ancam|diancam|mengancam|ancaman|intimidasi)/i, 'Lainnya', 'Ancaman terhadap'],
-];
-/** kata yang membuat saran jenis laporan = Insiden (kerugian, korban, operasi berhenti) */
-const INSIDEN_KW = /\b(kerugian|rugi|hilang|dicuri|dipotong|korban|luka|meninggal|tewas|mati|berhenti|terhenti|padam|rusak)/i;
-const OPS_KW = /\b(pompa mati|mati|berhenti|terhenti|padam|operasi)/i;
-const MAN_KW = /\b(korban|luka|meninggal|tewas|cedera)/i;
-const OBJ = /\b(kabel|pipa|pagar|pompa|panel|baterai|besi|kendaraan|truk|gudang|cctv|kamera|gerbang|trafo|genset|material)\b[\w\s-]*?(?=\s(?:dipotong|dicuri|hilang|dibakar|terbakar|dirusak|rusak|diambil|di\s)|[,.]|$)/i;
-const SITE = /\b[A-Z]{2,4}-\d{2}\b/;
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Urai cerita pertama. */
-export function parseStory(text: string): ParsedStory {
-  const hit = KW.find(([re]) => re.test(text));
-  const category = hit ? hit[1] : 'Lainnya';
-  const prefix = hit ? hit[2] : 'Kejadian';
-  const kind = INSIDEN_KW.test(text) ? 'insiden' : 'kerawanan';
-  let obj = (text.match(OBJ)?.[0] ?? '').trim().replace(/\s+/g, ' ');
-  const site = text.match(SITE)?.[0];
-  if (site && !obj.includes(site)) obj = `${obj} ${site}`.trim();
-  const title = cap(obj ? `${prefix} ${obj}` : prefix).slice(0, 100);
+/** Urai cerita pertama memakai pengurai bersama form web (prompt 3 Des Lapor cepat R1). */
+export function parseStory(text: string, now: string = demoNow()): ParsedStory {
+  const ex = extractStory(text, now);
   const first = text.split(/(?<=[.!?])\s+/)[0]?.trim() ?? text.trim();
-  const axes: Axis[] = [];
-  if (OPS_KW.test(text) || /\bhilang|dicuri|rusak/i.test(text)) axes.push('prop');
-  if (MAN_KW.test(text)) axes.push('man');
-  const m = text.match(/\bjam\s+(\d{1,2})(?:[.:](\d{2}))?\s*(pagi|siang|sore|malam)?/i);
-  let timeHint: string | null = null;
-  if (m) {
-    let h = Number(m[1]);
-    const part = (m[3] ?? '').toLowerCase();
-    if ((part === 'sore' || (part === 'malam' && h >= 6 && h < 12)) && h < 12) h += 12;
-    if (part === 'siang' && h < 11) h += 12;
-    timeHint = `${String(h % 24).padStart(2, '0')}:${m[2] ?? '00'}`;
-  }
-  return { category, kind, title, securityImpact: cap(first).slice(0, 500), axes, timeHint };
+  // judul tanpa kata "Kejadian": dari pengurai; bila tidak ada kategori, potongan pertama cerita
+  const title = (ex.title?.value ? cap(ex.title.value) : cap(first.replace(/[.!?]$/, '')).slice(0, 80)).slice(0, 100);
+  return {
+    category: ex.category?.value ?? null,
+    kind: ex.kind?.value ?? null,
+    title,
+    securityImpact: cap(ex.securityImpact?.value ?? first).slice(0, 500),
+    axes: (ex.axes?.value ?? []) as Axis[],
+    timeHint: ex.time?.value.time ?? null,
+    ex,
+  };
 }
 
-/** Isian yang diisi Asisten dari cerita + saran foto; field AI dan field "Dari foto" dicatat untuk tag. */
+/** Isian yang diisi Asisten dari cerita + saran foto; field AI, "Dari foto", dan "Dari cerita" dicatat untuk tag. */
 export interface Fill {
   patch: Partial<ReportDraft>;
   ai: string[];
   fromPhoto: ('time' | 'loc')[];
+  fromStory: 'time'[];
+  /** baris ringkasan "Saya isi:" (R5); baris yang tidak terbaca tidak ada */
+  lines: string[];
 }
 
-export function fillFromStory(story: string, p: ParsedStory, photo: { takenAt: string | null; titik: LatLng | null }): Fill {
-  const patch: Partial<ReportDraft> = {
-    story, kind: p.kind, title: p.title, category: p.category, securityImpact: p.securityImpact,
-    hasImpact: p.kind === 'insiden' ? 'ya' : 'tidak', infoSource: 'langsung',
-  };
-  const ai = ['kind', 'title', 'category', 'securityImpact'];
+const hourDiff = (a: string, b: string) => Math.abs(new Date(a + 'Z').getTime() - new Date(b + 'Z').getTime()) / 3_600_000;
+const jt = (n: number) => `Rp${String(Math.round(n / 100_000) / 10).replace('.', ',')} jt`;
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const wib = (date: string, time: string) => `${Number(date.slice(8, 10))} ${MON[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}, ${time} WIB`;
+
+export function fillFromStory(story: string, p: ParsedStory, photo: { takenAt: string | null; titik: LatLng | null }, now: string = demoNow()): Fill {
+  const ex = p.ex;
+  const patch: Partial<ReportDraft> = { story, title: p.title, securityImpact: p.securityImpact };
+  const ai = ['title', 'securityImpact'];
+  const lines: string[] = [];
+  if (p.kind) { patch.kind = p.kind; patch.hasImpact = p.kind === 'insiden' ? 'ya' : 'tidak'; ai.push('kind'); }
+  if (p.category) { patch.category = p.category; ai.push('category'); }
+  if (ex.reportedBy) { patch.infoSource = 'pihak-lain'; patch.reportedBy = ex.reportedBy.value; } else patch.infoSource = 'langsung';
   const fromPhoto: ('time' | 'loc')[] = [];
-  if (photo.takenAt) {
+  const fromStory: 'time'[] = [];
+  // waktu: dari cerita dipakai (bertanda "Dari cerita · Perlu dicek"); foto hanya bila cerita tidak menyebut waktu (R3)
+  if (ex.time) {
+    patch.date = ex.time.value.date;
+    patch.time = ex.time.value.time;
+    fromStory.push('time');
+    ai.push('time');
+    if (photo.takenAt && hourDiff(`${ex.time.value.date}T${ex.time.value.time}:00`, photo.takenAt) > 2) patch.photoTakenAt = photo.takenAt.slice(0, 16);
+    lines.push(`Waktu: ${wib(ex.time.value.date, ex.time.value.time)} · dari cerita, perlu dicek`);
+  } else if (photo.takenAt) {
     patch.date = photo.takenAt.slice(0, 10);
     patch.time = photo.takenAt.slice(11, 16);
     ai.push('time');
     fromPhoto.push('time');
   }
+  // patokan dari nama tempat di cerita; titik tetap ditanyakan supaya WK tepat (R4)
+  if (ex.patokan) { patch.patokan = ex.patokan.value; patch.locationName = ex.locationName ?? ex.patokan.value; ai.push('patokan'); }
   if (photo.titik) {
-    Object.assign(patch, locPatch(photo.titik));
-    ai.push('patokan');
+    Object.assign(patch, locPatch(photo.titik), ex.patokan ? { patokan: ex.patokan.value } : {});
+    if (!ai.includes('patokan')) ai.push('patokan');
     fromPhoto.push('loc');
   }
-  return { patch, ai, fromPhoto };
+  if (p.kind === 'insiden') {
+    patch.axes = p.axes;
+    if (p.axes.length) ai.push('axes');
+    if (ex.ops) {
+      patch.ops = ex.ops.value.state;
+      patch.opsHours = ex.ops.value.hours;
+      patch.ongoing = !!ex.ops.value.ongoing;
+      ai.push('ops');
+      lines.push(ex.ops.value.ongoing ? 'Operasi: berhenti, masih berlangsung saat melapor' : ex.ops.value.state === 'berhenti' ? `Operasi: berhenti${ex.ops.value.hours ? ` sekitar ${ex.ops.value.hours} jam` : ''}` : ex.ops.value.state === 'sebagian' ? `Operasi: terganggu sebagian${ex.ops.value.hours ? ` sekitar ${ex.ops.value.hours} jam` : ''}` : 'Operasi: tidak terganggu');
+    }
+    if (ex.lossIdr) { patch.lossIdr = ex.lossIdr.value; patch.lossUnknown = false; ai.push('lossIdr'); lines.push(`Kerugian: ${jt(ex.lossIdr.value)} (perkiraan)`); }
+    else if (ex.lossUnknown) { patch.lossIdr = null; patch.lossUnknown = true; lines.push('Kerugian: belum diketahui, masih dihitung'); }
+    if (ex.casualty && ex.casualty.value.kind !== 'none') { patch.casualties = { [ex.casualty.value.kind]: ex.casualty.value.count } as ReportDraft['casualties']; ai.push('casualties'); }
+    if (ex.statusAwal) { patch.statusAwal = ex.statusAwal.value; ai.push('statusAwal'); }
+  }
+  if (ex.handledBy) { patch.handledBy = [ex.handledBy.value]; ai.push('handledBy'); }
+  const hl = handledLine(story);
+  if (hl) lines.push(`Sudah menangani: ${hl}`);
+  if (patch.statusAwal) lines.push(`Status: ${patch.statusAwal === 'tertangani' ? 'sudah tertangani' : 'belum selesai'}`);
+  void now;
+  return { patch, ai, fromPhoto, fromStory, lines };
 }
 
 /** Isian lokasi dari titik (nama titik dikenal terdekat + WK). */
@@ -97,17 +119,20 @@ export function locPatch(t: LatLng): Partial<ReportDraft> {
   return { lat: t.lat, lng: t.lng, locationName: l.name, wk: l.wk, patokan: l.name };
 }
 
-/** Isian Tabel Q-1 berikutnya yang belum terisi; null = selesai. `asked` = yang sudah ditanyakan (tidak diulang). */
-export function nextQuestion(d: Pick<ReportDraft, 'kind' | 'date' | 'time' | 'locationName' | 'axes' | 'ops' | 'casualties'>, asked: QKey[], config: LcConfig = LC_CONFIG): QKey | null {
+/** Isian Tabel Q-1 berikutnya yang masih kosong (R4): Waktu → Lokasi titik → Jenis → Kategori → Dampak; maks. 5, satu per giliran. */
+export function nextQuestion(d: Pick<ReportDraft, 'kind' | 'hasImpact' | 'category' | 'date' | 'time' | 'lat' | 'axes' | 'ops' | 'casualties'> & Partial<Pick<ReportDraft, 'opsHours' | 'ongoing'>>, asked: QKey[], config: LcConfig = LC_CONFIG): QKey | null {
   if (asked.length >= config.maxQuestions) return null;
-  const order: QKey[] = ['kind', 'time', 'loc', 'axes', 'ops', 'casualty'];
+  const order: QKey[] = ['time', 'loc', 'kind', 'category', 'axes', 'ops', 'casualty'];
   for (const q of order) {
     if (asked.includes(q)) continue;
-    if (q === 'kind') continue; // jenis laporan selalu disarankan dari cerita (bertanda AI); diubah lewat form
     if (q === 'time' && d.date && d.time) continue;
-    if (q === 'loc' && d.locationName) continue;
+    if (q === 'loc' && d.lat !== null) continue;
+    if (q === 'kind' && d.hasImpact !== null) continue;
+    if (q === 'category' && d.category) continue;
     if (d.kind !== 'insiden' && (q === 'axes' || q === 'ops' || q === 'casualty')) continue;
-    if (q === 'ops' && (!d.axes.includes('prop') || d.ops)) continue;
+    if (q === 'axes' && d.axes.length) continue;
+    // operasi: ditanya bila kosong, atau berhenti/terganggu tanpa durasi dan tidak sedang berlangsung
+    if (q === 'ops' && (!d.axes.includes('prop') || (d.ops && (d.ops === 'tidak' || d.opsHours != null || d.ongoing)))) continue;
     if (q === 'casualty' && (!d.axes.includes('man') || Object.keys(d.casualties).length > 0)) continue;
     return q;
   }
@@ -130,6 +155,9 @@ const CAS_CHIPS: [CasualtyKind | 'tidak', string][] = [
   ['belum', 'Belum diketahui'],
 ];
 export const LOKASI_SAYA = 'Lokasi saya sekarang';
+export const PILIH_PETA = 'Pilih di peta';
+export const PILIH_WAKTU = 'Pilih tanggal & jam';
+const KAT_CHIPS = ['Pencurian', 'Perusakan Material', 'Blokade', 'Trespassing', 'Lainnya'];
 export const SEKITAR_FOTO = 'Sekitar waktu foto';
 /** [ASUMSI] titik contoh "Lokasi saya sekarang" (dekat Sumur ADR-07). */
 export const TITIK_SAYA: LatLng = { lat: KNOWN_SITES[0].lat + 0.0011, lng: KNOWN_SITES[0].lng - 0.0003 };
@@ -144,14 +172,18 @@ export interface Question {
   suggested?: string[];
 }
 
-export function questionOf(key: QKey, ctx: { photoTime: string | null; axes: Axis[]; objek?: string }): Question {
+export function questionOf(key: QKey, ctx: { photoTime: string | null; axes: Axis[]; objek?: string; patokan?: string }): Question {
   switch (key) {
     case 'kind':
       return { key, text: 'Ini insiden atau kerawanan?', chips: ['Insiden', 'Kerawanan'] };
     case 'time':
-      return { key, text: 'Kapan kejadiannya?', chips: [...(ctx.photoTime ? [SEKITAR_FOTO] : []), 'Baru saja', '1–3 jam lalu', 'Kemarin'] };
+      return { key, text: 'Kapan kejadiannya?', chips: [...(ctx.photoTime ? [SEKITAR_FOTO] : []), 'Baru saja', 'Tadi malam', 'Tadi pagi', 'Kemarin', PILIH_WAKTU] };
     case 'loc':
-      return { key, text: 'Di mana tepatnya?', chips: [LOKASI_SAYA, ...KNOWN_SITES.slice(0, 3).map((s) => s.name)] };
+      return ctx.patokan
+        ? { key, text: `Cerita menyebut ${ctx.patokan}. Pilih titiknya di peta supaya wilayah kerjanya tepat.`, chips: [LOKASI_SAYA, PILIH_PETA] }
+        : { key, text: 'Di mana tepatnya?', chips: [LOKASI_SAYA, PILIH_PETA, ...KNOWN_SITES.slice(0, 2).map((s) => s.name)] };
+    case 'category':
+      return { key, text: 'Kejadiannya termasuk apa?', chips: KAT_CHIPS };
     case 'axes':
       return { key, text: 'Apa saja yang terdampak?', chips: AXIS_CHIPS.map((a) => a[1]), multi: true, suggested: AXIS_CHIPS.filter((a) => ctx.axes.includes(a[0])).map((a) => a[1]) };
     case 'ops':
@@ -167,7 +199,7 @@ const hoursBefore = (now: string, h: number) => {
 };
 
 /** Terapkan jawaban (label chip atau teks bebas) ke draf. Isian dampak selalu Perlu dicek (ditandai AI). */
-export function applyAnswer(key: QKey, answer: string | string[], ctx: { now: string; photoTime: string | null }): { patch: Partial<ReportDraft>; ai: string[] } {
+export function applyAnswer(key: QKey, answer: string | string[], ctx: { now: string; photoTime: string | null; patokan?: string }): { patch: Partial<ReportDraft>; ai: string[]; ask?: string } {
   const a = Array.isArray(answer) ? answer : [answer];
   const one = (a[0] ?? '').trim();
   switch (key) {
@@ -175,19 +207,29 @@ export function applyAnswer(key: QKey, answer: string | string[], ctx: { now: st
       return { patch: { kind: /kerawanan/i.test(one) ? 'kerawanan' : 'insiden', hasImpact: /kerawanan/i.test(one) ? 'tidak' : 'ya' }, ai: [] };
     case 'time': {
       if (one === SEKITAR_FOTO && ctx.photoTime) return { patch: { date: ctx.photoTime.slice(0, 10), time: ctx.photoTime.slice(11, 16) }, ai: ['time'] };
+      if (one === PILIH_WAKTU) return { patch: {}, ai: [], ask: 'Ketik tanggal dan jamnya, mis. "28 Okt jam 01.00" atau "tadi malam jam 10".' };
+      // chip: Tadi malam = kemarin 22:00, Tadi pagi = hari ini 07:00 (Perlu dicek); jawaban bebas diurai dengan aturan R3
+      const t = parseStoryTime(one === 'Tadi malam' ? 'tadi malam' : one === 'Tadi pagi' ? 'tadi pagi' : one === 'Baru saja' ? 'baru saja' : one, ctx.now);
+      if (t) return { patch: { date: t.date, time: t.time }, ai: ['time'] };
       if (/kemarin/i.test(one)) return { patch: hoursBefore(ctx.now, 24), ai: ['time'] };
-      if (/1–3 jam/.test(one)) return { patch: hoursBefore(ctx.now, 2), ai: ['time'] };
       const m = one.match(/(\d{1,2})[.:](\d{2})/);
       if (m) return { patch: { date: ctx.now.slice(0, 10), time: `${m[1].padStart(2, '0')}:${m[2]}` }, ai: ['time'] };
-      return { patch: hoursBefore(ctx.now, 0), ai: ['time'] };
+      return { patch: {}, ai: [], ask: 'Saya belum bisa membaca waktunya. Ketik tanggal dan jam, mis. "28 Okt jam 01.00".' };
     }
     case 'loc': {
       const site = KNOWN_SITES.find((s) => s.name.toLowerCase() === one.toLowerCase());
       if (site) return { patch: locPatch(site), ai: ['patokan'] };
-      if (one === LOKASI_SAYA) return { patch: locPatch(TITIK_SAYA), ai: ['patokan'] };
+      if (one === LOKASI_SAYA) return { patch: { ...locPatch(TITIK_SAYA), ...(ctx.patokan ? { patokan: ctx.patokan } : {}) }, ai: ['patokan'] };
+      // [ASUMSI A169] "Pilih di peta" di prototype: titik tempat yang disebut cerita (bila dikenal), selain itu titik contoh
+      if (one === PILIH_PETA) {
+        const known = KNOWN_SITES.find((s) => ctx.patokan && ctx.patokan.toLowerCase().includes(s.name.toLowerCase()));
+        return { patch: { ...locPatch(known ?? TITIK_SAYA), ...(ctx.patokan ? { patokan: ctx.patokan } : {}) }, ai: ['patokan'] };
+      }
       // nama tempat bebas: titik dipilih di peta di langkah 1
       return { patch: { locationName: one, patokan: one }, ai: ['patokan'] };
     }
+    case 'category':
+      return { patch: { category: one }, ai: ['category'] };
     case 'axes': {
       const axes = AXIS_CHIPS.filter(([, l]) => a.includes(l)).map(([k]) => k);
       return { patch: { axes }, ai: ['axes'] };

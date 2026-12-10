@@ -5,7 +5,7 @@ import type { QKey, Question } from './logic/assistant';
 export type Msg =
   | { from: 'me'; text: string }
   | { from: 'ai'; kind: 'text'; text: string }
-  | { from: 'ai'; kind: 'summary'; title: string; jenis: string; photo: { k: string; field: 'time' | 'loc'; v: string; src: string }[] }
+  | { from: 'ai'; kind: 'summary'; title: string; jenis: string | null; kat?: string | null; lines?: string[]; photo: { k: string; field: 'time' | 'loc'; v: string; src: string }[] }
   | { from: 'ai'; kind: 'q'; q: Question }
   | { from: 'ai'; kind: 'caption'; ids: string[] }
   | { from: 'ai'; kind: 'down' };

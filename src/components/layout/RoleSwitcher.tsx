@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { DEMO_USERS, type Role } from '@/lib/rbac';
 import { useDemoStore } from '@/services/mock/store';
 import { useIsMobile } from '@/mobile/useIsMobile';
@@ -11,8 +12,10 @@ export function RoleSwitcher() {
   const resetDemo = useDemoStore((s) => s.resetDemo);
   const mobile = useIsMobile();
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
 
-  if (!mobile) return null;
+  // prompt 3 Des Lapor cepat R6: di layar Cerita tombol Demo menutupi thumbnail media pertama → disembunyikan
+  if (!mobile || (!open && pathname.endsWith('/lapor-cepat/cerita'))) return null;
   if (!open) {
     return (
       <button type="button" className="demo-roles demo-roles-fab" aria-label="Peran demo" onClick={() => setOpen(true)}>

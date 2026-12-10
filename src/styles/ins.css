@@ -1097,3 +1097,7 @@ h1[tabindex="-1"]:focus{outline:none}
 .fv-th img{width:100%;height:100%;object-fit:cover;display:block}
 .fv-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .fv-tx b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 3 Des Lapor cepat R5: daftar isian dari cerita di pesan Asisten */
+.lc-fill{margin:6px 0 6px;padding-left:18px;display:flex;flex-direction:column;gap:2px}
+.lc-fill li{font-size:13px;line-height:19px}

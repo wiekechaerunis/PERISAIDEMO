@@ -170,26 +170,31 @@ describe('Asisten PERISAI (mock)', () => {
   const story = 'Jam 1 malam tadi kabel listrik pompa sumur ADR-07 dipotong orang, pompa mati. Kabelnya hilang sekitar 15 meter.';
   it('urai cerita: kategori dari kata kunci, jenis Insiden bila ada kerugian/korban/operasi berhenti', () => {
     const p = parseStory(story);
-    expect(p).toMatchObject({ category: 'Pencurian', kind: 'insiden', title: 'Pencurian kabel listrik pompa sumur ADR-07', timeHint: '01:00' });
+    expect(p).toMatchObject({ category: 'Pencurian', kind: 'insiden', title: 'Pencurian kabel listrik sumur ADR-07', timeHint: '01:00' });
     expect(p.axes).toContain('prop');
     // ADJ2-01: Kebakaran dan Ancaman bukan kategori lagi
     expect(parseStory('Pagar sisi barat dirusak orang').category).toBe('Perusakan Material');
     expect(parseStory('Massa demo di gerbang 2').category).toBe('Unjuk Rasa');
     expect(parseStory('Pekerja kontraktor ditodong dan dirampok').category).toBe('Perampokan');
     expect(parseStory('Kabel listrik sumur dipotong dan dibawa kabur').category).toBe('Pencurian');
-    expect(parseStory('Orang tak dikenal mengancam satpam').category).toBe('Lainnya');
-    expect(parseStory('Orang asing mondar-mandir di dekat gerbang').kind).toBe('kerawanan');
+    // prompt 3 Des R2: tidak ada kata yang cocok → kategori kosong (ditanyakan)
+    expect(parseStory('Orang tak dikenal mengancam satpam').category).toBeNull();
+    // cerita samar: jenis laporan tidak ditebak, ditanyakan Asisten (R4)
+    expect(parseStory('Orang asing mondar-mandir di dekat gerbang').kind).toBeNull();
   });
-  it('waktu dan lokasi dari foto diisi "Dari foto"; pertanyaan berikutnya urut Tabel Q-1, maks. 5', () => {
+  it('waktu dari cerita (Dari cerita), lokasi dari foto (Dari foto); pertanyaan berikutnya hanya isian kosong, maks. 5', () => {
     const s = sampleSet('2026-10-28T13:00:00');
     const fill = fillFromStory(story, parseStory(story), saranDariFoto([s[0], s[1]]));
-    expect(fill.fromPhoto).toEqual(['time', 'loc']);
-    expect(fill.patch).toMatchObject({ locationName: 'Sumur ADR-07', wk: 'WK Andalas Darat', date: '2026-10-28' });
-    const d = { kind: 'insiden' as const, date: fill.patch.date!, time: fill.patch.time!, locationName: 'Sumur ADR-07', axes: [], ops: null, casualties: {} };
+    expect(fill.fromPhoto).toEqual(['loc']);
+    expect(fill.fromStory).toEqual(['time']);
+    expect(fill.patch).toMatchObject({ locationName: 'Sumur ADR-07', wk: 'WK Andalas Darat', time: '01:00' });
+    const d = { kind: 'insiden' as const, hasImpact: 'ya' as const, category: 'Pencurian', date: fill.patch.date!, time: fill.patch.time!, lat: -2.9, axes: [], ops: null, casualties: {} };
     expect(nextQuestion(d, [])).toBe('axes');
     expect(nextQuestion({ ...d, axes: ['prop'] }, ['axes'])).toBe('ops');
     expect(nextQuestion({ ...d, axes: ['prop'], ops: 'berhenti' }, ['axes', 'ops'])).toBeNull();
-    expect(nextQuestion({ ...d, date: '', time: '', locationName: '' }, [])).toBe('time');
+    expect(nextQuestion({ ...d, date: '', time: '', lat: null }, [])).toBe('time');
+    expect(nextQuestion({ ...d, lat: null }, [])).toBe('loc');
+    expect(nextQuestion({ ...d, category: null }, [])).toBe('category');
     expect(nextQuestion({ ...d, date: '' }, ['a', 'b', 'c', 'd', 'e'] as never)).toBeNull();
     expect(nextQuestion({ ...d, kind: 'kerawanan' }, [])).toBeNull();
   });

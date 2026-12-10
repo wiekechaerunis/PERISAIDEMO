@@ -31,10 +31,10 @@ import { CopilotFace } from '@/features/insiden/copilot/parts';
 import { RoleSwitcher } from '@/components/layout/RoleSwitcher';
 
 /** Tag kecil di label isian (board LC3): AI atau Dari foto, lalu Perlu dicek. */
-function LcTags({ ai, photo, check }: { ai?: boolean; photo?: boolean; check?: boolean }) {
+function LcTags({ ai, photo, story, check }: { ai?: boolean; photo?: boolean; story?: boolean; check?: boolean }) {
   return (
     <>
-      {photo ? <span className="p-tag t-info" style={{ height: 18, fontSize: 11, marginLeft: 6 }}>Dari foto</span> : ai ? <span className="p-tag t-info" style={{ height: 18, fontSize: 11, marginLeft: 6 }}>AI</span> : null}
+      {story ? <span className="p-tag t-info" style={{ height: 18, fontSize: 11, marginLeft: 6 }}>Dari cerita</span> : photo ? <span className="p-tag t-info" style={{ height: 18, fontSize: 11, marginLeft: 6 }}>Dari foto</span> : ai ? <span className="p-tag t-info" style={{ height: 18, fontSize: 11, marginLeft: 6 }}>AI</span> : null}
       {check && <span className="p-tag t-caution" style={{ height: 18, fontSize: 11, marginLeft: 4 }}>Perlu dicek</span>}
     </>
   );
@@ -239,7 +239,12 @@ export function MobileReportStep4Page() {
         </div>
         <b style={{ fontSize: 18, lineHeight: '26px' }}>{draft.title || '—'}</b>
         <dl className="kv">
-          <dt>Waktu kejadian<LcTags ai={isAi('time')} photo={fromPhoto('time')} check={isAi('time')} /></dt><dd>{formatWibFull(occurredIso(draft))}</dd>
+          <dt>Waktu kejadian<LcTags ai={isAi('time')} photo={fromPhoto('time')} story={lcOrigin && (draft.fromStory ?? []).includes('time')} check={isAi('time')} /></dt>
+          <dd>
+            {formatWibFull(occurredIso(draft))}
+            {/* prompt 3 Des R3: waktu cerita dan foto berbeda > 2 jam → keduanya tampil; waktu cerita yang dipakai */}
+            {lcOrigin && draft.photoTakenAt && <span className="p-cap" style={{ display: 'block' }}>Waktu foto {formatWibFull(draft.photoTakenAt + ':00')} · berbeda lebih dari 2 jam, perlu dicek</span>}
+          </dd>
           <dt>Lokasi<LcTags ai={isAi('patokan')} photo={fromPhoto('loc')} check={isAi('patokan')} /></dt>
           <dd>
             {lokasi}

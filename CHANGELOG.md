@@ -1,5 +1,12 @@
 # Changelog
 
+## 3 Des 2026 · Asisten Lapor cepat membaca cerita dengan benar
+
+- Satu pengurai cerita untuk form web dan Lapor cepat (`services/mock/ceritaParser.ts`): kategori sesuai P0-5 ("dipotong" + kabel = Pencurian), judul tanpa "Kejadian", waktu dari ungkapan seperti "jam 1 malam tadi", kerugian dan durasi operasi.
+- Lapor cepat: waktu dari cerita bertanda "Dari cerita · Perlu dicek"; Asisten tidak menanyakan isian yang sudah terjawab, pertanyaan pertama titik lokasi; ringkasan "Saya isi:" menunjukkan waktu, operasi, kerugian, penanganan, status.
+- Tombol Demo tidak lagi menutupi thumbnail di layar Cerita.
+- Tes: `ceritaParser.test.ts` (6 cerita contoh), `node e2e/lapor-cepat-asisten.e2e.mjs`. Lihat ASSUMPTIONS A168–A172.
+
 ## 3 Des 2026 · Perbaikan hasil gladi demo weekly (A–H)
 
 - Tangani insiden: modal "Ajukan penutupan?" dengan Disetujui oleh; 6 isian wajib (Hasil pengamanan dan Penjelasan penyebab ikut dihitung); kelompok Dampak akhir di Bagian 2 menggantikan Perbarui dampak, keparahan dihitung ulang saat disimpan; saran pemeriksa yang dijadikan TL tersimpan; Rapikan dengan AI lebih kuat.
