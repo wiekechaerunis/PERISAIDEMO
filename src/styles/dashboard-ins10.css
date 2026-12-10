@@ -13,7 +13,7 @@
 .db-page .db-wcard .wst i{width:7px;height:7px;border-radius:50%;flex:none;display:inline-block}
 .db-page .db-wcard .wst em{font-style:normal;font-weight:600;opacity:.85}
 .db-page .db-wcard .wsn{font-size:11px;line-height:14px;color:var(--ink-muted)}
-.db-page .db-heat em.db-cntc{width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:var(--surface);font-variant-numeric:tabular-nums}
+.db-page .db-heat em.db-cntc{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:var(--surface);font-variant-numeric:tabular-nums}
 .db-page .db-heat em.db-cntc[data-st="k"]{color:var(--ink)}
 .db-page .db-flag{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:8px 10px;border-radius:var(--radius-md);background:var(--sev-critical-bg);color:var(--sev-critical-ink);font-size:12px;line-height:16px}
 .db-page .db-flag-lk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer;white-space:nowrap}

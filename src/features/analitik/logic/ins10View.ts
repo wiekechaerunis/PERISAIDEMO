@@ -80,10 +80,10 @@ export function ins10Vals(L: any) {
     : [
       { l: 'Insiden', v: kpis[0].val, tr: kpis[0].tr, tc: kpis[0].trCls, s: kpis[0].cmp, sc: '', to: to() },
       { l: 'Kerawanan', v: kr ? '–' : String(krT), tr: '', tc: '', s: kr ? 'disembunyikan oleh filter' : 'indikator awal, tanpa kerugian', sc: '', to: '/kerawanan' },
-      { l: 'Kerugian (USD)', v: usd(usdNow), tr: noCmp ? '' : kpis[1].tr, tc: kpis[1].trCls, s: noCmp ? 'Belum ada pembanding' : kpis[1].cmp.replace(/\(([^)]*)\)$/, '(' + usd(usdPrev) + ')'), sc: '', to: to() },
+      { l: 'Kerugian (USD)', v: usd(usdNow), tr: noCmp ? '' : kpis[1].tr, tc: kpis[1].trCls, s: noCmp ? 'Belum ada pembanding' : kpis[1].cmp.replace(/\(([^)]*)\)$/, () => '(' + usd(usdPrev) + ')'), sc: '', to: to() },
       { l: 'Upaya digagalkan', v: String(prT[0]), tr: '', tc: '', s: prT[1] + ' pelaku tertangkap · ' + prT[2] + ' proses hukum', sc: '' },
     ];
-  if (skk) kpi5.push({ l: 'KKKS mengirim laporan', v: kpis[3].val, tr: '', tc: '', s: kpis[3].unit + ' · tanpa pembanding', sc: '' });
+  if (skk) kpi5.push({ l: 'KKKS mengirim laporan', v: noCmp ? '0' : kpis[3].val, tr: '', tc: '', s: kpis[3].unit + ' · tanpa pembanding', sc: '' });
 
   /* ---- Darurat & Krisis (K7) dan status penanganan ---- */
   const dkN = incS.filter(isDK).length;

@@ -20,6 +20,8 @@ export const INS10_LOGIC_PATCHES = [
     "{ label: 'Darurat & Krisis', val: String(incS.filter((r) => r[4] < 2 && (r[13] === 'darurat' || r[13] === 'krisis')).length), unit: 'insiden', tr: 'keadaan masih aktif', trCls: 'tr-bad', cmp: 'Darurat atau Krisis yang belum berakhir'"],
   ["'/insiden?level=tinggi,kritis&status=terbuka' + wq", "'/insiden?keadaan=darurat,krisis&status=dalam-penanganan,minta-ditutup'"],
   ["{ l: 'Tinggi & Kritis', v: kpis[2].val,", "{ l: 'Darurat & Krisis', v: kpis[2].val,"],
+  // Upaya & mitigasi: rincian baru memakai prOpen 'tl' / 'ps' / 'b' (rincian lama hanya indeks 0..2)
+  ['prIn(r) && prOk[prOpen](r)', 'prIn(r) && (prOk[prOpen] || (() => false))(r)'],
   // Tabel insiden: keadaan aktif per insiden (ukuran Darurat & Krisis)
   ['m: r[9], rp: tdRp.get(r) || 0 }; });', 'm: r[9], rp: tdRp.get(r) || 0, kd: r[13] || null }; });'],
   // Sambungan ke ins10Vals: dihitung tepat sebelum objek `v` dikembalikan
@@ -36,7 +38,7 @@ export const INS10_LOGIC_PATCHES = [
 
 export const INS10_COMPONENT_PATCHES = {
   // FR-ANI-97: penanda tren berbasis aturan, tanpa label AI
-  TrendChart: [[/<span className="p-tag t-act"[^>]*>Dibuat AI</span>/, '']],
+  TrendChart: [[/<span className="p-tag t-act"[^>]*>Dibuat AI<\/span>/, '']],
   AppBar: [
     // Unduh mengikuti filter dan zoom (FR-ANI-72, 84): PDF dari snapshot, Excel 9/7 sheet dari data yang sama
     [/window\.open\("\/laporan", "_blank"\);/, 'v.dlPdfGo ? v.dlPdfGo() : window.open("/laporan", "_blank");'],

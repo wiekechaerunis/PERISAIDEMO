@@ -298,7 +298,7 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
                 >
                   <i style={{ background: h.bg }} />
                   {/* INS-10 FR-ANI-90: lingkaran angka = jumlah insiden; warna dan cahaya = status WK */}
-                  {h.stK ? <em className="db-cntc" data-st={h.stK} style={{ background: h.c }}>{h.area.n}</em> : <em style={{ background: h.c }} />}
+                  {h.stK ? <em className="db-cntc" data-st={h.stK} style={{ background: h.c, width: 28 / (v.mapK || 1), height: 28 / (v.mapK || 1), fontSize: 12 / (v.mapK || 1) }}>{h.area.n}</em> : <em style={{ background: h.c }} />}
                 </button>
               ))}
               {(v.lbls ?? []).map((l: any, i: number) => (

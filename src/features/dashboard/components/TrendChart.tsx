@@ -36,7 +36,6 @@ export function TrendChart({ v }: { v: any }) {
 <span className="mk" aria-hidden="true">1</span>
 <span>
 <b>{v.trNoteT}</b> {v.trNoteD}</span>
-<span className="p-tag t-act" style={{ height: "20px", marginLeft: "auto" }}>Dibuat AI</span>
 </div>
 <div style={{ display: "flex", gap: "16px", marginTop: "8px", flexWrap: "wrap" }}>{(v.dtt) && (<>
 <span className="p-cap">

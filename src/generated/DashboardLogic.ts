@@ -409,7 +409,7 @@ export class DashboardLogic extends DCLogic {
     const PRL = [...(DASH_LIVE.presItems || []), ...PRL0];
     const prIn = (r) => !skk ? r.kk === SEN : (lvl === 'nat' ? true : r.w === z);
     const prOk = [(r) => r.h === 'Aksi digagalkan' || r.h === 'Keduanya', (r) => r.h === 'Pelaku tertangkap' || r.h === 'Keduanya', (r) => !!r.hk];
-    const prSel = prOpen == null ? [] : PRL.filter((r) => prIn(r) && prOk[prOpen](r)).map((r) => ({ no: r.no, t: r.t, d: r.d, jenis: r.jenis === 'K' ? 'Kerawanan' : 'Insiden', tc: r.jenis === 'K' ? 'k' : 'i', st: prOpen === 2 ? r.hk + ' · ' + r.lp : (r.h === 'Keduanya' ? 'Digagalkan · pelaku tertangkap' : r.h), href: r.jenis === 'K' ? '/kerawanan/' + r.no : '/insiden/' + r.no, raw: r }));
+    const prSel = prOpen == null ? [] : PRL.filter((r) => prIn(r) && (prOk[prOpen] || (() => false))(r)).map((r) => ({ no: r.no, t: r.t, d: r.d, jenis: r.jenis === 'K' ? 'Kerawanan' : 'Insiden', tc: r.jenis === 'K' ? 'k' : 'i', st: prOpen === 2 ? r.hk + ' · ' + r.lp : (r.h === 'Keduanya' ? 'Digagalkan · pelaku tertangkap' : r.h), href: r.jenis === 'K' ? '/kerawanan/' + r.no : '/insiden/' + r.no, raw: r }));
     const PRK = {
       prOpenAny: prOpen != null,
       prClose: () => this.setState({ prOpen: null }),
