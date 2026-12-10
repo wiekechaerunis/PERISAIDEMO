@@ -17,10 +17,12 @@ interface ShellProps {
   children: ReactNode;
   /** elemen di luar `lk-main` (mis. toast) */
   outside?: ReactNode;
+  /** tab di bawah judul (board: Pengaturan | Riwayat, Daftar | Riwayat perubahan) */
+  tabs?: ReactNode;
 }
 
 /** Cangkang halaman anak Konfigurasi (header `child`: tombol kembali + breadcrumb), board CFG-MatriksKeparahan/CFG-Tenggat. */
-export function ChildShell({ title, actions, ai, mainStyle, children, outside }: ShellProps) {
+export function ChildShell({ title, actions, ai = true, mainStyle, children, outside, tabs }: ShellProps) {
   const role = useDemoStore((s) => s.role);
   const tasks = useTaskCount();
   return (
@@ -59,6 +61,7 @@ export function ChildShell({ title, actions, ai, mainStyle, children, outside }:
               </button>
             </div>
           </div>
+          {tabs}
         </header>
         <main className="lk-content" style={mainStyle}>{children}</main>
       </div>

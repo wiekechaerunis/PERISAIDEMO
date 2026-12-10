@@ -37,23 +37,27 @@ export const laporanOf = (c: ModuleConfig): LaporanCfg => ({ ...LAPORAN_DEFAULT,
 export const penangananOf = (c: ModuleConfig): PenangananCfg => ({ ...PENANGANAN_DEFAULT, ...(c.penanganan ?? {}) });
 export const keadaanWaktuOf = (c: ModuleConfig): KeadaanWaktu => c.waktuKeadaan ?? KEADAAN_WAKTU;
 
-/** Label isian (dipakai form, dialog simpan, dan Riwayat) */
-export const LAPORAN_FIELDS: { k: keyof LaporanCfg; label: string; unit: string; max: number; group: string }[] = [
-  { k: 'batasKeadaan', label: 'Batas lapor bila ada keadaan', unit: 'jam', max: 168, group: 'Batas lapor' },
-  { k: 'batasTanpa', label: 'Batas lapor tanpa keadaan', unit: 'jam', max: 168, group: 'Batas lapor' },
-  { k: 'pengingatJam', label: 'Pengingat sebelum batas lapor', unit: 'jam', max: 168, group: 'Pengingat mendekati batas' },
-  { k: 'gandaRadiusM', label: 'Radius laporan ganda', unit: 'm', max: 100_000, group: 'Deteksi laporan ganda' },
-  { k: 'gandaJam', label: 'Jendela waktu laporan ganda', unit: 'jam', max: 168, group: 'Deteksi laporan ganda' },
-  { k: 'fotoPeringatanJam', label: 'Selisih waktu foto · peringatan', unit: 'jam', max: 168, group: 'Cek waktu dan lokasi foto' },
-  { k: 'fotoTolakJam', label: 'Selisih waktu foto · ditolak', unit: 'jam', max: 168, group: 'Cek waktu dan lokasi foto' },
-  { k: 'fotoJarakKm', label: 'Selisih lokasi foto', unit: 'km', max: 500, group: 'Cek waktu dan lokasi foto' },
+/**
+ * Isian Pemeriksaan laporan masuk (board CFG-PemeriksaanLaporan): `label`/`desc`/`unitTxt` = baris kartu, `t` = nama di dialog dan
+ * Riwayat ("Batas lapor tanpa keadaan 24 → 36 jam"), `unit` = satuan validasi dan dialog.
+ */
+export const LAPORAN_FIELDS: { k: keyof LaporanCfg; label: string; desc: string; t: string; unit: string; unitTxt: string; max: number; group: string }[] = [
+  { k: 'batasKeadaan', label: 'Ada keadaan (Mendesak, Darurat, Krisis)', desc: 'Sejak waktu kejadian', t: 'Batas lapor ada keadaan', unit: 'jam', unitTxt: 'jam', max: 168, group: 'Batas lapor' },
+  { k: 'batasTanpa', label: 'Tanpa keadaan', desc: 'Sejak waktu kejadian', t: 'Batas lapor tanpa keadaan', unit: 'jam', unitTxt: 'jam', max: 168, group: 'Batas lapor' },
+  { k: 'pengingatJam', label: 'Pengingat mendekati batas', desc: 'Ke pelapor yang masih punya draf, sebelum batas lapor', t: 'Pengingat mendekati batas', unit: 'jam', unitTxt: 'jam sebelum', max: 168, group: 'Batas lapor' },
+  { k: 'gandaRadiusM', label: 'Jarak lokasi', desc: 'Radius dari titik laporan lain', t: 'Jarak lokasi laporan ganda', unit: 'm', unitTxt: 'm', max: 100_000, group: 'Deteksi laporan ganda' },
+  { k: 'gandaJam', label: 'Selisih waktu kejadian', desc: 'Sebelum dan sesudah waktu kejadian laporan lain', t: 'Selisih waktu kejadian laporan ganda', unit: 'jam', unitTxt: '± jam', max: 168, group: 'Deteksi laporan ganda' },
+  { k: 'fotoPeringatanJam', label: 'Selisih waktu · diberi tanda', desc: 'Foto tetap diterima, pemeriksa melihat tanda', t: 'Selisih waktu foto · diberi tanda', unit: 'jam', unitTxt: 'jam', max: 168, group: 'Cek waktu dan lokasi foto' },
+  { k: 'fotoTolakJam', label: 'Selisih waktu · ditolak', desc: 'Foto tidak bisa dilampirkan', t: 'Selisih waktu foto · ditolak', unit: 'jam', unitTxt: 'jam', max: 168, group: 'Cek waktu dan lokasi foto' },
+  { k: 'fotoJarakKm', label: 'Selisih lokasi · diberi tanda', desc: 'Jarak titik foto dari titik kejadian', t: 'Selisih lokasi foto · diberi tanda', unit: 'km', unitTxt: 'km', max: 500, group: 'Cek waktu dan lokasi foto' },
 ];
-export const PENANGANAN_FIELDS: { k: Exclude<keyof PenangananCfg, 'arahanSkk'>; label: string; unit: string; max: number }[] = [
-  { k: 'picPengingatHari', label: 'Pengingat PIC tanpa catatan baru', unit: 'hari kerja', max: 365 },
-  { k: 'grupJamDK', label: 'Pengingat PIC grup · Darurat dan Krisis', unit: 'jam', max: 168 },
-  { k: 'grupJamLain', label: 'Pengingat PIC grup · Mendesak dan tanpa keadaan', unit: 'jam', max: 168 },
-  { k: 'bukaKembaliHari', label: 'Batas buka kembali sejak ditutup', unit: 'hari kalender', max: 365 },
-  { k: 'waspadaHari', label: 'Jendela status Waspada di Analitik', unit: 'hari kalender', max: 365 },
+/** Isian Waktu penanganan selain tenggat dan update keadaan (board CFG-Tenggat; Jendela status Waspada = P6). */
+export const PENANGANAN_FIELDS: { k: Exclude<keyof PenangananCfg, 'arahanSkk'>; label: string; desc: string; t: string; unit: string; max: number; w: string }[] = [
+  { k: 'picPengingatHari', label: 'Tanpa catatan baru', desc: 'Satu nilai untuk semua keparahan', t: 'Pengingat PIC tanpa catatan baru', unit: 'hari kerja', max: 365, w: 'Berlaku mulai pengecekan berikutnya.' },
+  { k: 'grupJamDK', label: 'PIC grup belum diambil alih · Darurat/Krisis', desc: 'Ke semua anggota grup', t: 'Pengingat PIC grup · Darurat/Krisis', unit: 'jam', max: 168, w: 'Berlaku untuk insiden yang ditugaskan setelah disimpan.' },
+  { k: 'grupJamLain', label: 'PIC grup belum diambil alih · Mendesak/tanpa keadaan', desc: 'Ke semua anggota grup', t: 'Pengingat PIC grup · Mendesak/tanpa keadaan', unit: 'jam', max: 168, w: 'Berlaku untuk insiden yang ditugaskan setelah disimpan.' },
+  { k: 'bukaKembaliHari', label: 'Batas buka kembali', desc: 'Hari kalender sejak insiden Ditutup', t: 'Batas buka kembali', unit: 'hari kalender', max: 365, w: 'Berlaku langsung.' },
+  { k: 'waspadaHari', label: 'Jendela status Waspada', desc: 'Hari kalender untuk status Waspada di Analitik', t: 'Jendela status Waspada', unit: 'hari kalender', max: 365, w: 'Berlaku langsung di Analitik.' },
 ];
 
 /** Validasi V-1: jam 1–168, hari 1–365 */

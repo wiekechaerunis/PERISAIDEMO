@@ -1,12 +1,14 @@
-// Kerangka halaman Konfigurasi Insiden KIN-02 (FR-KIN-21, 22, 24; U-1): tab Pengaturan | Riwayat {n}, satu tombol Simpan,
-// dialog konfirmasi yang menyebut bagian berubah + kapan berlaku, toast "Perubahan disimpan. {aturan}.", Admin KKKS hanya baca.
+// Kerangka halaman detail Konfigurasi Insiden (paritas B-1, board CFG-MatriksKeparahan/CFG-PemeriksaanLaporan/CFG-Tenggat):
+// tab Pengaturan | Riwayat di header (tanpa angka), Simpan tidak di header; bar bawah menempel "{n} perubahan belum disimpan" + Batal +
+// Simpan; isian diubah disorot (`cf-chg`) + "sebelumnya …"; dialog "Simpan {n} perubahan?" satu baris per perubahan + akibatnya,
+// tombol "Periksa lagi" + "Simpan …"; toast teks board. Admin KKKS hanya baca (banner), peran lain tanpa akses (KIN-02 FR-KIN-21..24).
 import { useState, type ReactNode } from 'react';
 import { useDemoStore } from '@/services/mock/store';
 import { formatWibFull } from '@/lib/format';
-import { Icon } from '@/components/ui/Icon';
 import type { ConfigChange } from '@/services/types';
 import { Modal } from '@/features/insiden/components/review/ReviewDialogs';
 import { ChildShell, CfgToast, LimitedConfig, useCfgToast } from './ConfigShell';
+import { Ic, P_CHECK, P_INFO, P_WARN } from './Ic';
 
 /** Admin SKK mengubah; Admin KKKS hanya melihat (banner); peran lain tanpa akses. */
 export function useCfgAccess(): 'edit' | 'read' | 'none' {
@@ -14,134 +16,184 @@ export function useCfgAccess(): 'edit' | 'read' | 'none' {
   return role === 'admin' ? 'edit' : role === 'admin-kkks' ? 'read' : 'none';
 }
 
+/** Satu baris dialog simpan: perubahan (tebal) dan akibatnya. */
+export interface CfgChange { t: string; w: string }
+
 interface Props {
   title: string;
+  /** paragraf pembuka di atas kartu (teks board) */
+  intro?: string;
   /** kunci riwayat yang tampil di tab Riwayat */
   historyKeys: ConfigChange['key'][];
-  /** ringkasan perubahan yang belum disimpan; kosong = Simpan nonaktif (U-1) */
-  changes: string[];
-  /** jumlah isian bergalat; > 0 = Simpan nonaktif + bar bawah */
+  /** `versi` = daftar versi matriks */
+  historyMode?: 'riwayat' | 'versi';
+  /** kartu Riwayat perubahan juga di bawah kartu terakhir tab Pengaturan (B-1) */
+  historyInSettings?: boolean;
+  changes: CfgChange[];
   errorCount: number;
-  /** kalimat kapan berlaku, mis. "Berlaku untuk insiden yang disetujui setelah disimpan" */
-  rule: string;
-  /** baris tambahan di dialog (mis. "3 draf terbuka akan dihitung ulang") */
-  dialogExtra?: ReactNode;
-  /** isi dialog tambahan sebelum tombol (mis. dasar perubahan matriks) */
+  dialogTitle?: string;
+  saveLabel?: string;
+  /** isi dialog tambahan setelah daftar perubahan (mis. dasar perubahan matriks) */
   dialogBody?: ReactNode;
+  /** teks toast setelah simpan */
+  toast: string;
+  /** keterangan bar bawah saat belum ada perubahan, mis. "Terakhir diubah Sistem · 8 Des 2026, 09:00 WIB" */
+  cleanCap: string;
   /** null = tersimpan; string = galat */
   onSave: () => string | null;
+  onReset: () => void;
   /** isi tab Pengaturan; `ro` = hanya baca */
   children: (ro: boolean) => ReactNode;
-  /** batalkan perubahan di form */
-  onReset?: () => void;
 }
 
-export function ConfigPage({ title, historyKeys, changes, errorCount, rule, dialogExtra, dialogBody, onSave, children, onReset }: Props) {
+export function ConfigPage(p: Props) {
   const access = useCfgAccess();
-  const history = (useDemoStore((s) => s.config.history) ?? []).filter((h) => historyKeys.includes(h.key));
+  const all = useDemoStore((s) => s.config.history);
+  const history = (all ?? []).filter((h) => p.historyKeys.includes(h.key));
   const [tab, setTab] = useState<'atur' | 'riwayat'>('atur');
   const [confirm, setConfirm] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [toast, setToast] = useCfgToast();
   if (access === 'none') return <LimitedConfig />;
   const ro = access === 'read';
-  const canSave = !ro && changes.length > 0 && errorCount === 0;
+  const n = p.changes.length;
+  const canSave = !ro && n > 0 && p.errorCount === 0;
   const save = () => {
-    const r = onSave();
+    const r = p.onSave();
     if (r) { setErr(r); return; }
     setConfirm(false);
     setErr(null);
-    setToast(`Perubahan disimpan. ${rule}.`);
+    setToast(p.toast);
   };
+  const go = (t: 'atur' | 'riwayat') => (e: React.MouseEvent) => { e.preventDefault(); setTab(t); };
+  const tabs = (
+    <nav className="p-tabs" role="tablist" aria-label="Pengaturan dan riwayat">
+      <a href="#" role="tab" aria-selected={tab === 'atur'} aria-current={tab === 'atur' ? 'page' : undefined} onClick={go('atur')}>Pengaturan</a>
+      <a href="#" role="tab" aria-selected={tab === 'riwayat'} aria-current={tab === 'riwayat' ? 'page' : undefined} onClick={go('riwayat')}>Riwayat</a>
+    </nav>
+  );
+  const cap = p.errorCount > 0 ? `${p.errorCount} isian perlu diperbaiki sebelum disimpan` : n > 0 ? `${n} perubahan belum disimpan` : p.cleanCap;
   return (
-    <ChildShell
-      title={title}
-      actions={!ro && tab === 'atur' ? (
-        <>
-          {changes.length > 0 && onReset && <button type="button" className="p-btn p-btn-ghost" onClick={onReset}>Batalkan perubahan</button>}
-          <button type="button" className="p-btn p-btn-primary" disabled={!canSave} onClick={() => setConfirm(true)}>Simpan</button>
-        </>
-      ) : null}
-      outside={<CfgToast msg={toast} bottom={errorCount > 0 ? 72 : 24} />}
-    >
-      <div className="lk-stack" style={{ maxWidth: 1080 }}>
-        <div className="in-seg" role="tablist" aria-label="Bagian halaman" style={{ alignSelf: 'flex-start' }}>
-          <button type="button" role="tab" aria-selected={tab === 'atur'} className={tab === 'atur' ? 'on' : ''} onClick={() => setTab('atur')}>Pengaturan</button>
-          <button type="button" role="tab" aria-selected={tab === 'riwayat'} className={tab === 'riwayat' ? 'on' : ''} onClick={() => setTab('riwayat')}>Riwayat {history.length}</button>
-        </div>
-        {ro && (
-          <div className="in-bn info sm" role="note" style={{ alignSelf: 'stretch' }}>
-            <Icon name="lock" size={16} />
-            <div className="body">Hanya Admin SKK yang bisa mengubah nilai ini.</div>
+    <ChildShell title={p.title} tabs={tabs} mainStyle={{ paddingBottom: 0 }} outside={<CfgToast msg={toast} bottom={88} />}>
+      <div className="lk-stack">
+        {p.intro && <span className="p-cap" style={{ marginTop: -4 }}>{p.intro}</span>}
+        {ro && <RoBanner text="Hanya Admin SKK yang bisa mengubah nilai ini." />}
+        {tab === 'atur' ? (
+          <div className="lk-stack">
+            {p.children(ro)}
+            {p.historyInSettings && <HistoryCard rows={history} mode={p.historyMode} />}
           </div>
-        )}
-        {tab === 'atur' ? children(ro) : <HistoryTable rows={history} />}
+        ) : <HistoryCard rows={history} mode={p.historyMode} />}
       </div>
-      {errorCount > 0 && tab === 'atur' && !ro && (
-        <div className="in-bn err" role="alert" style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 16, zIndex: 110 }}>
-          <Icon name="warn" size={16} />
-          <div className="body">{errorCount} isian perlu diperbaiki sebelum disimpan</div>
+      {!ro && tab === 'atur' && (
+        <div className="lk-ffoot" role="region" aria-label="Aksi formulir" style={{ margin: '16px -24px 0' }}>
+          <span className="p-cap" role={p.errorCount > 0 ? 'alert' : undefined}>{cap}</span>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <button type="button" className="p-btn p-btn-secondary" onClick={p.onReset}>Batal</button>
+            <button type="button" className="p-btn p-btn-primary" disabled={!canSave} style={canSave ? undefined : { opacity: 0.45 }} onClick={() => { setErr(null); setConfirm(true); }}>
+              <Ic d={P_CHECK} size={16} />Simpan
+            </button>
+          </div>
         </div>
       )}
       {confirm && (
         <Modal
-          title="Simpan perubahan?" width={520} onClose={() => setConfirm(false)}
-          footer={<><button type="button" className="p-btn p-btn-secondary" onClick={() => setConfirm(false)}>Batal</button><button type="button" className="p-btn p-btn-primary" onClick={save}>Simpan</button></>}
+          title={p.dialogTitle ?? `Simpan ${n} perubahan?`} width={560} onClose={() => setConfirm(false)}
+          footer={(
+            <>
+              <button type="button" className="p-btn p-btn-secondary" onClick={() => setConfirm(false)}>Periksa lagi</button>
+              <button type="button" className="p-btn p-btn-primary" onClick={save}><Ic d={P_CHECK} size={16} />{p.saveLabel ?? 'Simpan'}</button>
+            </>
+          )}
         >
-          <span>Yang berubah:</span>
-          <ul style={{ margin: 0, paddingLeft: 18 }}>{changes.map((c) => <li key={c}>{c}</li>)}</ul>
-          <span className="p-cap">{rule}.</span>
-          {dialogExtra}
-          {dialogBody}
-          {err && <span className="p-help err" role="alert"><Icon name="warn" size={14} />{err}</span>}
+          <ol className="cf-dl" style={{ margin: 0, paddingLeft: 18 }}>
+            {p.changes.map((c) => <li key={c.t}><b>{c.t}</b><span>{c.w}</span></li>)}
+          </ol>
+          {p.dialogBody}
+          {err && <span className="p-help err" role="alert"><Ic d={P_WARN} size={14} />{err}</span>}
         </Modal>
       )}
     </ChildShell>
   );
 }
 
-function HistoryTable({ rows }: { rows: ConfigChange[] }) {
-  if (!rows.length) return <section className="p-card in-sec"><span className="p-cap">Belum ada perubahan.</span></section>;
+/** Banner hanya baca (board `p-banner info`). */
+export function RoBanner({ text }: { text: string }) {
   return (
-    <section className="p-card" style={{ padding: 0 }}>
-      <table className="p-table lk-tbl">
-        <thead>
-          <tr><th style={{ paddingLeft: 20 }}>Waktu</th><th>Oleh</th><th>Perubahan</th><th style={{ paddingRight: 20 }}>Dasar</th></tr>
-        </thead>
-        <tbody>
+    <div className="p-banner info" role="status" style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '12px 16px', borderRadius: 'var(--radius-md)', background: 'var(--surface-subtle)', color: 'var(--ink)' }}>
+      <Ic d={P_INFO} size={16} />
+      <span>{text}</span>
+    </div>
+  );
+}
+
+/** Kartu "Riwayat perubahan" (atau "Versi" untuk matriks), linimasa `lk-tl` seperti board. */
+function HistoryCard({ rows, mode = 'riwayat' }: { rows: ConfigChange[]; mode?: 'riwayat' | 'versi' }) {
+  const who = (h: ConfigChange) => (h.role ? `${h.by}, ${h.role}` : h.by);
+  const top = rows.reduce((m, h) => Math.max(m, h.version ?? 0), 0);
+  return (
+    <section className="p-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <h2 className="p-h2">{mode === 'versi' ? 'Versi' : 'Riwayat perubahan'}</h2>
+      {rows.length === 0 ? <span className="p-cap">Belum ada perubahan.</span> : (
+        <ol className="lk-tl">
           {rows.map((h) => (
-            <tr key={h.at + h.text}>
-              <td style={{ paddingLeft: 20, whiteSpace: 'nowrap' }}>{formatWibFull(h.at)}</td>
-              <td>{h.by}{h.role && <span className="sub">{h.role}</span>}</td>
-              <td>{h.version ? <b>Versi {h.version} · </b> : null}{h.text}</td>
-              <td style={{ paddingRight: 20 }}>{h.basis ?? '—'}</td>
-            </tr>
+            <li key={h.at + h.text}>
+              {mode === 'versi' ? (
+                <><b>Versi {h.version}{h.version === top ? ' · aktif' : h.version === 1 ? ' · arsip' : ''}</b> · {h.basis ? `${h.basis}: ${h.text}` : h.text}<br />{who(h)} · {formatWibFull(h.at)}</>
+              ) : (
+                <><b>{h.text}</b> oleh {who(h)}<br />{formatWibFull(h.at)}</>
+              )}
+            </li>
           ))}
-        </tbody>
-      </table>
+        </ol>
+      )}
     </section>
   );
 }
 
-/** Baris isian angka bergaya form konfigurasi: label · input · satuan · galat */
-export function CfgNum({ label, help, value, onChange, unit, err, ro, ribuan, width = 120 }: {
-  label: string; help?: string; value: string; onChange: (v: string) => void; unit: string; err?: string | null; ro: boolean; ribuan?: boolean; width?: number;
-}) {
+/** Baris pengaturan board (`cf-row`): label + keterangan kiri, isian + satuan kanan, "sebelumnya …" bila diubah. */
+export function CfRow({ label, desc, children }: { label: string; desc: string; children: ReactNode }) {
   return (
-    <div className="p-field" style={{ gap: 4 }}>
-      <span className="p-lbl" style={{ color: 'var(--ink)' }}>{label}</span>
-      <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span className={'p-input' + (err ? ' err' : '')} style={{ width, height: 32 }}>
-          {ribuan && unit === 'USD' && <span className="affix">US$</span>}
-          <input
-            className="num" inputMode="numeric" aria-label={label} aria-invalid={err ? true : undefined} disabled={ro} value={value}
-            onChange={(e) => onChange(e.target.value)} style={{ border: 0, outline: 0, background: 'none', font: 'inherit', color: 'inherit', minWidth: 0, width: '100%', textAlign: 'right' }}
-          />
-        </span>
-        {!(ribuan && unit === 'USD') && <span className="p-cap">{unit}</span>}
-      </span>
-      {help && <span className="p-help">{help}</span>}
-      {err && <span className="p-help err" role="alert"><Icon name="warn" size={14} />{err}</span>}
+    <div className="cf-row">
+      <div className="l"><b>{label}</b><span>{desc}</span></div>
+      <div>{children}</div>
     </div>
   );
 }
+
+/** Isian angka board: `p-input` 72 px + satuan; hanya baca = teks tebal; galat `cf-errt`. */
+export function CfNum({ label, value, old, unit, onChange, err, ro, left }: {
+  label: string; value: string; old: string; unit: string; onChange: (v: string) => void; err?: string | null; ro: boolean; left?: boolean;
+}) {
+  const chg = value !== old;
+  return (
+    <>
+      <div className="cf-val" style={left ? { justifyContent: 'flex-start' } : undefined}>
+        {ro ? <span className="cf-ro">{value} {unit}</span> : (
+          <>
+            <span className={'p-input' + (err ? ' err' : chg ? ' cf-chg' : '')} style={{ height: 32, width: 72 }}>
+              <input className="num cf-num" inputMode="numeric" aria-label={label} aria-invalid={err ? true : undefined} value={value} onChange={(e) => onChange(e.target.value)} />
+            </span>
+            <span className="cf-unit">{unit}</span>
+          </>
+        )}
+      </div>
+      {err ? <span className="cf-errt" role="alert" style={left ? undefined : { justifyContent: 'flex-end' }}><Ic d={P_WARN} size={14} />{err}</span>
+        : chg && !ro && <span className="cf-old" style={left ? { textAlign: 'left' } : undefined}>sebelumnya {old} {unit}</span>}
+    </>
+  );
+}
+
+/** Kartu pengaturan board: judul + keterangan (`cf-sec`), isi, catatan "Berlaku …" (`cf-when`). */
+export function CfCard({ title, sub, when, children }: { title: string; sub?: string; when?: string; children: ReactNode }) {
+  return (
+    <section className="p-card" style={{ padding: 0, overflow: 'hidden' }}>
+      <div className="cf-sec"><h2 className="p-h2">{title}</h2>{sub !== undefined && <span className="p-cap">{sub}</span>}</div>
+      {children}
+      {when && <div className="cf-when">{when}</div>}
+    </section>
+  );
+}
+
+/** Keterangan bar bawah saat bersih: "Terakhir diubah {nama} · {waktu}" dari riwayat terbaru. */
+export const lastCap = (h: ConfigChange | undefined) => (h ? `Terakhir diubah ${h.by} · ${formatWibFull(h.at)}` : 'Belum pernah diubah');
