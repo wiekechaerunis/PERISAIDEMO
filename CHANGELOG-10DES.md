@@ -37,10 +37,10 @@ Dikerjakan di branch `p1-tlj01` lalu digabung. Lihat `docs/prd-10des/notes-P1.md
 - Nilai dipakai: saran keparahan/keadaan, batas lapor ("Dilaporkan > n jam"), jadwal update, tenggat saat Setujui, deteksi ganda WhatsApp, buka kembali, tombol Beri arahan, jendela Waspada (Dashboard).
 - Sebagian: Kategori & jenis serta Penyebab & faktor tetap daftar hanya baca.
 
-## P4 · WhatsApp dan Asisten dokumen — P4-1 selesai, P4-2 dilewati
+## P4 · WhatsApp dan Asisten dokumen — P4-1 selesai, P4-2 sebagian (mock)
 
 - K1–K3: pesan dari nomor organisasi ikut ditangkap (tetap kena Abaikan), nama pengirim = nama WhatsApp di simulasi.
 - K5: baris "+{n} kabar lanjutan dari WhatsApp · terakhir {waktu}" di kartu Sumber WhatsApp; lampiran pesan tertaut tidak lagi masuk Lampiran insiden.
 - K6: pratinjau lampiran di langkah 3 draf WhatsApp memakai panel pratinjau, bukan tab baru.
 - Pagar Tautkan kemungkinan ganda: peringatan bila insiden terpilih berkeadaan Darurat/Krisis.
-- P4-2 Asisten membaca dokumen: dilewati (Penting; menunggu P0–P3 stabil). `WA-10des.md` tidak tersedia: hanya teks prompt.
+- P4-2 Asisten membaca dokumen (mock, desktop): PDF/DOCX ≤ 10 MB, maks. 3, jadi lampiran, progres baca, saran lewat kartu yang sama, kasus tepi dari nama file; contoh di . Belum: sumber per kartu, nilai berdampingan, Lapor cepat/mobile (A217).  tidak tersedia: hanya teks prompt.

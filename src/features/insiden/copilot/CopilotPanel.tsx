@@ -2,6 +2,8 @@
 // FR-INS-60..65, 71, 75 [USULAN]. Setelah membaca cerita, Copilot terus bertanya (satu pertanyaan per pesan, dengan chip
 // jawaban cepat) sampai semua isian wajib terisi atau ditolak pengguna; aturan ada di interview.ts.
 // Skenario demo: kirim tanpa mengetik memakai cerita kabel ADR-07.
+import { DOC_MAX_MB, checkDoc, readDoc } from './docReader';
+import { rememberFile } from '@/services/mock/fileUrls';
 import { useEffect, useRef, useState } from 'react';
 import { demoNow } from '@/services/mock/clock';
 import { useNavigate } from 'react-router-dom';
@@ -38,6 +40,37 @@ export function CopilotPanel({ step }: Props) {
   const navigate = useNavigate();
   const { patch, markAi, draft } = useDraftStore();
   const [text, setText] = useState('');
+  const docInput = useRef<HTMLInputElement>(null);
+  /** INS-09 4.5 (mock): dokumen PDF/DOCX dibaca Asisten, maks. 3; dokumen jadi lampiran laporan (FR-INS-230, 231, 240) */
+  const readDocs = async (files: FileList | null) => {
+    if (!files?.length) return;
+    for (const file of Array.from(files)) {
+      const d = useDraftStore.getState().draft;
+      const readCount = d.attachments.filter((a) => a.caption === 'Dibaca Asisten').length;
+      const chk = checkDoc(file.name, file.size, readCount);
+      const isDoc = /\.(pdf|docx)$/i.test(file.name) && file.size <= DOC_MAX_MB * 1_048_576;
+      if (isDoc) {
+        const att = { id: `doc-${Date.now().toString(36)}-${file.name}`, name: file.name, sizeKb: Math.max(1, Math.round(file.size / 1024)), caption: chk.ok ? 'Dibaca Asisten' : '', kind: 'pdf' as const };
+        rememberFile(att, file);
+        useDraftStore.getState().patch({ attachments: [...useDraftStore.getState().draft.attachments, att] });
+      }
+      const st = useCopilotStore.getState();
+      if (!chk.ok) { st.set({ messages: [...st.messages, { from: 'me', text: `📎 ${file.name}` }, { from: 'ai', text: chk.reason }] }); continue; }
+      const r = readDoc(file.name);
+      st.set({ phase: 'proc', messages: [...st.messages, { from: 'me', text: `📎 ${file.name}` }, { from: 'ai', text: `Membaca dokumen: ${r.steps.join(' → ')}.` }] });
+      if (!r.text) {
+        const s2 = useCopilotStore.getState();
+        s2.set({ phase: s2.extraction ? 'ready' : 'idle', messages: [...s2.messages, { from: 'ai', text: r.note ?? 'Tidak ada saran dari dokumen ini.' }] });
+        continue;
+      }
+      const s3 = useCopilotStore.getState();
+      const story = s3.story ? `${s3.story} ${r.text}` : r.text;
+      s3.set({ story });
+      await read(story);
+      const s4 = useCopilotStore.getState();
+      s4.set({ messages: [...s4.messages, { from: 'ai', text: `Saran di atas juga memakai isi dokumen ${file.name} (dari dokumen · hal. 1). Nama dan nomor identitas sudah disamarkan; dokumen sudah dilampirkan ke laporan.` }] });
+    }
+  };
   const [confirm, setConfirm] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [micDenied, setMicDenied] = useState(false);
@@ -245,7 +278,7 @@ export function CopilotPanel({ step }: Props) {
       : cp.phase === 'idle' ? 'Siap membantu mengisi laporan'
       : `Terisi ${pr.filled} dari ${pr.total} isian wajib`;
 
-  const hasThread = cp.messages.length > 0 && cp.phase !== 'idle' && cp.phase !== 'err';
+  const hasThread = cp.messages.length > 0 && cp.phase !== 'err';
   const showProgress = !!ex && cp.messages.some((m) => 'cards' in m || m.from === 'ai') && cp.phase !== 'rec' && cp.phase !== 'err';
 
   const reviewForm = () => {
@@ -331,7 +364,7 @@ export function CopilotPanel({ step }: Props) {
         </div>
       )}
 
-      {cp.phase === 'idle' && <EmptyIllustration />}
+      {cp.phase === 'idle' && cp.messages.length === 0 && <EmptyIllustration />}
 
       {cp.phase === 'rec' && (
         <div className={maxed ? 'cp-listen paused' : 'cp-listen'} style={{ display: 'flex' }}>
@@ -526,7 +559,8 @@ export function CopilotPanel({ step }: Props) {
             }}
             style={{ resize: 'none', width: '100%', font: 'inherit', color: 'var(--ink)', outline: 0 }}
           />
-          <button type="button" className="ib" aria-label="Lampirkan foto"><Icon name="attach" size={16} /></button>
+          <input ref={docInput} type="file" hidden accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple aria-label="Pilih dokumen" data-testid="cp-doc" onChange={(e) => { void readDocs(e.target.files); e.target.value = ''; }} />
+          <button type="button" className="ib" aria-label="Lampirkan dokumen" title="Lampirkan PDF atau DOCX, maks. 10 MB" onClick={() => docInput.current?.click()}><Icon name="attach" size={16} /></button>
           <button type="button" className="ib" aria-label="Rekam suara" title="Rekam suara" onClick={startRec}><Icon name="mic" size={16} /></button>
           <button type="button" className="ib send" aria-label="Kirim" onClick={() => void send(text)} disabled={cp.phase === 'proc'}>
             <Icon name="send" size={16} />
