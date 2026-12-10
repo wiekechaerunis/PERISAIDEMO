@@ -10,12 +10,13 @@ import { SeverityAuto } from '@/features/insiden/components/SeverityAuto';
 import { useSeverityChoice } from '@/features/insiden/components/useSeverityChoice';
 import { KeadaanCard, useKeadaanChoice } from '@/features/insiden/components/KeadaanCard';
 import { ImpactExtras } from '@/features/insiden/components/ImpactExtras';
+import { askTumpahan } from '@/lib/severity';
 import { saranKeparahanOf } from '@/features/insiden/logic/keadaan';
 import { STEP_ROUTES, stepsOf } from '@/features/insiden/logic/steps';
 import { FieldError } from '@/features/insiden/components/AiTag';
 import {
-  AXES, DATA_OPTS, JENIS_LAIN, KAT, KAT_LAIN, KB, MAX_DAMPAK, MAX_LAIN, OPS, SEBARAN, TIMS,
-  jenisOf, toggleCasualty, toggleExclusive, validateStep2,
+  AXES, DATA_OPTS, JENIS_LAIN, KAT, KAT_LAIN, KB, MAX_DAMPAK, MAX_LAIN, MAX_TINDAKAN, OPS, SEBARAN, TIMS,
+  jenisOf, paPlaceholder, toggleCasualty, toggleExclusive, validateStep2,
 } from '@/features/insiden/components/step2Data';
 import { useDemoStore } from '@/services/mock/store';
 import { AiTagM, StepBar, StepFoot, bare, useDraftActions } from './parts';
@@ -275,7 +276,7 @@ export function MobileReportStep2Page() {
             <ImpactExtras part="data" mobile draft={draft} onPatch={patch} errors={errors} />
           </>
         )}
-        {draft.kind === 'insiden' && (
+        {draft.kind === 'insiden' && askTumpahan(draft.category) && (
           <>
             <Divider />
             <ImpactExtras part="umum" mobile draft={draft} onPatch={patch} errors={errors} />
@@ -291,13 +292,6 @@ export function MobileReportStep2Page() {
         />
       </div>
 
-      <div className="sec">
-        <h2>Keadaan</h2>
-        <KeadaanCard
-          mobile choice={kc} reason={draft.keadaanAlasan} onReason={(t) => patch({ keadaanAlasan: t })} reasonError={errors.keadaanAlasan}
-          timeError={kc.needTime ? 'Isi jam kejadian. Wajib bila ada keadaan.' : undefined} onFixTime={() => navigate(STEP_ROUTES.temuan)}
-        />
-      </div>
 
       <div className="sec">
         <h2>Penanganan di lokasi</h2>
@@ -312,6 +306,28 @@ export function MobileReportStep2Page() {
             {ai('handledBy') && ex?.handledBy ? `Disarankan AI dari cerita: “${ex.handledBy.src}”. ` : 'Boleh lebih dari satu. '}Nama mitra dicatat PIC saat penanganan.
           </span>
         </div>
+        <ImpactExtras part="evakuasi" mobile draft={draft} onPatch={patch} errors={errors} />
+        {draft.kind === 'insiden' && (
+          <div className="p-field">
+            <span className="p-lbl" style={{ color: 'var(--ink)' }}>Penanganan awal<span className="p-req">*</span></span>
+            <textarea
+              className={'p-input p-area' + (errors.initialAction ? ' err' : '')} aria-label="Penanganan awal" maxLength={MAX_TINDAKAN}
+              style={{ minHeight: 72, font: 'inherit', resize: 'vertical', width: '100%', boxSizing: 'border-box' }}
+              placeholder={paPlaceholder(draft.handledBy)} value={draft.initialAction} onChange={(e) => patch({ initialAction: e.target.value })}
+            />
+            <span className="p-help row"><span>Yang sudah dilakukan di lokasi.</span><span>{draft.initialAction.length}/{MAX_TINDAKAN}</span></span>
+            <FieldError text={errors.initialAction} />
+          </div>
+        )}
+      </div>
+
+      <div className="sec">
+        <h2>Keadaan saat ini</h2>
+        <span className="p-cap">Mendesak, Darurat, atau Krisis. Kosongkan bila tidak ada.</span>
+        <KeadaanCard
+          mobile choice={kc} reason={draft.keadaanAlasan} onReason={(t) => patch({ keadaanAlasan: t })} reasonError={errors.keadaanAlasan}
+          timeError={kc.needTime ? 'Isi jam kejadian. Wajib bila ada keadaan.' : undefined} onFixTime={() => navigate(STEP_ROUTES.temuan)}
+        />
       </div>
     </>
   );

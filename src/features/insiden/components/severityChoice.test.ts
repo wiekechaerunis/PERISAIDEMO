@@ -11,6 +11,14 @@ const cfg = seedState().config;
 // 1 meninggal → saran Tinggi (PTK); keadaan Darurat
 const tinggi = (p: Partial<ReportDraft> = {}): ReportDraft => ({ ...emptyDraft(), axes: ['man'], casualties: { meninggal: 1 }, evakuasi: 'tidak', ...p });
 
+describe('Penanganan awal wajib (paritas D-2, board I13)', () => {
+  it('insiden tanpa penanganan awal: galat; terisi: lolos', () => {
+    const d = tinggi({ kind: 'insiden' });
+    expect(validateStep2(d, false).initialAction).toBe('Isi penanganan awal.');
+    expect(validateStep2({ ...d, initialAction: 'Area diamankan.' }, false).initialAction).toBeUndefined();
+  });
+});
+
 describe('pilihan keparahan pelapor', () => {
   it('saran Tinggi, pilih Sedang: berbeda dari saran, alasan wajib ≥ 10 karakter', () => {
     const d = tinggi({ severity: 'sedang', severityManual: true, severityReason: 'pendek' });

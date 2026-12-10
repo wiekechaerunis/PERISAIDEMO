@@ -71,6 +71,7 @@ function missingOf(d: ReportDraft): Missing[] {
   if (d.kind === 'insiden' && !d.statusAwal) m.push({ label: 'Status saat melapor', to: STEP_ROUTES.kejadian, msg: 'Pilih status saat melapor.' });
   if (!d.date || !d.time) m.push({ label: 'Waktu kejadian', to: STEP_ROUTES.temuan });
   if (d.kind === 'insiden' && !d.evakuasi) m.push({ label: 'Evakuasi personel', to: STEP_ROUTES.kejadian, msg: 'Pilih evakuasi personel.' });
+  if (d.kind === 'insiden' && !d.initialAction.trim()) m.push({ label: 'Penanganan awal', to: STEP_ROUTES.kejadian, msg: 'Isi penanganan awal.' });
   if (!d.locationName.trim()) m.push({ label: 'Lokasi kejadian', to: STEP_ROUTES.temuan });
   if (!d.category) m.push({ label: 'Kategori', to: STEP_ROUTES.kejadian });
   if (!d.securityImpact.trim()) m.push({ label: 'Dampak keamanan', to: STEP_ROUTES.kejadian });
@@ -243,7 +244,7 @@ export function ReportStep4Page() {
           <dt>Kategori</dt>
           <dd>
             {category}
-            {draft.jenis && <span className="p-cap" style={{ display: 'block' }}>Jenis: {draft.jenis === 'Lainnya' && draft.jenisOther ? draft.jenisOther : draft.jenis}</span>}
+            {draft.jenis && <span className="p-cap" style={{ display: 'block' }}>{draft.jenis === 'Lainnya' && draft.jenisOther ? draft.jenisOther : draft.jenis}</span>}
           </dd>
           <dt>Apa yang terjadi?</dt><dd>{draft.story || '—'}</dd>
           <dt>Sumber informasi</dt><dd>{draft.infoSource ? sourceText(draft.infoSource, draft.reportedBy) : '—'}</dd>
@@ -256,6 +257,7 @@ export function ReportStep4Page() {
           <div>
             <span className="k">Perkiraan kerugian</span>
             <b>{lossText(draft)}</b>
+            {draft.axes.includes('prop') && draft.lossUnknown && <span className="p-cap">Masih dihitung · diperbarui selama penanganan</span>}
           </div>
         </div>
       </section>
@@ -321,7 +323,7 @@ export function ReportStep4Page() {
           <dt>Penanganan di lokasi</dt>
           <dd>
             {handledText(draft)}
-            {draft.initialAction.trim() && <span className="p-cap" style={{ display: 'block' }}>Tindakan awal: {draft.initialAction}</span>}
+            {draft.initialAction.trim() && <span className="p-cap" style={{ display: 'block' }}>Penanganan awal: {draft.initialAction}</span>}
           </dd>
         </dl>
       </section>
@@ -410,7 +412,6 @@ export function ReportStep4Page() {
         <div className="cp-cm">
           <div className="in">Ketik ceritamu di sini…</div>
           <button type="button" className="ib" aria-label="Lampirkan foto"><Icon name="attach" size={16} /></button>
-          <button type="button" className="ib" aria-label="Rekam suara" title="Rekam suara"><Icon name="mic" size={16} /></button>
           <button type="button" className="ib send" aria-label="Kirim"><Icon name="send" size={16} /></button>
         </div>
       </CopilotFrame>

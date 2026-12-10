@@ -35,9 +35,8 @@ describe('Asisten PERISAI · state gagal (S19) dan suara', () => {
     await waitFor(() => expect(screen.getByText(/Pakai semua yang tersisa/)).toBeInTheDocument());
   });
 
-  it('tanpa dukungan suara, mikrofon menampilkan izin belum diberikan (S20)', () => {
+  it('P8: kotak Asisten tanpa tombol Rekam suara', () => {
     renderPanel();
-    fireEvent.click(screen.getByRole('button', { name: 'Rekam suara' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Izin mikrofon belum diberikan');
+    expect(screen.queryByRole('button', { name: 'Rekam suara' })).toBeNull();
   });
 });

@@ -111,12 +111,11 @@ export function MobileReportStep1Page() {
         <div className="ma-entry">
           <div className="t">
             <CopilotFace size={36} />
-            <div><b>Ceritakan kejadianmu, AI bantu isi</b><span>Ketik atau rekam suara. Anda tetap memeriksa setiap isian.</span></div>
+            <div><b>Ceritakan kejadianmu, AI bantu isi</b><span>Ketik ceritamu. Anda tetap memeriksa setiap isian.</span></div>
           </div>
           <div className="ma-cm">
             <button type="button" className="in" onClick={openAi}>Ketik ceritamu di sini…</button>
             <button type="button" className="ib" aria-label="Lampirkan foto" onClick={openAi}><Icon name="attach" size={18} /></button>
-            <button type="button" className="ib" aria-label="Rekam suara" onClick={() => { if (c.startRec()) openAi(); }}><Icon name="mic" size={18} /></button>
             <button type="button" className="ib send" aria-label="Kirim" onClick={() => { openAi(); void c.send(''); }}><Icon name="send" size={18} /></button>
           </div>
           {c.micDenied && (

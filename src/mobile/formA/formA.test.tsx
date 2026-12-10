@@ -57,10 +57,9 @@ describe('form lapor mobile · langkah 1', () => {
     expect(screen.getByText('Pilih lokasi kejadian.')).toBeInTheDocument();
   });
 
-  it('mikrofon tidak tersedia menampilkan peringatan izin (MS17)', () => {
+  it('P8: kotak Asisten tanpa ikon mikrofon', () => {
     renderPage(<MobileReportStep1Page />);
-    fireEvent.click(screen.getByRole('button', { name: 'Rekam suara' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Izin mikrofon belum diberikan');
+    expect(screen.queryByRole('button', { name: 'Rekam suara' })).toBeNull();
   });
 
   it('cerita demo ke Copilot lalu Pakai semua mengisi judul dan waktu di draf', async () => {

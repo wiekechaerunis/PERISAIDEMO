@@ -3,6 +3,7 @@ import { Icon } from '@/components/ui/Icon';
 import type { ReportDraft } from '../logic/draft';
 import { AiTag, FieldError } from './AiTag';
 import { ImpactExtras } from './ImpactExtras';
+import { askTumpahan } from '@/lib/severity';
 import {
   AXES, DATA_OPTS, KB, OPS, SEBARAN, bareInput, toggleCasualty, type Step2Errors,
 } from './step2Data';
@@ -204,7 +205,7 @@ export function ImpactAxes({ draft, onPatch, aiFilled, errors, hideAxisPicker }:
         </>
       )}
 
-      {draft.kind === 'insiden' && (
+      {draft.kind === 'insiden' && askTumpahan(draft.category) && (
         <>
           <Divider />
           <ImpactExtras part="umum" draft={draft} onPatch={onPatch} errors={errors} />

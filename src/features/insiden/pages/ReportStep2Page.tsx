@@ -1,4 +1,5 @@
 // Board: I13 (langkah 2 Dampak), I13u/I13ue (dampak belum diketahui, keparahan wajib) + S14, S15, S17, S18 (pemilih), S01 (validasi).
+// Paritas D-2: Evakuasi di kartu Penanganan, "Penanganan awal *" wajib, kartu "Keadaan saat ini" setelah Penanganan.
 // B-6: tanpa kartu catatan keparahan. B-4: tanpa kartu Pengajuan. B-11: Belum diketahui. B-12: Lainnya + Tindakan awal.
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -11,7 +12,8 @@ import { useSeverityChoice } from '../components/useSeverityChoice';
 import { KeadaanCard, useKeadaanChoice } from '../components/KeadaanCard';
 import { saranKeparahanOf } from '../logic/keadaan';
 import { AiTag, FieldError } from '../components/AiTag';
-import { MAX_DAMPAK, MAX_LAIN_TIM, MAX_TINDAKAN, TIMS, bareInput, toggleExclusive, validateStep2 } from '../components/step2Data';
+import { MAX_DAMPAK, MAX_LAIN_TIM, MAX_TINDAKAN, TIMS, bareInput, paPlaceholder, toggleExclusive, validateStep2 } from '../components/step2Data';
+import { ImpactExtras } from '../components/ImpactExtras';
 import { Icon } from '@/components/ui/Icon';
 import { useDraftStore } from '../logic/draft';
 import { saveDraftNow } from '../logic/draftSave';
@@ -88,16 +90,7 @@ export function ReportStep2Page() {
       </section>
 
       <section className="p-card in-sec">
-        <h2 className="in-h">Keadaan</h2>
-        <KeadaanCard
-          choice={kc} reason={draft.keadaanAlasan} onReason={(t) => patch({ keadaanAlasan: t })} reasonError={errors.keadaanAlasan}
-          timeError={tried ? errors.keadaanTime : kc.needTime ? 'Isi jam kejadian. Wajib bila ada keadaan.' : undefined}
-          onFixTime={() => navigate(STEP_ROUTES.temuan)}
-        />
-      </section>
-
-      <section className="p-card in-sec">
-        <h2 className="in-h">Penanganan</h2>
+        <div><h2 className="in-h">Penanganan</h2><span className="p-cap">Yang sudah dilakukan saat melapor. Perkembangan berikutnya dicatat PIC.</span></div>
         <div className="p-field">
           <span className="p-lbl" id="sa-l" style={{ color: 'var(--ink)' }}>Status saat melapor<span className="p-req">*</span><AiTag on={ai('statusAwal')} /></span>
           <div className="in-chips" role="radiogroup" aria-labelledby="sa-l">
@@ -141,18 +134,29 @@ export function ReportStep2Page() {
             </div>
           )}
         </div>
+        <ImpactExtras part="evakuasi" draft={draft} onPatch={patch} errors={errors} />
         <div className="p-field">
           <span className="p-lbl" style={{ color: 'var(--ink)' }}>
-            Tindakan awal <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>· opsional</span>
+            Penanganan awal{draft.kind === 'insiden' ? <span className="p-req">*</span> : <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}> · opsional</span>}<AiTag on={ai('initialAction')} />
           </span>
           <textarea
-            className="p-input p-area" aria-label="Tindakan awal" maxLength={MAX_TINDAKAN}
+            className={'p-input p-area' + (errors.initialAction ? ' err' : '')} aria-label="Penanganan awal" maxLength={MAX_TINDAKAN} aria-invalid={!!errors.initialAction}
             style={{ minHeight: 64, border: 0, font: 'inherit', resize: 'vertical', width: '100%', boxSizing: 'border-box' }}
-            placeholder={draft.handledBy.includes('belum') ? 'mis. Memantau dari jarak aman, sudah lapor ke Danru, menunggu tim.' : 'mis. Area diamankan, panel ditutup sementara, Polsek dihubungi.'} value={draft.initialAction}
+            placeholder={paPlaceholder(draft.handledBy)} value={draft.initialAction}
             onChange={(e) => patch({ initialAction: e.target.value })}
           />
           <span className="p-help row"><span>Yang sudah dilakukan di lokasi.</span><span>{draft.initialAction.length}/{MAX_TINDAKAN}</span></span>
+          <FieldError text={errors.initialAction} />
         </div>
+      </section>
+
+      <section className="p-card in-sec">
+        <div><h2 className="in-h">Keadaan saat ini</h2><span className="p-cap">Mendesak, Darurat, atau Krisis. Kosongkan bila tidak ada.</span></div>
+        <KeadaanCard
+          choice={kc} reason={draft.keadaanAlasan} onReason={(t) => patch({ keadaanAlasan: t })} reasonError={errors.keadaanAlasan}
+          timeError={tried ? errors.keadaanTime : kc.needTime ? 'Isi jam kejadian. Wajib bila ada keadaan.' : undefined}
+          onFixTime={() => navigate(STEP_ROUTES.temuan)}
+        />
       </section>
     </>
   );

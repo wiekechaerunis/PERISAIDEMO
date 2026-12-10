@@ -89,8 +89,8 @@ export function AjukanModal({ no, title, severity, suggested = null, manual = fa
             <div className={fast ? 'am-note fast' : 'am-note'}>
               <span className="ic"><Icon name="lock" size={16} /></span>
               <div>
-                <p>Isi dan lampiran terkunci sampai diperiksa. Perlu mengubah? Batalkan pengajuan selama belum diperiksa.</p>
-                {fast && keadaan && <p>SKK Migas langsung diberi tahu setelah Pejabat Berwenang menyetujui, karena keadaan {KEADAAN_LABEL[keadaan]}.</p>}
+                <p>Laporan terkunci sampai diperiksa. Bisa dibatalkan selama belum diperiksa.</p>
+                {keadaan && <p>{fast ? `${KEADAAN_LABEL[keadaan]}: SKK Migas diberi tahu setelah disetujui.` : `${KEADAAN_LABEL[keadaan]}: tampil di dashboard SKK Migas setelah disetujui.`}</p>}
               </div>
             </div>
           </div>

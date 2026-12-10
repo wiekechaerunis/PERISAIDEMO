@@ -11,7 +11,7 @@ import { AiMsg, CopilotFrame, MeMsg, QuickReplies } from '../copilot/parts';
 import { extLabel } from '../logic/attachments';
 import { stepsOf, STEP_ROUTES } from '../logic/steps';
 import { saveDraftNow } from '../logic/draftSave';
-import { LC_HELP, LcFileRow, useLcAttachments } from '../lapor-cepat/attachments';
+import { LcFileRow, useLcAttachments } from '../lapor-cepat/attachments';
 import { MediaViewer } from '../lapor-cepat/components';
 import { useLcStore } from '../lapor-cepat/lcStore';
 
@@ -68,7 +68,8 @@ export function ReportStep3Page() {
       >
         <span className="di"><Icon name="upload" size={22} /></span>
         <b>Seret file ke sini atau pilih file</b>
-        <span className="p-cap">{LC_HELP}</span>
+        <span className="p-cap"><b>Foto &amp; dokumen</b> · maks. 10 MB per file, foto dikompres otomatis · JPG, PNG, HEIC, PDF</span>
+        <span className="p-cap"><b>Video</b> · maks. 3 video, 10 MB setelah dikompres · dikompres otomatis ke MP4</span>
         <span style={{ display: 'flex', gap: 8, marginTop: 6 }}>
           <button type="button" className="p-btn p-btn-secondary p-btn-sm" onClick={pick}>Pilih file</button>
         </span>
@@ -112,6 +113,7 @@ export function ReportStep3Page() {
           ))}
         </div>
       )}
+      {total === 0 && <span className="p-cap">Belum ada lampiran. Lampiran tidak wajib; Anda tetap bisa lanjut ke Ringkasan.</span>}
     </section>
   );
 

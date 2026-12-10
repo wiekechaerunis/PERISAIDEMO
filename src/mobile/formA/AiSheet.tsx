@@ -243,7 +243,6 @@ export function AiSheet({ c, onClose }: { c: MobileCopilot; onClose: () => void 
                 value={c.text} disabled={cp.phase === 'proc'} onChange={(e) => c.setText(e.target.value)}
                 style={{ resize: 'none', width: '100%', font: 'inherit', outline: 0 }}
               />
-              <button type="button" className="ib" aria-label="Rekam suara" onClick={() => c.startRec()}><Icon name="mic" size={18} /></button>
               <button type="button" className="ib send" aria-label="Kirim" disabled={cp.phase === 'proc'} onClick={() => void c.send(c.text)}><Icon name="send" size={18} /></button>
             </div>
             {typing && <span className="ma-cnt">Tekan kirim, AI mulai membaca ceritamu</span>}

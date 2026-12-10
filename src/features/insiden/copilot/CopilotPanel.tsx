@@ -561,7 +561,7 @@ export function CopilotPanel({ step }: Props) {
           />
           <input ref={docInput} type="file" hidden accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple aria-label="Pilih dokumen" data-testid="cp-doc" onChange={(e) => { void readDocs(e.target.files); e.target.value = ''; }} />
           <button type="button" className="ib" aria-label="Lampirkan dokumen" title="Lampirkan PDF atau DOCX, maks. 10 MB" onClick={() => docInput.current?.click()}><Icon name="attach" size={16} /></button>
-          <button type="button" className="ib" aria-label="Rekam suara" title="Rekam suara" onClick={startRec}><Icon name="mic" size={16} /></button>
+          {/* P8 (paritas 10 Des): ikon mikrofon disembunyikan di semua kotak Asisten */}
           <button type="button" className="ib send" aria-label="Kirim" onClick={() => void send(text)} disabled={cp.phase === 'proc'}>
             <Icon name="send" size={16} />
           </button>
