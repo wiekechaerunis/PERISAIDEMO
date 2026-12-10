@@ -10,14 +10,16 @@ import { useBreakpoint } from '@/components/layout/sidebarState';
 import { DASH_LIVE, initDashPrev, syncDashboard, syncPrestasi } from '@/data/dashboardLive';
 import { seedState } from '@/services/mock/seed';
 import { A0, INC } from '@/data/dashboard';
+import { NIHIL_AREAS } from '@/data/dashboardBoard';
+import { setDashKurs } from '@/features/analitik/logic/usd';
 import { demoNow } from '@/services/mock/clock';
 import { penangananOf, keadaanWaktuOf } from '@/features/konfigurasi/logic/values';
 import { wkStatuses } from '@/features/analitik/logic/ins10';
 import type { X10Ctx } from '@/features/analitik/logic/ins10View';
 import '@/styles/dashboard-ins10.css';
 
-/** "Hari ini" dashboard: data per 3 Des 2026 08.00 WIB, atau jam demo bila sudah lewat (INS-10 FR-ANI-13). */
-const DATA_ASOF = '2026-12-03T08:00:00';
+/** "Hari ini" dashboard: data per 9 Des 2026 08.00 WIB seperti board (paritas 10 Des), atau jam demo bila sudah lewat (INS-10 FR-ANI-13). */
+const DATA_ASOF = '2026-12-09T08:00:00';
 export const dashRef = () => (demoNow() > DATA_ASOF ? demoNow() : DATA_ASOF);
 
 export type { DashboardProps };
@@ -50,8 +52,10 @@ export function Dashboard(props: DashboardProps) {
   const ref = dashRef();
   const pn = penangananOf(config);
   const kw = keadaanWaktuOf(config);
+  // A-8: semua kerugian di dashboard dalam US$ memakai kurs Konfigurasi
+  setDashKurs(config.kursIdrPerUsd);
   const st = useMemo(
-    () => wkStatuses({ rows: INC as unknown as unknown[][], areas: A0 as unknown as unknown[][], kerawanan: kerawanan.filter((k) => !k.fromDash).map((k) => ({ wk: k.wk, org: k.org, observedAt: k.observedAt })), ref, waspadaHari: pn.waspadaHari }),
+    () => wkStatuses({ rows: INC as unknown as unknown[][], areas: A0 as unknown as unknown[][], kerawanan: kerawanan.filter((k) => !k.fromDash).map((k) => ({ wk: k.wk, org: k.org, observedAt: k.observedAt })), ref, waspadaHari: pn.waspadaHari, nihil: NIHIL_AREAS }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [dataV, kerawanan, ref, pn.waspadaHari],
   );

@@ -7,12 +7,13 @@ import { choiceLabel, parsePeriod, periodLabel, rangeCaption, rangeOf, withPerio
 
 /** Tanggal acuan "hari ini" untuk preset dashboard. */
 // Demo 4 Des 2026: data dashboard 1 Jan – 3 Des 2026 (data dasar Jan–Nov + insiden aplikasi).
-export const DASH_NOW = '2026-12-03T23:59:00';
+// Paritas board 10 Des: data per 9 Des 2026 (board Dashboard)
+export const DASH_NOW = '2026-12-09T23:59:00';
 export const DASH_TODAY = DASH_NOW.slice(0, 10);
 /** Rentang data demo dashboard. */
 export const DATA_FROM = '2026-01-01';
-export const DATA_TO = '2026-12-03';
-export const DATA_CAPTION = '1 Jan – 3 Des 2026';
+export const DATA_TO = '2026-12-09';
+export const DATA_CAPTION = '1 Jan – 9 Des 2026';
 
 /** Periode yang dioper ke logika dashboard (props.periode). */
 export interface DashPeriodInfo {

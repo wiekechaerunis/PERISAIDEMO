@@ -8,6 +8,7 @@
 import { LEGAL_STATUS_LABEL, SECURITY_OUTCOME_LABEL } from '@/services/types';
 import type { Incident, Kerawanan } from '@/services/types';
 import { A0, CAT, INC, SEN } from './dashboard';
+import { BASE_KD } from './dashboardBoard';
 import { demoMode, isEmptyMode } from '@/services/mock/demoMode';
 
 type Row = unknown[];
@@ -15,13 +16,8 @@ type Row = unknown[];
 /** Salinan data dasar sebelum digabung (baris dan kerugian area). */
 const BASE: Row[] = INC.map((r) => [...(r as Row)]);
 const BASE_LOSS: Record<string, number> = {};
-(A0 as unknown as Row[]).forEach((a) => {
-  const id = String(a[0]);
-  const all = BASE.filter((r) => r[1] === id).length;
-  const h1 = BASE.filter((r) => r[1] === id && (r[9] as number) < 6).length;
-  // kerugian desain = Jan–Jun; ikut naik sebanding jumlah insiden Jul–Nov
-  BASE_LOSS[id] = Math.round((a[6] as number) * (h1 ? all / h1 : 1));
-});
+// Paritas board 10 Des (A-11): kerugian area data dasar dipakai apa adanya (src/data/dashboardBoard.ts)
+(A0 as unknown as Row[]).forEach((a) => { BASE_LOSS[String(a[0])] = a[6] as number; });
 
 const STATUS_ROW: Partial<Record<Incident['status'], number>> = { 'dalam-penanganan': 0, 'minta-ditutup': 1, ditutup: 2 };
 const LV_ROW: Record<string, number> = { 'sangat-rendah': 0, rendah: 1, sedang: 2, tinggi: 3, kritis: 4 };
@@ -97,9 +93,10 @@ function setPrev() {
   const rows = INC as unknown as Row[];
   const loss = (f: (a: Row) => boolean) => areas.filter(f).reduce((s, a) => s + (a[6] as number), 0);
   DASH_LIVE.prev = {
-    nat: Math.round(rows.length * 0.84),
+    // Paritas board 10 Des: pembanding board (93 → 92 insiden; 1.372 → 1.100 jt)
+    nat: Math.round(rows.length * 92 / 93),
     own: Math.round(rows.filter((r) => sen(r[1])).length * 0.86),
-    rNat: Math.round(loss(() => true) * 0.8),
+    rNat: Math.round(loss(() => true) * 1100 / 1372),
     rOwn: Math.round(loss((a) => a[7] === SEN) * 0.8),
   };
 }
@@ -122,8 +119,10 @@ export function syncDashboard(incidents: Incident[], baru: string[] = []) {
   const rows: Row[] = baseRows().filter((r) => !storeNos.has(String(r[0]))).map((r) => {
     const c = [...r];
     while (c.length < 14) c.push(null);
-    c[13] = null;
+    const bk = BASE_KD[String(r[0])];
+    c[13] = bk ? bk.kd : null;
     c[14] = isoOfBase(r);
+    if (bk) { c[15] = bk.from; c[16] = bk.from; }
     return c;
   });
   store.forEach((i) => {

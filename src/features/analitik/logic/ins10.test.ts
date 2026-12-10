@@ -9,7 +9,8 @@ import { buildSheets } from './ins10Report';
 import type { X10Ctx } from './ins10View';
 import type { Incident } from '@/services/types';
 
-const REF = '2026-12-03T08:00:00';
+// Paritas board 10 Des: data per 9 Des 2026
+const REF = '2026-12-09T08:00:00';
 const st = (waspadaHari = 30) => wkStatuses({ rows: INC as any, areas: A0 as any, kerawanan: [], ref: REF, waspadaHari });
 const ctx = (over: Partial<X10Ctx> = {}): X10Ctx => ({
   ref: REF, st: st(), waspadaHari: 30, staleH: { mendesak: 12, darurat: 12, krisis: 6, tanpa: 72 }, fus: [], krw: [], kurs: 16000, periode: { periode: 'tahun' }, place: {}, ...over,
@@ -32,8 +33,10 @@ describe('INS-10 status WK (Tabel W-1)', () => {
     expect(v.pills.find((p: any) => p.hid === 'sbs')).toMatchObject({ stK: 'm', stL: 'Krisis/Darurat' });
     expect(v.attn[0]).toMatchObject({ jenis: 'kd', no: 'INS-SEN-2026-0013' });
     expect(v.attn[0].t).toMatch(/^INS-SEN-2026-0013 · Darurat sejak 28 Okt$/);
-    expect(v.stSum.find((g: any) => g.k === 'm').v).toBe('1');
-    expect(v.dk.v).toBe('1');
+    // paritas board 10 Des: + INS Darurat data dasar di WK Deli Hilir (Sumbagut Krisis/Darurat seperti board)
+    expect(v.pills.find((p: any) => p.hid === 'sbu')).toMatchObject({ stK: 'm' });
+    expect(v.stSum.find((g: any) => g.k === 'm').v).toBe('2');
+    expect(v.dk.v).toBe('2');
     expect(v.dk.to).toBe('/insiden?periode=tahun&keadaan=darurat%2Ckrisis&status=dalam-penanganan%2Cminta-ditutup');
   });
 
@@ -42,16 +45,20 @@ describe('INS-10 status WK (Tabel W-1)', () => {
     syncDashboard(inc, []);
     const s = st();
     expect(s.bny.k).toBe('k');
-    expect(Object.values(s).some((x) => x.k === 'm')).toBe(false);
+    expect(Object.entries(s).filter(([, x]) => x.k === 'm').map(([id]) => id)).toEqual(['lgk']);
   });
 
   it('jendela Waspada dari Konfigurasi: WK dengan kejadian terakhir 19 hari lalu Waspada di 30 hari, Normal di 14 hari', () => {
-    syncDashboard(seedState().incidents, []);
-    expect(st(30).wjo).toMatchObject({ k: 'k', last: '2026-11-14' });
-    const n = st(14).wjo;
+    // paritas board 10 Des: Kalsul tanpa insiden, contoh memakai satu baris di WK Bengawan Tengah
+    const r = ['X', 'bjn', 0, 1, 2, 0, '20 Nov', 't', 3, 10, null, 0, null, null, '2026-11-20', null, '2026-11-20', null, null, [], null, 0];
+    const w = (n: number) => wkStatuses({ rows: [r], areas: A0 as any, kerawanan: [], ref: REF, waspadaHari: n }).bjn;
+    expect(w(30)).toMatchObject({ k: 'k', last: '2026-11-20' });
+    const n = w(14);
     expect(n.k).toBe('h');
-    expect(n.since).toBe('2026-11-29');
+    expect(n.since).toBe('2026-12-05');
     expect(n.days).toBe(4);
+    // laporan nihil (Kalsul di board): Normal, bukan Belum ada data
+    expect(wkStatuses({ rows: [], areas: A0 as any, kerawanan: [], ref: REF, waspadaHari: 30, nihil: ['kkr'] }).kkr.k).toBe('h');
   });
 
   it('Belum ada data: WK tanpa laporan abu-abu; mode kosong semua abu-abu tanpa NaN/Infinity/–%', () => {

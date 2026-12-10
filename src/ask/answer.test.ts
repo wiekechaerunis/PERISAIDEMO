@@ -67,10 +67,12 @@ describe('answer', () => {
   it('peringkat KKKS menurut kerugian: tiga teratas, urut menurun', () => {
     const a = answer(parseQuery('KKKS dengan kerugian terbesar', 'skk'), 'skk');
     expect(a.items).toHaveLength(3);
-    expect(a.items![0].label).toBe('Samudra Energi Nusantara');
+    // paritas board 10 Des: data dasar tanpa seed Daftar; kerugian Sumbagsel ada di insiden seed
+    expect(a.items![0].label).toBe('Lintas Andalas Petro');
   });
 
   it('lokasi memberi zoom ke area', () => {
-    expect(answer(parseQuery('Aceh Timur', 'skk'), 'skk').zoom).toEqual({ w: 'sbu', area: 'ace' });
+    // paritas board 10 Des: Aceh (BPMA) bukan wilayah SKK, contoh memakai Langkat
+    expect(answer(parseQuery('Langkat', 'skk'), 'skk').zoom).toEqual({ w: 'sbu', area: 'lgk' });
   });
 });

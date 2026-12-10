@@ -4,6 +4,7 @@
 // scripts/dashboard-extra-svg.mjs. Pamalu tetap "belum melapor" sesuai cerita desain.
 
 import { KATEGORI_NAMES } from '@/features/insiden/logic/kategori';
+import { alignToBoard } from './dashboardBoard';
 
 /** [id, wilayah, nama, x, y, jumlah per level (Sangat rendah..Kritis), kerugian (jt), KKKS, WK, kode nomor] */
 type ExtraArea = [string, string, string, number, number, number[], number, string, string, string];
@@ -111,6 +112,8 @@ export function extendDashboard({ A0, INC, CAT, W, MO, DTT }: { A0: unknown[][];
   INC.push(...julNovRows(INC, A0));
   if (MO && MO.length === 6) MO.push(...MON_ALL.slice(6));
   if (DTT) { DTT.bjn = 535; DTT.grs = 217; }
+  // Paritas board 10 Des (A-11): 93 insiden Jan–9 Des, kerugian US$86 rb, status wilayah seperti board
+  alignToBoard({ A0, INC, W });
 }
 
 /* ============================================================================================================

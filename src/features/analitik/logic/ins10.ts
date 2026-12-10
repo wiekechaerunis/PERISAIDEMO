@@ -67,6 +67,8 @@ export interface WkInput {
   /** "hari ini" ISO lokal */
   ref: string;
   waspadaHari: number;
+  /** area tanpa insiden yang KKKS-nya melapor nihil: Normal, bukan Belum ada data (paritas board 10 Des, Kalsul) */
+  nihil?: string[];
 }
 const areaOfKrw = (areas: Row[], k: Krw) => (areas.find((a) => a[8] === k.wk && a[7] === k.org) ?? areas.find((a) => a[8] === k.wk))?.[0] as string | undefined;
 
@@ -89,7 +91,7 @@ export function wkStatuses(inp: WkInput): Record<string, WkSt> {
     const n30p = rs.filter((r) => rIso(r) > addDays(ref, -60) && rIso(r) <= addDays(ref, -30)).length;
     const last = ev.length ? ev[ev.length - 1] : null;
     const mk = (k: WkKey, since: string | null): WkSt => ({ k, since, days: since ? Math.max(0, diffDays(ref, since)) : null, n30, n30p, last });
-    if (!ev.length) { out[id] = mk('a', null); return; }
+    if (!ev.length) { out[id] = inp.nihil?.includes(id) ? mk('h', null) : mk('a', null); return; }
     const dk = rs.filter(isDK);
     if (dk.length) { out[id] = mk('m', dk.map((r) => String(r[I.kdFrom] ?? rIso(r)).slice(0, 10)).sort()[0]); return; }
     const kSince = [
@@ -117,7 +119,8 @@ export function trendText(n: number, p: number): string {
   return (up ? '▲ ' : '▼ ') + (p > 0 ? Math.round((Math.abs(n - p) / p) * 100) + '%' : Math.abs(n - p) + ' insiden');
 }
 /** "Merah sejak 3 Des · 5 hari" (FR-ANI-27) */
-export const sinceText = (s: WkSt) => (s.since ? `${ST_DEF[s.k].warna} sejak ${tglPendek(s.since)} · ${s.days} hari` : '');
+// Paritas board 10 Des (A-7): nama warna (Merah/Kuning) tidak dipakai sebagai label; board stSej = "sejak 5 Des · 4 hari"
+export const sinceText = (s: WkSt) => (s.since ? `sejak ${tglPendek(s.since)} · ${s.days} hari` : '');
 
 /* ---------------- insiden berulang tanpa pencegahan (FR-ANI-44, 96) ---------------- */
 export interface FuLite { no: string; incidentNo: string; tujuan?: string; status: string; dueAt: string; action: string }
