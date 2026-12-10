@@ -80,7 +80,7 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Tambah catatan' }));
     expect(fu(TL).status).toBe('berjalan');
     expect(fu(TL).history.at(-1)).toMatchObject({ by: 'Rudi Hartono', text: 'Mulai dikerjakan.' });
-    expect(within(screen.getByRole('region', { name: 'Pengerjaan' })).getByText(/1 foto progres/)).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Pengerjaan' })).getByRole('button', { name: /^Pratinjau foto-progres-/ })).toBeInTheDocument();
   });
 
   it('(a) PIC memulai tanpa toast, melampirkan video sebagai bukti, mengajukan selesai, lalu menarik pengajuan (dengan konfirmasi)', () => {
@@ -99,8 +99,8 @@ describe('Modul Tindak lanjut · detail dan alur status (TLJ-01)', () => {
     expect(fu(TL).status).toBe('menunggu-verifikasi');
     expect(screen.getByText('Tindak lanjut diajukan untuk diperiksa.')).toBeInTheDocument();
     expect(screen.getByText('2 · Pengajuan selesai')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Tarik pengajuan' }).length).toBe(1); // kaki kartu (T14N)
-    fireEvent.click(screen.getByRole('button', { name: 'Tarik pengajuan' }));
+    expect(screen.getAllByRole('button', { name: 'Tarik pengajuan' }).length).toBe(2); // header + kaki kartu (PRD D-09 menang atas board T14N)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Tarik pengajuan' })[0]);
     const tarik = screen.getByRole('dialog', { name: 'Tarik pengajuan?' });
     expect(within(tarik).getByText('Status kembali Dikerjakan dan bukti bisa diubah lagi.')).toBeInTheDocument();
     fireEvent.click(within(tarik).getByRole('button', { name: 'Tarik pengajuan' }));

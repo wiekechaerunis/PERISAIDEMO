@@ -42,7 +42,7 @@ export function SourceCell({ f, link = true }: { f: FollowUp; link?: boolean }) 
   const to = k === 'insiden' ? `/insiden/${f.incidentNo}` : k === 'kerawanan' ? `/kerawanan/${f.krwNo}` : null;
   return (
     <>
-      <span className="src-cell tl-src">
+      <span className="src-cell tl-srcc">
         <SrcIc k={k} />
         {k === 'arahan' ? (
           <span>Arahan SKK{f.arahan && <span style={{ color: 'var(--ink-subtle)' }}> · {formatDate(f.arahan.date)} · {f.arahan.channel}</span>}</span>
@@ -317,7 +317,8 @@ export function TindakLanjutListPage() {
           <div className="tl-strip" role="group" aria-label="Ringkasan sesuai filter" style={{ '--n': strip.length } as CSSProperties}>
             {strip.map((s) => {
               const body = <><span className="k">{s.label}</span><span className="v">{s.value}{s.sub && <small>{s.sub}</small>}</span></>;
-              const cls = [s.tone === 'late' ? 'warn' : '', s.key === 'late' && !skk ? 'sep' : ''].filter(Boolean).join(' ') || undefined;
+              const on = s.sub === 'perlu Anda periksa' || (!!s.apply && filterCount(flt) > 0 && JSON.stringify({ ...flt, ...s.apply }) === JSON.stringify(flt));
+              const cls = [s.tone === 'late' ? 'warn' : '', s.key === 'late' && !skk ? 'sep' : '', on ? 'on' : ''].filter(Boolean).join(' ') || undefined;
               return s.apply ? (
                 <button key={s.key} type="button" className={cls} aria-label={`${s.label}: ${s.value}. Terapkan filter`} data-strip={s.key} onClick={() => setFlt({ ...flt, ...s.apply })}>{body}</button>
               ) : (

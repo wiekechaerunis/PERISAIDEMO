@@ -134,7 +134,7 @@ export function AddFollowUpDialog({ source, me, initialTujuan, onClose, onSave }
 
       {source.kind === 'arahan' && (
         <>
-          <div className="tl-2col">
+          <div className="tl-2col tl-datef">
             <div className="p-field">
               {lbl('Tanggal arahan')}
               <DateField label="Tanggal arahan" value={ar.date} onChange={(v) => setAr({ ...ar, date: v })} max={today} today={today} invalid={tried && !!errs.arDate} format={formatDay} />
@@ -261,7 +261,7 @@ export function AddFollowUpDialog({ source, me, initialTujuan, onClose, onSave }
             </span>
           </div>
         ) : (
-          <DateField label="Tanggal tenggat" value={date} onChange={setDate} min={today} today={today} invalid={tried && !!dateErr} format={formatDay} style={{ maxWidth: 260 }} />
+          <div className="tl-datef"><DateField label="Tanggal tenggat" value={date} onChange={setDate} min={today} today={today} invalid={tried && !!dateErr} format={formatDay} style={{ maxWidth: 260 }} /></div>
         )}
         <Err show={tried || mode === 'durasi'} text={errs.due} />
         <span className="p-help row">

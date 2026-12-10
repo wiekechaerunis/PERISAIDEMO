@@ -1,7 +1,7 @@
 // Detail Tindak lanjut (TLJ-01 v1.5 §4.4–4.7; board T14N/PgKartu PIC, T17 pemeriksaan, TLS1 SKK, TLP1 perpanjangan, T25/T17K dialog,
 // mobile TL-M1..M3, TLM5..TLM11). Rute /tindak-lanjut/:no, `?tab=riwayat` membuka tab Riwayat (D-02).
 // Desktop: kolom utama 8/12 (kartu judul + baris meta, kartu Pengerjaan / Hasil yang diajukan / Hasil, catatan progres) + kanan 4/12
-// (Sumber, Arahan SKK, Rincian). PIC (T14N): tanpa kartu Sumber, Sumber jadi baris di Rincian.
+// (Sumber, Arahan SKK, Rincian; D-01).
 // Mobile (< 768 px): kepala dengan tahap + tiga fakta berikon, satu tombol utama di kaki, aksi jarang di menu ⋯ (D-11).
 // `?aksi=setujui|kembalikan|ajukan` membuka dialog (tautan dari Tugas saya).
 import { useEffect, useState, type ReactNode } from 'react';
@@ -247,7 +247,7 @@ export function TindakLanjutDetailPage() {
   );
   /** Tanggal pakai komponen DS (bukan input tanggal bawaan browser), teks "Jumat, 13 Nov 2026". */
   const dateField = (label: string, err: string | null, min: string, help?: string, value = newDue) => (
-    <div className="p-field">
+    <div className="p-field tl-datef">
       <span className="p-lbl" style={{ color: 'var(--ink)' }}>{label}<span className="p-req">*</span></span>
       <DateField label={label} value={value} onChange={setNewDue} min={min} today={tlNow().slice(0, 10)} invalid={!!(tried && err)} format={formatDay} />
       {tried && err ? <span className="p-help err" role="alert">{err}</span> : help && <span className="p-help row"><span>{help}</span></span>}
@@ -277,6 +277,7 @@ export function TindakLanjutDetailPage() {
     !skk && (canAskExt || manage) ? <button type="button" className="p-ibtn" aria-label="Aksi lain" onClick={() => open('menu')}><Ic d={D.more} size={18} /></button> : null
   ) : (
     <>
+      {pull && <Btn sm onClick={() => open('tarik')}>Tarik pengajuan</Btn>}
       {canAskExt && (extPending ? <Btn sm onClick={doExtCancel}>Batalkan permintaan</Btn> : <Btn sm onClick={() => open('ext')}><Ic d={D.cal} size={15} />Minta perpanjangan</Btn>)}
       {manage && <Btn sm onClick={() => open('tenggat')}>Ubah tenggat</Btn>}
       {manage && isWorkable(f) && <Btn sm onClick={() => open('pic')}>Ganti PIC</Btn>}
@@ -493,8 +494,7 @@ export function TindakLanjutDetailPage() {
     </section>
   );
 
-  // PIC/pelaksana (T14N): tanpa kartu Sumber; sumber tampil sebagai baris di Rincian. Pemberi tugas (T17) dan SKK (TLS1): kartu Sumber.
-  const sumberCard = skk || isGiver || kind !== 'insiden' || !inc;
+  // Kartu Sumber tampil untuk semua peran (PRD TLJ-01 D-01 menang atas board T14N yang memindahkan sumber ke Rincian).
   const role2 = giverRole(giver, inc);
   const rincian = (
     <section className="p-card in-sec" aria-label="Rincian">
@@ -517,12 +517,11 @@ export function TindakLanjutDetailPage() {
         </dd>
         <dt>Tenggat awal</dt><dd>{origDiff ? <>{formatDate(originalDue(f))}<div className="sub">Dipakai untuk ketepatan</div></> : 'Sama dengan tenggat'}</dd>
         {f.status === 'selesai' && <><dt>Tanggal selesai</dt><dd>{finalDate ? formatDate(finalDate) : '-'} · {isOnTime(f) ? 'Tepat waktu' : `Terlambat ${lateAtFinish(f)} hari kerja`}<div className="sub">Tanggal selesai = tanggal pengajuan.</div></dd></>}
-        {!sumberCard && <><dt>Sumber</dt><dd>{srcLink ? <Link to={srcLink} className="tl-src-a">{SOURCE_LABEL[kind]} <span className="p-mono">{sourceId(f)}</span></Link> : srcText}</dd></>}
       </dl>
     </section>
   );
   const incStatus = inc && (inc.status === 'ditutup' && closedAtOf(inc) ? `Ditutup ${formatDate(closedAtOf(inc)!)}` : STATUS_LABEL[inc.status]);
-  const sumber = sumberCard && (
+  const sumber = (
     <section className="p-card in-sec tl-src-card" aria-label="Sumber">
       <div className="lk-card-head" style={{ marginBottom: 0 }}>
         <h2 className="in-h">Sumber</h2>

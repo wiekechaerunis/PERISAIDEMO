@@ -47,10 +47,11 @@ button.tl-drop{cursor:pointer;border:0;font:inherit;width:100%}
 /* Tabel (board TLD1–TLD4): judul + nomor + label; sumber dua baris; catatan bawah tabel */
 .tl-tblwrap{overflow-x:auto}
 .tl-tbl td.nw,.tl-tbl th{white-space:nowrap}
+.tl-tbl tr>:last-child{padding-right:16px}
 .tl-tbl td{vertical-align:middle}
 .tl-marks{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .tl-mark{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--action-subtle-ink);background:var(--action-subtle-bg);border-radius:999px;padding:1px 8px;width:max-content}
-.tl-src{flex-wrap:wrap;gap:6px}
+.tl-srcc{flex-wrap:wrap;row-gap:2px}
 .tl-src-a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--border-control);text-underline-offset:3px}
 .tl-src-note{display:block;margin:2px 0 0 22px;font-size:11px;line-height:14px;color:var(--ink-subtle)}
 .tl-dim{color:var(--ink-muted)}
@@ -112,7 +113,7 @@ select.tl-per{border:0;font:inherit;font-size:12px;cursor:pointer;background:var
 .tl-kvcol{display:flex;flex-direction:column;gap:2px}
 .tl-srchd{display:flex;gap:8px;align-items:flex-start}
 .tl-srchd>div{display:flex;flex-direction:column;gap:2px;min-width:0}
-.tl-rincian dd{min-width:0;overflow-wrap:anywhere}
+.tl-rincian dd{min-width:0;overflow-wrap:break-word}
 .tl-rincian .sub{font-size:12px;line-height:16px;color:var(--ink-muted);white-space:normal}
 .tl-rincian .sub.tl-tone.late{color:var(--error-ink)}
 .tl-rincian .sub.tl-tone.soon{color:var(--caution-ink)}
@@ -127,3 +128,11 @@ button.tl-btnlink{border:0;background:none;padding:0;font:inherit;cursor:pointer
 .tl-2col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tl-hr{border:0;border-top:1px solid var(--border-subtle);margin:4px 0}
 @media (max-width:767px){ .tl-2col{grid-template-columns:minmax(0,1fr)} }
+/* Foto progres di catatan progres (board T14N): baris berkas ringkas */
+.tl-photo{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:4px 8px;border:0;border-radius:var(--radius-md);background:var(--surface-sunken);font:inherit;font-size:13px;color:var(--ink);cursor:pointer;max-width:100%}
+.tl-photo .p-mono{font-size:11px;color:var(--ink-muted)}
+.tl-photo .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-rincian .p-mono{white-space:nowrap}
+/* Kalender DateField di dalam dialog TL tampil menyatu (tidak terpotong oleh isi dialog yang bisa digulir) */
+.rv-modal .tl-datef .p-pop{position:static!important;margin-top:6px;width:max-content!important}
+.tl-strip>.on{background:var(--action-subtle-bg);box-shadow:inset 0 -2px 0 var(--action)}
