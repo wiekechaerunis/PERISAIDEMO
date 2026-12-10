@@ -24,11 +24,15 @@ interface Props {
   tabsLabel?: string;
   /** tombol utama di bar atas (mis. Buat laporan) */
   action?: { to: string; label: string };
+  /** isi bebas di area aksi bar atas (mis. tombol yang membuka dialog) */
+  acts?: ReactNode;
+  /** tombol Tanya AI di bar atas (bawaan tampil; modul Tindak lanjut tanpa Tanya AI) */
+  ai?: boolean;
   children: ReactNode;
 }
 
 /** Cangkang halaman: Sidebar + AppBar (top) + konten (`lk-app`, `lk-main`, `lk-content`). */
-export function AppShell({ nav, title, subtitle, tabs, tabsLabel, action, children }: Props) {
+export function AppShell({ nav, title, subtitle, tabs, tabsLabel, action, acts, ai = true, children }: Props) {
   const role = useDemoStore((s) => s.role);
   const tasks = useTaskCount();
   const routeToast = (useLocation().state as { toast?: string } | null)?.toast ?? null;
@@ -52,6 +56,7 @@ export function AppShell({ nav, title, subtitle, tabs, tabsLabel, action, childr
               <h1>{title}</h1>
               {subtitle && <span className="sub">{subtitle}</span>}
             </div>
+            {acts && <div className="acts">{acts}</div>}
             {action && canCreateReport(role) && (
               <div className="acts">
                 <Link to={action.to} className="p-btn p-btn-primary">
@@ -62,10 +67,12 @@ export function AppShell({ nav, title, subtitle, tabs, tabsLabel, action, childr
             )}
             <span className="p-vsep" aria-hidden="true"></span>
             <div className="util">
-              <button type="button" className="p-ai">
-                <Icon name="sparkle" size={15} />
-                <span className="lbl">Tanya AI</span>
-              </button>
+              {ai && (
+                <button type="button" className="p-ai">
+                  <Icon name="sparkle" size={15} />
+                  <span className="lbl">Tanya AI</span>
+                </button>
+              )}
               <NotifBell tasks={tasks} />
             </div>
           </div>
