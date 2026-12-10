@@ -52,10 +52,22 @@ export function dashPeriodInfo(p: Period): DashPeriodInfo {
   return { from, to, full, label, cap, text, prev, prevLong };
 }
 
+/** Periode dashboard dari URL: tanpa parameter = Tahun berjalan (INS-10), ?periode=semua = Semua waktu. */
+export function dashParsePeriod(params: URLSearchParams): Period {
+  if (params.get('periode') === 'semua') return { kind: 'preset', preset: 'all' };
+  if (!params.get('periode') && !params.get('dari')) return { kind: 'preset', preset: 'tahun' };
+  return parsePeriod(params, DASH_TODAY);
+}
+
 /** Periode dashboard di URL (`?periode=` atau `?dari=&sampai=`), sama formatnya dengan daftar Insiden. */
 export function useDashPeriod() {
   const [params, setParams] = useSearchParams();
-  const period = parsePeriod(params, DASH_TODAY);
-  const setPeriod = useCallback((p: Period) => setParams((cur) => withPeriod(cur, p), { replace: false }), [setParams]);
+  // INS-10 FR-ANI-10: bawaan Tahun berjalan; "Semua waktu" disimpan sebagai ?periode=semua
+  const period: Period = dashParsePeriod(params);
+  const setPeriod = useCallback((p: Period) => setParams((cur) => {
+    const n = withPeriod(cur, p);
+    if (p.kind === 'preset' && p.preset === 'all') n.set('periode', 'semua');
+    return n;
+  }, { replace: false }), [setParams]);
   return { period, setPeriod, info: dashPeriodInfo(period) };
 }

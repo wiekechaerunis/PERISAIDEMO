@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useDemoStore } from '@/services/mock/store';
 import { useDashboard, type DashboardProps } from './useDashboard';
 import { DashboardView } from './DashboardView';
@@ -9,6 +9,16 @@ import { useDashPeriod } from './dashPeriod';
 import { useBreakpoint } from '@/components/layout/sidebarState';
 import { DASH_LIVE, initDashPrev, syncDashboard, syncPrestasi } from '@/data/dashboardLive';
 import { seedState } from '@/services/mock/seed';
+import { A0, INC } from '@/data/dashboard';
+import { demoNow } from '@/services/mock/clock';
+import { penangananOf, keadaanWaktuOf } from '@/features/konfigurasi/logic/values';
+import { wkStatuses } from '@/features/analitik/logic/ins10';
+import type { X10Ctx } from '@/features/analitik/logic/ins10View';
+import '@/styles/dashboard-ins10.css';
+
+/** "Hari ini" dashboard: data per 3 Des 2026 08.00 WIB, atau jam demo bila sudah lewat (INS-10 FR-ANI-13). */
+const DATA_ASOF = '2026-12-03T08:00:00';
+export const dashRef = () => (demoNow() > DATA_ASOF ? demoNow() : DATA_ASOF);
 
 export type { DashboardProps };
 
@@ -33,24 +43,51 @@ export function Dashboard(props: DashboardProps) {
   syncPrestasi(incidents, kerawanan, () => { const sd = seedState(); return { incidents: sd.incidents, kerawanan: sd.kerawanan }; });
   const dataV = DASH_LIVE.version;
   const navigate = useNavigate();
+  // INS-10 (P2): warna status WK (Tabel W-1), jendela Waspada dari Konfigurasi, TL Pencegahan, tautan ke Daftar insiden
+  const config = useDemoStore((s) => s.config);
+  const followUps = useDemoStore((s) => s.followUps);
+  const [sp] = useSearchParams();
+  const ref = dashRef();
+  const pn = penangananOf(config);
+  const kw = keadaanWaktuOf(config);
+  const st = useMemo(
+    () => wkStatuses({ rows: INC as unknown as unknown[][], areas: A0 as unknown as unknown[][], kerawanan: kerawanan.filter((k) => !k.fromDash).map((k) => ({ wk: k.wk, org: k.org, observedAt: k.observedAt })), ref, waspadaHari: pn.waspadaHari }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dataV, kerawanan, ref, pn.waspadaHari],
+  );
+  const periodeQs: Record<string, string> = sp.get('dari') && sp.get('sampai') ? { dari: sp.get('dari')!, sampai: sp.get('sampai')! } : sp.get('periode') === 'semua' ? {} : { periode: sp.get('periode') ?? 'tahun' };
   // Mobile: panel ringkasan ada di bawah peta (responsive.css), jadi tidak mengurangi lebar area peta di rumus zoom.
   const bp = useBreakpoint();
   const panelCovers = panelOpen && bp !== 'mobile';
-  const v = useDashboard({ ...props, panelOpen: panelCovers, mapW, periode, dataV, nav: (to: string) => navigate(to) });
+  const x10: X10Ctx = {
+    ref, st, waspadaHari: pn.waspadaHari,
+    staleH: { mendesak: kw.update.mendesak, darurat: kw.update.darurat, krisis: kw.update.krisis, tanpa: pn.picPengingatHari * 24 },
+    fus: followUps.map((f) => ({ no: f.no, incidentNo: f.incidentNo, tujuan: f.tujuan, status: f.status, dueAt: f.dueAt, action: f.action })),
+    krw: [], kurs: config.kursIdrPerUsd, periode: periodeQs,
+    place: Object.fromEntries(incidents.map((i) => [i.no, i.detail?.patokan || i.location])),
+    openInc: (info: IncInfo) => openInc(info),
+    newTl: (info: IncInfo) => { ensureInc(info); navigate(`/tindak-lanjut/baru?insiden=${info.id}&tujuan=pencegahan`); },
+  };
+  const v = useDashboard({ ...props, panelOpen: panelCovers, mapW, periode, dataV, x10, nav: (to: string) => navigate(to) });
   // Iterasi 3 membuka panel otomatis saat zoom; sejak board 3 Des panel hanya dibuka pengguna (tidak ikut berubah saat zoom).
 
   // Klik titik insiden atau baris insiden di panel: buka halaman Detail insiden aplikasi.
   // Insiden yang belum ada di data aplikasi dibuat dulu dari data dashboard (lihat openIncident.ts).
   const addIncident = useDemoStore((s) => s.addIncident);
-  const openInc = (info: IncInfo) => {
+  // Insiden dari data dashboard tidak membawa keadaan contoh (keadaan hanya dari laporan sungguhan; P2)
+  function ensureInc(info: IncInfo) {
     if (!info.id) return;
     const all = useDemoStore.getState().incidents;
     if (!all.some((i) => i.no === info.id)) {
       const inc = incidentFromDashboard({ ...info, id: info.id }, all);
-      if (inc) addIncident(inc);
+      if (inc) addIncident({ ...inc, keadaan: null, keadaanSaran: null, keadaanMulai: undefined, keadaanBerakhir: undefined, skkKeadaanNotifiedAt: undefined });
     }
+  }
+  function openInc(info: IncInfo) {
+    if (!info.id) return;
+    ensureInc(info);
     navigate(`/insiden/${info.id}`);
-  };
+  }
 
   // Rincian Prestasi pengamanan: baris contoh board (PRL) belum ada di store; dibuat sekali lalu Detail dibuka (pola openInc)
   const openPres = (r: PresRow) => {

@@ -4,7 +4,7 @@ import type { DashPeriodInfo } from './dashPeriod';
 
 export interface DashboardProps {
   peran?: 'skk' | 'kkks';
-  zoom?: 'nat' | 'sbs' | 'sbu' | 'pst' | 'jbn' | 'loc';
+  zoom?: 'nat' | 'sbs' | 'sbu' | 'pst' | 'jbn' | 'kls' | 'pml' | 'loc';
   dtt?: boolean;
   menuUnduh?: boolean;
   statusTerbuka?: string;
@@ -22,6 +22,8 @@ export interface DashboardProps {
   /** versi data gabungan (dashboardLive), supaya logika dihitung ulang saat store berubah */
   dataV?: number;
   nav?: (to: string) => void;
+  /** INS-10 (P2): status WK, TL, konfigurasi, tautan (lihat features/analitik/logic/ins10View.ts) */
+  x10?: import('@/features/analitik/logic/ins10View').X10Ctx;
 }
 
 /**
