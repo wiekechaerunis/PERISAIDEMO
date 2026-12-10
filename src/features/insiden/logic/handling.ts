@@ -137,8 +137,8 @@ export const PARTNER_OPTS: { name: string; type: HandledBy }[] = [
   { name: 'Kodim 0402 Musi Banyuasin · TNI', type: 'tni' },
   { name: 'Security internal', type: 'int' },
 ];
-export const CAUSE_OPTS = ['Celah pengamanan fisik', 'Kelalaian prosedur', 'Tindak kriminal pihak luar', 'Faktor sosial dan masyarakat', 'Gangguan teknis atau cuaca', 'Lainnya'];
-export const FACTOR_OPTS = ['Lemahnya pengawasan malam', 'Celah pagar', 'Penerangan kurang', 'CCTV tidak menjangkau', 'Prosedur tidak dijalankan', 'Kondisi sosial sekitar'];
+// KIN-02: daftar diatur di Konfigurasi › Penyebab & faktor pendukung (larik hidup di penyebab.ts)
+export { CAUSE_OPTS, FACTOR_OPTS } from './penyebab';
 export const typesOf = (names: string[]): HandledBy[] => [...new Set(names.map((n) => PARTNER_OPTS.find((p) => p.name === n)?.type).filter((x): x is HandledBy => !!x))];
 
 /** Contoh isian untuk ?state=belum-lengkap dan ?state=dikembalikan (board PS6, PS11). */

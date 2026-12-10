@@ -9,7 +9,7 @@ import { formatDate } from '@/lib/format';
 import { matrixVersion } from '@/services/mock/workflow.config';
 import { AdminGate } from '../components/ConfigShell';
 import { RAW_INPUT } from '../components/Field';
-import { laporanOf } from '../logic/values';
+import { daftarOf } from '../logic/daftar';
 import { useCfgAccess } from '../components/ConfigPage';
 
 interface Row { t: string; d: string; v: string; href: string; at: string; by: string; tag?: string; ex?: boolean }
@@ -36,35 +36,39 @@ function DaftarBody() {
   const [open, setOpen] = useState<Record<string, boolean> | null>(null);
   const [q, setQ] = useState('');
 
-  const last = (k: string) => (config.history ?? []).find((h) => h.key === k || (k === 'penanganan' && h.key === 'tenggat'));
+  const hist = config.history ?? [];
+  const last = (...k: string[]) => hist.find((h) => k.includes(h.key));
+  const at = (h: { at: string } | undefined) => (h ? formatDate(h.at) : '—');
   const mx = last('matriks');
   const lp = last('laporan');
-  const pn = last('penanganan');
+  const pn = last('penanganan', 'tenggat');
   const days = SEVERITIES.map((s) => config.deadlines[s]);
-  const lap = laporanOf(config);
+  const d = daftarOf(config);
+  const kt = d.logKategori[0];
+  const pf = d.logPenyebab[0];
   const G: Group[] = [
     { k: 'ins', t: 'Insiden', rows: [
-      // KIN-02 FR-KIN-20: 5 halaman menurut tahap alur, satu nilai pendek per baris
-      R('Matriks keparahan', 'Ambang 5 aspek dampak, pemicu keadaan, dan konversi kurs.', `Versi ${matrixVersion(config)}`, '/konfigurasi/matriks-keparahan', mx ? formatDate(mx.at) : '—', mx?.by ?? 'Sistem'),
-      R('Pemeriksaan laporan masuk', 'Batas lapor, pengingat, deteksi ganda, cek waktu dan lokasi foto.', `Batas lapor ${lap.batasKeadaan}/${lap.batasTanpa} jam`, '/konfigurasi/pemeriksaan-laporan', lp ? formatDate(lp.at) : '—', lp?.by ?? 'Sistem'),
-      R('Waktu penanganan', 'Tenggat, update keadaan, pengingat PIC, buka kembali, Arahan SKK, status Waspada.', `Tenggat ${Math.min(...days)}–${Math.max(...days)} hari kerja`, '/konfigurasi/waktu-penanganan', pn ? formatDate(pn.at) : '—', pn?.by ?? 'Sistem'),
-      R('Kategori & jenis insiden', 'Daftar kategori dan jenis untuk form lapor, pemeriksaan, filter, dan Analitik.', '10 kategori + Lainnya', '/konfigurasi/kategori-insiden', '2 Des 2026', 'Sistem'),
-      R('Penyebab & faktor pendukung', 'Daftar penyebab utama dan faktor pendukung di Data penutupan.', '12 nilai', '/konfigurasi/penyebab-insiden', '18 Nov 2026', 'Sistem'),
+      // board CFG-Daftar (array G): deskripsi dan nilai per baris; nilai mengikuti konfigurasi yang tersimpan
+      R('Matriks keparahan', 'Ambang keparahan per aspek dan pemicu keadaan. Setiap simpan membuat versi baru.', `Versi ${matrixVersion(config)}`, '/konfigurasi/matriks-keparahan', at(mx), mx?.by ?? 'Sistem'),
+      R('Pemeriksaan laporan masuk', 'Tanda otomatis saat laporan diajukan: terlambat, kemungkinan ganda, foto.', '3 pemeriksaan', '/konfigurasi/pemeriksaan-laporan', at(lp), lp?.by ?? 'Sistem'),
+      R('Waktu penanganan', 'Tenggat, update keadaan, pengingat PIC, batas buka kembali, Arahan SKK.', `Tenggat ${Math.min(...days)}–${Math.max(...days)} hari kerja`, '/konfigurasi/waktu-penanganan', at(pn), pn?.by ?? 'Sistem'),
+      R('Kategori & jenis insiden', 'Pilihan kategori dan jenis di form lapor insiden.', `${d.kategori.length} kategori`, '/konfigurasi/kategori-insiden', at(kt), kt?.by ?? 'Sistem'),
+      R('Penyebab & faktor pendukung', 'Pilihan penyebab dan faktor pendukung di form penutupan insiden.', `${d.penyebab.length} penyebab · ${d.faktor.length} faktor`, '/konfigurasi/penyebab-insiden', at(pf), pf?.by ?? 'Sistem'),
     ] },
     { k: 'wpb', t: 'Anggaran WP&B', rows: [
-      R('Kategori anggaran', 'Kategori pengamanan untuk Pre-WP&B, Pleno, dan Revisi WP&B, beserta kode CSV (KAT-01 FR-KAT-01–07).', '11 aktif', '#', '20 Okt 2026', 'Sistem'),
-      R('Kurs USD per tahun anggaran', 'Untuk padanan USD di form, detail, dan MoM. Nilai tetap disimpan dalam Rupiah (FR-KAT-09).', '2027 · Rp17.500', '#', '20 Okt 2026', 'Sistem'),
-      R('Ambang Cek sebelum kirim', 'Perubahan dari nilai disetujui tahun sebelumnya yang dimunculkan sebagai pengingat di form Pre-WP&B (FR-KAT-10).', '10%', '#', '20 Okt 2026', 'Sistem'),
+      R('Kategori anggaran', 'Kategori pengamanan untuk Pre-WP&B, Pleno, dan Revisi WP&B.', '11 aktif', '#', '20 Okt 2026', 'Sistem'),
+      R('Kurs USD per tahun anggaran', 'Padanan USD di form, detail, dan MoM.', '2027 · Rp17.500', '#', '20 Okt 2026', 'Sistem'),
+      R('Ambang Cek sebelum kirim', 'Selisih dari tahun lalu yang memicu pengingat di form Pre-WP&B.', '10%', '#', '20 Okt 2026', 'Sistem'),
     ] },
     { k: 'pst', t: 'Persetujuan Teknis', rows: [
-      R('Komponen biaya Perstek', 'Kerangka komponen yang muncul otomatis di form Perstek (FR-PST-02, 20).', '4 aktif · 1 nonaktif', '#', '30 Okt 2026', 'Sari Wulandari'),
-      R('Pengingat masa berlaku', 'Ambang nilai, jendela pengingat, dan interval pengulangan untuk Perstek dan kontrak BUJP (FR-PST-14, 15; FR-KBJ-14).', 'Rp75 M · 12 / 6 bulan · tiap 30 hari', '#', '20 Okt 2026', 'Sistem'),
+      R('Komponen biaya Perstek', 'Komponen yang muncul otomatis di form Perstek.', '4 aktif · 1 nonaktif', '#', '30 Okt 2026', 'Sari Wulandari'),
+      R('Pengingat masa berlaku', 'Kapan pengingat Perstek dan kontrak BUJP dikirim.', 'Rp75 M · 12 / 6 bulan · tiap 30 hari', '#', '20 Okt 2026', 'Sistem'),
     ] },
     { k: 'kbj', t: 'Kontrak BUJP', rows: [
-      R('Label sisa waktu kontrak', 'Rentang hari untuk label sisa waktu kontrak di daftar dan detail (FR-KBJ-32).', '4 rentang', '#', '20 Okt 2026', 'Sistem'),
+      R('Label sisa waktu kontrak', 'Rentang hari untuk label sisa waktu kontrak.', '4 rentang', '#', '20 Okt 2026', 'Sistem'),
     ] },
     { k: 'pks', t: 'PKS/PKT', rows: [
-      R('Titik pengingat', 'Kapan pengingat masa berlaku PKS/PKT dikirim ke SKK dan KKKS (FR-PKS-12, 24).', '90 / 60 / 30 hari', '#', '20 Okt 2026', 'Sistem'),
+      R('Titik pengingat', 'Kapan pengingat masa berlaku PKS/PKT dikirim.', '90 / 60 / 30 hari', '#', '20 Okt 2026', 'Sistem'),
     ] },
     { k: 'real', t: 'Realisasi & Monev', rows: [
       R('Parameter Realisasi & Monev', 'Usulan, PRD menyusul.', 'Usulan', '#', '—', '—', 't-info'),

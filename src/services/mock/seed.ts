@@ -8,21 +8,16 @@ import { seedWaMessages } from './seedWa';
 import { seedWaGroups, seedWaNumbers, seedWaRules } from './seedWaMon';
 import type { ConfigChange, DemoState, Incident, IncidentDetail, TimelineEntry } from '../types';
 
-/** Riwayat awal Konfigurasi Modul (board CFG-Tenggat dan CFG-MatriksKeparahan), terbaru di depan. */
+/** Riwayat awal Konfigurasi Modul (renderVals board CFG-MatriksKeparahan, CFG-PemeriksaanLaporan, CFG-Tenggat), terbaru di depan. */
 export function seedConfigHistory(): ConfigChange[] {
   return [
+    { key: 'matriks', at: '2026-12-08T09:00:00', by: 'Sistem', version: 2, effectiveFrom: '2026-12-08', text: 'Nilai awal: ambang 5 aspek dan pemicu keadaan' },
+    { key: 'laporan', at: '2026-12-08T09:00:00', by: 'Sistem', text: 'Nilai awal: batas lapor 6/24 jam, pengingat 1 jam, ganda 1.000 m ±6 jam, foto 6/72 jam 5 km' },
     {
-      key: 'matriks', at: '2026-11-18T13:05:00', by: 'Rina Hapsari', version: 2, effectiveFrom: '2027-01-01',
-      text: 'Contoh ambang awal (menunggu K-2). 4 insiden terbuka dengan waktu kejadian sejak 1 Jan 2027 akan dihitung dengan versi ini.',
+      key: 'penanganan', at: '2026-12-08T09:00:00', by: 'Sistem',
+      text: 'Nilai awal: tenggat 14/14/7/3/1 hari kerja, update 12/12/6 jam, pengingat 3 hari kerja, grup 4/24 jam, buka kembali 30 hari kalender',
     },
-    {
-      key: 'tenggat', at: '2026-11-18T09:00:00', by: 'Sistem',
-      text: 'Diisi nilai contoh: Kritis 1, Tinggi 3, Sedang 7, Rendah 14, Sangat rendah 14 hari kerja',
-    },
-    {
-      key: 'matriks', at: '2024-01-01T00:00:00', by: 'Sistem (migrasi)', version: 1, effectiveFrom: '2024-01-01',
-      text: 'Ambang lama (10× lebih tinggi). Dipakai untuk data lama hasil migrasi; levelnya tidak dihitung ulang.',
-    },
+    { key: 'matriks', at: '2026-11-18T09:00:00', by: 'Sistem', version: 1, effectiveFrom: '2026-11-18', text: 'Matriks 18 Nov (2 sumbu, nilai contoh)' },
   ];
 }
 

@@ -1,15 +1,28 @@
-// Konfigurasi › Insiden › Waktu penanganan (KIN-02 4.3, board CFG-Tenggat): tenggat per keparahan (hari kerja), jadwal update
-// keadaan, pengingat PIC, pengingat PIC grup, batas buka kembali, Arahan SKK, jendela status Waspada.
+// Konfigurasi › Insiden › Waktu penanganan (KIN-02 4.3, board CFG-Tenggat): kartu Tenggat penanganan (tabel Keparahan | Tenggat |
+// Contoh), Update keadaan, Pengingat PIC, Setelah ditutup (Batas buka kembali, Arahan SKK, Jendela status Waspada = P6), lalu
+// Riwayat perubahan. Dialog menyebut akibat tiap perubahan (insiden berjalan tetap, insiden yang tidak bisa dibuka kembali lagi).
 import { useState } from 'react';
 import { useDemoStore } from '@/services/mock/store';
 import { DEMO_USERS } from '@/lib/rbac';
 import { demoNow } from '@/services/mock/clock';
-import { Icon } from '@/components/ui/Icon';
-import { KEADAAN, KEADAAN_LABEL, SEVERITIES, SEV_LABEL, type Keadaan, type Severity } from '@/lib/severity';
+import { KEADAAN, KEADAAN_LABEL, SEVERITIES, SEV_LABEL, SEV_TAG_CLS, type Keadaan, type Severity } from '@/lib/severity';
 import { saveSection } from '@/services/mock/workflow.config';
 import { addDaysIso } from '@/services/mock/workflow.closure';
-import { ConfigPage, CfgNum } from '../components/ConfigPage';
+import { CfCard, CfNum, CfRow, ConfigPage, lastCap, type CfgChange } from '../components/ConfigPage';
 import { PENANGANAN_FIELDS, keadaanWaktuOf, penangananOf, rangeError, tenggatErrors, type PenangananCfg } from '../logic/values';
+
+const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+/** Contoh board: disetujui Rabu 18 Nov 2026 + n hari kerja (Senin–Jumat). */
+export function contohTenggat(n: number | null): string {
+  if (!n || n < 1) return '—';
+  const d = new Date(Date.UTC(2026, 10, 18));
+  for (let k = 0; k < n;) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6) k++;
+  }
+  return `Disetujui 18 Nov → tenggat ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]}`;
+}
+const ucfirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function WaktuPenangananPage() {
   const config = useDemoStore((s) => s.config);
@@ -23,6 +36,7 @@ export function WaktuPenangananPage() {
     p: Object.fromEntries(PENANGANAN_FIELDS.map((f) => [f.k, String(pn[f.k])])) as Record<string, string>,
     arahan: pn.arahanSkk,
   });
+  const base = init();
   const [f, setF] = useState(init);
   const num = (v: string) => (/^\d+$/.test(v.trim()) ? Number(v.trim()) : null);
   const tv = Object.fromEntries(SEVERITIES.map((s) => [s, num(f.t[s])])) as Record<Severity, number | null>;
@@ -33,75 +47,122 @@ export function WaktuPenangananPage() {
   const pErr = Object.fromEntries(PENANGANAN_FIELDS.map((x) => [x.k, rangeError(pv[x.k], x.unit, x.max)])) as Record<string, string | null>;
   const errorCount = Object.values(tErr).filter(Boolean).length + Object.values(uErr).filter(Boolean).length + Object.values(pErr).filter(Boolean).length;
 
-  const changes: string[] = [];
-  [...SEVERITIES].reverse().forEach((s) => { if (tv[s] !== null && tv[s] !== config.deadlines[s]) changes.push(`Tenggat ${SEV_LABEL[s]} ${config.deadlines[s]} → ${tv[s]} hari kerja`); });
-  KEADAAN.forEach((k) => { if (uv[k] !== null && uv[k] !== kw.update[k]) changes.push(`Update keadaan ${KEADAAN_LABEL[k]} tiap ${kw.update[k]} → ${uv[k]} jam`); });
-  PENANGANAN_FIELDS.forEach((x) => { if (pv[x.k] !== null && pv[x.k] !== pn[x.k]) changes.push(`${x.label} ${pn[x.k]} → ${pv[x.k]} ${x.unit}`); });
-  if (f.arahan !== pn.arahanSkk) changes.push(`Arahan SKK ${pn.arahanSkk ? 'menyala' : 'mati'} → ${f.arahan ? 'menyala' : 'mati'}`);
-
   // FR-KIN-44 / SK-22: insiden Ditutup yang berubah status bisa dibuka kembali karena batas baru
   const now = demoNow();
   const closed = incidents.filter((i) => i.status === 'ditutup' && i.handling?.closure?.closedAt);
-  const can = (days: number) => closed.filter((i) => addDaysIso(i.handling!.closure!.closedAt!, days) >= now).map((i) => i.no);
-  const newDays = pv.bukaKembaliHari;
-  const flip = newDays && newDays !== pn.bukaKembaliHari ? (() => { const a = new Set(can(pn.bukaKembaliHari)); const b = new Set(can(newDays)); return [...closed.map((i) => i.no)].filter((n) => a.has(n) !== b.has(n)); })() : [];
+  const can = (days: number) => new Set(closed.filter((i) => addDaysIso(i.handling!.closure!.closedAt!, days) >= now).map((i) => i.no));
+  const flip = (a: number, b: number) => { const x = can(a); const y = can(b); return closed.filter((i) => x.has(i.no) !== y.has(i.no)).length; };
+  const berjalan = (s: Severity) => incidents.filter((i) => i.severity === s && (i.status === 'dalam-penanganan' || i.status === 'minta-ditutup')).length;
+
+  const changes: CfgChange[] = [];
+  [...SEVERITIES].reverse().forEach((s) => {
+    if (tv[s] !== null && tv[s] !== config.deadlines[s]) {
+      changes.push({ t: `Tenggat ${SEV_LABEL[s]} ${config.deadlines[s]} → ${tv[s]} hari kerja`, w: `Berlaku untuk insiden yang disetujui setelah disimpan. ${berjalan(s)} insiden ${SEV_LABEL[s]} yang sedang ditangani tetap ${config.deadlines[s]} hari kerja.` });
+    }
+  });
+  KEADAAN.forEach((k) => { if (uv[k] !== null && uv[k] !== kw.update[k]) changes.push({ t: `Update keadaan ${KEADAAN_LABEL[k]} ${kw.update[k]} → ${uv[k]} jam`, w: 'Berlaku mulai pengecekan berikutnya.' }); });
+  PENANGANAN_FIELDS.forEach((x) => {
+    const o = pn[x.k];
+    const nv = pv[x.k];
+    if (nv === null || nv === o) return;
+    let w = x.w;
+    if (x.k === 'bukaKembaliHari') {
+      const n = flip(o, nv);
+      w = nv < o
+        ? `Berlaku langsung. ${n} insiden yang ditutup ${nv + 1}–${o} hari lalu tidak bisa dibuka kembali lagi.`
+        : `Berlaku langsung. ${n} insiden yang ditutup ${o + 1}–${nv} hari lalu bisa dibuka kembali lagi.`;
+    }
+    changes.push({ t: `${x.t} ${o} → ${nv} ${x.unit}`, w });
+  });
+  if (f.arahan !== pn.arahanSkk) {
+    changes.push({ t: `Arahan SKK ${pn.arahanSkk ? 'Menyala' : 'Mati'} → ${f.arahan ? 'Menyala' : 'Mati'}`, w: `Berlaku langsung. Tombol Beri arahan ${f.arahan ? 'muncul' : 'hilang'} di semua insiden.` });
+  }
 
   const onSave = () => {
     const u = DEMO_USERS[role];
     const penanganan: PenangananCfg = { ...pn, arahanSkk: f.arahan, ...Object.fromEntries(PENANGANAN_FIELDS.map((x) => [x.k, pv[x.k]!])) } as PenangananCfg;
     const r = saveSection(config, 'penanganan', {
       next: { ...config, deadlines: tv as Record<Severity, number>, waktuKeadaan: { ...kw, update: uv as Record<Keadaan, number> }, penanganan },
-      changes,
+      changes: [changes.map((c) => c.t).join(' · ')],
     }, { name: u.name, role, roleLabel: u.roleLabel }, now);
     if (!r.ok) return r.reason;
     useDemoStore.setState({ config: r.config });
     return null;
   };
-  const rule = changes.some((c) => c.startsWith('Tenggat'))
-    ? 'Tenggat berlaku untuk insiden yang disetujui setelah disimpan; nilai lain berlaku mulai pengecekan berikutnya'
-    : 'Berlaku mulai pengecekan berikutnya';
+  // toast board: "Perubahan disimpan. Tenggat berlaku untuk insiden baru; batas buka kembali berlaku langsung."
+  const parts: string[] = [];
+  if (changes.some((c) => c.t.startsWith('Tenggat'))) parts.push('tenggat berlaku untuk insiden baru');
+  if (changes.some((c) => c.t.startsWith('Batas buka kembali'))) parts.push('batas buka kembali berlaku langsung');
+  if (changes.some((c) => c.t.startsWith('Arahan SKK'))) parts.push('Arahan SKK berlaku langsung');
+  if (changes.some((c) => /^(Update|Pengingat|Jendela)/.test(c.t))) parts.push('nilai lain berlaku mulai pengecekan berikutnya');
+  const toast = `Perubahan disimpan. ${ucfirst(parts.join('; '))}.`;
+  const last = (config.history ?? []).find((h) => h.key === 'penanganan' || h.key === 'tenggat');
+  const setP = (k: string) => (v: string) => setF((p) => ({ ...p, p: { ...p.p, [k]: v.replace(/\D/g, '') } }));
+  const row = (k: (typeof PENANGANAN_FIELDS)[number]['k'], ro: boolean) => {
+    const x = PENANGANAN_FIELDS.find((y) => y.k === k)!;
+    return (
+      <CfRow key={k} label={x.label} desc={x.desc}>
+        <CfNum label={x.label} value={f.p[k]} old={base.p[k]} unit={x.unit} onChange={setP(k)} err={pErr[k]} ro={ro} />
+      </CfRow>
+    );
+  };
+
   return (
     <ConfigPage
-      title="Waktu penanganan" historyKeys={['penanganan', 'tenggat']} changes={changes} errorCount={errorCount} rule={rule}
-      dialogExtra={flip.length ? <span className="p-cap" style={{ color: 'var(--ink)' }}>{flip.length} insiden Ditutup berubah status bisa dibuka kembali: {flip.join(', ')}.</span> : null}
-      onSave={onSave} onReset={() => setF(init())}
+      title="Waktu penanganan" intro="Mengatur waktu setelah insiden disetujui sampai sesudah ditutup. Berlaku untuk semua KKKS."
+      historyKeys={['penanganan', 'tenggat']} historyInSettings changes={changes} errorCount={errorCount}
+      toast={toast} cleanCap={lastCap(last)} onSave={onSave} onReset={() => setF(init())}
     >
       {(ro) => (
         <>
-          <section className="p-card in-sec">
-            <h2 className="in-h">Tenggat penanganan</h2>
-            <span className="p-cap">Hari kerja WIB sejak insiden disetujui. Berlaku untuk insiden yang disetujui setelah disimpan.</span>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 16 }}>
-              {SEVERITIES.map((s) => (
-                <CfgNum key={s} label={SEV_LABEL[s]} unit="hari kerja" value={f.t[s]} onChange={(v) => setF((p) => ({ ...p, t: { ...p.t, [s]: v.replace(/\D/g, '') } }))} err={tErr[s]} ro={ro} width={90} />
-              ))}
-            </div>
+          <section className="p-card" style={{ padding: 0, overflow: 'hidden' }}>
+            <div className="cf-sec"><h2 className="p-h2">Tenggat penanganan</h2><span className="p-cap">Hari kerja sejak insiden disetujui, mengikuti kalender kerja WIB.</span></div>
+            <table className="p-table lk-tbl" style={{ width: '100%' }}>
+              <thead><tr><th style={{ paddingLeft: 20, width: 200 }}>Keparahan</th><th style={{ width: 220 }}>Tenggat</th><th style={{ paddingRight: 20 }}>Contoh</th></tr></thead>
+              <tbody>
+                {SEVERITIES.map((s) => (
+                  <tr key={s}>
+                    <td style={{ paddingLeft: 20 }}><span className={'p-tag ' + SEV_TAG_CLS[s]}><span className="dot"></span>{SEV_LABEL[s]}</span></td>
+                    <td>
+                      <CfNum label={SEV_LABEL[s]} value={f.t[s]} old={base.t[s]} unit="hari kerja" left ro={ro}
+                        onChange={(v) => setF((p) => ({ ...p, t: { ...p.t, [s]: v.replace(/\D/g, '') } }))} err={tErr[s]} />
+                    </td>
+                    <td style={{ paddingRight: 20 }}><span className="p-cap">{contohTenggat(tv[s])}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="cf-when">Berlaku untuk insiden yang disetujui setelah disimpan. Insiden yang sudah berjalan tetap dengan tenggat lamanya.</div>
           </section>
-          <section className="p-card in-sec">
-            <h2 className="in-h">Update keadaan</h2>
-            <span className="p-cap">PIC diingatkan memperbarui keadaan bila tidak ada update sejak update terakhir.</span>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 16 }}>
-              {KEADAAN.map((k) => (
-                <CfgNum key={k} label={KEADAAN_LABEL[k]} unit="jam" value={f.u[k]} onChange={(v) => setF((p) => ({ ...p, u: { ...p.u, [k]: v.replace(/\D/g, '') } }))} err={uErr[k]} ro={ro} width={90} />
-              ))}
-            </div>
-          </section>
-          <section className="p-card in-sec">
-            <h2 className="in-h">Pengingat dan batas lain</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-              {PENANGANAN_FIELDS.map((x) => (
-                <CfgNum key={x.k} label={x.label} unit={x.unit} value={f.p[x.k]} onChange={(v) => setF((p) => ({ ...p, p: { ...p.p, [x.k]: v.replace(/\D/g, '') } }))} err={pErr[x.k]} ro={ro} width={90} />
-              ))}
-            </div>
-            <div className="p-field" style={{ gap: 4 }}>
-              <span className="p-lbl" style={{ color: 'var(--ink)' }}>Arahan SKK</span>
-              <button type="button" className="in-checked" role="switch" aria-checked={f.arahan} disabled={ro} onClick={() => setF((p) => ({ ...p, arahan: !p.arahan }))} style={{ fontSize: 13, alignSelf: 'flex-start' }}>
-                <span className={f.arahan ? 'p-check on' : 'p-check'}><Icon name="check" size={11} /></span>
-                SKK Migas bisa memberi arahan pada insiden
-              </button>
-              <span className="p-help">Dimatikan: tombol Beri arahan hilang di semua insiden. Berlaku langsung.</span>
-            </div>
-          </section>
+          <CfCard title="Update keadaan" sub="Jadwal pengingat update ke PIC selama keadaan aktif, dihitung sejak update terakhir." when="Berlaku mulai pengecekan berikutnya.">
+            {KEADAAN.map((k) => (
+              <CfRow key={k} label={KEADAAN_LABEL[k]} desc="Pengingat lewat notifikasi dan email">
+                <CfNum label={`Update ${KEADAAN_LABEL[k]}`} value={f.u[k]} old={base.u[k]} unit="jam" ro={ro}
+                  onChange={(v) => setF((p) => ({ ...p, u: { ...p.u, [k]: v.replace(/\D/g, '') } }))} err={uErr[k]} />
+              </CfRow>
+            ))}
+          </CfCard>
+          <CfCard title="Pengingat PIC" sub="PIC diingatkan bila tidak ada catatan penanganan baru." when="Pengingat tanpa catatan: mulai pengecekan berikutnya. Pengingat grup: insiden yang ditugaskan setelah disimpan.">
+            {row('picPengingatHari', ro)}
+            {row('grupJamDK', ro)}
+            {row('grupJamLain', ro)}
+          </CfCard>
+          <CfCard title="Setelah ditutup" sub="" when="Batas buka kembali dan Arahan SKK berlaku langsung, termasuk untuk insiden yang sudah ditutup.">
+            {row('bukaKembaliHari', ro)}
+            <CfRow label="Arahan SKK" desc="Pengawas dan Pimpinan SKK bisa memberi arahan pada insiden yang dieskalasi atau berkeadaan Darurat/Krisis">
+              <div className="cf-val">
+                {!ro && (
+                  <button type="button" className="kj-sw" role="switch" aria-checked={f.arahan} aria-label="Arahan SKK" onClick={() => setF((p) => ({ ...p, arahan: !p.arahan }))}>
+                    <span className={'p-switch' + (f.arahan ? ' on' : '') + (f.arahan !== base.arahan ? ' cf-chg' : '')}></span>
+                  </button>
+                )}
+                <span className="cf-ro">{f.arahan ? 'Menyala' : 'Mati'}</span>
+              </div>
+              {f.arahan !== base.arahan && <span className="cf-old">sebelumnya {base.arahan ? 'Menyala' : 'Mati'}</span>}
+            </CfRow>
+            {/* P6: Jendela status Waspada (FR-KIN-47) belum ada di board; diletakkan paling bawah kartu ini dengan gaya baris yang sama */}
+            {row('waspadaHari', ro)}
+          </CfCard>
         </>
       )}
     </ConfigPage>
