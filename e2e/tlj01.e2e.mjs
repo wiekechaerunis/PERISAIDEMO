@@ -1,5 +1,6 @@
 // e2e TLJ-01 v1.5 (P1 · Tindak lanjut): skenario SK-01..SK-09 + kriteria terima P1.
 // Jalankan dev server dulu: npx vite --port 5180 --strictPort, lalu: node e2e/tlj01.e2e.mjs
+// Paritas 10 Des: dialog Tambah tindak lanjut + Simpan tindak lanjut, unggah bukti lewat input file, tanggal lewat komponen DS.
 // playwright-core + Chrome terpasang. Env: E2E_URL (bawaan http://localhost:5180), CHROME_PATH. Screenshot: e2e/out/tlj01-sk-*.png
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
@@ -40,7 +41,18 @@ const statusTag = () => page.locator('header .ttl .p-tag').first().innerText();
 const dialog = (name) => page.getByRole('dialog', { name });
 const rincian = () => page.getByRole('region', { name: 'Rincian' });
 const tableRows = () => page.locator('table[aria-label="Tabel tindak lanjut"] tbody tr');
-const strip = async (k) => Number(await page.locator(`[data-strip="${k}"] .v`).innerText());
+const strip = async (k) => parseInt(await page.locator(`[data-strip="${k}"] .v`).innerText(), 10);
+/** Bukti lewat input file (C-7). */
+const upload = async (root = page, name = 'bukti.jpg', mimeType = 'image/jpeg') => {
+  await root.getByLabel('Pilih file bukti').setInputFiles({ name, mimeType, buffer: Buffer.alloc(2048) });
+  await page.waitForTimeout(150);
+};
+let nUp = 0;
+/** Komponen tanggal DS: buka kalender, geser ke bulan tujuan, pilih sel tanggal (mis. "13 Nov 2026"). */
+const pickDate = async (root, label, day) => {
+  await root.getByRole('button', { name: new RegExp(`^${label}:`) }).click();
+  await root.getByRole('gridcell', { name: day }).click();
+};
 const noHScroll = async (label) => {
   const w = await page.evaluate(() => ({ s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
   assert.ok(w.s <= w.c + 1, `${label}: scroll horizontal ${w.s} > ${w.c}`);
@@ -64,14 +76,14 @@ await reset();
 await setClock('2026-10-30T16:05:00');
 await go('/tindak-lanjut/baru?insiden=INS-SEN-2026-0010&dari=pic');
 await asRole('andi');
-let dlg = dialog('Buat tindak lanjut');
+let dlg = dialog('Tambah tindak lanjut');
 await dlg.getByLabel('Tindakan', { exact: true }).fill('Perbaiki pagar Pos 3');
 await dlg.getByLabel('Jenis tindakan').selectOption('Perbaikan aset');
 await dlg.getByRole('radio', { name: 'Pemulihan' }).click();
 await pickPic(dlg, 'Rudi Hartono');
-assert.ok(await dlg.getByText('Perkiraan 6 Nov 2026.').isVisible());
+assert.ok(await dlg.getByText('Jumat, 6 Nov 2026').isVisible());
 await shot('sk-01-dialog');
-await dlg.getByRole('button', { name: 'Tugaskan' }).click();
+await dlg.getByRole('button', { name: 'Simpan tindak lanjut' }).click();
 await page.waitForTimeout(300);
 assert.ok(await page.getByText('Tindak lanjut TL-SEN-2026-0046 ditugaskan ke Rudi Hartono.').isVisible());
 const NEW = 'TL-SEN-2026-0046';
@@ -86,8 +98,7 @@ step('SK-01 TL-0046 Belum dimulai, tenggat 6 Nov, pemberi tugas Andi, Rudi diber
 
 // ---- SK-02 · unggah bukti tidak memulai; catatan pertama memulai ----
 const card = page.getByRole('region', { name: 'Pengerjaan' });
-await card.getByRole('button', { name: 'Pilih file' }).click();
-await page.waitForTimeout(150);
+await upload(card, `bukti-${++nUp}.jpg`);
 assert.equal(await statusTag(), 'Belum dimulai', 'unggah bukti tidak mengubah status');
 assert.ok(await card.getByText(/belum diajukan/).first().isVisible());
 await card.getByLabel('Catatan progres', { exact: true }).fill('Material sudah dipesan');
@@ -108,7 +119,7 @@ await page.waitForTimeout(200);
 assert.equal(await statusTag(), 'Menunggu pemeriksaan');
 await open(NEW, null, '2026-11-10T09:00:00');
 await asRole('andi');
-assert.ok(await page.getByRole('group', { name: 'Keputusan pemeriksaan' }).isVisible());
+assert.ok(await page.getByRole('region', { name: 'Keputusan pemeriksaan' }).isVisible());
 await page.getByRole('button', { name: /Setujui selesai/ }).click();
 await dialog('Setujui penyelesaian?').getByRole('button', { name: 'Setujui' }).click();
 await page.waitForTimeout(200);
@@ -121,7 +132,7 @@ step('SK-03 diajukan 5 Nov, disetujui 10 Nov → Selesai 5 Nov, Tepat waktu');
 // ---- SK-04 · dikembalikan lalu terlambat 1 hari kerja (TL-0035, tenggat 6 Nov) ----
 const T4 = 'TL-SEN-2026-0035';
 await open(T4, 'rudi', '2026-11-04T09:00:00');
-await page.getByRole('button', { name: 'Pilih file' }).click();
+await upload(page, `bukti-${++nUp}.jpg`);
 await page.getByRole('region', { name: 'Pengerjaan' }).getByRole('button', { name: 'Ajukan selesai' }).click();
 await dialog('Ajukan selesai?').getByRole('button', { name: 'Ajukan selesai' }).click();
 await open(T4, 'andi', '2026-11-06T09:00:00');
@@ -130,8 +141,8 @@ await dialog('Kembalikan ke PIC').getByLabel('Alasan', { exact: true }).fill('Fo
 await dialog('Kembalikan ke PIC').getByRole('button', { name: 'Kembalikan' }).click();
 await open(T4, 'rudi', '2026-11-06T10:00:00');
 assert.ok(await page.locator('header .ttl').getByText('Dikembalikan').isVisible(), 'tag Dikembalikan');
-assert.ok(await page.getByText('Keterlambatan dihitung lagi sejak dikembalikan.').isVisible());
-await page.getByRole('button', { name: 'Pilih file' }).click();
+assert.ok(await page.getByText('Hitungan terlambat berjalan lagi sejak dikembalikan.').isVisible());
+await upload(page, `bukti-${++nUp}.jpg`);
 await page.getByRole('region', { name: 'Pengerjaan' }).getByRole('button', { name: 'Ajukan selesai' }).click();
 await dialog('Ajukan selesai?').getByRole('button', { name: 'Ajukan selesai' }).click(); // → Senin 9 Nov
 await open(T4, 'andi', '2026-11-09T13:00:00');
@@ -152,13 +163,13 @@ const ban = page.getByRole('region', { name: 'Permintaan perpanjangan' });
 assert.ok((await ban.innerText()).includes('Rudi Hartono meminta tenggat diundur ke 13 Nov 2026: Material dari vendor terlambat'));
 await shot('sk-05-banner');
 await ban.getByRole('button', { name: 'Setujui' }).click();
-await dialog('Setujui perpanjangan?').getByRole('button', { name: 'Setujui' }).click();
+await dialog('Setujui perpanjangan?').getByRole('button', { name: 'Setujui', exact: true }).click();
 await page.waitForTimeout(200);
 let r5 = await rincian().innerText();
 assert.ok(r5.includes('13 Nov 2026') && /Tenggat awal\s*6 Nov 2026/.test(r5), 'tenggat berlaku 13 Nov, tenggat awal 6 Nov: ' + r5);
 await open(T5, 'rudi', '2026-11-11T09:00:00');
 assert.ok(await page.getByText(/Perpanjangan disetujui Andi Pratama/).isVisible());
-await page.getByRole('button', { name: 'Pilih file' }).click();
+await upload(page, `bukti-${++nUp}.jpg`);
 await page.getByRole('region', { name: 'Pengerjaan' }).getByRole('button', { name: 'Ajukan selesai' }).click();
 await dialog('Ajukan selesai?').getByRole('button', { name: 'Ajukan selesai' }).click(); // → 12 Nov
 await open(T5, 'andi', '2026-11-12T13:00:00');
@@ -170,24 +181,24 @@ assert.ok(/Tenggat awal\s*6 Nov 2026/.test(r5) && r5.includes('Terlambat 4 hari 
 await shot('sk-05');
 // % tepat waktu memakai tenggat awal: filter hanya TL-0028 lewat cari → 0%
 await go(`/tindak-lanjut?cakupan=all&q=${T5}&status=selesai`);
-assert.equal(await page.locator('[data-strip="pct"] .v').innerText(), '0%');
+assert.match(await page.locator('[data-strip="pct"] .v').innerText(), /^0%/);
 step('SK-05 perpanjangan ke 13 Nov disetujui; tenggat awal 6 Nov tampil; diajukan 12 Nov = Terlambat; % tepat waktu 0%');
 
 // ---- SK-06 · Diperiksa sendiri ----
 await setClock('2026-11-12T13:00:00');
 await go('/tindak-lanjut/baru?insiden=INS-SEN-2026-0010&dari=pic');
 // peran masih Andi Pratama (dialog langsung terbuka)
-dlg = dialog('Buat tindak lanjut');
+dlg = dialog('Tambah tindak lanjut');
 await dlg.getByLabel('Tindakan', { exact: true }).fill('Lapor ke Polsek Babat Toman');
 await dlg.getByLabel('Jenis tindakan').selectOption('Lapor aparat');
 await dlg.getByRole('radio', { name: 'Pemulihan' }).click();
 await pickPic(dlg, 'Andi Pratama');
 assert.ok(await dlg.getByText('Diperiksa sendiri').isVisible());
-await dlg.getByRole('button', { name: 'Tugaskan' }).click();
+await dlg.getByRole('button', { name: 'Simpan tindak lanjut' }).click();
 await page.waitForTimeout(250);
 const T6 = 'TL-SEN-2026-0047';
 await open(T6);
-await page.getByRole('button', { name: 'Pilih file' }).click();
+await upload(page, `bukti-${++nUp}.jpg`);
 await page.getByRole('region', { name: 'Pengerjaan' }).getByRole('button', { name: 'Ajukan selesai' }).click();
 await dialog('Ajukan selesai?').getByRole('button', { name: 'Ajukan selesai' }).click();
 await page.waitForTimeout(200);
@@ -255,7 +266,8 @@ assert.ok(skkFinal <= finalRows, 'strip SKK hanya menghitung final');
 await shot('sk-08');
 await go('/tindak-lanjut/TL-SEN-2026-0030');
 assert.equal(await statusTag(), 'Dikerjakan');
-assert.equal(await page.getByText('Catatan progres', { exact: false }).count(), 0, 'tanpa catatan progres');
+assert.equal(await page.getByRole('heading', { name: /^Catatan progres/ }).count(), 0, 'tanpa catatan progres');
+assert.ok(await page.getByText('Catatan progres dan draf bukti tidak ditampilkan untuk SKK.').isVisible());
 assert.equal(await page.locator('main button.p-btn').count(), 0, 'tanpa tombol aksi');
 await shot('sk-08-detail');
 await go('/tindak-lanjut/TL-SEN-2026-0032');
@@ -304,7 +316,7 @@ await mcard.getByLabel('Catatan progres', { exact: true }).fill('Lampu sorot tib
 await mcard.getByRole('button', { name: 'Tambah catatan' }).click();
 await page.waitForTimeout(150);
 await noHScroll('Tambah catatan');
-await mcard.getByRole('button', { name: 'Pilih file' }).click();
+await upload(mcard, `bukti-${++nUp}.mp4`, 'video/mp4');
 await page.locator('.tl-mfoot').getByRole('button', { name: 'Ajukan selesai' }).click();
 const mdlg = dialog('Ajukan selesai?');
 await mdlg.getByLabel('Catatan penyelesaian').fill('Dua lampu terpasang dan menyala.');
@@ -317,7 +329,7 @@ await go('/tindak-lanjut/TL-SEN-2026-0035');
 await asRole('andi');
 await page.setViewportSize({ width: 375, height: 812 });
 await go('/tindak-lanjut/TL-SEN-2026-0035');
-assert.ok(await page.getByRole('group', { name: 'Keputusan pemeriksaan' }).isVisible());
+assert.ok(await page.getByRole('region', { name: 'Keputusan pemeriksaan' }).isVisible());
 await noHScroll('Pemeriksaan');
 await shot('sk-m-pemeriksaan');
 await page.getByRole('button', { name: /Kembalikan/ }).first().click();
@@ -334,8 +346,9 @@ await setClock('2026-11-06T09:00:00');
 await go('/tindak-lanjut/TL-SEN-2026-0035');
 await page.getByRole('button', { name: 'Aksi lain' }).click();
 await page.getByRole('dialog', { name: 'Aksi lain' }).getByRole('button', { name: /Minta perpanjangan/ }).click();
-const pdlg = dialog('Minta perpanjangan');
-await pdlg.getByLabel('Tenggat baru').fill('2026-11-13');
+const pdlg = dialog('Minta perpanjangan tenggat');
+assert.equal(await pdlg.locator('input[type="date"]').count(), 0, 'tanpa input tanggal bawaan');
+await pickDate(pdlg, 'Tenggat baru', '13 Nov 2026');
 await pdlg.getByLabel('Alasan', { exact: true }).fill('Material dari vendor terlambat');
 await noHScroll('Perpanjangan');
 await shot('sk-m-perpanjangan');

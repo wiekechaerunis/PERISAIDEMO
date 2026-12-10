@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Minta perpanjangan</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/perisailime/tokens.css">
+<link rel="stylesheet" href="ds/perisailime/components/bundle.css">
+<link rel="stylesheet" href="lk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:var(--ink)}
+.tls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border-bottom:1px solid var(--border-subtle)}
+.tls a{display:flex;flex-direction:column;gap:2px;padding:12px 16px;text-decoration:none;color:var(--ink);border-right:1px solid var(--border-subtle);min-height:44px}
+.tls a:last-child{border-right:0}
+.tls a:hover{background:var(--surface-sunken)}
+.tls .k{font-size:12px;line-height:16px;color:var(--ink-subtle);display:flex;align-items:center;gap:6px}
+.tls .v{font-size:22px;line-height:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.tls .v small{font-size:12px;font-weight:500;color:var(--ink-subtle);margin-left:4px}
+.tls a.on{background:var(--action-subtle-bg);box-shadow:inset 0 -2px 0 var(--action)}
+.tls a.warn .v{color:var(--error-ink)}
+.mark{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--action-subtle-ink);background:var(--action-subtle-bg);border-radius:999px;padding:1px 8px;width:max-content}
+.dim{color:var(--ink-muted)}
+.note-u{font-size:11px;color:var(--ink-muted);padding:8px 16px;border-top:1px solid var(--border-subtle)}
+.lbl-k{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-muted)}
+.skel{display:block;height:12px;border-radius:6px;background:var(--surface-sunken)}
+.bn{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius-lg)}
+.bn .t{font-weight:600}
+.bn .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.bn-cau{background:var(--caution-bg);color:var(--caution-ink)}
+.bn-info{background:var(--status-info-bg);color:var(--status-info-ink)}
+.bn-ok{background:var(--status-success-bg,var(--status-info-bg));color:var(--status-success-ink,var(--status-info-ink))}
+.bn-err{background:var(--error-bg);color:var(--error-ink)}
+.mc{display:flex;flex-direction:column;gap:6px;padding:12px 16px;border-bottom:1px solid var(--border-subtle)}
+</style>
+</helmet>
+<div class="lk-app" style="min-height: 1240px; display: block; padding: 40px 48px">
+  <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">Minta perpanjangan tenggat · PIC</h1>
+  <p class="p-cap" style="margin: 6px 0 28px 0; font-size: 13px; max-width: 860px">Rudi (PIC) membuka Detail TL-SEN-2026-0041 lalu menekan Minta perpanjangan. TLJ-01 FR-TL-30, Tabel V-1, U-1 #12.</p>
+  <div style="display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl-k">Header Detail · titik masuk aksi</span><section class="p-card" style="display: flex; flex-direction: column; gap: 10px; padding: 16px 20px"><span class="p-mono" style="font-size: 12px; color: var(--ink-muted)">TL-SEN-2026-0041</span><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px"><div style="display: flex; flex-direction: column; gap: 8px"><b style="font-size: 20px; line-height: 28px">Perbaiki pagar sisi timur Pos 3</b><span style="display: flex; gap: 6px"><span class="p-tag t-info">Dikerjakan</span><span class="p-tag t-err"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Terlambat 2 hari kerja</span></span></div><div style="display: flex; gap: 8px"><button type="button" class="p-btn p-btn-secondary p-btn-sm"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"/></svg>Minta perpanjangan</button></div></div><span style="font-size: 12px; color: var(--ink-subtle)">Tombol tampil bagi PIC saat Belum dimulai atau Dikerjakan; tidak tampil bila PIC juga pemberi tugas (cukup Ubah tenggat).</span></section></div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start">
+  <div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl-k">Dialog · terisi</span><div class="p-dialog" role="dialog" aria-modal="true" style="width: auto; max-width: 100%"><div class="dh"><h3>Minta perpanjangan tenggat</h3><button type="button" class="p-ibtn ghost" style="width: 28px; height: 28px" aria-label="Tutup dialog"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="db"><div style="display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 13px"><span class="dim">Tenggat berlaku</span><b>Jumat, 6 Nov 2026</b><span class="dim">Tenggat awal</span><span>Jumat, 6 Nov 2026</span><span class="dim">Diputus oleh</span><span>Andi Pratama (pemberi tugas)</span></div><div class="p-field"><span class="p-lbl" style="color: var(--ink)">Tenggat baru<span class="p-req">*</span></span><div class="p-input"><span style="flex: 1">Jumat, 13 Nov 2026</span><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M3 5h18v16H3zM16 3v4M8 3v4M3 10h18"/></svg></div><span class="p-help row"><span>Setelah tenggat berlaku, maks. 180 hari kerja</span></span></div><div class="p-field"><span class="p-lbl" style="color: var(--ink)">Alasan<span class="p-req">*</span></span><div class="p-input p-area" style="min-height: 72px">Material pagar dari vendor baru datang 11 Nov.</div><span class="p-help row"><span>Wajib, minimal 10 karakter</span><span>47/500</span></span></div><span style="font-size: 12px; color: var(--ink-subtle)">Ketepatan waktu tetap dihitung dari tenggat awal.</span></div><div class="df"><button type="button" class="p-btn p-btn-secondary">Batal</button><button type="button" class="p-btn p-btn-primary">Kirim permintaan</button></div></div></div>
+  <div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl-k">Dialog · galat validasi (V-1)</span><div class="p-dialog" role="dialog" aria-modal="true" style="width: auto; max-width: 100%"><div class="dh"><h3>Minta perpanjangan tenggat</h3><button type="button" class="p-ibtn ghost" style="width: 28px; height: 28px" aria-label="Tutup dialog"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="db"><div style="display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 13px"><span class="dim">Tenggat berlaku</span><b>Jumat, 6 Nov 2026</b><span class="dim">Tenggat awal</span><span>Jumat, 6 Nov 2026</span><span class="dim">Diputus oleh</span><span>Andi Pratama (pemberi tugas)</span></div><div class="p-field"><span class="p-lbl" style="color: var(--ink)">Tenggat baru<span class="p-req">*</span></span><div class="p-input err"><span style="flex: 1">Kamis, 5 Nov 2026</span><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M3 5h18v16H3zM16 3v4M8 3v4M3 10h18"/></svg></div><span class="p-help err">Pilih tanggal setelah 6 Nov 2026.</span></div><div class="p-field"><span class="p-lbl" style="color: var(--ink)">Alasan<span class="p-req">*</span></span><div class="p-input p-area err" style="min-height: 72px">Belum</div><span class="p-help err">Tulis alasan minimal 10 karakter.</span><span class="p-help row"><span>Wajib, minimal 10 karakter</span><span>5/500</span></span></div></div><div class="df"><button type="button" class="p-btn p-btn-secondary">Batal</button><button type="button" class="p-btn p-btn-primary">Kirim permintaan</button></div></div></div>
+  <div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl-k">Dialog · gagal kirim (server)</span><div class="p-dialog" role="dialog" aria-modal="true" style="width: auto; max-width: 100%"><div class="dh"><h3>Minta perpanjangan tenggat</h3><button type="button" class="p-ibtn ghost" style="width: 28px; height: 28px" aria-label="Tutup dialog"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="db"><div style="display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 13px"><span class="dim">Tenggat berlaku</span><b>Jumat, 6 Nov 2026</b><span class="dim">Tenggat awal</span><span>Jumat, 6 Nov 2026</span><span class="dim">Diputus oleh</span><span>Andi Pratama (pemberi tugas)</span></div><div class="p-field"><span class="p-lbl" style="color: var(--ink)">Tenggat baru<span class="p-req">*</span></span><div class="p-input"><span style="flex: 1">Jumat, 13 Nov 2026</span><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M3 5h18v16H3zM16 3v4M8 3v4M3 10h18"/></svg></div></div><div class="p-banner lk-banner-err" role="alert"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>Permintaan belum terkirim. Coba lagi beberapa saat lagi.</span></div><div class="p-field"><span class="p-lbl" style="color: var(--ink)">Alasan<span class="p-req">*</span></span><div class="p-input p-area" style="min-height: 72px">Material pagar dari vendor baru datang 11 Nov.</div><span class="p-help row"><span>Wajib, minimal 10 karakter</span><span>47/500</span></span></div></div><div class="df"><button type="button" class="p-btn p-btn-secondary">Batal</button><button type="button" class="p-btn p-btn-primary">Kirim permintaan</button></div></div></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl-k">Setelah terkirim · toast</span><div class="p-toast" role="status" style="width: max-content"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01"/></svg><span>Permintaan perpanjangan dikirim ke Andi Pratama.</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

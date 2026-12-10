@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kembalikan tindak lanjut ke PIC</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/perisailime/tokens.css">
+<link rel="stylesheet" href="ds/perisailime/components/bundle.css">
+<link rel="stylesheet" href="lk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:var(--ink)}</style>
+</helmet>
+<div class="lk-app" style="min-height: 1300px; display: block">
+  <dc-import name="T17-Verifikasi" hint-size="1366px,1300px"></dc-import>
+  <div class="lk-scrim" aria-hidden="true"></div>
+<div class="lk-dlgpos"><div class="p-dialog" role="dialog" aria-modal="true" aria-label="Kembalikan ke PIC" style="width: 480px"><div class="dh"><h3>Kembalikan ke PIC</h3><a href="T17-Verifikasi.dc.html" class="p-ibtn ghost" style="width: 28px; height: 28px" aria-label="Tutup dialog"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M18 6 6 18M6 6l12 12"/></svg></a></div><div class="db"><span>Dedi Kurniawan menerima alasan Anda, lalu bisa mengganti bukti dan mengajukan selesai lagi. Hitungan terlambat berjalan lagi sejak dikembalikan.</span><div class="p-field"><span class="p-lbl" style="color: var(--ink)">Alasan<span class="p-req">*</span></span><div class="p-input p-area" style="min-height: 72px">Tangkapan layar rekaman belum menunjukkan tanggal dan jam. Tambahkan tangkapan layar yang memperlihatkan timestamp kamera.</div><span class="p-help row"><span>Wajib, minimal 10 karakter.</span><span>121/500</span></span></div></div><div class="df"><a href="T17-Verifikasi.dc.html" class="p-btn p-btn-secondary">Batal</a><a href="T23-Dikembalikan.dc.html" class="p-btn p-btn-primary">Kembalikan</a></div></div></div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
