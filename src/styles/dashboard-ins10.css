@@ -28,6 +28,21 @@
 .db-page a.db-k5a:hover{background:var(--surface-sunken)}
 .db-page a.db-kv{text-decoration:none}
 .db-page .pn-stx{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:11px;line-height:14px;color:var(--ink-muted)}
+/* Paritas board Dashboard 10 Des (UI audit A-1, A-4..A-7): aturan disalin dari board (helmet Dashboard.dc.html) */
+.db-page .db-fpop{width:300px;max-height:560px;overflow-y:auto}
+.db-page .db-fpop .fh{font-size:12px;font-weight:600;color:var(--ink);padding:10px 8px 6px 8px}
+.db-page .db-fpop .fh:first-child{padding-top:4px}
+.db-page .db-fpop .chs{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 4px 8px}
+.db-page .db-fpop .p-chip{height:28px;padding:0 10px;font-size:12px}
+.db-page .db-fpop .p-chip[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.db-page .db-fpop .row[role="radio"]{height:auto;min-height:36px}
+.db-page .db-fcnt{min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--ink);color:var(--surface);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.db-page .db-lbl .lst{display:inline-flex;align-items:center;gap:.3em;margin-left:.5em;font-size:.85em;font-weight:700}
+.db-page .db-lbl .lst i{width:.55em;height:.55em;border-radius:50%;display:inline-block}
+.db-page .db-lgc{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--ink-subtle);color:var(--surface);font-size:10px;font-weight:700}
+.db-page .db-cnt{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;border:0;padding:0;border-radius:50%;font:inherit;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;z-index:2}
+.db-page .db-cnt:hover{outline:2px solid var(--ink);outline-offset:2px}
+.db-page .db-regl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @media (max-width: 767px){
   .db-page .db-k5{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
   .db-page .db-sthd{justify-content:flex-start}

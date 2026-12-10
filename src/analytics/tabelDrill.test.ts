@@ -31,12 +31,12 @@ describe('korban (casualties.ts)', () => {
     expect(countCasualties({ closed: true, pelapor: { p3k: 3 } }).luka).toBe(3);
     expect(casualtiesOfIncident({ status: 'ditutup', detail: { casualties: { p3k: 1 } } as any, handling: { closure: { casualtiesFinal: { meninggal: 1 } } } as any }).meninggal).toBe(1);
   });
-  it('data demo: ≥2 insiden Kritis dengan korban meninggal, ≥4 dengan luka, ≥1 Belum diketahui; level tidak diubah', () => {
+  // paritas board 10 Des (A-11): data dasar dipangkas ke 86 baris board, jadi korban contoh tinggal sebagian
+  it('data demo: insiden dengan korban meninggal selalu Kritis, ada yang luka, ≥1 Belum diketahui; level tidak diubah', () => {
     const rows = (INC as any[]).map((r) => ({ r, c: casualtiesOfDashboard(r[0], r[4]) }));
     const md = rows.filter((x) => x.c.meninggal > 0);
-    expect(md.length).toBeGreaterThanOrEqual(2);
     md.forEach((x) => expect(x.r[3]).toBe(4));
-    expect(rows.filter((x) => x.c.luka > 0).length).toBeGreaterThanOrEqual(4);
+    expect(rows.filter((x) => x.c.luka > 0).length).toBeGreaterThanOrEqual(1);
     expect(rows.filter((x) => x.c.unknown).length).toBeGreaterThanOrEqual(1);
     // ADJ2-01: insiden Kebakaran dikeluarkan dari data dasar, jadi kunci korban boleh tidak punya baris lagi
     Object.keys(DASH_CASUALTIES).forEach((no) => expect((INC as any[]).filter((r) => r[0] === no).length).toBeLessThanOrEqual(1));
@@ -84,9 +84,10 @@ describe('Angka per bulan satu sumber: Tabel insiden (Kolom Bulan) = Tren per bu
     const bySt = drillView(inc, { ...INIT, rows: ['st'] }, peran === 'kkks').rows;
     v.st.slice(0, 3).forEach((x: any) => expect(x.v).toBe(bySt.find((r) => r.rv[0] === x.n)?.cells[0].v ?? '0'));
   });
-  it('sebaran bulan KKKS Jan–Jun = 3, 4, 3, 5, 5, 4 (seed: bulan kejadian dipindah, bukan angka); Jan–Des 12 batang', () => {
+  it('sebaran bulan KKKS mengikuti tanggal data dasar board (Jan–9 Des); Jan–Des 12 batang', () => {
     const { v } = dash('kkks');
-    expect(v.trend.map((b: any) => b.lbl).slice(0, 6)).toEqual(['3', '4', '3', '5', '5', '4']);
+    const own = (INC as any[]).filter((r) => r[1] === 'mub' || r[1] === 'bny');
+    expect(v.trend.map((b: any) => b.lbl)).toEqual(Array.from({ length: 12 }, (_, i) => String(own.filter((r) => r[9] === i).length)));
     expect(v.trend).toHaveLength(12);
   });
 });
@@ -100,7 +101,7 @@ describe('Tabel insiden: drill', () => {
     expect(v.hDim.l).toBe('Kategori');
     expect(v.heads.map((h) => h.l)).toEqual(['Insiden (jumlah)', 'Insiden (%)', 'Kerugian', 'Darurat & Krisis', 'Meninggal', 'Luka', 'Masih terbuka']);
     expect(v.rows[0].rv).toEqual(['Pencurian']);
-    expect(v.rows.every((r) => r.cells.every((c) => !c.z || c.v === '0' || c.v === 'Rp0' || c.v === '0%'))).toBe(true);
+    expect(v.rows.every((r) => r.cells.every((c) => !c.z || c.v === '0' || c.v === 'US$0' || c.v === '0%'))).toBe(true);
     expect(v.cap).toBe(`${v.tot.n} insiden terverifikasi · seluruh KKKS · Kategori · klik angka untuk merinci`);
     expect(v.ctl.map((g) => [g.l, g.chips.map((c) => c.v), g.canAdd])).toEqual([['Baris', ['Kategori'], true], ['Kolom', [], true]]);
     expect(v.ctl[0].chips[0].x).toBe(false); // chip Baris terakhir tidak bisa dihapus
@@ -140,7 +141,7 @@ describe('Tabel insiden: drill', () => {
 
   it('korban (TD6): Total Meninggal → insiden dengan korban meninggal; bar di Insiden (%)', () => {
     const v0 = go(INIT);
-    expect(Number(v0.foot[4])).toBeGreaterThanOrEqual(2);
+    expect(Number(v0.foot[4])).toBeGreaterThanOrEqual(1);
     const v = go({ ...INIT, list: { c: 'md' } });
     expect(v.lAll.every((i) => i.md > 0)).toBe(true);
     expect(v.crumb.at(-1)!.t).toBe(`${v.lAll.length} insiden · ada korban meninggal`);
@@ -164,7 +165,10 @@ describe('Tabel insiden: drill', () => {
     expect(back.rows).toEqual(['wil']);
     expect(reset({ ...s, rows: ['wil', 'kkks'], cols: ['lv'], cl: { x: true } })).toMatchObject({ path: [], rows: ['kat'], cols: [], cl: {}, list: null });
     const sorted = go(sortBy(INIT, 'rp')).rows.map((r) => r.rv[0]);
-    expect(go(sortBy(sortBy(INIT, 'rp'), 'rp')).rows.map((r) => r.rv[0])).toEqual([...sorted].reverse().sort((a, b) => sorted.indexOf(b) - sorted.indexOf(a)));
+    // paritas board 10 Des: banyak kerugian US$0 (nilai sama), jadi cukup dicek urutan berbalik dan isi sama
+    const rev = go(sortBy(sortBy(INIT, 'rp'), 'rp')).rows.map((r) => r.rv[0]);
+    expect([...rev].sort()).toEqual([...sorted].sort());
+    expect(rev[rev.length - 1]).toBe(sorted[0]);
     expect(go(setRows(INIT, ['bln'])).rows[0].rv[0]).toBe('Jan 2026');
     expect(closePop(openPop(INIT, ['x'], 'n', true))).toMatchObject({ pop: null, sub: false });
   });

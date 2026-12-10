@@ -13,20 +13,30 @@ describe('Dashboard board 3 Des', () => {
 
   it('KPI ringkas 5 angka dan isi filter Kerawanan / Insiden', () => {
     const d = logic();
-    expect(d.renderVals().kpi5.map((k: { l: string }) => k.l)).toEqual(['Insiden', 'Kerawanan', 'Kerugian (USD)', 'Upaya digagalkan', 'KKKS mengirim laporan']);
+    expect(d.renderVals().kpi5.map((k: { l: string }) => k.l)).toEqual(['Insiden', 'Kerawanan', 'Kerugian', 'Upaya digagalkan', 'KKKS melapor (Des 2026)']);
+    // paritas board 10 Des (A-3): pembanding semua kartu "Periode sama 2025: …", kerugian ringkas US$
+    const k0 = d.renderVals().kpi5;
+    expect(k0.slice(0, 4).every((k: { s: string }) => /^Periode sama 2025: /.test(k.s))).toBe(true);
+    expect(k0[2].v).toMatch(/^US\$\d+ rb$/);
+    expect(k0[4].s).toMatch(/^dari \d+ KKKS · tanpa pembanding$/);
     d.setState({ jenis: 'kerawanan' });
-    expect(d.renderVals().kpi5.map((k: { l: string }) => k.l)).toEqual(['Kerawanan', 'Upaya digagalkan', 'Naik jadi insiden', 'Pelaku tertangkap', 'KKKS mengirim laporan']);
+    expect(d.renderVals().kpi5.map((k: { l: string }) => k.l)).toEqual(['Kerawanan', 'Upaya digagalkan', 'Naik jadi insiden', 'Pelaku tertangkap', 'KKKS melapor (Des 2026)']);
     d.setState({ jenis: 'insiden' });
     expect(d.renderVals().kpi5[1]).toMatchObject({ v: '–', s: 'disembunyikan oleh filter' });
     // INS-10 FR-ANI-50: KKKS 4 angka (tanpa KKKS mengirim laporan)
     expect(logic('kkks').renderVals().kpi5.length).toBe(4);
   });
 
-  it('tanpa DTT: sakelar tidak berpengaruh, filter berurutan Wilayah, KKKS, Kategori, Status WK', () => {
+  it('tanpa DTT: sakelar tidak berpengaruh; bar filter 3 kontrol (Jenis, Lokasi, Filter) seperti board 10 Des', () => {
     const v = logic('skk', { dtt: true }).renderVals();
     expect(v.dtt).toBe(false);
-    expect(v.filters.map((f: { k: string }) => f.k)).toEqual(['Wilayah', 'KKKS', 'Kategori', 'Status WK']);
-    expect(v.foot).toMatch(/^Hanya insiden yang sudah disetujui\./);
+    expect([v.lokK, v.lokV]).toEqual(['Lokasi', 'Semua']);
+    expect(v.stChips.map((c: { t: string }) => c.t)).toEqual(['Semua', 'Krisis/Darurat', 'Waspada', 'Normal', 'Belum ada data']);
+    expect(v.katChips[0].t).toBe('Semua');
+    expect(v.fCnt).toBe(false);
+    expect(logic('kkks').renderVals().lokK).toBe('Wilayah kerja');
+    expect(v.foot).toBe('Hanya insiden terverifikasi. Dashboard, PDF, dan Excel memakai data yang sama. Arsir = wilayah belum ada laporan. Batas wilayah: Kemendagri 2025.');
+    expect(logic('kkks').renderVals().foot).not.toMatch(/Arsir/);
     expect(v.foot).not.toMatch(/demo/i);
   });
 
@@ -34,12 +44,16 @@ describe('Dashboard board 3 Des', () => {
     const v = logic().renderVals();
     expect(v.pills).toHaveLength(6);
     const pml = v.pills.find((p: { hid: string }) => p.hid === 'pml');
-    expect(pml).toMatchObject({ num: '–', wm: 'belum ada laporan', kb: false, stL: 'Belum ada data' });
+    expect(pml).toMatchObject({ num: '–', wm: '0 dari 12 KKKS melapor', kb: false, stL: 'Belum ada data' });
     expect(v.pills.map((p: { n: string }) => p.n)).toContain('Kantor Pusat');
     const sbs = v.pills.find((p: { hid: string }) => p.hid === 'sbs');
-    expect(sbs.wm).toMatch(/^insiden · Rp/);
-    expect(sbs.stk).toHaveLength(5);
-    expect(v.hint).toBe('Klik wilayah untuk melihat area insiden di dalamnya');
+    expect(sbs.wm).toMatch(/^\d WK · kerugian US\$\d+( rb)?$/);
+    expect(v.pills.find((p: { hid: string }) => p.hid === 'kls').wm).toBe('Tidak ada insiden');
+    expect(v.hint).toBe('Klik wilayah untuk melihat status tiap WK di dalamnya');
+    // A-4: 6 bidang wilayah; Pamalu diarsir
+    expect(v.regs).toHaveLength(6);
+    expect(v.regs.find((r: { w: string }) => r.w === 'pml').bg).toMatch(/^repeating-linear-gradient\(135deg/);
+    expect(JSON.stringify(v)).not.toMatch(/Rp\d/);
   });
 
   it('Upaya & mitigasi: tiga kartu (TL pencegahan, Personel TNI/Polri, Upaya digagalkan), per wilayah, KKKS', () => {

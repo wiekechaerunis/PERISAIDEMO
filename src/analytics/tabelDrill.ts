@@ -6,6 +6,7 @@
 // Aturan: drill (Rincikan / Lihat insiden) mengganti isi tabel, tidak pernah menyisipkan baris insiden.
 import { casualtiesOfDashboard, casualtyText } from './casualties';
 import { jamKejadian } from '@/data/dashboardIncidentMeta';
+import { jtToUsd, usdJt } from '@/features/analitik/logic/usd';
 
 /** Baris insiden dari logika dashboard (`v.tdInc`, insiden dalam cakupan filter halaman). */
 export interface DashIncRaw {
@@ -87,7 +88,8 @@ const WIL_ORD = ['Kantor Pusat', 'Sumbagut', 'Sumbagsel', 'Kalsul', 'Jabanusa', 
 export const MAXR = 3;
 export const MAXC = 2;
 
-export const rp = (jt: number) => (!jt ? 'Rp0' : jt >= 1000 ? 'Rp' + (jt / 1000).toFixed(2).replace('.', ',') + ' M' : 'Rp' + String(Math.round(jt * 10) / 10).replace('.', ',') + ' jt');
+// Paritas board 10 Des (A-8): kerugian di Tabel insiden dalam US$ (data tetap juta Rupiah, kurs Konfigurasi)
+export const rp = (jt: number) => usdJt(jt);
 
 export const DIM: Record<Dim, { l: string; f: (i: DrillInc) => string; ord?: string[] }> = {
   kat: { l: 'Kategori', f: (i) => i.kat },
@@ -471,10 +473,10 @@ const csvCell = (x: string | number) => { const t = String(x); return /[",\n;]/.
 export function drillCsv(view: DrillView, kk: boolean): string {
   let lines: (string | number)[][];
   if (view.showList) {
-    lines = [['Nomor', 'Insiden', 'Kategori', kk ? 'Wilayah kerja' : 'KKKS', kk ? 'Area' : 'WK', 'Wilayah SKK', 'Level', 'Waktu kejadian', 'Kerugian (juta Rp)', 'Meninggal', 'Luka', 'Korban', 'Status']];
+    lines = [['Nomor', 'Insiden', 'Kategori', kk ? 'Wilayah kerja' : 'KKKS', kk ? 'Area' : 'WK', 'Wilayah SKK', 'Level', 'Waktu kejadian', 'Kerugian (US$)', 'Meninggal', 'Luka', 'Korban', 'Status']];
     view.lAll.forEach((i) => lines.push([
       i.id, i.t, i.kat, kk ? i.wk : i.kk, kk ? i.area : i.wk, i.wil, LV[i.lv][0], i.day + ' ' + BL[i.m] + ' 2026 ' + i.jam + ' WIB',
-      Math.round(i.rp * 10) / 10, i.md, i.lk, casualtyText({ meninggal: i.md, luka: i.lk, unknown: i.unk }), STO[i.st],
+      Math.round(jtToUsd(i.rp)), i.md, i.lk, casualtyText({ meninggal: i.md, luka: i.lk, unknown: i.unk }), STO[i.st],
     ]));
   } else if (view.showPivot) {
     lines = [[view.rowL, ...view.pv.cols.map((c) => c.join(' · ')), 'Total']];

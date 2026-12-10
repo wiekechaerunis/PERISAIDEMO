@@ -259,7 +259,13 @@ export function IncidentDrillTable({ v }: { v: any }) {
 
         {view.showFlat && (
           // td-sum: lebar kolom otomatis, kolom angka selebar isinya, kolom baris mengambil sisa; layar sempit bergeser
-          <div className="td-scroll"><table className="td-t td-sum">
+          <div className="td-scroll"><table className={view.heads.length === 7 ? 'td-t td-sum td-b' : 'td-t td-sum'}>
+            {/* Paritas board 10 Des (A-10): lebar kolom ringkasan sama dengan board TabelDrill (Kategori 28%) */}
+            {view.heads.length === 7 && (
+              <colgroup>
+                {['28%', '11%', '10%', '11%', '11%', '10%', '8%', '11%'].map((w, k) => <col key={k} style={{ width: w }} />)}
+              </colgroup>
+            )}
             <thead>
               <tr>
                 <th scope="col" aria-sort={view.hDim.sort}>

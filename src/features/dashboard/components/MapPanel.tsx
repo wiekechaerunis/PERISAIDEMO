@@ -6,6 +6,14 @@ import { AnimNum } from '../anim';
 
 export type Hl = { id: string; from: 'map' | 'panel' } | null;
 
+// Paritas board 10 Des (A-7): ▲▼ 30 hari di kiri label status, seperti pn-st board
+const St = ({ r }: { r: any }) => (
+  <span className="pn-st">
+    {r.stTr && <span className="pn-tr">{r.stTr}</span>}
+    <Sev r={r} />
+  </span>
+);
+
 const Sev = ({ r }: { r: any }) => (
   <span className="db-sev" style={{ background: r.sbg, color: r.sink }}>
     <i style={{ background: r.sc }} />
@@ -85,11 +93,9 @@ export function MapPanel({ v, hl, setHl, onHide }: { v: any; hl: Hl; setHl: (h: 
             <div key={r.hid} {...rowProps(r)}>
               <div className="pn-top">
                 <button type="button" className="nm" onClick={r.go}>{r.n}</button>
-                <Sev r={r} />
+                <St r={r} />
               </div>
               {r.note && <span className="p-cap">{r.note}</span>}
-              {/* INS-10 FR-ANI-25..27: jumlah WK per status, ▲▼ 30 hari, warna sejak */}
-              {r.stN && <span className="pn-stx">{[r.stN, r.stTr, r.stSej].filter(Boolean).join(' · ')}</span>}
               <div className="pn-m">
                 <div>
                   <span className="p-cap">Insiden</span>
@@ -102,9 +108,9 @@ export function MapPanel({ v, hl, setHl, onHide }: { v: any; hl: Hl; setHl: (h: 
                   <Bar w={r.rw} />
                 </div>
                 <div>
-                  <span className="p-cap">KKKS melapor</span>
+                  <span className="p-cap">Melapor</span>
                   <span className="v"><b>{r.rep}</b> {r.repP}</span>
-                  <Bar w={r.repW} c="var(--border-control)" />
+                  <Bar w={r.repW} c="var(--ink-subtle)" />
                 </div>
               </div>
             </div>
@@ -118,10 +124,9 @@ export function MapPanel({ v, hl, setHl, onHide }: { v: any; hl: Hl; setHl: (h: 
               <div key={r.hid} {...rowProps(r)}>
                 <div className="pn-top">
                   <button type="button" className="nm" onClick={r.go}>{r.n}</button>
-                  <Sev r={r} />
+                  <St r={r} />
                 </div>
                 <span className="p-cap">{r.sub}</span>
-                {(r.stSej || r.stTr) && <span className="pn-stx">{[r.stSej, r.stTr].filter(Boolean).join(' · ')}</span>}
                 <div className="pn-m two">
                   <div>
                     <span className="p-cap">Insiden</span>

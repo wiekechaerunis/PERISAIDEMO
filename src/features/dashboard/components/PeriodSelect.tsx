@@ -92,7 +92,8 @@ export function PeriodSelect() {
         <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 16, height: 16, color: 'var(--ink-muted)' }}>
           <path d="M3 5h18v16H3zM16 3v4M8 3v4M3 10h18" />
         </svg>
-        {info.label}
+        {/* Paritas board 10 Des (A-2): "Tahun berjalan · 2026" */}
+        {info.label + (period.kind === 'preset' && period.preset === 'tahun' ? ' · ' + DASH_TODAY.slice(0, 4) : '')}
         <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 16, height: 16 }}>
           <path d="m6 9 6 6 6-6" />
         </svg>
@@ -101,7 +102,7 @@ export function PeriodSelect() {
         <div className={'p-pop db-lvpop db-period db-per2' + (custom ? ' cu' : '')}>
           <div className="hd2">
             <b>Periode</b>
-            <span className="p-cap">Data s.d. 30 Jun 2026</span>
+            <span className="p-cap">Data s.d. {DATA_CAPTION.split(' – ')[1]}</span>
           </div>
           <div id={`${uid}-lb`} role="listbox" aria-label="Periode">
             {PERIOD_CHOICES.map((c, i) => {

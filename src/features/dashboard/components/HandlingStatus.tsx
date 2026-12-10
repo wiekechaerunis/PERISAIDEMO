@@ -46,14 +46,8 @@ export function HandlingStatus({ v }: { v: any }) {
           </div>
         ))}
       </div>
-      <div className="db-ik db-push" style={{ marginTop: 12, paddingTop: 14, borderTop: '1px dashed var(--border-control)', gridTemplateColumns: '1fr 1fr 1fr', marginBottom: 0 }}>
-        {v.dk && (
-          <a className="db-kv" href={v.dk.to} onClick={go(v.dk.to)} aria-label={`Darurat & Krisis: ${v.dk.v} insiden. Buka di Daftar`}>
-            <span className="p-cap">Darurat &amp; Krisis</span>
-            <b style={{ color: 'var(--sev-critical-ink)' }}>{v.dk.v}</b>
-            <span className="p-cap" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>Buka di Daftar</span>
-          </a>
-        )}
+      <div className="db-ik db-push" style={{ marginTop: 12, paddingTop: 14, borderTop: '1px dashed var(--border-control)', gridTemplateColumns: '1fr 1fr', marginBottom: 0 }}>
+        {/* Paritas board 10 Des (A-9): hanya Lewat tenggat dan Median lama penanganan (kolom Darurat & Krisis dihapus) */}
         <button type="button" className="db-kv" onClick={v.lateGo} aria-expanded={v.lateOpenStr}>
           <span className="p-cap">Lewat tenggat</span>
           <b style={{ color: 'var(--sev-critical-ink)' }}>{v.stLate}</b>

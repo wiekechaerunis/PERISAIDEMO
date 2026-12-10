@@ -128,3 +128,6 @@
 .td-pv thead tr.h2 th:first-child{position:static;min-width:0}
 /* Tabel ringkasan bertingkat: kolom baris cukup lebar untuk jorok 28 px per tingkat */
 .td-t.td-sum tbody th[scope="row"]{min-width:220px}
+/* Paritas board 10 Des (A-10): ringkasan 7 ukuran memakai lebar kolom board (colgroup), bukan lebar otomatis */
+.td-t.td-sum.td-b td,.td-t.td-sum.td-b thead th:not(:first-child){width:auto}
+.td-t.td-sum.td-b tbody th[scope="row"],.td-t.td-sum.td-b thead th:first-child{min-width:0}

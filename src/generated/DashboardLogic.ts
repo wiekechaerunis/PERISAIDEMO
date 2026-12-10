@@ -7,6 +7,7 @@ import { EXTRA_SITES, DTT_MONTH } from '@/data/dashboardExtra';
 import { DASH_LIVE, durDays } from '@/data/dashboardLive';
 import { aggInc } from '@/analytics/incAgg';
 import { ins10Vals } from '@/features/analitik/logic/ins10View';
+import { usdJt } from '@/features/analitik/logic/usd';
 
 export class DashboardLogic extends DCLogic {
   constructor(p) {
@@ -21,7 +22,7 @@ export class DashboardLogic extends DCLogic {
   renderVals() {
     const skk = (this.props.peran ?? 'skk') !== 'kkks';
     const s = this.state;
-    const rp = (jt) => { if (!jt) return 'Rp0'; if (jt >= 1000) return 'Rp' + (jt / 1000).toFixed(2).replace('.', ',') + ' M'; return 'Rp' + String(Math.round(jt * 10) / 10).replace('.', ',') + ' jt'; };
+    const rp = (jt) => usdJt(jt);
     const sum = (a) => a.reduce((x, y) => x + y, 0);
     const pc = (v) => (v / 10).toFixed(2) + '%';
     const pcy = (v) => (v / 4).toFixed(2) + '%';
@@ -46,12 +47,12 @@ export class DashboardLogic extends DCLogic {
     const fracOf = (f) => { const all = INC.filter(f).length; return all ? INCP.filter(f).length / all : 0; };
     const aF = {}; A0.forEach((a) => { aF[a[0]] = pFull ? 1 : fracOf((r) => r[1] === a[0]); });
     const wF = {}; WO.forEach((w) => { const ids = A0.filter((a) => a[1] === w).map((a) => a[0]); wF[w] = pFull ? 1 : fracOf((r) => ids.includes(r[1])); });
-    const cFrom = PD ? PD.from : '2026-01-01', cTo = PD ? PD.to : '2026-12-03';
+    const cFrom = PD ? PD.from : '2026-01-01', cTo = PD ? PD.to : '2026-12-09';
     const moCov = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].map((dn, i) => { let c = 0; for (let d = 1; d <= dn; d++) { const t = '2026-' + pad2(i + 1) + '-' + pad2(d); if (t >= cFrom && t <= cTo) c++; } return c / dn; });
     const DTT_TOT = sum(DTT_MONTH); const dttF = pFull ? 1 : sum(DTT_MONTH.map((v, i) => v * moCov[i])) / DTT_TOT;
-    const PL = PD ? PD.text : 'Semua waktu (1 Jan – 3 Des 2026)';
+    const PL = PD ? PD.text : 'Semua waktu (1 Jan – 9 Des 2026)';
     // Pembanding = periode yang sama tahun lalu, ikut pilihan periode (masukan PM 26 Nov)
-    const PCMP = 'vs ' + (PD ? PD.prev : '1 Jan–3 Des 2025'), PRVL = PD ? PD.prevLong : '1 Jan – 3 Des 2025';
+    const PCMP = 'vs ' + (PD ? PD.prev : '1 Jan–9 Des 2025'), PRVL = PD ? PD.prevLong : '1 Jan – 9 Des 2025';
     const wTot0 = {}; WO.forEach((w) => { wTot0[w] = sum(A0.filter((a) => a[1] === w).map((a) => sum(a[5]))); });
     // area setelah filter level, kategori, DTT
     // bagi bilangan bulat secara proporsional (largest remainder) supaya total tetap cocok
@@ -113,7 +114,7 @@ export class DashboardLogic extends DCLogic {
     const wks = []; const _wk = lvl === 'nat' ? [] : A.filter((a) => inArea(a) && (!loc || a.id === loc.id)).map((a) => ({ x: pc(a.x), y: pcy(a.y), w: (15 / k).toFixed(3) + '%', h: (27 / k).toFixed(3) + '%', bw: (1.5 / k).toFixed(3) + 'px' }));
     const lblAll = lvl !== 'area' ? [] : A.filter((a) => inArea(a) && (!loc || a.id === loc.id)).sort((p, q) => q.n - p.n);
     const lbls = []; const taken = [];
-    lblAll.forEach((a) => { const t = (skk ? a.name + ' · ' : '') + a.wk; const w = t.length * 6.6; const px = ((a.x - cx) * k + 500 * fa) * mw / 1000, py = ((a.y + 40 / k - cy) * k + 200) * mw / 1000; const r = [px - w / 2 - 4, py, px + w / 2 + 4, py + 16]; if (taken.some((o) => r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1])) return; taken.push(r); lbls.push({ x: pc(a.x), y: pcy(a.y + 40 / k), fs: (12 / k).toFixed(3) + 'px', t }); });
+    lblAll.forEach((a) => { const t = (skk ? a.name + ' · ' : '') + a.wk; const w = t.length * 6.6; const px = ((a.x - cx) * k + 500 * fa) * mw / 1000, py = ((a.y + 40 / k - cy) * k + 200) * mw / 1000; const r = [px - w / 2 - 4, py, px + w / 2 + 4, py + 16]; if (taken.some((o) => r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1])) return; taken.push(r); lbls.push({ x: pc(a.x), y: pcy(a.y + 40 / k), fs: (12 / k).toFixed(3) + 'px', t, id: a.id }); });
     // Titik insiden (zoom titik): dikelompokkan di 3 lokasi aset demo, digambar di ruang layar (tidak ikut di-scale)
     // PRODUKSI: posisi titik = koordinat yang diisi pelapor; nama aset dari master lokasi KKKS.
     let pts = [], sites = [];
@@ -372,7 +373,7 @@ export class DashboardLogic extends DCLogic {
       c0 ? { m: String(c0.v), tone: 'neu', t: c0.n + ' kategori terbanyak', d: Math.round(c0.v / Math.max(1, ALL.n) * 100) + '% dari insiden pada periode ini', go: () => this.setState({ kat: c0.i }) } : null,
       (mI.length < 2 ? { m: String(krT), tone: 'info', t: 'Kerawanan pada periode ini', d: 'Perkiraan dari pola bulanan · ' + (PD ? PD.cap : ''), go: nop } : { m: (krUp >= 0 ? '▲ ' : '▼ ') + Math.abs(krUp) + '%', tone: krUp > 20 ? 'warn' : 'info', t: 'Kerawanan ' + (krUp >= 0 ? 'naik' : 'turun') + ' sejak ' + MOL[mI[0]], d: 'Tanda awal: ' + k0 + ' → ' + k1 + ' per bulan', go: nop })
     ].filter(Boolean);
-    const aiCap = PL + ' · ' + (loc ? loc.name : (skk ? (lvl === 'nat' ? 'seluruh wilayah' : W[z].n) : 'wilayah kerja Anda')) + ' · data per 3 Des 2026';
+    const aiCap = PL + ' · ' + (loc ? loc.name : (skk ? (lvl === 'nat' ? 'seluruh wilayah' : W[z].n) : 'wilayah kerja Anda')) + ' · data per 9 Des 2026';
     // ===== Tabel insiden (TabelDrill): insiden dalam cakupan filter halaman, untuk src/analytics/tabelDrill.ts =====
     const tdInc = incS.map((r) => { const a = AREA[r[1]]; return { id: r[0], t: r[7], katI: r[2], kat: CAT[r[2]][0], jenis: r[10] || null, baru: !!r[11], wilKey: a[1], wil: W[a[1]].n, kk: a[7], wk: a[8], areaId: a[0], area: a[2], lv: r[3], st: r[4], tgl: r[6], m: r[9], rp: tdRp.get(r) || 0, kd: r[13] || null }; });
 
@@ -459,12 +460,12 @@ export class DashboardLogic extends DCLogic {
     if (s.kk) af.push({ l: 'KKKS: ' + s.kk, clear: () => this.setState({ kk: null }) });
     if (skk && lvl !== 'nat') af.push({ l: 'Wilayah: ' + W[z].n + (loc ? ' · ' + loc.name : ''), clear: () => this.setState({ z: 'nat', loc: null }) });
 
-    const X10 = ins10Vals({ skk, s, set: (p) => this.setState(p), props: this.props, lvl, z, loc, A, SC, incS, INC, AREA, W, WO, WKX, CAT, LV, prT, PRW, krT, upN, kpis, ALL, NAT, prevN, prevR, PL, rp, go, catIdx, st, stA, lateList, af, pills, heat, wkm, wRows, subRows, PRK, vN, KR, moCov, MO, DASH_LIVE,
+    const X10 = ins10Vals({ skk, s, set: (p) => this.setState(p), props: this.props, lvl, z, loc, A, SC, incS, INC, AREA, W, WO, WKX, CAT, LV, prT, PRW, krT, upN, kpis, ALL, NAT, prevN, prevR, PL, rp, go, catIdx, st, stA, lateList, af, pills, heat, wkm, wRows, subRows, PRK, vN, KR, moCov, MO, DASH_LIVE, mkI, PD, lbls,
       stMed: DASH_LIVE.empty ? (closed.length ? durDays(med) : '—') : String(med).replace('.', ',') + ' hari' });
     return {
       ...DES3, ...PRK, isSkk: skk, isKkks: !skk,
       user: skk ? 'Hendra Wijaya' : 'Sari Wulandari', role: skk ? 'Pengawas SKK' : 'Pejabat Berwenang KKKS', tasks: skk ? '2' : '4',
-      subtitle: PL + ' · data per 3 Des 2026, 08.00 WIB · hanya insiden terverifikasi',
+      subtitle: PL + ' · data per 9 Des 2026, 08.00 WIB · hanya insiden terverifikasi',
       filters: X10.withF(skk ? [{ k: 'Wilayah', v: lvl === 'nat' ? 'Semua' : W[z].n }, { k: 'KKKS', v: s.kk ? s.kk.replace('PT ', '') : 'Semua' }, { k: 'Kategori', v: s.kat == null ? 'Semua' : (s.kat === CAT.length ? 'DTT' : CAT[s.kat][0]) }] : [{ k: 'Wilayah kerja', v: loc ? loc.wk : 'Semua' }, { k: 'Kategori', v: s.kat == null ? 'Semua' : CAT[s.kat][0] }]),
       lvOpen: s.lvOpen, lvOpenStr: s.lvOpen ? 'true' : 'false', toggleLv: () => this.setState({ lvOpen: !s.lvOpen }), lvAll: () => this.setState({ lv: [1, 1, 1, 1, 1] }),
       lvSum: s.lv.every(Boolean) ? 'Semua' : (s.lv.filter(Boolean).length + ' dari 5'), lvDots: LV.filter((l, i) => s.lv[i]).map((l) => ({ c: l[1] })),
@@ -504,7 +505,7 @@ export class DashboardLogic extends DCLogic {
       zNat: lvl === 'nat', zArea: lvl === 'area', zLoc: lvl === 'loc',
       wRows, aTitle, aN, aNs, aR, aRs, aLv, aLvAria: aLvAriaS, aCat, aCatS, subHead, subRows, aKkks, aWk, incs, incFoot, listHref,
       attn, attnCount: String(attn.length),
-      trCap: (N ? 'Jumlah insiden' : 'Kerugian (Rp)') + ' · ' + PL + (N && dttOn ? ' · abu-abu = DTT' : ''),
+      trCap: (N ? 'Jumlah insiden' : 'Kerugian (USD)') + ' · ' + PL + (N && dttOn ? ' · abu-abu = DTT' : ''),
       measures: [['n', 'Jumlah'], ['rp', 'Kerugian']].map(([kk, l]) => ({ label: l, on: s.m === kk ? 'true' : 'false', pick: () => this.setState({ m: kk }) })),
       trNoteT: NOTE[0], trNoteD: NOTE[1],
       topCat, catCap,
