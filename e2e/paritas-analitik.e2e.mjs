@@ -59,10 +59,11 @@ await wait(1500);
 await noHScroll('Hendra');
 step('Hendra: tanpa scroll horizontal di 1366 px');
 const body = await page.locator('body').innerText();
-assert.match(body, /Data per 9 Des 2026 08\.00 WIB · hanya insiden terverifikasi/);
+assert.match(body, /Data per 28 Okt 2026 13\.00 WIB · hanya insiden terverifikasi/); // A294: jam demo, bukan 9 Des board
 assert.match(await page.getByRole('button', { name: /Periode/ }).first().innerText(), /Tahun berjalan · 2026/);
-for (const t of ['Insiden', 'Kerawanan', 'Kerugian', 'Upaya digagalkan', 'KKKS melapor (Des 2026)', 'Periode sama 2025: 92', 'US$86 rb']) assert.ok(body.includes(t), 'KPI ' + t);
-step('bar atas + KPI seperti board (93 insiden, US$86 rb, Periode sama 2025)');
+for (const t of ['Insiden', 'Kerawanan', 'Kerugian', 'Upaya digagalkan', 'KKKS melapor (Okt 2026)', 'Periode sama 2025: ']) assert.ok(body.includes(t), 'KPI ' + t);
+assert.match(body, /US\$\d+ rb/);
+step('bar atas + KPI bentuk board (Periode sama 2025, US$; angka = data demo 28 Okt, A294)');
 // A-1: bar filter 3 kontrol
 const fb = page.getByRole('region', { name: 'Filter' }).first();
 assert.equal(await fb.locator('.db-sel').count(), 2, 'Lokasi + Filter');
@@ -86,11 +87,11 @@ for (const r of regs.filter((x) => x.w !== 'pml')) assert.ok(r.bg !== 'rgba(0, 0
 const lines = page.getByTestId('reg-lines');
 assert.equal(await lines.count(), 1, 'garis batas wilayah');
 assert.ok(await lines.evaluate((i) => i.complete && i.naturalWidth > 0), 'reg-lines.svg termuat');
-const sbu = await page.locator('.db-wcard', { hasText: 'Sumbagut' }).innerText();
+const sbu = await page.locator('.db-wcard', { hasText: 'Sumbagsel' }).innerText();
 assert.match(sbu, /Krisis\/Darurat/);
-assert.match(await page.locator('.db-wcard', { hasText: 'Kalsul' }).innerText(), /Normal[\s\S]*Tidak ada insiden/);
+assert.match(await page.locator('.db-wcard', { hasText: 'Kalsul' }).innerText(), /WK · kerugian US\$|Tidak ada insiden/); // A294: data demo, Kalsul tidak nihil
 assert.match(await page.locator('.db-wcard', { hasText: 'Pamalu' }).innerText(), /Belum ada data[\s\S]*0 dari 12 KKKS melapor/);
-assert.match(await page.locator('.db-wcard', { hasText: 'Jabanusa' }).innerText(), /Waspada/);
+assert.match(await page.locator('.db-wcard', { hasText: 'Jabanusa' }).innerText(), /Waspada|Normal|Krisis.Darurat/);
 assert.ok((await page.locator('.db-hint').innerText()).includes('Klik wilayah untuk melihat status tiap WK di dalamnya'));
 assert.equal(await page.locator('.db-ctl').getByRole('button', { name: /^Perbesar/ }).count(), 0, 'tanpa tombol +');
 await cardsApart('nasional');

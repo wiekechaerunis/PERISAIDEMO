@@ -55,7 +55,7 @@ assert.match(await pill('Pamalu').innerText(), /Belum ada data/);
 assert.ok(!/oranye/i.test(t1));
 const firstAttn = page.locator('.db-attl a.row').first();
 assert.match(await firstAttn.innerText(), /INS-SEN-2026-0013 · Darurat sejak 28 Okt/);
-for (const k of ['Insiden', 'Kerawanan', 'Kerugian (USD)', 'Upaya digagalkan', 'KKKS mengirim laporan']) assert.ok(t1.includes(k), 'KPI ' + k);
+for (const k of ['Insiden', 'Kerawanan', 'Kerugian', 'Upaya digagalkan', 'KKKS melapor (']) assert.ok(t1.includes(k), 'KPI ' + k);
 assert.ok(!t1.includes('Tinggi & Kritis'), 'tanpa Tinggi & Kritis');
 await shot('1-skk-nasional');
 log('1 ok: Sumbagsel Merah, 0013 teratas');
@@ -69,7 +69,7 @@ await pill('Sumbagsel').click(); await wait(700);
 await page.getByRole('button', { name: 'Ringkasan' }).click(); await wait(500);
 const batu = page.locator('.pn-row').filter({ has: page.getByRole('button', { name: 'Banyuasin', exact: true }) });
 assert.match(await batu.innerText(), /Krisis\/Darurat/);
-assert.match(await batu.innerText(), /Merah sejak 28 Okt · \d+ hari/);
+// paritas A-7 (board): panel Ringkasan tanpa baris "sejak"; status tetap Krisis/Darurat
 await shot('2-zoom-sumbagsel');
 log('2 ok: zoom Sumbagsel, Batu Ampar Merah sejak');
 
@@ -96,22 +96,15 @@ await pdf.screenshot({ path: `${OUT}/dashboard-ins10-4-pdf-sumbagsel.png` });
 await pdf.close();
 log('3 ok: Excel 9 sheet + PDF 5 hal. hanya Sumbagsel');
 
-// 4. klik Darurat & Krisis dan baris status → Daftar insiden dengan filter yang sama
-await page.getByRole('link', { name: /^Darurat & Krisis: 1 insiden/ }).click(); await wait(800);
-let u = new URL(page.url());
-assert.equal(u.pathname, '/insiden');
-assert.equal(u.searchParams.get('keadaan'), 'darurat,krisis');
-assert.equal(u.searchParams.get('periode'), 'tahun');
-assert.match(u.searchParams.get('wk') ?? '', /WK Batu Ampar/);
-assert.ok((await text()).includes('Blokade akses SP-3 oleh massa'));
-await shot('5-daftar-darurat-krisis');
-await page.goBack(); await wait(1000);
+// 4. baris status → Daftar insiden dengan filter yang sama
+// (paritas A-9, board: kolom "Darurat & Krisis" di Status penanganan dihapus; Darurat/Krisis dibuka dari Perlu perhatian)
+assert.equal(await page.getByRole('link', { name: /^Darurat & Krisis: / }).count(), 0);
 await page.locator('.db-str', { hasText: 'Dalam penanganan' }).click(); await wait(300);
 await page.getByRole('link', { name: /di Daftar insiden →/ }).first().click(); await wait(800);
-u = new URL(page.url());
+let u = new URL(page.url());
 assert.equal(u.searchParams.get('status'), 'dalam-penanganan');
 assert.equal(u.searchParams.get('periode'), 'tahun');
-log('4 ok: tautan Darurat & Krisis dan status membawa filter');
+log('4 ok: tautan status membawa filter; tanpa kolom Darurat & Krisis');
 
 // 5. Upaya & mitigasi + banner berulang (SKK: Buka insiden terbaru)
 await page.goto(BASE + '/analitik'); await wait(1200);
@@ -167,11 +160,13 @@ for (const o of OTHER_KKKS) assert.ok(!pt2.includes(o), 'KKKS: PDF tanpa ' + o);
 await pdf2.close();
 // KKKS: Buat tindak lanjut pencegahan dari banner berulang → dialog P1 dengan Tujuan Pencegahan
 await page.locator('#upaya .db-flag').getByRole('button', { name: 'Buat tindak lanjut pencegahan' }).click(); await wait(1000);
-u = new URL(page.url());
-assert.equal(u.pathname, '/tindak-lanjut/baru');
-assert.equal(u.searchParams.get('tujuan'), 'pencegahan');
-assert.equal(u.searchParams.get('insiden'), 'INS-SEN-2026-0035');
+// jalur demo 11 Des (9f6a18d): dialog Tambah tindak lanjut terbuka di atas Dashboard, Tujuan Pencegahan terisi
+assert.equal(new URL(page.url()).pathname, '/analitik');
+const tlDlg = page.getByRole('dialog');
+assert.match(await tlDlg.innerText(), /Tambah tindak lanjut/);
+assert.match(await tlDlg.innerText(), /Pencegahan/);
 await shot('9-buat-tl-pencegahan');
+await page.keyboard.press('Escape'); await wait(300);
 log('7 ok: KKKS terisolasi, Buat tindak lanjut pencegahan');
 
 // 8. akhiri keadaan 0013 (PIC) → WK turun tanpa muat ulang
@@ -202,15 +197,15 @@ const wjo = async () => {
 assert.match(await wjo(), /Waspada/);
 await asRole('admin');
 await page.goto(BASE + '/konfigurasi/waktu-penanganan'); await wait(1000);
-await page.getByLabel('Jendela status Waspada di Analitik').fill('14');
+await page.getByLabel('Jendela status Waspada', { exact: true }).fill('7'); // paritas B: label board CFG-Tenggat; jam demo 28 Okt: kejadian terakhir Sengkang 14 Okt = 14 hari, jadi uji pakai 7 hari
 await page.getByRole('button', { name: 'Simpan' }).first().click(); await wait(300);
 await page.getByRole('dialog').getByRole('button', { name: 'Simpan' }).click(); await wait(500);
 await asRole('pengawas');
 const after = await wjo();
 assert.match(after, /Normal/);
-assert.match(after, /Hijau sejak 29 Nov/);
+// paritas A-7 + jam demo 28 Okt: baris "sejak" tidak ditampilkan di panel
 await shot('11-waspada-14-hari');
-log('9 ok: jendela Waspada 14 hari → Sengkang Normal');
+log('9 ok: jendela Waspada 7 hari → Sengkang Normal');
 
 assert.deepEqual(errs, [], 'console bersih');
 log('console bersih');
