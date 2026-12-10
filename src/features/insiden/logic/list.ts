@@ -4,6 +4,7 @@ import { KATEGORI_NAMES } from './kategori';
 import { isEmptyMode } from '@/services/mock/demoMode';
 import { remainingLabel } from '@/lib/deadline';
 import { demoNow } from '@/services/mock/clock';
+import { workingDaysBetween } from '@/lib/workdays';
 import { CLOSED_AT, EXTRA_INCIDENTS } from '@/services/mock/seedExtra';
 import { DEMO_USERS, isMaker, isSkk, type Role } from '@/lib/rbac';
 import { STATUS_LABEL, type Incident } from '@/services/types';
@@ -184,10 +185,13 @@ export function statusText(i: Incident, role: Role): { label: string; override: 
 
 const unit = (ms: number) => (ms < DAY ? `${Math.max(1, Math.round(ms / HOUR))} jam` : `${Math.floor(ms / DAY)} hari`);
 
-/** Indikator batas pemeriksaan (V11): "Lewat 5 jam" atau "sisa 20 jam". */
+/** Indikator batas pemeriksaan (V11): "Lewat 5 jam" atau "sisa 20 jam".
+ *  P5 (paritas): logika batas tetap; bila lewat ≥ 1 hari kerja, label "Lewat {n} hari kerja" (board V11). */
 export function verifyIndicator(iso: string): { late: boolean; text: string } {
   const d = new Date(iso).getTime() - now();
-  return d < 0 ? { late: true, text: `Lewat ${unit(-d)}` } : { late: false, text: `sisa ${unit(d)}` };
+  if (d >= 0) return { late: false, text: `sisa ${unit(d)}` };
+  const wd = workingDaysBetween(iso, demoNow());
+  return { late: true, text: wd >= 1 ? `Lewat ${wd} hari kerja` : `Lewat ${unit(-d)}` };
 }
 
 /** Indikator tenggat penanganan (P11/P21): kelas `in-due ok|soon|late`. */

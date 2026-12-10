@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tugas saya · item dari tindak lanjut</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/perisailime/tokens.css">
+<link rel="stylesheet" href="ds/perisailime/components/bundle.css">
+<link rel="stylesheet" href="lk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:var(--ink)}
+.tls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border-bottom:1px solid var(--border-subtle)}
+.tls a{display:flex;flex-direction:column;gap:2px;padding:12px 16px;text-decoration:none;color:var(--ink);border-right:1px solid var(--border-subtle);min-height:44px}
+.tls a:last-child{border-right:0}
+.tls a:hover{background:var(--surface-sunken)}
+.tls .k{font-size:12px;line-height:16px;color:var(--ink-subtle);display:flex;align-items:center;gap:6px}
+.tls .v{font-size:22px;line-height:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.tls .v small{font-size:12px;font-weight:500;color:var(--ink-subtle);margin-left:4px}
+.tls a.on{background:var(--action-subtle-bg);box-shadow:inset 0 -2px 0 var(--action)}
+.tls a.warn .v{color:var(--error-ink)}
+.mark{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--action-subtle-ink);background:var(--action-subtle-bg);border-radius:999px;padding:1px 8px;width:max-content}
+.dim{color:var(--ink-muted)}
+.note-u{font-size:11px;color:var(--ink-muted);padding:8px 16px;border-top:1px solid var(--border-subtle)}
+.lbl-k{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-muted)}
+.skel{display:block;height:12px;border-radius:6px;background:var(--surface-sunken)}
+.bn{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius-lg)}
+.bn .t{font-weight:600}
+.bn .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.bn-cau{background:var(--caution-bg);color:var(--caution-ink)}
+.bn-info{background:var(--status-info-bg);color:var(--status-info-ink)}
+.bn-ok{background:var(--status-success-bg,var(--status-info-bg));color:var(--status-success-ink,var(--status-info-ink))}
+.bn-err{background:var(--error-bg);color:var(--error-ink)}
+.mc{display:flex;flex-direction:column;gap:6px;padding:12px 16px;border-bottom:1px solid var(--border-subtle)}
+</style>
+</helmet>
+<div class="lk-app" style="min-height: 700px; display: block; padding: 40px 48px">
+  <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">Tugas saya · item dari tindak lanjut</h1>
+  <p class="p-cap" style="margin: 6px 0 28px 0; font-size: 13px; max-width: 900px">Baris yang ditambahkan TLJ-01 ke Tugas saya (RKJ-03). Periksa: pemberi tugas. Perpanjangan: pemberi tugas. Pemberi tugas nonaktif: Pejabat Berwenang KKKS. PIC nonaktif: Admin KKKS dan pemberi tugas. Menunggu = lama sejak item muncul. TLJ-01 FR-TL-03, 26, 30, 34; PR-06.</p>
+  <div style="display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 28px 24px; align-items: start"><div style="display: flex; flex-direction: column; gap: 8px"><span class="lbl-k">Tabel Tugas saya · item tindak lanjut</span><section class="p-card" style="padding: 0; overflow: hidden"><div style="overflow-x: auto"><table class="p-table lk-tbl"><thead><tr><th style="padding-left: 16px;">Tugas</th><th style="">Asal</th><th style="">Menunggu</th><th style="">Aksi</th></tr></thead><tbody><tr><td style="padding-left: 16px;"><a class="ttl" href="#">Periksa tindak lanjut</a><span class="id">TL-SEN-2026-0044 · Uji fungsi CCTV pagar barat ADR-07 · diajukan Rudi Hartono</span></td><td style="">Tindak lanjut</td><td style=""><span style="color: var(--caution-ink); font-weight: 600">4 hari kerja</span></td><td style=""><button type="button" class="p-btn p-btn-secondary p-btn-sm">Periksa</button></td></tr><tr><td style="padding-left: 16px;"><a class="ttl" href="#">Perpanjangan tenggat</a><span class="id">TL-SEN-2026-0041 · Rudi Hartono meminta ke 13 Nov 2026</span></td><td style="">Tindak lanjut</td><td style="">1 hari kerja</td><td style=""><button type="button" class="p-btn p-btn-secondary p-btn-sm">Putuskan</button></td></tr><tr><td style="padding-left: 16px;"><a class="ttl" href="#">Pemberi tugas nonaktif</a><span class="id">TL-SEN-2026-0041 · Andi Pratama tidak aktif · menunggu pemeriksaan</span></td><td style="">Tindak lanjut</td><td style="">3 hari kerja</td><td style=""><button type="button" class="p-btn p-btn-secondary p-btn-sm">Ambil alih</button></td></tr><tr><td style="padding-left: 16px;"><a class="ttl" href="#">PIC tindak lanjut nonaktif</a><span class="id">TL-SEN-2026-0038 · Joko Susilo tidak aktif</span></td><td style="">Tindak lanjut</td><td style="">2 hari kerja</td><td style=""><button type="button" class="p-btn p-btn-secondary p-btn-sm">Ganti PIC</button></td></tr></tbody></table></div></section></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

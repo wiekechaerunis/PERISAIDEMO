@@ -142,6 +142,20 @@ export interface LegalProcess {
 }
 
 /** Data penutupan yang diisi PIC (P16) dan dikonfirmasi Pejabat (P22). Semua opsional sampai PIC mengisi. */
+/** Anggota Tim terlibat (paritas D-8). `key` = nama di `partnerNames`. */
+export interface TeamMember {
+  key: string;
+  name: string;
+  /** jenis tampilan, mis. BUJP, Polri, TNI AD */
+  jenis: string;
+  type: import('@/services/ai/types').HandledBy;
+  /** mis. "Kontrak KTR-2026-0014" atau "PKS 2025-0031" */
+  ref?: string;
+  personnel?: number | null;
+  /** permintaan bantuan aparat di luar PKS */
+  aid?: { sentAt: string; letter?: string; reply: 'menunggu' | 'disetujui' | 'ditolak' | 'tanpa'; spd?: string };
+}
+
 export interface Closure {
   /** Tim terlibat (mitra); wajib diisi PIC, tanpa nama personel */
   partners: import('@/services/ai/types').HandledBy[];
@@ -188,6 +202,9 @@ export interface Closure {
   aiSteps?: { at: string; text: string; source: string; orig?: string }[];
   /** waktu operasi pulih menurut teks Data penutupan (AI, perlu dicek) */
   aiRestoredAt?: string;
+  /** Tim terlibat di bagian 2 Tangani insiden (board P14, P14v2b, P14v2c): mitra berkontrak/PKS dan permintaan bantuan aparat.
+   *  `partnerNames`/`partners` diturunkan dari daftar ini supaya layar lain tetap membaca isian yang sama. */
+  team?: TeamMember[];
   /** F1 (opsional): waktu operasi pulih, ISO lokal zona WK */
   restoredAt?: string;
   /** F2 (wajib): hasil pengamanan */

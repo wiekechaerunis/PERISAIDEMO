@@ -1,5 +1,5 @@
 // Kartu Lokasi terpisah di kolom kanan, di bawah Ringkasan (board InsLokasi, B-20): peta, Lokasi, Patokan, Kabupaten/kota,
-// Wilayah kerja, Koordinat, Buka di peta. Peta skematik seperti pemilih lokasi (bukan tile sungguhan).
+// Wilayah kerja, Koordinat, Buka di peta. Peta skematik dengan batas WK (paritas D-1, board LK2/InsLokasi), bukan ubin OSM.
 import type { Incident } from '@/services/types';
 import { Ic } from './Ic';
 import { areaLine, detailOf, wkShort } from './detailLogic';
@@ -16,7 +16,7 @@ export function LocationCard({ incident: i }: { incident: Incident }) {
           <Ic d="map" size={14} />Buka di peta
         </a>
       </div>
-      <MiniMap label={`Peta lokasi ${d.patokan || i.location}`} />
+      <MiniMap label={`Peta lokasi ${d.patokan || i.location}`} wk={i.wk || undefined} />
       <dl className="lk-kv1" style={{ gridTemplateColumns: '110px minmax(0, 1fr)', marginTop: 12 }}>
         <dt>Lokasi</dt><dd>{d.locationName || i.location}</dd>
         <dt>Patokan</dt><dd>{d.patokan || '—'}</dd>

@@ -1,15 +1,20 @@
 // Isian dampak baru INS-09 (FR-INS-216, 275, 276), dipakai form desktop (ImpactAxes) dan mobile (M2):
 // - 'man': checkbox "Di luar kemampuan KKKS menanggulangi" untuk korban dirawat, luka berat, atau meninggal
 // - 'data': "Jaringan atau sistem terganggu?" (pemicu keadaan)
-// - 'umum': Evakuasi personel (selalu) dan Tumpahan (kategori Pencurian Minyak, Sabotase, Perusakan Material)
+// - 'umum': Tumpahan (kategori Pencurian Minyak, Sabotase, Perusakan Material), di kartu Dampak
+// - 'evakuasi': "Ada evakuasi personel?" (insiden), di kartu Penanganan (board I13, paritas D-2)
 import { Icon } from '@/components/ui/Icon';
 import { EVAKUASI_OPTS, SISTEM_OPTS, TUMPAHAN_OPTS, askTumpahan, korbanLuarBerlaku } from '@/lib/severity';
 import type { ReportDraft } from '../logic/draft';
+import type { Evakuasi } from '@/lib/severity';
+
+/** Label chip evakuasi persis board I13 (label ringkas EVAKUASI_LABEL tetap dipakai di Ringkasan/Detail). */
+const EVAKUASI_CHIP: Record<Evakuasi, string> = { tidak: 'Tidak ada', sebagian: 'Sebagian personel', seluruh: 'Seluruh personel', belum: 'Belum diketahui' };
 import { FieldError } from './AiTag';
 import type { Step2Errors } from './step2Data';
 
 interface Props {
-  part: 'man' | 'data' | 'umum';
+  part: 'man' | 'data' | 'umum' | 'evakuasi';
   draft: ReportDraft;
   onPatch: (p: Partial<ReportDraft>) => void;
   errors: Step2Errors;
@@ -48,30 +53,30 @@ export function ImpactExtras({ part, draft, onPatch, errors, mobile }: Props) {
     );
   }
   if (draft.kind !== 'insiden') return null;
-  return (
-    <>
+  if (part === 'evakuasi') {
+    return (
       <div className="p-field">
-        <span className="p-lbl" id="evk-l" style={{ color: 'var(--ink)' }}>Evakuasi personel<span className="p-req">*</span></span>
-        <div className="in-chips" role="radiogroup" aria-labelledby="evk-l" style={{ flexWrap: 'wrap' }}>
-          {EVAKUASI_OPTS.map(([k, l]) => (
-            <button key={k} type="button" role="radio" className="p-chip" style={touch} aria-pressed={draft.evakuasi === k} aria-checked={draft.evakuasi === k} onClick={() => onPatch({ evakuasi: k })}>{l}</button>
+        <span className="p-lbl" style={{ color: 'var(--ink)' }}>Ada evakuasi personel?<span className="p-req">*</span></span>
+        <div className="in-chips" role="radiogroup" aria-label="Evakuasi personel" style={{ flexWrap: 'wrap' }}>
+          {EVAKUASI_OPTS.map(([k]) => (
+            <button key={k} type="button" role="radio" className="p-chip" style={touch} aria-pressed={draft.evakuasi === k} aria-checked={draft.evakuasi === k} onClick={() => onPatch({ evakuasi: k })}>{EVAKUASI_CHIP[k]}</button>
           ))}
         </div>
-        <span className="p-help">Personel yang dipindahkan dari lokasi kerja karena kejadian ini.</span>
         <FieldError text={errors.evakuasi} />
       </div>
-      {askTumpahan(draft.category) && (
-        <div className="p-field">
-          <span className="p-lbl" id="tmp-l" style={{ color: 'var(--ink)' }}>Tumpahan minyak atau gas<span className="p-req">*</span></span>
-          <div className="in-chips" role="radiogroup" aria-labelledby="tmp-l" style={{ flexWrap: 'wrap' }}>
-            {TUMPAHAN_OPTS.map(([k, l]) => (
-              <button key={k} type="button" role="radio" className="p-chip" style={touch} aria-pressed={draft.tumpahan === k} aria-checked={draft.tumpahan === k} onClick={() => onPatch({ tumpahan: k })}>{l}</button>
-            ))}
-          </div>
-          <span className="p-help">Tingkat respon tumpahan yang dibutuhkan.</span>
-          <FieldError text={errors.tumpahan} />
-        </div>
-      )}
-    </>
+    );
+  }
+  if (!askTumpahan(draft.category)) return null;
+  return (
+    <div className="p-field">
+      <span className="p-lbl" style={{ color: 'var(--ink)' }}>Ada tumpahan minyak, gas, atau bahan kimia?<span className="p-req">*</span></span>
+      <div className="in-chips" role="radiogroup" aria-label="Tumpahan" style={{ flexWrap: 'wrap' }}>
+        {TUMPAHAN_OPTS.map(([k, l]) => (
+          <button key={k} type="button" role="radio" className="p-chip" style={touch} aria-pressed={draft.tumpahan === k} aria-checked={draft.tumpahan === k} onClick={() => onPatch({ tumpahan: k })}>{l}</button>
+        ))}
+      </div>
+      <span className="p-help">Muncul untuk Pencurian Minyak, Sabotase, dan Perusakan Material.</span>
+      <FieldError text={errors.tumpahan} />
+    </div>
   );
 }

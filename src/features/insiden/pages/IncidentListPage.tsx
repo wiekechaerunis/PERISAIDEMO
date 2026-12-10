@@ -23,6 +23,7 @@ const SUBTITLE = {
   // PA-01 (board Main): subjudul sama untuk semua peran KKKS
   insiden: 'Insiden dan kerawanan keamanan di wilayah kerja.',
   skk: 'Insiden di KKKS dalam cakupan Anda.',
+  pejabat: 'Laporan insiden organisasi Anda',
   kerawanan: 'Kerawanan: kondisi atau kejadian yang berpotensi menjadi insiden, tanpa kerugian atau korban.',
 };
 
@@ -145,7 +146,8 @@ function ListBody({ state }: { state: ListState | null }) {
   const tasks = taskCount(allIncidents, role, followUps);
   if (state === 'terbatas') return <LimitedPage role={role} taskCount={tasks} />;
 
-  const subtitle = isSkkRole ? SUBTITLE.skk : SUBTITLE.insiden;
+  // Paritas D-5 (board V11): subjudul Pejabat Berwenang
+  const subtitle = isSkkRole ? SUBTITLE.skk : role === 'pejabat' ? SUBTITLE.pejabat : SUBTITLE.insiden;
   const tabs = [
     // Hitungan tab halaman = total dalam cakupan; hitungan pintasan (segmen) di bawah mengikuti periode.
     { to: '/insiden', label: 'Insiden', count: scoped.length, on: tab === 'insiden' },
@@ -158,7 +160,7 @@ function ListBody({ state }: { state: ListState | null }) {
       <AppShell
         nav="insiden"
         title="Insiden"
-        subtitle={isSkkRole ? SUBTITLE.skk : SUBTITLE.insiden}
+        subtitle={subtitle}
         action={{ to: '/insiden/baru', label: 'Buat laporan' }}
       >
         {state === 'memuat' ? <LoadingCard /> : state === 'kosong' ? <EmptyCard role={role} /> : <FailedCard onRetry={retry} />}

@@ -1,14 +1,22 @@
 // Tim terlibat (A-9) satu sumber untuk Detail insiden (P12/P31/P24/P35) dan Dashboard (Upaya & mitigasi · Bantuan TNI/Polri).
 // Laporan yang punya isian `detail.tim` memakainya apa adanya; laporan lama diturunkan dari `handledBy` dengan aturan tetap,
 // jadi Dashboard dan Detail selalu menampilkan nama, personel, dan surat yang sama (jalur demo 11 Des, D0-3).
-import type { Incident, TimMember } from '@/services/types';
+import type { Incident, TeamMember, TimMember } from '@/services/types';
 import { formatDateShort } from '@/lib/format';
 
 const kab = (i: Incident) => (i.area.split(' · ')[0] || '').replace(/^Kab\.\s*/, '').trim() || 'setempat';
 const hash = (s: string) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 100_003; return h; };
 
 /** Tim terlibat insiden: isian laporan, atau turunan tetap dari "Yang menangani" untuk laporan lama. */
+const JENIS: Record<string, TimMember['jenis']> = { int: 'Security internal', bujp: 'BUJP', polri: 'Polri', tni: 'TNI AD' };
+/** isian Tim terlibat dari Tangani insiden bagian 2 (paritas D-8) dalam bentuk TimMember */
+const fromTeam = (t: TeamMember): TimMember => ({
+  nama: t.name, jenis: JENIS[t.type] ?? 'Lainnya', personel: t.personnel ?? 0, ref: t.ref,
+  bantuan: t.aid && t.aid.reply !== 'tanpa' ? { suratAt: t.aid.sentAt, status: t.aid.reply } : undefined,
+});
+
 export function timOf(i: Incident): TimMember[] {
+  if (i.handling?.closure?.team?.length) return i.handling.closure.team.map(fromTeam);
   if (i.detail?.tim?.length) return i.detail.tim;
   const by = i.detail?.handledBy ?? [];
   const h = hash(i.no);

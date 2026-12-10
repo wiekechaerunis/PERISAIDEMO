@@ -12,7 +12,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } 
 import { useDemoStore } from '@/services/mock/store';
 import { DEMO_USERS } from '@/lib/rbac';
 import { SEV_LABEL, SEV_TAG_CLS } from '@/lib/severity';
-import { formatDateShort, formatWibFull } from '@/lib/format';
+import { formatDateShort } from '@/lib/format';
 import { STATUS_LABEL, STATUS_TAG, type Closure, type Incident } from '@/services/types';
 import {
   closureDone, emptyClosure, escalate, handlingOf, requestClosure, respondStep, saveClosure, saveNote, takeOver, MAX_NOTE, closureTotal,
@@ -31,7 +31,7 @@ import { RestrictedView } from '../components/detail/StateViews';
 import { detailOf, accessOf } from '../components/detail/detailLogic';
 import { HandlingLoading, HandlingShell } from '../components/handling/HandlingShell';
 import {
-  AuditPanel, ClosureReadonly, D, DueCard, EscalateDialog, EscalationCard, HistoryCard, HistoryItem, NextStepCard, PicSummaryCard,
+  AuditPanel, ClosureReadonly, D, DueCard, EscalateDialog, EscalationCard, HistoryCard, HistoryItem, NextStepCard, PicSummaryCard, SaranCard,
   type HFilter,
 } from '../components/handling/parts';
 import { ClosureForm } from '../components/handling/ClosureForm';
@@ -39,6 +39,11 @@ import { Ic as P } from '../components/review/parts';
 import { collapseHistory, effectiveDue, historyEntries, isOverdue, isPicOf, parseState, picMode, PEJABAT_NAME, DEMO_RETURN, SAMPLE_CLOSURE, typesOf, dueBadge, type HandlingState } from '../logic/handling';
 
 import { TlCard } from '@/features/tindak-lanjut/components/TlCard';
+import { TeamSection } from '../components/handling/TeamSection';
+import { HUKUM_PREFIX, TAHAP_HUKUM, lastTahap, teamOf, teamPatch } from '../logic/team';
+import { useDismiss } from '@/components/ui/useDismiss';
+import { useRef } from 'react';
+import type { TeamMember } from '@/services/types';
 import { AddTlHost } from '@/features/tindak-lanjut/components/AddTlHost';
 
 const SAMPLE_NOTE = 'Gembok panel diganti tipe anti potong. Kunci dipegang Danru.';
@@ -241,6 +246,8 @@ function DetailView({ i, st, clearState }: { i: Incident; st: HandlingState | nu
           <IncidentSummaryCard incident={i} onUpdateImpact={working && (mode === 'solo' || mode === 'grup-saya') ? () => setImpact(true) : undefined} />
           {files.length > 0 && <AttachmentsCard files={files} />}
           {closure && returnedReason && <ClosureReadonly c={closure} reported={d.lossIdr} />}
+          {/* Paritas D-7 (board P12): Riwayat sebaris di tab Detail (filter Semua · Catatan · Perubahan + Jejak audit lengkap) */}
+          {history}
         </div>
         <aside className="c4 lk-stack">
           {mode === 'grup-lain' ? (
@@ -301,8 +308,13 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
   const [showErrors, setShowErrors] = useState(st === 'belum-lengkap');
   const [note, setNote] = useState(st === 'catatan-gagal' ? SAMPLE_NOTE : '');
   const [noteErr, setNoteErr] = useState(st === 'catatan-gagal');
-  // ADJ2-07 (usulan, board P14): Hasil tindakan sebelumnya, opsional
-  const [hasil, setHasil] = useState<'Berhasil' | 'Belum berhasil' | null>(null);
+  // Paritas D-8 (board P14): "Hasil tindakan sebelumnya" dihapus; diganti "Ada perkembangan proses hukum?" (tersimpan di teks catatan)
+  const [tahap, setTahap] = useState<string | null>(null);
+  const [impEdit, setImpEdit] = useState(false);
+  const [thOpen, setThOpen] = useState(false);
+  const thRef = useRef<HTMLDivElement>(null);
+  useDismiss(thOpen, thRef, () => setThOpen(false));
+  const [, setSp] = useSearchParams();
   const [toast, setToast] = useState<ToastMsg | null>(st === 'catatan-gagal' ? { text: ERR_NOTE, tone: 'err' } : null);
   const [detail, setDetail] = useState(false);
   const [dlg, setDlg] = useState(false);
@@ -332,11 +344,11 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
   };
   const save = () => {
     if (!note.trim()) return;
-    const text = hasil ? `${note.trim()}\nHasil tindakan sebelumnya: ${hasil}` : note;
+    const text = tahap ? `${note.trim()}\n${HUKUM_PREFIX}${tahap}` : note;
     const r = decide((s) => saveNote(s, i.no, me, text));
     if (r.ok) {
       setNote('');
-      setHasil(null);
+      setTahap(null);
       setNoteErr(false);
       if (st === 'catatan-gagal') clearState();
       setToast({ text: 'Catatan ditambahkan ke Riwayat' });
@@ -397,6 +409,21 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
     return null;
   };
 
+  const team = teamOf(form);
+  const onTeam = (t: TeamMember[]) => update(teamPatch(t));
+  const logTeam = (text: string, msg: string) => {
+    decide((s) => saveNote(s, i.no, me, text));
+    setToast({ text: msg });
+  };
+  const doStep = (step: string, as: 'done' | 'ignored' | null) => {
+    if (as === 'done') {
+      setSp((p) => { const n = new URLSearchParams(p); n.set('tl', 'saran'); n.set('langkah', step); return n; });
+      return;
+    }
+    decide((s) => respondStep(s, i.no, step, as));
+  };
+  const now = lastTahap(h.notes);
+  const toDampak = () => { setOpen(true); setImpEdit(true); setTimeout(() => document.getElementById('dampak-akhir')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0); };
   const acts = <button type="button" className="p-btn p-btn-secondary" onClick={() => setDlg(true)}><P d={D.esc} size={16} />Eskalasi</button>;
   const sev = i.severity;
   const handledLabel = d.handledBy.length ? d.handledBy.map((x) => ({ belum: 'Belum ada', int: 'Security internal', bujp: 'BUJP', tni: 'TNI', polri: 'Polri' }[x] ?? x)).join(', ') : '';
@@ -428,7 +455,7 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
       <div className="lk-grid">
         <div className="c8 lk-stack">
           <section className="p-card in-sec">
-            <div className="in-wh"><span className="no">1</span><div><h2 className="in-h">Catatan penanganan</h2><span className="p-cap">Bisa berkali-kali selama penanganan.</span></div></div>
+            <div className="in-wh"><span className="no">1</span><div><h2 className="in-h">Catatan penanganan</h2><span className="p-cap">Tulis setiap langkah yang dilakukan. Bisa berkali-kali sampai insiden ditutup.</span></div></div>
             <div className="in-compose">
               <textarea
                 className={'p-input p-area' + (noteErr ? ' err' : '')} aria-label="Catatan penanganan" style={{ minHeight: 88, alignItems: 'flex-start' }} maxLength={MAX_NOTE}
@@ -436,13 +463,28 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
               />
               {noteErr && <span style={{ color: 'var(--error-ink)', fontSize: 12 }}>{ERR_NOTE}</span>}
               <div className="p-field" style={{ gap: 6 }}>
-                <span className="p-lbl" id="hasil-l" style={{ color: 'var(--ink)' }}>Hasil tindakan sebelumnya <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>· opsional</span></span>
-                <div className="in-chips" role="radiogroup" aria-labelledby="hasil-l">
-                  {(['Berhasil', 'Belum berhasil'] as const).map((h) => (
-                    <button key={h} type="button" role="radio" className="p-chip" aria-checked={hasil === h} aria-pressed={hasil === h} onClick={() => setHasil(hasil === h ? null : h)}>{h}</button>
-                  ))}
+                <span className="p-lbl" id="th-l" style={{ color: 'var(--ink)' }}>Ada perkembangan proses hukum? <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>· opsional</span></span>
+                <div className="in-menuwrap" ref={thRef}>
+                  <button type="button" className="p-input" aria-haspopup="listbox" aria-expanded={thOpen} aria-labelledby="th-l" style={{ width: '100%', textAlign: 'left', cursor: 'pointer', font: 'inherit', color: 'inherit' }} onClick={() => setThOpen(!thOpen)}>
+                    <span className={tahap ? '' : 'ph'} style={{ flex: 1 }}>{tahap ?? 'Tidak ada perkembangan'}</span>
+                    <P d={D.chev} size={16} />
+                  </button>
+                  {thOpen && (
+                    <div className="in-menu th-pop" role="dialog" aria-label="Proses hukum">
+                      <div className="th-hd"><b>Perkembangan proses hukum</b><span>Pilih tahap baru bila ada. Tersimpan bersama catatan ini.</span></div>
+                      <ul role="listbox" className="th-l" aria-label="Tahap proses hukum">
+                        {TAHAP_HUKUM.map((t) => (
+                          <li key={t} role="option" aria-selected={tahap === t} className="th-o" tabIndex={0}
+                            onClick={() => { setTahap(tahap === t ? null : t); setThOpen(false); }}
+                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTahap(tahap === t ? null : t); setThOpen(false); } }}>
+                            <span>{t}</span>{now?.tahap === t && <span className="th-now">Saat ini</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
-                <span className="p-help">Apakah langkah di catatan sebelumnya berhasil.</span>
+                {now && <span className="p-help">Saat ini: <b>{now.tahap}</b> · {formatDateShort(now.at)}</span>}
               </div>
               <TidyBar label="Catatan penanganan" value={note} onApply={setNote} />
               <div className="row">
@@ -462,16 +504,18 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
             <Link to={`/insiden/${i.no}`} className="lk-alink" style={{ fontSize: 12 }}>Semua catatan ada di Riwayat ({entries.length})</Link>
           </section>
 
+          <TeamSection i={i} team={team} onChange={onTeam} onLog={logTeam} />
+
           <section className="p-card in-sec">
-            <div className="in-wh"><span className="no">2</span><div><h2 className="in-h">Data penutupan</h2><span className="p-cap">Bisa diisi bertahap; tersimpan sebagai draf sampai diajukan.</span></div></div>
+            <div className="in-wh"><span className="no">3</span><div><h2 className="in-h">Data penutupan</h2><span className="p-cap">Diisi sekali, setelah penanganan selesai. Tersimpan sebagai draf sampai diajukan.</span></div></div>
             {!open ? (
               <div className="in-ask">
                 <span>Sudah selesai ditangani?</span>
                 <button type="button" className="p-btn p-btn-secondary p-btn-sm" onClick={() => setOpen(true)}><P d={D.tick} size={16} />Isi data penutupan</button>
               </div>
             ) : (
-              <ClosureForm form={form} onChange={update} showErrors={showErrors} hasMan={d.axes.includes('man')} reportedLoss={d.lossIdr} reportedHandled={handledLabel} occurredAt={i.occurredAt} opsReported={!!d.ops && d.ops !== 'tidak'} severity={i.severity} stopHours={d.ops === 'berhenti' ? d.opsHours : null} kurs={useDemoStore.getState().config.kursIdrPerUsd}
-                impact={{ incident: i, value: imp, onChange: (p) => setImp((v) => ({ ...v, ...p })), changed: impChanged, reasonError: impErr }} />
+              <ClosureForm teamFromSection form={form} onChange={update} showErrors={showErrors} hasMan={d.axes.includes('man')} reportedLoss={d.lossIdr} reportedHandled={handledLabel} occurredAt={i.occurredAt} opsReported={!!d.ops && d.ops !== 'tidak'} severity={i.severity} stopHours={d.ops === 'berhenti' ? d.opsHours : null} kurs={useDemoStore.getState().config.kursIdrPerUsd}
+                impact={{ incident: i, value: imp, onChange: (p) => setImp((v) => ({ ...v, ...p })), changed: impChanged, reasonError: impErr, edit: impEdit }} />
             )}
           </section>
 
@@ -494,19 +538,21 @@ function WorkView({ i, st, clearState }: { i: Incident; st: HandlingState | null
                 <b>{due ? `${formatDateShort(due)} ${due.slice(0, 4)}, ${due.slice(11, 16)}` : 'Belum ditetapkan'}</b>
                 {badge && <div><span className={badge.cls}><P d={D.clock} size={13} />{badge.text}</span></div>}
               </dd>
-              <dt>Kategori</dt><dd>{i.category}</dd>
-              <dt>Kejadian</dt><dd>{formatWibFull(i.occurredAt)}</dd>
-              <dt>Lokasi</dt><dd>{d.patokan || i.location}</dd>
-              <dt>Dampak</dt><dd>{d.securityImpact || i.title}</dd>
-              <dt>Dampak saat ini</dt>
-              <dd>
-                Operasi: {opsLine(d)}<br />Kerugian: {lossLine(d)}
-                <a href="#dampak-akhir" className="lk-alink" style={{ display: 'block', fontSize: 12 }} onClick={(e) => { e.preventDefault(); setOpen(true); document.getElementById('dampak-akhir')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>Ubah di Dampak akhir</a>
-              </dd>
-              <dt>Lampiran</dt><dd>{d.attachments.length} file</dd>
+              <dt>Proses hukum</dt><dd>{now ? `${now.tahap} · ${formatDateShort(now.at)}` : 'Belum ada'}</dd>
             </dl>
             <button type="button" className="p-btn p-btn-secondary p-btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setDetail(true)}><P d={D.doc} size={16} />Lihat detail lengkap</button>
           </section>
+          <section className="p-card in-sec" aria-label="Dampak">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><h2 className="in-h" style={{ flex: 1 }}>Dampak</h2><span className="p-tag t-caution" title="Jadi angka resmi saat insiden ditutup.">Sementara</span></div>
+            <dl className="lk-kv1" style={{ gridTemplateColumns: '96px minmax(0, 1fr)', margin: 0 }}>
+              <dt>Operasi</dt><dd>{opsLine(imp)}</dd>
+              <dt>Korban</dt><dd>{Object.keys(imp.casualties).length ? Object.entries(imp.casualties).map(([k, n]) => (k === 'belum' ? 'Belum diketahui' : `${n} orang`)).join(', ') : 'Tidak ada'}</dd>
+              <dt>Kerugian</dt><dd>{lossLine(imp)}{imp.lossIdr && !imp.lossUnknown ? ' · perkiraan' : ''}</dd>
+            </dl>
+            <button type="button" className="p-btn p-btn-secondary p-btn-sm" style={{ alignSelf: 'flex-start' }} onClick={toDampak}>Perbarui dampak</button>
+            <div className="in-bn caution sm"><P d={D.info} size={16} /><div className="body">Keadaan naik ke Darurat/Krisis: SKK Migas langsung diberi tahu.</div></div>
+          </section>
+          <SaranCard i={i} onStep={doStep} />
           <TlCard i={i} canAdd={(i.status as string) === 'dalam-penanganan' || (i.status as string) === 'minta-ditutup'} />
         </aside>
       </div>

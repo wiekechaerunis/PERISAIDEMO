@@ -97,7 +97,7 @@ export function severityParts(d: ReportDraft): string[] {
 
 export type Step2Errors = Partial<Record<
   'category' | 'categoryOther' | 'jenisOther' | 'securityImpact' | 'axes' | 'ops' | 'opsHours' | 'casualties' | 'severityReason' | 'severity' | 'handledOther'
-  | 'media' | 'dataNote' | 'sistem' | 'evakuasi' | 'tumpahan' | 'keadaanAlasan' | 'keadaanTime',
+  | 'media' | 'dataNote' | 'sistem' | 'evakuasi' | 'tumpahan' | 'keadaanAlasan' | 'keadaanTime' | 'initialAction',
   string
 >>;
 
@@ -127,7 +127,9 @@ export function validateStep2(d: ReportDraft, differs: boolean, noLevel = false,
   }
   if (d.kind === 'insiden') {
     if (!d.evakuasi) e.evakuasi = 'Pilih evakuasi personel.';
-    if (askTumpahan(d.category) && !d.tumpahan) e.tumpahan = 'Pilih tumpahan minyak atau gas.';
+    if (askTumpahan(d.category) && !d.tumpahan) e.tumpahan = 'Pilih tumpahan minyak, gas, atau bahan kimia.';
+    // Paritas D-2 (board I13): "Penanganan awal *" wajib, menggantikan "Tindakan awal · opsional"
+    if (!(d.initialAction ?? '').trim()) e.initialAction = 'Isi penanganan awal.';
   }
   if (differs && d.severityReason.trim().length < MIN_ALASAN) e.severityReason = 'Tulis alasan memilih level ini (min. 10 karakter).';
   if (keadaanReason && d.keadaanAlasan.trim().length < MIN_ALASAN) e.keadaanAlasan = 'Tulis alasan memilih keadaan ini (min. 10 karakter).';
@@ -139,3 +141,9 @@ export function validateStep2(d: ReportDraft, differs: boolean, noLevel = false,
 export const bareInput = {
   flex: 1, border: 0, outline: 0, background: 'none', font: 'inherit', color: 'inherit', minWidth: 0, width: '100%',
 } as const;
+
+/** Placeholder "Penanganan awal" (board I13 `paPh`): beda bila belum ada yang menangani. */
+export const paPlaceholder = (handledBy: HandledBy[]) =>
+  handledBy.length === 0 || (handledBy.length === 1 && handledBy[0] === 'belum')
+    ? 'mis. Memantau dari jarak aman, sudah lapor ke Danru, menunggu tim.'
+    : 'mis. Area diamankan, panel ditutup sementara, Polsek dihubungi.';

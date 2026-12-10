@@ -15,6 +15,7 @@ const base = {
   story: 'Kabel listrik pompa sumur ADR-07 dipotong orang tak dikenal.', infoSource: 'pihak-lain' as const, statusAwal: 'belum' as const,
   // INS-09: Evakuasi personel wajib untuk insiden
   evakuasi: 'tidak' as const,
+  initialAction: 'Area diamankan, Polsek dihubungi.',
 };
 
 function renderStep4() {
@@ -43,8 +44,8 @@ describe('Langkah 4 · Ringkasan & Ajukan', () => {
     renderStep4();
     fireEvent.click(screen.getByRole('button', { name: 'Ajukan' }));
     const dlg = screen.getByRole('dialog', { name: 'Ajukan laporan?' });
-    expect(within(dlg).getByText('SKK Migas langsung diberi tahu setelah Pejabat Berwenang menyetujui, karena keadaan Darurat.')).toBeInTheDocument();
-    expect(within(dlg).getByText(/Isi dan lampiran terkunci sampai diperiksa./)).toBeInTheDocument();
+    expect(within(dlg).getByText('Darurat: SKK Migas diberi tahu setelah disetujui.')).toBeInTheDocument();
+    expect(within(dlg).getByText('Laporan terkunci sampai diperiksa. Bisa dibatalkan selama belum diperiksa.')).toBeInTheDocument();
     expect(useDemoStore.getState().incidents).toHaveLength(before);
     fireEvent.click(within(dlg).getByRole('button', { name: 'Ajukan laporan' }));
     const { incidents } = useDemoStore.getState();
@@ -60,13 +61,13 @@ describe('Langkah 4 · Ringkasan & Ajukan', () => {
     expect(useDraftStore.getState().draft.title).toBe('');
   });
 
-  it('B-13: Ringkasan tanpa "Yang terjadi saat Anda menekan Ajukan" dan tanpa Diperiksa oleh; Sumber informasi dan Tindakan awal tampil', () => {
+  it('B-13: Ringkasan tanpa "Yang terjadi saat Anda menekan Ajukan" dan tanpa Diperiksa oleh; Sumber informasi dan Penanganan awal tampil', () => {
     useDraftStore.getState().patch({ ...base, ops: 'sebagian', opsHours: 2, initialAction: 'Area diamankan.' });
     renderStep4();
     expect(screen.queryByText('Yang terjadi saat Anda menekan Ajukan')).not.toBeInTheDocument();
     expect(screen.queryByText(/Diperiksa oleh/)).not.toBeInTheDocument();
     expect(screen.getByText('Laporan pihak lain')).toBeInTheDocument();
-    expect(screen.getByText('Tindakan awal: Area diamankan.')).toBeInTheDocument();
+    expect(screen.getByText('Penanganan awal: Area diamankan.')).toBeInTheDocument();
   });
 
   it('B-11: dampak belum diketahui ditulis "Belum diketahui" di Ringkasan', () => {

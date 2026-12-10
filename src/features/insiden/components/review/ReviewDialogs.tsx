@@ -71,7 +71,7 @@ const PRI: Record<string, string> = { tinggi: 'Tinggi', normal: 'Normal', rendah
 
 export interface DueInput { days: number; reason: string }
 
-export function ApproveDialog({ form, defaultDays, startIso, suggested, onClose, onConfirm }: { form: ReviewForm; defaultDays: number; startIso: string; suggested?: Severity | null; onClose: () => void; onConfirm: (due: DueInput) => void }) {
+export function ApproveDialog({ form, defaultDays, startIso, onClose, onConfirm }: { form: ReviewForm; defaultDays: number; startIso: string; suggested?: Severity | null; onClose: () => void; onConfirm: (due: DueInput) => void }) {
   const [daysText, setDaysText] = useState(String(defaultDays));
   const [reason, setReason] = useState('');
   const [tried, setTried] = useState(false);
@@ -94,10 +94,9 @@ export function ApproveDialog({ form, defaultDays, startIso, suggested, onClose,
       footer={<><Btn onClick={onClose}>Periksa lagi</Btn><Btn kind="primary" onClick={submit}><Icon name="check" size={16} />Setujui insiden</Btn></>}
     >
       <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 24 }}>
-        <Cell term="Klasifikasi" caption={form.jenis ?? undefined}>{officialCategory(form)}</Cell>
+        <Cell term="Klasifikasi" caption={form.jenis ?? 'Tidak ada jenis untuk kategori ini'}>{officialCategory(form)}</Cell>
         <Cell term="Keparahan" caption={`Prioritas ${PRI[form.priority]}`}>
           <span className={'p-tag ' + SEV_TAG_CLS[form.severity]} style={{ height: 20 }}><span className="dot"></span>{SEV_LABEL[form.severity]}</span>
-          {suggested && <span className="p-cap" style={{ marginLeft: 6 }}>Saran sistem: {SEV_LABEL[suggested]}</span>}
         </Cell>
         <Cell term="PIC penanganan" caption={grup ? `${g?.caption ?? ''} · ${tenggat}` : tenggat.charAt(0).toUpperCase() + tenggat.slice(1)}>{picName(form)}</Cell>
         <Cell
@@ -116,7 +115,7 @@ export function ApproveDialog({ form, defaultDays, startIso, suggested, onClose,
           <span className="p-cap" style={{ color: 'var(--ink)' }}>hari kerja</span>
           <span className="p-cap">sampai <b style={{ color: 'var(--ink)' }}>{formatDate(dueIso)}</b>, 07:00 WIB</span>
         </div>
-        <span className="p-help">{changed ? `Bawaan ${SEV_LABEL[form.severity]}: ${defaultDays} hari kerja (${formatDate(addWorkingDays(startIso, defaultDays))}).` : `Bawaan ${SEV_LABEL[form.severity]} dari konfigurasi, dihitung hari kerja sejak registrasi.`}</span>
+        <span className="p-help">{changed ? `Bawaan ${SEV_LABEL[form.severity]} dari konfigurasi (${formatDate(addWorkingDays(startIso, defaultDays)).split(' ').slice(0, 2).join(' ')}).` : `Bawaan ${SEV_LABEL[form.severity]} dari konfigurasi, dihitung hari kerja sejak registrasi.`}</span>
         {tried && !valid && <span className="p-help err" role="alert">Isi bilangan bulat, minimal 1 hari kerja.</span>}
       </div>
       {changed && (
@@ -200,7 +199,7 @@ export function RevisionDialog({ incident: i, onClose, onConfirm }: { incident: 
         <span className="p-help">Bagian terpilih disorot di form pelapor.</span>
       </div>
       <Reason label="Catatan untuk pelapor" value={reason} onChange={setReason} error={tried ? bad : undefined} placeholder="mis. Perkiraan kerugian belum ada. Mohon lengkapi dari data gudang." />
-      <span className="p-cap">Waktu registrasi tidak berubah saat laporan diajukan ulang.</span>
+      <span className="p-cap">Status menjadi Perlu perbaikan. Waktu registrasi tidak berubah saat diajukan ulang; laporan mirip hanya dicek ulang bila lokasi, waktu, atau kategori berubah.</span>
     </Modal>
   );
 }

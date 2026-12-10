@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { useDemoStore } from '@/services/mock/store';
+import { timOf } from '../logic/tim';
 import { closureDemoIncident, CLOSURE_DEMO_NO } from '@/services/mock/seedClosure';
 import { SkkIncidentPage } from './SkkIncidentPage';
 
@@ -26,7 +27,10 @@ describe('Detail SKK insiden disetujui', () => {
     renderSkk('INS-SEN-2026-0005');
     expect(screen.getByRole('heading', { name: 'Penghadangan truk logistik oleh warga' })).toBeInTheDocument();
     expect(screen.getAllByText('Dieskalasi').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Rendah').length).toBeGreaterThan(0);
+    // paritas D-9 (P31): keparahan resmi tampil di kartu Info laporan
+    expect(screen.getAllByText(/keparahan resmi Rendah/).length).toBeGreaterThan(0);
+    // Tim terlibat (TimCard, satu sumber timOf) hanya tampil bila insiden punya tim; 0005 tanpa "Yang menangani"
+    if (timOf(useDemoStore.getState().incidents.find((x) => x.no === 'INS-SEN-2026-0005')!).length) expect(screen.getByRole('heading', { name: 'Tim terlibat' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Beri arahan/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Setujui|Tutup insiden/ })).toBeNull();
   });

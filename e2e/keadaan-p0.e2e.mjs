@@ -44,6 +44,7 @@ const ADR07 = {
   locationName: 'Sumur ADR-07', lat: -2.98512, lng: 104.04213, wk: 'WK Andalas Darat', patokan: 'Sumur ADR-07', infoSource: 'langsung', lateReason: 'Uji e2e P0, laporan susulan.',
   story: 'Kabel pompa dipotong orang tak dikenal, pompa mati 6 jam.', statusAwal: 'belum', category: 'Pencurian', securityImpact: 'Kabel pompa hilang.',
   axes: ['prop'], lossIdr: 18_500_000, ops: 'berhenti', opsHours: 6, evakuasi: 'tidak',
+  initialAction: 'Area panel diberi garis pembatas, aliran listrik pompa dimatikan.',
 };
 await patchDraft(ADR07);
 await page.goto(BASE + '/insiden/baru/kejadian'); await wait(800);
@@ -54,7 +55,7 @@ assert.ok(!t.includes('SKK Migas langsung diberi tahu setelah Pejabat Berwenang 
 await shot('1-adr07-mendesak');
 
 // 2 · Evakuasi sebagian → Darurat + banner kuning
-await page.getByRole('radiogroup', { name: 'Evakuasi personel' }).getByRole('radio', { name: 'Sebagian', exact: true }).click(); await wait(300);
+await page.getByRole('radiogroup', { name: 'Evakuasi personel' }).getByRole('radio', { name: 'Sebagian personel', exact: true }).click(); await wait(300);
 t = await text();
 assert.match(t, /Disarankan Darurat karena evakuasi sebagian personel\./);
 assert.match(t, /SKK Migas langsung diberi tahu setelah Pejabat Berwenang menyetujui, karena keadaan Darurat\./);

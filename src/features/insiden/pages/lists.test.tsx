@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { IncidentListPage } from './IncidentListPage';
-import { TasksPage } from './TasksPage';
+import { TasksPage, menungguText } from './TasksPage';
 import { useDemoStore } from '@/services/mock/store';
 import { taskCount } from '../logic/list';
 import type { Role } from '@/lib/rbac';
@@ -17,6 +17,13 @@ const renderList = (url = '/insiden') =>
 const asRole = (r: Role) => useDemoStore.getState().setRole(r);
 const quick = (name: RegExp) => screen.getByRole('radio', { name });
 const bodyRows = () => within(screen.getAllByRole('table')[0]).getAllByRole('row').slice(1);
+
+describe('Tugas saya · kolom Menunggu', () => {
+  it('hari kerja sejak masuk; akhir pekan tidak dihitung', () => {
+    expect(menungguText('2026-11-04T08:00:00+07:00', '2026-11-04T15:00:00+07:00')).toBe('Hari ini');
+    expect(menungguText('2026-10-30T08:00:00+07:00', '2026-11-03T08:00:00+07:00')).toBe('2 hari kerja');
+  });
+});
 
 describe('daftar insiden dan Tugas saya per peran', () => {
   beforeEach(() => {
@@ -125,6 +132,9 @@ describe('daftar insiden dan Tugas saya per peran', () => {
       </MemoryRouter>,
     );
     expect(screen.getByRole('heading', { name: 'Tugas saya' })).toBeInTheDocument();
+    // paritas E: subjudul Pejabat (K11) dan kolom Menunggu (TLK5)
+    expect(screen.getByText('Pengajuan dan tugas dari semua modul yang menunggu Anda.')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Menunggu' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Pencurian kabel listrik sumur ADR-07' })).toHaveAttribute(
       'href',
       '/insiden/INS-SEN-2026-0007',

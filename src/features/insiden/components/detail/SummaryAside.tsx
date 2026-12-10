@@ -46,7 +46,7 @@ export function variantOf(i: Incident, isSkkRole: boolean): SummaryVariant {
   return 'pelapor';
 }
 
-export function SummaryAside({ incident: i, variant, openTip }: { incident: Incident; variant: SummaryVariant; openTip?: boolean }) {
+export function SummaryAside({ incident: i, variant, openTip, hideReview }: { incident: Incident; variant: SummaryVariant; openTip?: boolean; /** Batas + Diperiksa oleh + PIC sudah di kartu Menunggu pemeriksaan (D-1) */ hideReview?: boolean }) {
   const WA_SOURCE = useWaSource(i);
   const d = detailOf(i);
   const sev = i.severity;
@@ -167,12 +167,12 @@ export function SummaryAside({ incident: i, variant, openTip }: { incident: Inci
         </Row>
         {kejadian}
         {registrasi(sinceEvent, openTip)}
-        {i.status === 'review-internal' && i.verifyDueAt && (
+        {!hideReview && i.status === 'review-internal' && i.verifyDueAt && (
           <Row k="Batas pemeriksaan" tip={<InfoTip label="batas pemeriksaan" text={TIP.pemeriksaan} right />}>
             <span className="v">{formatWibFull(i.verifyDueAt)}</span>
           </Row>
         )}
-        {i.status === 'review-internal' && submitted && (
+        {!hideReview && i.status === 'review-internal' && submitted && (
           <Row k="Diperiksa oleh">
             <span className="v">{(i.reviewers && i.reviewers.length ? i.reviewers : PEJABAT_NAMES).join(', ')}</span>
             <span className="c">menunggu sejak {formatWibFull(reg)}</span>

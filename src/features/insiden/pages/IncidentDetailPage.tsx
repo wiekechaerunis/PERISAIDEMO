@@ -18,6 +18,7 @@ import { IncidentSummaryCard } from '../components/detail/IncidentSummaryCard';
 import { AttachmentsCard } from '../components/detail/AttachmentsCard';
 import { HistoryCard } from '../components/detail/HistoryCard';
 import { SummaryAside, variantOf } from '../components/detail/SummaryAside';
+import { WaitingReviewCard } from '../components/detail/WaitingReviewCard';
 import { WithdrawDialog } from '../components/detail/WithdrawDialog';
 import { useWaSource } from '@/features/whatsapp/logic/source';
 import { LoadFailedView, LoadingView, RestrictedView } from '../components/detail/StateViews';
@@ -77,6 +78,8 @@ export function IncidentDetailPage() {
   const d = detailOf(i);
   const skkRole = isSkk(role);
   const owner = isOwner(i, role);
+  // Paritas D-1 (board I15): pelapor melihat kartu status "Menunggu pemeriksaan"
+  const waiting = owner && i.status === 'review-internal';
   const isWa = i.source === 'wa';
   const inReview = i.status === 'review-internal';
   const similar = similarTo(i, all);
@@ -261,7 +264,8 @@ export function IncidentDetailPage() {
               {owner && <button type="button" className="p-btn p-btn-primary" style={{ justifyContent: 'center' }} onClick={continueDraft}>Perbaiki laporan</button>}
             </section>
           )}
-          <SummaryAside incident={i} variant={variant} />
+          {waiting && <WaitingReviewCard incident={i} />}
+          <SummaryAside incident={i} variant={variant} hideReview={waiting} />
           <LocationCard incident={i} />
         </aside>
       </div>
