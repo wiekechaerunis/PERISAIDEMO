@@ -77,7 +77,7 @@ const text = () => page.locator('main').innerText();
 console.log('e2e · Detail tindak lanjut 11 Des (TLS2, TLS1, T14N)');
 
 // ---- PIC Rudi (T14N): Belum dimulai → Mulai kerjakan → Dikerjakan → Ajukan selesai → Menunggu pemeriksaan ----
-await open('TL-SEN-2026-0035', 'rudi');
+await open('TL-SEN-2026-0035', 'rudi', { status: 'belum-dimulai', createdAt: '2026-10-26T09:40:00', notes: [], evidence: [], history: [{ at: '2026-10-26T09:40:00', by: 'Andi Pratama', text: 'Membuat tindak lanjut dan menugaskan ke Rudi Hartono.' }] }); // seed kini Dikerjakan
 let st = await stepper();
 assert.deepEqual([st.on, st.done], ['1Belum dimulai', 0], 'T14N belum: langkah sekarang Belum dimulai (Tabel S-1)');
 assert.match(await page.locator('main').innerText(), /Berikutnya: mulai kerjakan, lalu ajukan selesai dengan bukti/);
@@ -130,7 +130,9 @@ for (const [k, due, banner, urg] of TLS2) {
   assert.match(t, /Yang tampil untuk SKK setelah diajukan/);
   assert.equal(await page.getByRole('region', { name: 'Riwayat terakhir' }).locator('li').count(), 2, 'Riwayat terakhir 2 entri');
   assert.equal(await page.getByRole('link', { name: 'Beri arahan di insiden' }).count(), 1);
-  assert.match(await page.getByRole('region', { name: 'Tindak lanjut insiden ini' }).innerText(), /TL-SEN-2026-0035 · dibuka/);
+  const ini = await page.getByRole('region', { name: 'Tindak lanjut insiden ini' }).innerText();
+  assert.match(ini, /TL-SEN-2026-0035 · dibuka/);
+  assert.match(ini, /1 dari 4 selesai/, 'INS-0010: 4 TL, 1 Selesai (TL-0020)');
   const html = await page.content();
   assert.ok(!/Tiang lampu sisi utara|draf-tiang\.jpg/.test(html), `TLS2 ${k}: catatan progres/draf bukti ada di DOM`);
   const b = page.locator('.tl-dlbanner');
@@ -140,6 +142,14 @@ for (const [k, due, banner, urg] of TLS2) {
   await shot(`tls2-${k}`);
   step(`Hendra · TL-0035 Dikerjakan (${k})${banner ? ': banner ' + (k === 'dekat' ? 'kuning' : 'merah') : ': tanpa banner'}; tanpa catatan progres/draf bukti di DOM`);
 }
+
+// data demo apa adanya (tanpa patch): TL-0035 Dikerjakan sejak 23 Okt untuk Hendra
+await open('TL-SEN-2026-0035', 'hendra');
+st = await stepper();
+assert.deepEqual([st.on, st.done], ['2Dikerjakan', 1], 'seed: TL-0035 Dikerjakan');
+assert.match(await text(), /Dikerjakan Rudi Hartono sejak 23 Okt 2026 · belum diajukan selesai/);
+assert.match(await text(), /Bukti belum diajukan/);
+step('data demo: Hendra membuka TL-0035 → Dikerjakan sejak 23 Okt, ilustrasi bukti');
 
 // klik baris lain di "Tindak lanjut insiden ini" → Detail TL itu, bukan akses ditolak
 await page.getByRole('region', { name: 'Tindak lanjut insiden ini' }).getByRole('link', { name: /TL-SEN-2026-0028/ }).click(); await wait(600);

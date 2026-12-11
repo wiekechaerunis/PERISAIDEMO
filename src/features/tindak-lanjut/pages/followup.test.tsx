@@ -13,6 +13,7 @@ import { TindakLanjutBaruPage } from './TindakLanjutBaruPage';
 import { TindakLanjutListPage } from './TindakLanjutListPage';
 import { setDemoNow } from '@/services/mock/clock';
 import { TL_NOW } from '@/services/mock/workflow.followup';
+import { tl0035Belum } from '@/services/mock/testTl0035';
 
 const INS = 'INS-SEN-2026-0007';
 /** TL Rudi (PIC) dengan pemberi tugas Andi, sumber INS-0010 Dalam penanganan. TL-0041 kini Diperiksa sendiri oleh Andi (K6). */
@@ -63,6 +64,8 @@ beforeEach(() => {
   store().resetDemo();
   // data contoh TL disusun untuk 5 Nov 2026 (TL_NOW); jalur demo memakai satu jam demo, jadi jam diset eksplisit di uji ini
   setDemoNow(TL_NOW);
+  // Detail TL 11 Des: seed TL-0035 kini Dikerjakan; alur PIC di uji ini dimulai dari Belum dimulai seperti sebelumnya
+  useDemoStore.setState({ followUps: tl0035Belum(store().followUps) });
   runIncident();
 });
 

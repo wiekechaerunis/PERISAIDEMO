@@ -9,6 +9,7 @@ import type { Role } from '@/lib/rbac';
 import { setDemoNow } from '@/services/mock/clock';
 import { TindakLanjutDetailPage } from './TindakLanjutDetailPage';
 import { riwayatVisible } from '../components/TlDetailParts';
+import { tl0035Belum } from '@/services/mock/testTl0035';
 
 const store = () => useDemoStore.getState();
 const patchFu = (no: string, p: Partial<FollowUp>) =>
@@ -118,6 +119,7 @@ describe('Detail tindak lanjut 11 Des · SKK (TLS2/TLS1)', () => {
 
 describe('Detail tindak lanjut 11 Des · PIC (T14N)', () => {
   it('Rudi: Belum dimulai → langkah sekarang Belum dimulai (Tabel S-1); kolom kanan tanpa Beri arahan; PIC Anda', () => {
+    useDemoStore.setState({ followUps: tl0035Belum(store().followUps) });
     renderDetail('TL-SEN-2026-0035', 'pic-tl');
     expect(current()).toBe('1Belum dimulai');
     expect(doneCount()).toBe(0);

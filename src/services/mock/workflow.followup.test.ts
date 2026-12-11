@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { setDemoNow, resetDemoClock } from './clock';
 import { seedState } from './seed';
+import { withTl0035Belum } from './testTl0035';
 import type { DecisionResult } from './workflow';
 import {
   addArahanFollowUp, addEvidence, addFollowUp, addWorkingDays, cancelFollowUp, changeFollowUpDue, reassignFollowUp, startFollowUp, approveDone, cancelForMerge, isOnTime, returnFollowUp, submitDone, verifierOf, withdrawSubmission, workingDaysBetween,
@@ -10,7 +11,7 @@ import { followUpDirective } from './workflow.closure';
 import { closureDemoIncident, CLOSURE_DEMO_NO } from './seedClosure';
 
 const base = () => {
-  const s = seedState();
+  const s = withTl0035Belum(seedState());
   return { ...s, incidents: s.incidents.map((i) => (i.no === 'INS-SEN-2026-0007' ? { ...i, status: 'dalam-penanganan' as const, pic: 'Andi Pratama' } : i)) };
 };
 // data contoh TL disusun untuk 5 Nov 2026 (TL_NOW); jalur demo memakai satu jam demo (28 Okt), jadi jam diset eksplisit di uji ini
@@ -37,7 +38,7 @@ describe('workflow tindak lanjut', () => {
     expect(addFollowUp(base(), { ...add, dueDate: '' }).ok).toBe(false);
     expect(addFollowUp(base(), { ...add, dueDate: '2026-10-01' }).ok).toBe(false);
     expect(addFollowUp(base(), { ...add, action: 'x'.repeat(301) }).ok).toBe(false);
-    expect(addFollowUp(seedState(), add).ok).toBe(false); // 0007 masih Menunggu pemeriksaan
+    expect(addFollowUp(withTl0035Belum(seedState()), add).ok).toBe(false); // 0007 masih Menunggu pemeriksaan
   });
 
   it('submitDone hanya oleh PIC TL; withdrawSubmission mengembalikan ke berjalan', () => {
@@ -90,7 +91,7 @@ describe('workflow tindak lanjut', () => {
   it('followUpDirective membuat TL nyata bersumber arahan SKK', () => {
     const i0 = closureDemoIncident({ status: 'dalam-penanganan' });
     i0.handling!.directives = [{ at: '2026-10-30T10:05:00', by: 'Hendra Wijaya', text: 'Koordinasikan patroli.' }];
-    const r = followUpDirective({ ...seedState(), incidents: [i0] }, CLOSURE_DEMO_NO, 'Sari Wulandari', 0);
+    const r = followUpDirective({ ...withTl0035Belum(seedState()), incidents: [i0] }, CLOSURE_DEMO_NO, 'Sari Wulandari', 0);
     const n = st(r).followUps![0];
     expect(n).toMatchObject({ incidentNo: CLOSURE_DEMO_NO, action: 'Koordinasikan patroli.', source: 'arahan-skk', sourceLabel: 'Hendra Wijaya', status: 'belum-dimulai' });
     expect(n.no).toBe('TL-SEN-2026-0046');

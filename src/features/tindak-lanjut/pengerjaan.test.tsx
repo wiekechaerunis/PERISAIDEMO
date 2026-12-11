@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { seedState } from '@/services/mock/seed';
+import { withTl0035Belum } from '@/services/mock/testTl0035';
 import type { DecisionResult } from '@/services/mock/workflow';
 import { addEvidence, addFollowUpNote, removeEvidence, submitDone, withdrawSubmission } from '@/services/mock/workflow.followup';
 import type { FollowUp } from '@/services/types';
@@ -27,14 +28,14 @@ const card = (f: FollowUp, work = true) =>
 
 describe('Pengerjaan satu kartu: aturan status', () => {
   it('unggah bukti saat Belum dimulai tidak mengubah status (bukti tetap draf)', () => {
-    const s = st(addEvidence(seedState(), NO, RUDI, file));
+    const s = st(addEvidence(withTl0035Belum(seedState()), NO, RUDI, file));
     expect(fu(s).status).toBe('belum-dimulai');
     expect(fu(s).evidence.map((e) => e.name)).toContain('foto-pagar.jpg');
     expect(fu(s).history.some((h) => h.text.startsWith('Mulai dikerjakan'))).toBe(false);
   });
 
   it('catatan progres pertama mengubah status jadi Dikerjakan + riwayat "Mulai dikerjakan"', () => {
-    const s = st(addFollowUpNote(seedState(), NO, RUDI, 'Material sudah datang.'));
+    const s = st(addFollowUpNote(withTl0035Belum(seedState()), NO, RUDI, 'Material sudah datang.'));
     expect(fu(s).status).toBe('berjalan');
     expect(fu(s).history.at(-1)?.text).toBe('Mulai dikerjakan.');
     // catatan kedua tidak menambah riwayat "Mulai dikerjakan" lagi
@@ -43,13 +44,13 @@ describe('Pengerjaan satu kartu: aturan status', () => {
   });
 
   it('Ajukan selesai ditolak tanpa bukti (store)', () => {
-    const r = submitDone(seedState(), NO, RUDI);
+    const r = submitDone(withTl0035Belum(seedState()), NO, RUDI);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.reason).toBe('Lampirkan minimal satu bukti untuk mengajukan selesai.');
   });
 
   it('Tarik pengajuan mengembalikan ke Dikerjakan dan membuka kunci bukti', () => {
-    const s0 = st(addEvidence(st(addFollowUpNote(seedState(), NO, RUDI, 'Mulai.')), NO, RUDI, file));
+    const s0 = st(addEvidence(st(addFollowUpNote(withTl0035Belum(seedState()), NO, RUDI, 'Mulai.')), NO, RUDI, file));
     const s1 = st(submitDone(s0, NO, RUDI, 'Selesai dipasang.'));
     expect(fu(s1).status).toBe('menunggu-pemeriksaan');
     expect(addEvidence(s1, NO, RUDI, { name: 'x.jpg', sizeKb: 1 }).ok).toBe(false); // terkunci
@@ -62,7 +63,7 @@ describe('Pengerjaan satu kartu: aturan status', () => {
 });
 
 describe('FollowUpWorkCard (PgKartu)', () => {
-  const base = () => fu(seedState() as ReturnType<typeof st>);
+  const base = () => fu(withTl0035Belum(seedState()) as ReturnType<typeof st>);
 
   it('Belum dimulai tanpa bukti: Sudah mulai?, hint minimal satu bukti, Ajukan selesai nonaktif', () => {
     card(base());

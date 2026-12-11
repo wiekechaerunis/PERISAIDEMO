@@ -92,10 +92,24 @@ const EXTRA: FollowUp[] = [
   }),
   // Kasus "cctv-belum" (PgKartu) dari sisi PIC demo Rudi Hartono, pemberi tugas Andi Pratama.
   // Bersumber INS-SEN-2026-0010 (Dalam penanganan) agar tampil sejak awal; nomor di bawah 0045 agar nomor TL berikutnya tetap 0046.
+  // Demo 11 Des (Detail TL tampilan baru, board TLS2/T14N): Dikerjakan, dibuat 22 Okt, mulai 23 Okt, tenggat 6 Nov.
   tl({
     no: 'TL-SEN-2026-0035', incidentNo: 'INS-SEN-2026-0010', action: 'Pasang lampu sorot tambahan di sekitar sumur ADR-07', pic: 'Rudi Hartono',
-    createdBy: 'Andi Pratama', createdAt: '2026-10-26T09:40:00', dueAt: '2026-11-06T17:00:00', status: 'belum-dimulai',
-    expectedEvidence: 'Foto lampu terpasang dan menyala malam hari',
+    tujuan: 'pencegahan', createdBy: 'Andi Pratama', createdAt: '2026-10-22T14:00:00', dueAt: '2026-11-06T17:00:00', status: 'berjalan',
+    expectedEvidence: 'Foto lampu terpasang dan menyala malam hari, dari 3 sisi sumur',
+    notes: [{ at: '2026-10-26T16:30:00', by: 'Rudi Hartono', text: 'Tiang lampu sisi utara dan timur sudah berdiri; kabel sisi barat menunggu material.' }],
+    history: hist({ by: 'Andi Pratama', pic: 'Rudi Hartono', created: '2026-10-22T14:00:00', start: '2026-10-23T08:15:00' }),
+  }),
+  // Demo 11 Des: TL Selesai bersumber INS-SEN-2026-0010 (board TLS2 "Laporkan kejadian ke Polsek Banyuasin").
+  tl({
+    no: 'TL-SEN-2026-0020', incidentNo: 'INS-SEN-2026-0010', action: 'Laporkan kejadian ke Polsek Banyuasin', pic: 'Dedi Kurniawan', tujuan: 'pemulihan', jenis: 'Lapor aparat',
+    createdBy: 'Andi Pratama', createdAt: '2026-10-16T10:00:00', dueAt: '2026-10-21T17:00:00', status: 'selesai',
+    expectedEvidence: 'Tanda terima laporan dari Polsek Banyuasin',
+    evidence: filesAt('2026-10-17T09:20:00', ['tanda-terima-polsek-banyuasin.pdf', 220]),
+    submittedAt: '2026-10-17T09:30:00', finishedAt: '2026-10-17T09:30:00',
+    completionNote: 'Laporan diterima Polsek Banyuasin 17 Okt; polsek menambah patroli malam di sekitar ADR-07.',
+    verifiedAt: '2026-10-17T15:00:00', verifiedBy: 'Andi Pratama', verifyNote: 'Tanda terima sesuai, nomor laporan tercatat.',
+    history: hist({ by: 'Andi Pratama', pic: 'Dedi Kurniawan', created: '2026-10-16T10:00:00', start: '2026-10-16T13:00:00', submit: '2026-10-17T09:30:00', verify: '2026-10-17T15:00:00' }),
   }),
   tl({
     no: 'TL-SEN-2026-0045', incidentNo: '', sourceKind: 'arahan', source: 'arahan-skk', action: 'Perketat patroli malam di jalur pipa KM 10–16', pic: 'Joko Susilo',

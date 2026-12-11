@@ -30,10 +30,24 @@ const statusTag = (page) => page.locator('header .ttl .p-tag').first().innerText
 const open = async (page, no) => { await page.goto(`${BASE}/tindak-lanjut/${no}`); await page.waitForTimeout(300); };
 const step = (t) => console.log('  ✓ ' + t);
 
+// Detail TL 11 Des: seed TL-0035 kini Dikerjakan; uji alur ini dimulai dari Belum dimulai (keadaan seed lama, src/services/mock/testTl0035.ts)
+const tl0035Belum = async (p) => {
+  await p.evaluate(() => {
+    const k = 'perisai-insiden-demo/insiden/v3';
+    const s = JSON.parse(localStorage.getItem(k));
+    s.state.followUps = s.state.followUps.map((f) => (f.no !== 'TL-SEN-2026-0035' ? f : {
+      ...f, status: 'belum-dimulai', createdAt: '2026-10-26T09:40:00', tujuan: 'pemulihan', expectedEvidence: 'Foto lampu terpasang dan menyala malam hari',
+      notes: [], evidence: [], history: [{ at: '2026-10-26T09:40:00', by: f.createdBy, text: 'Membuat tindak lanjut dan menugaskan ke ' + f.pic + '.' }],
+    }));
+    localStorage.setItem(k, JSON.stringify(s));
+  });
+};
+
 console.log('e2e · Pengerjaan satu kartu (Rudi → Andi)');
 const page = await newPage();
 await page.goto(`${BASE}/tindak-lanjut`);
 await asRole(page, 'Teknisi pengamanan');
+await tl0035Belum(page);
 await open(page, TL);
 assert.equal(await statusTag(page), 'Belum dimulai');
 const card = page.getByRole('region', { name: 'Pengerjaan' });
