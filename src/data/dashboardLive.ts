@@ -9,6 +9,8 @@ import { LEGAL_STATUS_LABEL, SECURITY_OUTCOME_LABEL } from '@/services/types';
 import type { Incident, Kerawanan } from '@/services/types';
 import { A0, CAT, INC, SEN } from './dashboard';
 import { demoMode, isEmptyMode } from '@/services/mock/demoMode';
+import { DEMO_START } from '@/services/mock/clock';
+import { DASH_CASUALTIES } from './dashboardIncidentMeta';
 
 type Row = unknown[];
 
@@ -25,6 +27,20 @@ const BASE_LOSS: Record<string, number> = {};
 
 const STATUS_ROW: Partial<Record<Incident['status'], number>> = { 'dalam-penanganan': 0, 'minta-ditutup': 1, ditutup: 2 };
 const LV_ROW: Record<string, number> = { 'sangat-rendah': 0, rendah: 1, sedang: 2, tinggi: 3, kritis: 4 };
+/**
+ * Keadaan data dasar Dashboard (permintaan pengguna 11 Des): baris data dasar tidak punya isian keadaan, jadi diturunkan tetap dari
+ * level (Tabel R-1 disederhanakan): Sedang → Mendesak, Tinggi → Darurat, Kritis → Krisis bila ada korban meninggal (selain itu Darurat).
+ * Keadaan masih aktif hanya untuk insiden yang belum ditutup dan terjadi ≤ 14 hari sebelum DEMO_NOW; lainnya tercatat sudah berakhir.
+ * Update terakhir keadaan aktif dibuat 1–8 jam sebelum DEMO_NOW supaya tidak dianggap terlambat diperbarui.
+ */
+const KD_WINDOW = 14;
+const kdOfBase = (r: Row): 'mendesak' | 'darurat' | 'krisis' | null => {
+  const lv = r[3] as number;
+  if (lv >= 4) return (DASH_CASUALTIES as Record<string, { pelapor?: { meninggal?: number } }>)[String(r[0])]?.pelapor?.meninggal ? 'krisis' : 'darurat';
+  return lv === 3 ? 'darurat' : lv === 2 ? 'mendesak' : null;
+};
+const hoursBefore = (iso: string, h: number) => new Date(Date.parse(iso + 'Z') - h * 3_600_000).toISOString().slice(0, 19);
+const daysTo = (a: string, b: string) => Math.round((Date.parse(b.slice(0, 10) + 'T00:00:00Z') - Date.parse(a.slice(0, 10) + 'T00:00:00Z')) / 86_400_000);
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
 /** Nilai pendukung untuk logika dashboard (lewat patch di scripts/dc-to-tsx.mjs). */
@@ -74,14 +90,15 @@ export function rowOfIncident(i: Incident, baru: boolean): Row | null {
   const kd = i.keadaan && !i.keadaanBerakhir ? i.keadaan : null;
   const lastUpd = i.keadaanUpdateTerakhir ?? i.timeline?.[i.timeline.length - 1]?.at ?? i.occurredAt;
   return [i.no, area[0], cat < 0 ? CAT.length - 1 : cat, LV_ROW[i.severity ?? 'sedang'] ?? 2, st, i.late ? 1 : 0, `${d} ${MON[m]}`, i.title, days, m, i.detail?.jenis ?? null, baru ? 1 : 0, loss,
-    kd, i.occurredAt.slice(0, 10), kd ? (i.keadaanMulai ?? i.occurredAt) : null, lastUpd, i.detail?.lat ?? null, i.detail?.lng ?? null, i.detail?.handledBy ?? [], i.handleDueAt ?? null, 1];
+    kd, i.occurredAt.slice(0, 10), kd ? (i.keadaanMulai ?? i.occurredAt) : null, lastUpd, i.detail?.lat ?? null, i.detail?.lng ?? null, i.detail?.handledBy ?? [], i.handleDueAt ?? null, 1,
+    i.keadaan && i.keadaanBerakhir ? i.keadaan : null];
 }
 
 /**
  * Indeks kolom tambahan baris INC (INS-10, P2). Baris data dasar hanya punya ISO (tanggal kejadian) dari tanggal + bulan.
  * kd = keadaan yang masih aktif; store = 1 bila baris berasal dari insiden store (punya data keadaan dan update).
  */
-export const ROW_X = { kd: 13, iso: 14, kdFrom: 15, upd: 16, lat: 17, lng: 18, by: 19, due: 20, store: 21 } as const;
+export const ROW_X = { kd: 13, iso: 14, kdFrom: 15, upd: 16, lat: 17, lng: 18, by: 19, due: 20, store: 21, kdPast: 22 } as const;
 const isoOfBase = (r: Row) => {
   if (typeof r[14] === 'string') return r[14];
   const d = Number(String(r[6]).trim().split(' ')[0]);
@@ -124,6 +141,13 @@ export function syncDashboard(incidents: Incident[], baru: string[] = []) {
     while (c.length < 14) c.push(null);
     c[13] = null;
     c[14] = isoOfBase(r);
+    while (c.length < 23) c.push(null);
+    const k = kdOfBase(c);
+    const age = daysTo(String(c[14]), DEMO_START);
+    if (k && (c[4] as number) < 2 && age >= 0 && age <= KD_WINDOW) {
+      let h = 7; for (const ch of String(c[0])) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+      c[13] = k; c[15] = String(c[14]) + 'T08:00:00'; c[16] = hoursBefore(DEMO_START, 1 + (h % 8));
+    } else c[22] = k;
     return c;
   });
   store.forEach((i) => {

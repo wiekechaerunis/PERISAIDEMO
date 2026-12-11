@@ -67,7 +67,7 @@ step(`titik: ${kinds.length} (merah ${kinds.filter((x) => x[0] === 'm').length} 
 // 3. WK kuning: tag Mendesak, atau tanpa tag; tidak ada Darurat/Krisis
 await dash();
 if (await zoomTo('Waspada')) {
-  const tags = await page.locator('.pn-inc .db-kd:not(.none)').allInnerTexts();
+  const tags = await page.locator('.pn-inc .db-kd:not(.none):not(.past)').allInnerTexts();
   assert.ok(tags.every((t) => /Mendesak/.test(t)), 'WK kuning hanya tag Mendesak: ' + tags.join(','));
   step('WK kuning: tag ' + (tags.length ? tags.map((t) => t.trim()).join(', ') : 'tidak ada (kuning karena lewat tenggat/insiden baru)'));
 }
@@ -78,10 +78,10 @@ await page.locator('.db-wcard', { hasText: 'Sumbagsel' }).click(); await wait(90
 const cells = await page.locator('.db-heat').count();
 for (let i = 0; i < cells; i++) {
   await page.locator('.db-heat').nth(i).click(); await wait(700); await openPanel();
-  const rows = await page.locator('.pn-inc').evaluateAll((els) => els.map((e) => [e.innerText.includes('Ditutup'), !!e.querySelector('.db-kd')]));
-  assert.ok(rows.every(([closed, kd]) => !(closed && kd)), 'insiden Ditutup bertag keadaan');
-  // insiden yang masih ditangani selalu punya dua status: keparahan + keadaan (atau "Tanpa keadaan")
-  assert.ok(rows.every(([closed, kd]) => closed || kd), 'insiden aktif tanpa tag keadaan');
+  const rows = await page.locator('.pn-inc').evaluateAll((els) => els.map((e) => [e.innerText.includes('Ditutup'), !!e.querySelector('.db-kd:not(.none):not(.past)'), !!e.querySelector('.db-kd')]));
+  assert.ok(rows.every(([closed, kd]) => !(closed && kd)), 'insiden Ditutup bertag keadaan aktif');
+  // setiap insiden punya dua status: keparahan + keadaan (aktif, "… · berakhir", atau "Tanpa keadaan")
+  assert.ok(rows.every((r) => r[2]), 'setiap insiden punya tag keadaan (aktif, berakhir, atau Tanpa keadaan)');
   await page.goBack().catch(() => {}); await dash(); await page.locator('.db-wcard', { hasText: 'Sumbagsel' }).click(); await wait(700);
 }
 step(`insiden Ditutup tanpa tag keadaan di ${cells} WK Sumbagsel`);

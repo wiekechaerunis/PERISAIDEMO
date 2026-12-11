@@ -348,6 +348,11 @@ export function ringkasan(s: SumInput): string[] {
 /* ---------------- Keadaan di panel titik dan warna titik (11 Des, KD-ANI-06, FR-ANI-28/29/90/91) ---------------- */
 /** Keadaan aktif insiden ("Krisis" / "Darurat" / "Mendesak") atau '' bila tidak ada, sudah berakhir, atau insiden Ditutup. */
 export const KD_LABEL = { krisis: 'Krisis', darurat: 'Darurat', mendesak: 'Mendesak' } as const;
+/** keadaan yang pernah berlaku dan sudah berakhir (kolom 22), untuk tag "{Keadaan} · berakhir" */
+export const kdPast = (r: Row): '' | 'Krisis' | 'Darurat' | 'Mendesak' => {
+  const k = r[22] as keyof typeof KD_LABEL | null | undefined;
+  return k && KD_LABEL[k] && !kdActive(r) ? KD_LABEL[k] : '';
+};
 export const kdActive = (r: Row): '' | 'Krisis' | 'Darurat' | 'Mendesak' => (rActive(r) && rKd(r) ? KD_LABEL[rKd(r)!] : '');
 const KD_ORD: Record<string, number> = { Krisis: 0, Darurat: 1, Mendesak: 2 };
 /** urutan daftar "Insiden di lokasi ini": keadaan aktif (Krisis, Darurat, Mendesak), lalu level tertinggi, lalu terbaru */

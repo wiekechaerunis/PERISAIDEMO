@@ -8,7 +8,7 @@ import { downloadXlsx } from '@/lib/xlsx';
 import {
   ACTIVE_ST, ST_DEF, ST_ORDER, ST_RULE, STATUS_ID, attention, countBy, countText, dataPer, fuStatusText, isDK, kursUsd, listUrl, usdS,
   pct, rActive, rArea, rIso, rKd, rNo, repeatGroups, ringkasan, sinceText, tglPendek, tlPencegahan, trendText, worst,
-  kdActive, kdColor, locIncOrder, ptKind, PT_DOT,
+  kdActive, kdColor, kdPast, locIncOrder, ptKind, PT_DOT,
   type AttnRow, type BaikRow, type FuLite, type Krw, type ListBase, type WkKey, type WkSt,
 } from './ins10';
 import { buildSheets, saveSnapshot, type Snapshot } from './ins10Report';
@@ -415,12 +415,13 @@ export function ins10Vals(L: any) {
 
   /* ---- 11 Des: Keadaan di panel titik dan warna titik (KD-ANI-06, FR-ANI-28/29/90/91) ---- */
   const sevF = (m: number) => ({ sn: LV[m][0], sc: LV[m][1], sbg: LV[m][2], sink: LV[m][3] });
-  // permintaan pengguna 11 Des: insiden yang masih ditangani selalu menampilkan dua status (keparahan + keadaan); tanpa keadaan aktif =
-  // tag netral "Tanpa keadaan". Insiden Ditutup tetap tanpa tag keadaan.
+  // permintaan pengguna 11 Des: setiap insiden menampilkan dua status (keparahan + keadaan). Keadaan aktif = outline warna status WK;
+  // keadaan yang sudah berakhir (termasuk insiden Ditutup) = outline abu "{Keadaan} · berakhir"; tidak pernah berkeadaan = "Tanpa keadaan".
   const kdF = (r: any[]) => {
     const kd = kdActive(r); const c = kdColor(kd);
-    if (!kd && rActive(r)) return { kd: 'Tanpa keadaan', kdOn: true, kdNone: true, kdot: 'var(--border-control)', kink: 'var(--ink-muted)' };
-    return { kd, kdOn: !!kd, kdNone: false, kdot: c ? c.dot : '', kink: c ? c.ink : '' };
+    if (kd) return { kd, kdOn: true, kdAct: true, kdNone: false, kdPast: false, kdot: c ? c.dot : '', kink: c ? c.ink : '' };
+    const p = kdPast(r);
+    return { kd: p ? p + ' · berakhir' : 'Tanpa keadaan', kdOn: true, kdAct: false, kdNone: !p, kdPast: !!p, kdot: 'var(--border-control)', kink: 'var(--ink-muted)' };
   };
   let lokK: any = {};
   if (loc) {
@@ -438,7 +439,7 @@ export function ins10Vals(L: any) {
       return {
         ...p, c: PT_DOT[k], kind: k, lc: LV[r[3]][1], lbg: LV[r[3]][2], link: LV[r[3]][3], lvN: LV[r[3]][0], ...kd,
         cls: k === 'm' ? 'kd-m' : k === 'k' ? 'kd-k' : k === 'c' ? 'tutup' : '',
-        tip: (kd.kd && !kd.kdNone ? kd.kd + ' · ' : '') + LV[r[3]][0] + ' · ' + p.site,
+        tip: (kd.kdAct ? kd.kd + ' · ' : '') + LV[r[3]][0] + ' · ' + p.site,
         inc: { id: r[0], t: r[7], st: ST_TXT[r[4]], cat: CAT[r[2]] ? CAT[r[2]][0] : '', tgl: r[6], late: !!r[5], hari: r[8], area: loc.name, wk: loc.wk, kk: loc.kk, baru: !!r[11], hl: r[0] === L.sorot },
       };
     });

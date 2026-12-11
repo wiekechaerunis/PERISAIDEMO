@@ -24,8 +24,12 @@ const Sev = ({ r }: { r: any }) => (
 /** 11 Des (KD-ANI-06): tag Keadaan aktif, outline warna status WK; penentu warna WK di peta. */
 export const KdTag = ({ r }: { r: any }) =>
   r.kdOn ? (
-    <span className={r.kdNone ? 'db-sev db-kd none' : 'db-sev db-kd'} style={{ background: 'var(--surface)', boxShadow: `inset 0 0 0 1.5px ${r.kdot}`, color: r.kink }} title={r.kdNone ? 'Tidak dalam keadaan Mendesak, Darurat, atau Krisis' : 'Keadaan aktif, penentu warna WK di peta'}>
-      {!r.kdNone && <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 12, height: 12, strokeWidth: 2.4 }}><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01" /></svg>}
+    <span
+      className={'db-sev db-kd' + (r.kdNone ? ' none' : r.kdPast ? ' past' : '')}
+      style={{ background: 'var(--surface)', boxShadow: `inset 0 0 0 1.5px ${r.kdot}`, color: r.kink }}
+      title={r.kdNone ? 'Tidak pernah dalam keadaan Mendesak, Darurat, atau Krisis' : r.kdPast ? 'Keadaan sudah berakhir; tidak memengaruhi warna WK' : 'Keadaan aktif, penentu warna WK di peta'}
+    >
+      {!r.kdNone && !r.kdPast && <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 12, height: 12, strokeWidth: 2.4 }}><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01" /></svg>}
       {r.kd}
     </span>
   ) : null;
