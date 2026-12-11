@@ -415,7 +415,13 @@ export function ins10Vals(L: any) {
 
   /* ---- 11 Des: Keadaan di panel titik dan warna titik (KD-ANI-06, FR-ANI-28/29/90/91) ---- */
   const sevF = (m: number) => ({ sn: LV[m][0], sc: LV[m][1], sbg: LV[m][2], sink: LV[m][3] });
-  const kdF = (r: any[]) => { const kd = kdActive(r); const c = kdColor(kd); return { kd, kdOn: !!kd, kdot: c ? c.dot : '', kink: c ? c.ink : '' }; };
+  // permintaan pengguna 11 Des: insiden yang masih ditangani selalu menampilkan dua status (keparahan + keadaan); tanpa keadaan aktif =
+  // tag netral "Tanpa keadaan". Insiden Ditutup tetap tanpa tag keadaan.
+  const kdF = (r: any[]) => {
+    const kd = kdActive(r); const c = kdColor(kd);
+    if (!kd && rActive(r)) return { kd: 'Tanpa keadaan', kdOn: true, kdNone: true, kdot: 'var(--border-control)', kink: 'var(--ink-muted)' };
+    return { kd, kdOn: !!kd, kdNone: false, kdot: c ? c.dot : '', kink: c ? c.ink : '' };
+  };
   let lokK: any = {};
   if (loc) {
     const inP = new Set((L.INCP ?? INC).map((r: any[]) => r[0]));
@@ -432,7 +438,7 @@ export function ins10Vals(L: any) {
       return {
         ...p, c: PT_DOT[k], kind: k, lc: LV[r[3]][1], lbg: LV[r[3]][2], link: LV[r[3]][3], lvN: LV[r[3]][0], ...kd,
         cls: k === 'm' ? 'kd-m' : k === 'k' ? 'kd-k' : k === 'c' ? 'tutup' : '',
-        tip: (kd.kd ? kd.kd + ' · ' : '') + LV[r[3]][0] + ' · ' + p.site,
+        tip: (kd.kd && !kd.kdNone ? kd.kd + ' · ' : '') + LV[r[3]][0] + ' · ' + p.site,
         inc: { id: r[0], t: r[7], st: ST_TXT[r[4]], cat: CAT[r[2]] ? CAT[r[2]][0] : '', tgl: r[6], late: !!r[5], hari: r[8], area: loc.name, wk: loc.wk, kk: loc.kk, baru: !!r[11], hl: r[0] === L.sorot },
       };
     });
