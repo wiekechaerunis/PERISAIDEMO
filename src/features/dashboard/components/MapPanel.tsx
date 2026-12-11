@@ -21,6 +21,15 @@ const Sev = ({ r }: { r: any }) => (
   </span>
 );
 
+/** 11 Des (KD-ANI-06): tag Keadaan aktif, outline warna status WK; penentu warna WK di peta. */
+export const KdTag = ({ r }: { r: any }) =>
+  r.kdOn ? (
+    <span className="db-sev db-kd" style={{ background: 'var(--surface)', boxShadow: `inset 0 0 0 1.5px ${r.kdot}`, color: r.kink }} title="Keadaan aktif, penentu warna WK di peta">
+      <svg className="p-ic" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 12, height: 12, strokeWidth: 2.4 }}><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01" /></svg>
+      {r.kd}
+    </span>
+  ) : null;
+
 const Bar = ({ w, c = 'var(--chart-series-1)' }: { w: string; c?: string }) => (
   <span className="t">
     <i style={{ width: w, background: c }} />
@@ -159,7 +168,7 @@ export function MapPanel({ v, hl, setHl, onHide }: { v: any; hl: Hl; setHl: (h: 
                 <b>{i.t}</b>
                 <span className="p-cap">{i.d}</span>
                 <span className="pn-top">
-                  <Sev r={i} />
+                  <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><Sev r={i} /><KdTag r={i} /></span>
                   <span className="p-cap" style={{ fontWeight: 600 }}>{i.st}</span>
                 </span>
               </button>

@@ -11,7 +11,7 @@ export const EXTRA_AREAS: ExtraArea[] = [
   ['kkr', 'kls', 'Kutai Kartanegara', 488.3, 137.9, [1, 3, 3, 1, 0], 180, 'PT Mahakam Delta Energi', 'WK Mahakam Hilir', 'MDE'],
   ['btg', 'kls', 'Bontang', 503.2, 107.1, [1, 2, 1, 0, 0], 35, 'PT Mahakam Delta Energi', 'WK Bontang Pesisir', 'MDE'],
   ['tbl', 'kls', 'Tabalong', 462.1, 182.9, [0, 2, 2, 1, 0], 90, 'PT Barito Raya Petro', 'WK Barito Utara', 'BRP'],
-  ['bgi', 'kls', 'Banggai', 618.4, 172.2, [1, 2, 2, 1, 1], 260, 'PT Senoro Gas Sulawesi', 'WK Matindok', 'SGS'],
+  ['bgi', 'kls', 'Banggai', 618.4, 172.2, [1, 3, 2, 1, 0], 260, 'PT Senoro Gas Sulawesi', 'WK Matindok', 'SGS'],
   ['wjo', 'kls', 'Wajo', 576.4, 229.9, [0, 2, 1, 0, 0], 28, 'PT Sengkang Energi', 'WK Sengkang', 'SKE'],
   ['smp', 'jbn', 'Sumenep', 413.9, 286.1, [1, 2, 1, 0, 0], 45, 'PT Madura Lepas Pantai', 'WK Madura Timur', 'MLP'],
   ['sda', 'jbn', 'Sidoarjo', 396.1, 302.2, [0, 1, 1, 1, 0], 70, 'PT Brantas Hulu', 'WK Brantas', 'BRH'],
@@ -185,6 +185,8 @@ const GEN_TITLE: Record<string, string[]> = {
   Penyanderaan: ['Alat berat kontraktor ditahan warga'],
   Sabotase: ['Katup pipa sengaja dibuka pihak luar'],
 };
+/** batas level baris buatan per kategori (0 Sangat rendah … 4 Kritis); kategori lain paling tinggi Tinggi */
+const LV_CAP: Record<string, number> = { 'Perusakan Material': 1, 'Unjuk Rasa': 1, Trespassing: 1, Pencurian: 2, Pemerasan: 2 };
 const GEN_EXTRA: [string, string | null][] = [['Trespassing', 'Onshore'], ['Pemerasan', null], ['Penyanderaan', 'Aset'], ['Sabotase', null]];
 /** faktor bulan Jul–Nov per area, 0,8–1,2 (deterministik dari id area) */
 const monthFactor = (id: string, m: number) => {
@@ -226,7 +228,9 @@ function julNovRows(INC: unknown[][], A0: unknown[][]): unknown[][] {
       carry = exact - n;
       for (let j = 0; j < n; j++, k++) {
         const [cat, jenis] = k % 7 === 3 ? GEN_EXTRA[(k >> 3) % GEN_EXTRA.length] : cats[(k * 5 + j) % cats.length];
-        const lv = lvOrder[(k * 3 + m) % lvOrder.length];
+        // 11 Des (matriks INS-09 F-1): baris buatan tanpa isian korban, kerugian, atau liputan media tidak boleh Kritis; perusakan, unjuk rasa,
+        // dan trespassing paling tinggi Rendah, pencurian dan pemerasan paling tinggi Sedang (sebelumnya mis. "Unjuk rasa …" dan "Perusakan CCTV …" Kritis)
+        const lv = Math.min(lvOrder[(k * 3 + m) % lvOrder.length], LV_CAP[cat] ?? 3);
         const st = m < 10 ? (k % 9 === 0 ? 1 : 2) : (k % 3 === 0 ? 0 : k % 3 === 1 ? 1 : 2);
         const late = st === 0 && lv >= 3 && k % 2 === 0 ? 1 : 0;
         const day = 1 + ((k * 7 + m) % 27);

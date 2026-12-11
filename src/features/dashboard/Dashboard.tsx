@@ -13,7 +13,9 @@ import { A0, INC } from '@/data/dashboard';
 import { setDashKurs } from '@/features/analitik/logic/usd';
 import { demoNow } from '@/services/mock/clock';
 import { penangananOf, keadaanWaktuOf } from '@/features/konfigurasi/logic/values';
-import { wkStatuses } from '@/features/analitik/logic/ins10';
+import { addDays, membaik, wkStatuses, type BaikInc } from '@/features/analitik/logic/ins10';
+import { closedAtOf } from '@/services/mock/workflow.closure';
+import { ORG } from '@/services/mock/seed';
 import type { UpayaCtx, X10Ctx } from '@/features/analitik/logic/ins10View';
 import { aparatOf, personelAparat, suratStatus } from '@/features/insiden/logic/tim';
 import { LEGAL_STATUS_LABEL, SECURITY_OUTCOME_LABEL, type Incident, type Kerawanan } from '@/services/types';
@@ -98,6 +100,30 @@ export function Dashboard(props: DashboardProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [dataV, kerawanan, ref, pn.waspadaHari],
   );
+  // 11 Des (FR-ANI-33): tab Membaik = keadaan berakhir / insiden ditutup dalam 7 hari terakhir (store) dan WK yang warnanya turun.
+  // Warna 7 hari lalu dihitung ulang dari baris yang sama, dengan keadaan yang berakhir / insiden yang ditutup sesudahnya dianggap masih aktif.
+  const baik = useMemo(() => {
+    const from = addDays(ref, -7);
+    const after = (iso?: string | null) => !!iso && iso.slice(0, 10) > from;
+    const byNo = new Map(incidents.map((i) => [i.no, i]));
+    const rows0 = (INC as unknown as unknown[][]).map((r) => {
+      const i = byNo.get(String(r[0]));
+      if (!i) return r;
+      const c = [...r];
+      if (i.keadaan && after(i.keadaanBerakhir)) c[13] = i.keadaan;
+      if (i.status === 'ditutup' && after(closedAtOf(i))) c[4] = 0;
+      return c;
+    });
+    const krw = kerawanan.filter((k) => !k.fromDash).map((k) => ({ wk: k.wk, org: k.org, observedAt: k.observedAt }));
+    const prev = wkStatuses({ rows: rows0, areas: A0 as unknown as unknown[][], kerawanan: krw, ref: from + 'T23:59:00', waspadaHari: pn.waspadaHari });
+    const incs: BaikInc[] = incidents.filter((i) => i.status !== 'draf').map((i) => ({
+      no: i.no, title: i.title, cat: i.category, wk: i.wk, area: i.area, own: i.org === ORG,
+      kd: i.keadaanBerakhir ? i.keadaan ?? null : null, kdEnd: i.keadaanBerakhir ?? null,
+      closedAt: i.status === 'ditutup' ? closedAtOf(i) : null, onTime: !i.late, active: i.status !== 'ditutup',
+    }));
+    return membaik({ incs, ref, now: st, prev, areaName: (id) => { const a = (A0 as unknown as unknown[][]).find((x) => x[0] === id); return a ? { wk: String(a[8]), own: a[7] === ORG } : null; } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataV, incidents, kerawanan, ref, st, pn.waspadaHari]);
   const periodeQs: Record<string, string> = sp.get('dari') && sp.get('sampai') ? { dari: sp.get('dari')!, sampai: sp.get('sampai')! } : sp.get('periode') === 'semua' ? {} : { periode: sp.get('periode') ?? 'tahun' };
   // Mobile: panel ringkasan ada di bawah peta (responsive.css), jadi tidak mengurangi lebar area peta di rumus zoom.
   const bp = useBreakpoint();
@@ -109,6 +135,7 @@ export function Dashboard(props: DashboardProps) {
     krw: [], kurs: config.kursIdrPerUsd, periode: periodeQs,
     place: Object.fromEntries(incidents.map((i) => [i.no, i.detail?.patokan || i.location])),
     upaya: upayaOf(incidents, kerawanan),
+    baik,
     range: { from: periode.from, to: periode.to },
     openInc: (info: IncInfo) => openInc(info),
     // D4 (board TLF1, P13): dialog Tambah tindak lanjut dibuka di atas Dashboard, Tujuan Pencegahan terisi; tidak pindah halaman

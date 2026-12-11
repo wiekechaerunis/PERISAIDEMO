@@ -250,7 +250,7 @@ const OTHER_KKKS: FollowUp[] = [
     history: hist({ by: 'Fajar Nugroho', pic: 'Rizki Ramadhan', created: '2026-10-12T09:00:00', start: '2026-10-13T08:00:00', submit: '2026-10-20T11:00:00', late: 2, verify: '2026-10-21T08:45:00' }),
   }),
   tl({
-    no: 'TL-DRH-2026-0013', incidentNo: 'INS-DRH-2026-0028', action: 'Kawal kendaraan logistik dengan patroli BUJP di ruas rawan', pic: 'Agus Salim', tujuan: 'pencegahan', jenis: 'Patroli',
+    no: 'TL-DRH-2026-0013', incidentNo: 'INS-DRH-2026-0022', action: 'Kawal kendaraan logistik dengan patroli BUJP di ruas rawan', pic: 'Agus Salim', tujuan: 'pencegahan', jenis: 'Patroli',
     createdBy: 'Fajar Nugroho', createdAt: '2026-10-23T14:00:00', dueAt: '2026-11-03T17:00:00', status: 'berjalan', expectedEvidence: 'Jadwal pengawalan dan log perjalanan 1 minggu',
     history: hist({ by: 'Fajar Nugroho', pic: 'Agus Salim', created: '2026-10-23T14:00:00', start: '2026-10-26T07:30:00' }),
   }),

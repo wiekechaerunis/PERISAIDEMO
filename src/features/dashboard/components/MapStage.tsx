@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { MapPanel, type Hl } from './MapPanel';
+import { KdTag, MapPanel, type Hl } from './MapPanel';
 import { AREA_PROV, PROVINSI } from '@/data/provinsi';
 import { W } from '@/data/dashboard';
 
@@ -335,7 +335,8 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
             <button
               key={`${v.zKey}${i}`}
               type="button"
-              className={p.inc?.hl || p.inc?.baru ? 'db-pt db-pt-baru' : 'db-pt'}
+              className={['db-pt', p.cls, p.inc?.hl || p.inc?.baru ? 'db-pt-baru' : ''].filter(Boolean).join(' ')}
+              data-kind={p.kind}
               aria-label={p.inc ? `${p.inc.id} ${p.inc.t}${p.inc.baru ? ' (baru)' : ''}` : `Insiden ${p.lvN}`}
               style={{ left: p.x, top: p.y, background: p.c }}
               onMouseEnter={showCard('pt', p)}
@@ -425,6 +426,18 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
               </span>
             ))}
           </div>
+          {v.ptLeg && (
+            <>
+              <div className="row">
+                <span className="sw" style={{ fontWeight: 600, color: 'var(--ink)' }}>Titik insiden</span>
+                <span className="sw"><i style={{ background: 'var(--sev-critical-dot)' }} />Darurat/Krisis berlangsung</span>
+                <span className="sw"><i style={{ background: 'var(--sev-medium-dot)' }} />Mendesak berlangsung</span>
+                <span className="sw"><i style={{ background: 'var(--ink-subtle)' }} />Masih ditangani</span>
+                <span className="sw"><i style={{ background: 'var(--sev-low-dot)' }} />Ditutup</span>
+              </div>
+              <div className="row"><span className="sw" style={{ color: 'var(--ink-muted)' }}>Tingkat keparahan tampil di tooltip titik dan daftar insiden.</span></div>
+            </>
+          )}
           <div className="row">
             <span className="sw"><span className="db-lgc" aria-hidden="true">12</span>Jumlah insiden</span>
             <span className="sw">▲▼ vs 30 hari sebelumnya</span>
@@ -488,7 +501,12 @@ export function MapStage({ v, hl, setHl }: { v: any; hl: Hl; setHl: (h: Hl) => v
             <>
               {card.d.inc && <span className="db-id">{card.d.inc.id}{card.d.inc.baru && <span className="db-baru">Baru</span>}</span>}
               <b>{card.d.inc ? card.d.inc.t : `Insiden ${card.d.lvN}`}</b>
-              <span className="r">{sev(card.d.c, card.d.lvN)}{card.d.inc ? ` ${card.d.inc.st}` : ''}</span>
+              {/* 11 Des: warna titik = Keadaan; keparahan (warna level) dan keadaan aktif (outline) tampil di tooltip */}
+              <span className="r" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                <span className="db-sev" style={{ background: card.d.lbg ?? 'var(--surface-sunken)', color: card.d.link ?? 'var(--ink)' }} title="Tingkat keparahan"><i style={{ background: card.d.lc ?? card.d.c }} />{card.d.lvN}</span>
+                <KdTag r={card.d} />
+                {card.d.inc && <span className="p-cap">{card.d.inc.st}</span>}
+              </span>
               <span className="s">{card.d.site}</span>
             </>
           )}

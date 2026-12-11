@@ -11,6 +11,10 @@ import { DEMO_START } from './clock';
 import { isOnTime, lateAtFinish, originalDue } from './workflow.followup';
 import { orgOf, stripSkk, visibleFollowUps } from '@/features/tindak-lanjut/logic/followups';
 import { dashInfoOf } from '@/features/dashboard/openIncident';
+import { syncDashboard } from '@/data/dashboardLive';
+import { A0, INC } from '@/data/dashboard';
+import { DASH_CASUALTIES } from '@/data/dashboardIncidentMeta';
+import { kdActive, locIncOrder, membaik, ptKind, wkStatuses, type WkSt } from '@/features/analitik/logic/ins10';
 
 const s = seedState();
 const withReason = (i: Incident) => !!(i.detail?.severityReason?.trim() || i.officialSeverityReason?.trim());
@@ -130,5 +134,59 @@ describe('konsistensi tindak lanjut contoh (tambahan demo 11 Des)', () => {
     expect(orgs.length).toBeGreaterThanOrEqual(3);
     const sig = orgs.map((o) => stripSkk(vis.filter((f) => orgOf(f, s.incidents) === o)).map((x) => x.value).join('/'));
     expect(new Set(sig).size).toBeGreaterThan(1);
+  });
+});
+
+// Tambahan 11 Des: panel "Insiden di lokasi ini" dan titik peta mengikuti Keadaan (KD-ANI-06, INS-10 FR-ANI-28/29/90/91, Tabel W-1)
+describe('Keadaan di panel titik dan warna titik (11 Des)', () => {
+  syncDashboard(s.incidents, []);
+  const rows = INC as unknown as unknown[][];
+  const st = wkStatuses({ rows, areas: A0 as unknown as unknown[][], kerawanan: s.kerawanan.map((k) => ({ wk: k.wk, org: k.org, observedAt: k.observedAt })), ref: DEMO_START, waspadaHari: 30 });
+  const byArea = (id: string) => rows.filter((r) => r[1] === id && String(r[14] ?? '') <= DEMO_START.slice(0, 10)).sort(locIncOrder);
+
+  it('WK merah: baris teratas daftar dan minimal satu titik bertanda Darurat/Krisis', () => {
+    const red = Object.entries(st).filter(([, v]) => v.k === 'm').map(([id]) => id);
+    expect(red.length).toBeGreaterThan(0);
+    for (const id of red) {
+      const list = byArea(id);
+      expect(['Darurat', 'Krisis'], id).toContain(kdActive(list[0]));
+      expect(list.some((r) => ptKind(r) === 'm'), id).toBe(true);
+    }
+  });
+
+  it('WK tanpa keadaan aktif: tidak ada tag keadaan dan tidak ada titik merah/kuning', () => {
+    for (const [id] of Object.entries(st)) {
+      const list = byArea(id);
+      if (list.some((r) => kdActive(r))) continue;
+      expect(list.filter((r) => ['m', 'k'].includes(ptKind(r))).map((r) => r[0]), id).toEqual([]);
+    }
+    // WK kuning: tag Mendesak, atau tanpa tag sama sekali bila kuningnya dari lewat tenggat / insiden baru
+    for (const [id, v] of Object.entries(st)) if (v.k === 'k') expect(byArea(id).some((r) => ['Darurat', 'Krisis'].includes(kdActive(r))), id).toBe(false);
+  });
+
+  it('insiden Ditutup tidak pernah bertag keadaan dan titiknya hijau', () => {
+    const closed = rows.filter((r) => r[4] === 2);
+    expect(closed.filter((r) => kdActive(r)).map((r) => r[0])).toEqual([]);
+    expect(closed.every((r) => ptKind(r) === 'c')).toBe(true);
+  });
+
+  it('data Dashboard: Kritis hanya untuk insiden dengan korban jiwa atau insiden store yang dihitung matriks', () => {
+    const bad = rows.filter((r) => r[3] === 4 && !r[21] && !(DASH_CASUALTIES as Record<string, { pelapor?: { meninggal?: number } }>)[String(r[0])]?.pelapor?.meninggal);
+    expect(bad.map((r) => `${r[0]} ${r[7]}`)).toEqual([]);
+  });
+
+  it('Membaik: keadaan berakhir / ditutup dalam 7 hari dan WK yang warnanya turun', () => {
+    const mk = (k: WkSt['k']): WkSt => ({ k, since: '2026-10-25', days: 3, n30: 1, n30p: 0, last: '2026-10-20' });
+    const rowsB = membaik({
+      ref: DEMO_START,
+      incs: [
+        { no: 'INS-A', title: 'Blokade', cat: 'Blokade', wk: 'WK X', area: '', own: true, kd: 'darurat', kdEnd: '2026-10-27T10:00:00', active: true },
+        { no: 'INS-B', title: 'Pencurian', cat: 'Pencurian', wk: 'WK X', area: '', own: false, closedAt: '2026-10-26T09:00:00', onTime: true, active: false },
+        { no: 'INS-C', title: 'Lama', cat: 'Pencurian', wk: 'WK X', area: '', own: true, kd: 'mendesak', kdEnd: '2026-10-10T10:00:00', active: true },
+      ],
+      now: { a1: mk('h'), a2: mk('m') }, prev: { a1: mk('k'), a2: mk('m') },
+      areaName: () => ({ wk: 'WK Bengawan Tengah', own: false }),
+    });
+    expect(rowsB.map((r) => r.t)).toEqual(['INS-A · Darurat berakhir', 'INS-B · Ditutup tepat waktu', 'WK Bengawan Tengah · Waspada → Normal']);
   });
 });

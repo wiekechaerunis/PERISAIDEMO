@@ -344,3 +344,50 @@ export function ringkasan(s: SumInput): string[] {
   if (out.length === 1 && !s.dkWk.length && !p3.length) out.push('Tidak ada hal yang perlu perhatian khusus pada periode ini.');
   return out.slice(0, 4);
 }
+
+/* ---------------- Keadaan di panel titik dan warna titik (11 Des, KD-ANI-06, FR-ANI-28/29/90/91) ---------------- */
+/** Keadaan aktif insiden ("Krisis" / "Darurat" / "Mendesak") atau '' bila tidak ada, sudah berakhir, atau insiden Ditutup. */
+export const KD_LABEL = { krisis: 'Krisis', darurat: 'Darurat', mendesak: 'Mendesak' } as const;
+export const kdActive = (r: Row): '' | 'Krisis' | 'Darurat' | 'Mendesak' => (rActive(r) && rKd(r) ? KD_LABEL[rKd(r)!] : '');
+const KD_ORD: Record<string, number> = { Krisis: 0, Darurat: 1, Mendesak: 2 };
+/** urutan daftar "Insiden di lokasi ini": keadaan aktif (Krisis, Darurat, Mendesak), lalu level tertinggi, lalu terbaru */
+export const locIncOrder = (a: Row, b: Row) =>
+  (KD_ORD[kdActive(a)] ?? 9) - (KD_ORD[kdActive(b)] ?? 9) || (b[I.lv] as number) - (a[I.lv] as number) || rIso(b).localeCompare(rIso(a));
+/** Warna tag Keadaan = warna status WK: Darurat/Krisis = merah (m), Mendesak = kuning (k). */
+export const kdColor = (kd: string) => (kd === 'Mendesak' ? ST_DEF.k : kd ? ST_DEF.m : null);
+/** Jenis titik di peta: m = Darurat/Krisis berlangsung, k = Mendesak berlangsung, o = masih ditangani tanpa keadaan, c = Ditutup. */
+export type PtKind = 'm' | 'k' | 'o' | 'c';
+export const ptKind = (r: Row): PtKind => { const kd = kdActive(r); return kd === 'Mendesak' ? 'k' : kd ? 'm' : rActive(r) ? 'o' : 'c'; };
+export const PT_DOT: Record<PtKind, string> = { m: 'var(--sev-critical-dot)', k: 'var(--sev-medium-dot)', o: 'var(--ink-subtle)', c: 'var(--sev-low-dot)' };
+
+/* ---------------- Membaik 7 hari terakhir (FR-ANI-33) ---------------- */
+export interface BaikInc {
+  no: string; title: string; cat: string; wk: string; area: string; own: boolean;
+  /** keadaan yang berakhir dan waktunya */
+  kd?: 'mendesak' | 'darurat' | 'krisis' | null; kdEnd?: string | null;
+  /** waktu ditutup dan apakah tepat waktu */
+  closedAt?: string | null; onTime?: boolean; active: boolean;
+}
+export interface BaikRow { t: string; d: string; no?: string; area?: string; own: boolean; at: string }
+const RANK: Record<WkKey, number> = { m: 3, k: 2, h: 1, a: 0 };
+/**
+ * Baris tab Membaik: keadaan berakhir atau insiden ditutup dalam 7 hari terakhir terhadap `ref`, dan WK yang warnanya turun
+ * (warna sekarang lebih rendah dari warna 7 hari lalu). Terbaru di atas.
+ */
+export function membaik(p: { incs: BaikInc[]; ref: string; now: Record<string, WkSt>; prev: Record<string, WkSt>; areaName: (id: string) => { wk: string; own: boolean } | null }): BaikRow[] {
+  const ref = p.ref.slice(0, 10), from = addDays(ref, -7);
+  const inWin = (iso?: string | null) => !!iso && iso.slice(0, 10) > from && iso.slice(0, 16) <= p.ref.slice(0, 16);
+  const out: BaikRow[] = [];
+  p.incs.forEach((i) => {
+    if (i.kd && inWin(i.kdEnd)) out.push({ t: `${i.no} · ${KD_LABEL[i.kd]} berakhir`, d: `${i.title} · ${i.wk} · ${tglPendek(i.kdEnd!)}${i.active ? ' · masih ditangani' : ''}`, no: i.no, own: i.own, at: i.kdEnd! });
+    else if (!i.active && inWin(i.closedAt)) out.push({ t: `${i.no} · ${i.onTime ? 'Ditutup tepat waktu' : 'Ditutup'}`, d: `${i.title} · ${i.wk} · ${tglPendek(i.closedAt!)}`, no: i.no, own: i.own, at: i.closedAt! });
+  });
+  Object.entries(p.now).forEach(([id, s]) => {
+    const pv = p.prev[id];
+    if (!pv || pv.k === 'a' || s.k === 'a' || RANK[s.k] >= RANK[pv.k]) return;
+    const a = p.areaName(id);
+    if (!a) return;
+    out.push({ t: `${a.wk} · ${ST_DEF[pv.k].l} → ${ST_DEF[s.k].l}`, d: s.since ? `sejak ${tglPendek(s.since)}` : 'dalam 7 hari terakhir', area: id, own: a.own, at: s.since ?? ref });
+  });
+  return out.sort((a, b) => b.at.localeCompare(a.at));
+}

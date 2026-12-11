@@ -47,3 +47,11 @@
   .db-page .db-k5{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
   .db-page .db-sthd{justify-content:flex-start}
 }
+
+/* 11 Des (board Dashboard, KD-ANI-06): warna titik = Keadaan. Darurat/Krisis 15 px berdenyut paling atas; Mendesak 14 px; Ditutup hijau. */
+.db-pt.tutup{opacity:.9}
+.db-pt.kd-k{width:14px;height:14px;z-index:4}
+.db-pt.kd-m{width:15px;height:15px;z-index:5;animation:dbpulse 1.6s ease-out infinite}
+@keyframes dbpulse{0%{box-shadow:0 0 0 2px var(--surface),0 0 0 2px color-mix(in srgb,var(--sev-critical-dot) 55%,transparent)}100%{box-shadow:0 0 0 2px var(--surface),0 0 0 13px color-mix(in srgb,var(--sev-critical-dot) 0%,transparent)}}
+@media (prefers-reduced-motion: reduce){.db-pt.kd-m{animation:none;box-shadow:0 0 0 2px var(--surface),0 0 0 6px color-mix(in srgb,var(--sev-critical-dot) 30%,transparent)}}
+.db-kd{gap:4px}

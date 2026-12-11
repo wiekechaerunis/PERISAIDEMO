@@ -460,7 +460,7 @@ export class DashboardLogic extends DCLogic {
     if (s.kk) af.push({ l: 'KKKS: ' + s.kk, clear: () => this.setState({ kk: null }) });
     if (skk && lvl !== 'nat') af.push({ l: 'Wilayah: ' + W[z].n + (loc ? ' · ' + loc.name : ''), clear: () => this.setState({ z: 'nat', loc: null }) });
 
-    const X10 = ins10Vals({ skk, s, set: (p) => this.setState(p), props: this.props, lvl, z, loc, A, SC, incS, INC, AREA, W, WO, WKX, CAT, LV, prT, PRW, krT, upN, kpis, ALL, NAT, prevN, prevR, PL, rp, go, catIdx, st, stA, lateList, af, pills, heat, wkm, wRows, subRows, PRK, vN, KR, moCov, MO, DASH_LIVE, mkI, PD, lbls,
+    const X10 = ins10Vals({ skk, s, set: (p) => this.setState(p), props: this.props, lvl, z, loc, A, SC, incS, INC, AREA, W, WO, WKX, CAT, LV, prT, PRW, krT, upN, kpis, ALL, NAT, prevN, prevR, PL, rp, go, catIdx, st, stA, lateList, af, pills, heat, wkm, wRows, subRows, PRK, vN, KR, moCov, MO, DASH_LIVE, mkI, PD, lbls, pts, incs, INCP, sorot,
       stMed: DASH_LIVE.empty ? (closed.length ? durDays(med) : '—') : String(med).replace('.', ',') + ' hari' });
     return {
       ...DES3, ...PRK, isSkk: skk, isKkks: !skk,

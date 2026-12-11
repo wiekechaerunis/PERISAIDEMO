@@ -8,7 +8,8 @@ import { downloadXlsx } from '@/lib/xlsx';
 import {
   ACTIVE_ST, ST_DEF, ST_ORDER, ST_RULE, STATUS_ID, attention, countBy, countText, dataPer, fuStatusText, isDK, kursUsd, listUrl, usdS,
   pct, rActive, rArea, rIso, rKd, rNo, repeatGroups, ringkasan, sinceText, tglPendek, tlPencegahan, trendText, worst,
-  type AttnRow, type FuLite, type Krw, type ListBase, type WkKey, type WkSt,
+  kdActive, kdColor, locIncOrder, ptKind, PT_DOT,
+  type AttnRow, type BaikRow, type FuLite, type Krw, type ListBase, type WkKey, type WkSt,
 } from './ins10';
 import { buildSheets, saveSnapshot, type Snapshot } from './ins10Report';
 import { usdShort } from './usd';
@@ -38,6 +39,8 @@ export interface X10Ctx {
   upaya?: UpayaCtx;
   /** rentang periode dashboard (untuk kerawanan) */
   range?: { from: string; to: string };
+  /** 11 Des (FR-ANI-33): baris tab Membaik dari store */
+  baik?: BaikRow[];
 }
 export interface UpayaCtx {
   ps: { no: string; personel: number; instansi: string; surat: string; belum: boolean }[];
@@ -362,7 +365,7 @@ export function ins10Vals(L: any) {
     return { ...h, cBg: ST_DEF[k].ink, glowC: tint(ST_DEF[k].dot, 45), g };
   }) : [];
   const lblsB = (L.lbls ?? []).map((l: any) => { if (!l.id) return l; const k = stOf(l.id).k; return { ...l, stL: ST_DEF[k].l, stDot: ST_DEF[k].dot, stInk: ST_DEF[k].ink }; });
-  const hintB = lvl === 'nat' ? 'Klik wilayah untuk melihat status tiap WK di dalamnya' : lvl === 'area' ? 'Klik WK untuk melihat titik insiden' : 'Titik = satu insiden, warna = level';
+  const hintB = lvl === 'nat' ? 'Klik wilayah untuk melihat status tiap WK di dalamnya' : lvl === 'area' ? 'Klik WK untuk melihat titik insiden' : 'Titik = satu insiden, warna = keadaan'; // 11 Des: warna titik = Keadaan (board masih "warna = level")
   // A-7: panel Ringkasan: catatan hanya untuk wilayah tanpa laporan atau nihil; tanpa baris "n WK: ..."
   const wRowsB = wRows.map((r: any) => { const { n } = wilOf(r.hid); const nr = !!W[r.hid]?.nr; return { ...r, stN: '', stSej: '', note: nr ? 'Tidak ada laporan insiden maupun nihil' : n ? '' : 'KKKS yang melapor menyatakan nihil', cls: nr || !n ? 'mute' : r.cls }; });
   const subRowsB = subRows.map((r: any) => ({ ...r, stSej: '' }));
@@ -410,6 +413,46 @@ export function ins10Vals(L: any) {
     katChips: [{ t: 'Semua', on: catIdx < 0, pick: () => set({ kat: null }) }, ...CAT.map((c: any, i: number) => ({ t: c[0], on: catIdx === i, pick: () => set({ kat: i }) }))],
   };
 
+  /* ---- 11 Des: Keadaan di panel titik dan warna titik (KD-ANI-06, FR-ANI-28/29/90/91) ---- */
+  const sevF = (m: number) => ({ sn: LV[m][0], sc: LV[m][1], sbg: LV[m][2], sink: LV[m][3] });
+  const kdF = (r: any[]) => { const kd = kdActive(r); const c = kdColor(kd); return { kd, kdOn: !!kd, kdot: c ? c.dot : '', kink: c ? c.ink : '' }; };
+  let lokK: any = {};
+  if (loc) {
+    const inP = new Set((L.INCP ?? INC).map((r: any[]) => r[0]));
+    // keadaan aktif selalu ikut walau kejadiannya di luar periode: warna WK dihitung dari semua insiden aktif
+    const pool = INC.filter((r: any[]) => r[1] === loc.id && (inP.has(r[0]) || kdActive(r)) && s.lv[r[3]] && (catIdx < 0 || r[2] === catIdx)).sort(locIncOrder);
+    const incsK = pool.slice(0, 5).map((r: any[]) => ({
+      id: r[0], t: r[7], d: (CAT[r[2]] ? CAT[r[2]][0] : 'Lainnya') + (r[10] ? ' · ' + r[10] : '') + ' · ' + r[6] + ' 2026', ...sevF(r[3]),
+      st: ST_TXT[r[4]] + (r[5] ? ' · lewat tenggat' : ''), baru: !!r[11], hl: r[0] === L.sorot, ...kdF(r),
+    }));
+    const ptsIn: any[] = L.pts ?? [];
+    // satu titik = satu insiden: titik diberi insiden dari daftar yang sama (keadaan aktif lebih dulu), titik tanpa insiden tidak digambar
+    const ptsK = ptsIn.slice(0, pool.length).map((p: any, i: number) => {
+      const r = pool[i]; const k = ptKind(r); const kd = kdF(r);
+      return {
+        ...p, c: PT_DOT[k], kind: k, lc: LV[r[3]][1], lbg: LV[r[3]][2], link: LV[r[3]][3], lvN: LV[r[3]][0], ...kd,
+        cls: k === 'm' ? 'kd-m' : k === 'k' ? 'kd-k' : k === 'c' ? 'tutup' : '',
+        tip: (kd.kd ? kd.kd + ' · ' : '') + LV[r[3]][0] + ' · ' + p.site,
+        inc: { id: r[0], t: r[7], st: ST_TXT[r[4]], cat: CAT[r[2]] ? CAT[r[2]][0] : '', tgl: r[6], late: !!r[5], hari: r[8], area: loc.name, wk: loc.wk, kk: loc.kk, baru: !!r[11], hl: r[0] === L.sorot },
+      };
+    });
+    lokK = {
+      incs: incsK, pts: ptsK, ptLeg: true,
+      incFoot: 'Menampilkan ' + incsK.length + ' dari ' + Math.max(loc.n, pool.length) + ' insiden. Yang sedang dalam keadaan Mendesak, Darurat, atau Krisis di atas, lalu dari level tertinggi. Titik dengan lokasi rahasia tidak digambar, tetap dihitung.',
+    };
+  }
+  /* ---- 11 Des: tab Membaik di Perlu perhatian (FR-ANI-33) ---- */
+  const baik = (X.baik ?? []).filter((b) => skk || b.own).map((b) => {
+    const a = b.area ? A.find((x: any) => x.id === b.area) : null;
+    return { ...b, href: b.no ? '/insiden/' + b.no : '#', info: b.no ? incInfo(b.no) : null, goArea: a ? go(skk ? a.w : 'own', a.id) : null };
+  });
+  const tabB = s.attTab === 'baik';
+  const baikB = {
+    baik, baikCount: String(baik.length), tabBaik: tabB, toAtt: () => set({ attTab: 'att' }), toBaik: () => set({ attTab: 'baik' }),
+    attCap: tabB ? 'Keadaan berakhir, insiden ditutup, atau warna WK turun dalam 7 hari terakhir' : 'Krisis/Darurat aktif, lewat tenggat, tidak diperbarui, berulang tanpa pencegahan',
+    baikEmpty: 'Belum ada yang membaik dalam 7 hari terakhir.',
+  };
+
   void rActive; void rArea; void rNo;
   const vals = {
     x10: true,
@@ -420,7 +463,7 @@ export function ins10Vals(L: any) {
     prCap: 'Tindak lanjut, bantuan TNI/Polri, dan hasil pengamanan · ' + (!skk ? 'wilayah kerja Anda' : (lvl === 'nat' ? 'seluruh Indonesia' : W[z].n)),
     prK, ...pr, prHasRows: skk && lvl === 'nat', prRows, prRowsEmpty: skk && lvl === 'nat' && prRows.length === 0, ...flag,
     pills: pillsB, heat, cntB, regs: regsB, showRegLines: skk && lvl === 'nat', wkm: wkmB, wRows: wRowsB, subRows: subRowsB, locSt, aR, lbls: lblsB, hint: hintB,
-    ...lokB, ...fltB,
+    ...lokB, ...fltB, ...lokK, ...baikB,
     trCap: trCapB, ...(trNoteDB ? { trNoteD: trNoteDB } : {}), tcYr: yrPrev,
     stOpts, af, hasAf: af.length > 0,
     clearAll: () => set({ kk: null, kat: null, stF: null, lv: [1, 1, 1, 1, 1], z: skk ? 'nat' : 'own', loc: null }),

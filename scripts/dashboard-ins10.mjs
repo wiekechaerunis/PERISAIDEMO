@@ -38,7 +38,7 @@ export const INS10_LOGIC_PATCHES = [
   ['m: r[9], rp: tdRp.get(r) || 0 }; });', 'm: r[9], rp: tdRp.get(r) || 0, kd: r[13] || null }; });'],
   // Sambungan ke ins10Vals: dihitung tepat sebelum objek `v` dikembalikan
   ['    return {\n      ...DES3, ...PRK, isSkk: skk, isKkks: !skk,',
-    "    const X10 = ins10Vals({ skk, s, set: (p) => this.setState(p), props: this.props, lvl, z, loc, A, SC, incS, INC, AREA, W, WO, WKX, CAT, LV, prT, PRW, krT, upN, kpis, ALL, NAT, prevN, prevR, PL, rp, go, catIdx, st, stA, lateList, af, pills, heat, wkm, wRows, subRows, PRK, vN, KR, moCov, MO, DASH_LIVE, mkI, PD, lbls,\n      stMed: DASH_LIVE.empty ? (closed.length ? durDays(med) : '—') : String(med).replace('.', ',') + ' hari' });\n    return {\n      ...DES3, ...PRK, isSkk: skk, isKkks: !skk,"],
+    "    const X10 = ins10Vals({ skk, s, set: (p) => this.setState(p), props: this.props, lvl, z, loc, A, SC, incS, INC, AREA, W, WO, WKX, CAT, LV, prT, PRW, krT, upN, kpis, ALL, NAT, prevN, prevR, PL, rp, go, catIdx, st, stA, lateList, af, pills, heat, wkm, wRows, subRows, PRK, vN, KR, moCov, MO, DASH_LIVE, mkI, PD, lbls, pts, incs, INCP, sorot,\n      stMed: DASH_LIVE.empty ? (closed.length ? durDays(med) : '—') : String(med).replace('.', ',') + ' hari' });\n    return {\n      ...DES3, ...PRK, isSkk: skk, isKkks: !skk,"],
   // Filter Status WK sebagai dropdown keempat
   ["filters: skk ? [{ k: 'Wilayah',", "filters: X10.withF(skk ? [{ k: 'Wilayah',"],
   ["{ k: 'Kategori', v: s.kat == null ? 'Semua' : CAT[s.kat][0] }],\n", "{ k: 'Kategori', v: s.kat == null ? 'Semua' : CAT[s.kat][0] }]),\n"],
